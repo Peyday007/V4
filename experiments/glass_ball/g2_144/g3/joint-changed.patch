@@ -1,0 +1,835 @@
+--- a/server/repos/cashAuthority.ts
++++ b/server/repos/cashAuthority.ts
+@@ -41,12 +41,16 @@
+ }
+ 
+ /** Explicit instants or legacy ISO calendar dates (UTC midnight). */
+-function authorityInstant(value: string): number | null {
++function authorityInstant(value: string): string | null {
+   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2}))?$/.test(value)) return null;
+   const day = Date.parse(value.slice(0, 10));
+   const time = Date.parse(value);
+   if (!Number.isFinite(day) || !Number.isFinite(time) || new Date(day).toISOString().slice(0, 10) !== value.slice(0, 10)) return null;
+-  return time;
++  // UTC whole seconds sort first. Shift the four-digit year range above
++  // zero and retain all supplied decimal places, removing padding only.
++  const seconds = Math.floor(time / 1000) + 100_000_000_000;
++  const fraction = (value.match(/\.(\d+)/)?.[1] ?? '').replace(/0+$/, '');
++  return String(seconds).padStart(12, '0') + '.' + fraction;
+ }
+ 
+ export function cashAuthorityTimeState(authority: Pick<CashAuthority, 'startsAt' | 'expiresAt'>, at: string): 'LIVE' | 'NOT_STARTED' | 'EXPIRED' | 'UNREADABLE' {
+@@ -189,7 +193,7 @@
+     [projectId],
+   );
+   let newest: CashAuthority | null = null;
+-  let newestClock = -Infinity;
++  let newestClock = '';
+   for (const row of rows) {
+     const authority = mapAuthority(row);
+     const timeState = cashAuthorityTimeState(authority, now);
+@@ -351,7 +355,7 @@
+   goalLimitAfter?: () => Promise<string | null>;
+   /** Final read-only authority check for a new provisional commitment.
+    * Runs after the budget/evidence reads and grant fence; replay never reaches it. */
+-  authorityAdmissionAfter?: () => Promise<string | null>;
++  authorityAdmissionAfter?: (provisionalCommitmentId: string) => Promise<string | null>;
+   /** Persist the existing new-admission journal event inside the hold's transaction.
+    * A lost event write rolls the hold back; equivalent copies never invoke it. */
+   recordAdmissionBefore?: () => Promise<void>;
+@@ -589,7 +593,7 @@
+       // refusal rolls both back, rather than leaving a durable false receipt.
+       if (input.recordAdmissionBefore) await input.recordAdmissionBefore();
+       if (input.authorityAdmissionAfter) {
+-        const refusal = await input.authorityAdmissionAfter();
++        const refusal = await input.authorityAdmissionAfter(id);
+         if (refusal !== null) throw new CommitRefused(refusal, 'AUTHORITY_CHANGED');
+       }
+       // The row lock or journal write can wait beyond the actual expiry.
+@@ -684,11 +688,11 @@
+  * With a currency, only holds in that currency: an amount in one currency is not
+  * a claim on money in another, and no rate is chosen here to make it one.
+  */
+-export async function heldCentsForProject(projectId: string, currency?: string): Promise<number> {
++export async function heldCentsForProject(projectId: string, currency?: string, excludedProvisionalCommitmentId?: string): Promise<number> {
+   const rows = await getDb().all<{ total: number }>(
+     `SELECT COALESCE(SUM(amount_cents), 0) AS total
+-       FROM cash_commitments WHERE project_id = ? AND state = 'HELD'${currency ? ' AND currency = ?' : ''}`,
+-    currency ? [projectId, currency] : [projectId],
++       FROM cash_commitments WHERE project_id = ? AND state = 'HELD'${currency ? ' AND currency = ?' : ''}${excludedProvisionalCommitmentId ? ' AND id <> ?' : ''}`,
++    [projectId, ...(currency ? [currency] : []), ...(excludedProvisionalCommitmentId ? [excludedProvisionalCommitmentId] : [])],
+   );
+   return Number(rows[0]?.total ?? 0);
+ }
+--- a/server/services/cash/authority.ts
++++ b/server/services/cash/authority.ts
+@@ -909,18 +909,23 @@
+   // Two separate SELECTs could combine an old stop with a newly committed
+   // delayed resume while missing a newer stop. Read the pair in one statement.
+   const controls = await cashEventsOfKindInProject(projectId, [EMERGENCY_STOP_KIND, EMERGENCY_RESUME_KIND]);
+-  let stopped = -Infinity;
+-  let resumed = -Infinity;
++  let stopped: string | null = null;
++  let resumed: string | null = null;
++  // Use the same exact, timezone-explicit calendar/instant comparison as
++  // cash grant admission, rather than Date.parse's millisecond truncation.
++  const atOrAfter = (start: string, at: string) =>
++    cashAuthorityTimeState({ startsAt: start, expiresAt: null }, at) === 'LIVE';
+   for (const control of controls) {
+-    const at = Date.parse(control.createdAt);
+-    // No unreadable control may authorize a new risky mutation. Equal
+-    // instants, even in different timestamp spellings, remain stopped.
+-    if (!Number.isFinite(at)) return true;
+-    if (control.kind === EMERGENCY_STOP_KIND) stopped = Math.max(stopped, at);
+-    else if (control.kind === EMERGENCY_RESUME_KIND) resumed = Math.max(resumed, at);
+-    else return true;
++    const at = control.createdAt;
++    if (!atOrAfter(at, at)) return true;
++    if (control.kind === EMERGENCY_STOP_KIND) {
++      if (stopped === null || atOrAfter(stopped, at)) stopped = at;
++    } else if (control.kind === EMERGENCY_RESUME_KIND) {
++      if (resumed === null || atOrAfter(resumed, at)) resumed = at;
++    } else return true;
+   }
+-  return stopped !== -Infinity && resumed <= stopped;
++  // Equal instants, even in different timestamp spellings, remain stopped.
++  return stopped !== null && (resumed === null || atOrAfter(resumed, stopped));
+ }
+ 
+ /** Revoked: nothing is in force and the newest grant ended by revocation, not by a later grant or by time. */
+--- a/server/services/cash/effects.ts
++++ b/server/services/cash/effects.ts
+@@ -695,6 +695,10 @@
+     // last check before provider IO; a replay/reconciliation never sends.
+     const { emergencyStopOn } = await import('./authority.ts');
+     if (await emergencyStopOn(input.projectId)) return 'Emergency stop is on; no new buyer contact is authorized.';
++    // The provider was selected before the awaited operation/authority reads.
++    // Re-read its usable registration last; never send through a stale or
++    // newly unusable adapter, nor silently select a different one mid-attempt.
++    if (usableAdapter(namespace) !== adapter) return 'The checked contact provider is no longer available; prepare the current capability again.';
+     return null;
+   };
+   // Contacts write intent only when the initial dependency gate permits a new
+--- a/server/services/cash/money.ts
++++ b/server/services/cash/money.ts
+@@ -123,6 +123,8 @@
+    * wearing a label that says it was checked.
+    */
+   currency?: string;
++  /** Only the treasury repository’s own provisional row in an admission basis read. */
++  excludedProvisionalCommitmentId?: string;
+ }): Promise<CashPosition> {
+   // All ledger-derived money in this position uses one receipt cutoff.
+   const asOf = new Date().toISOString();
+@@ -159,7 +161,7 @@
+   // that shrank before it was paid: no longer owed, and never a cost.
+   const unpaidCommitments = Math.max(0, unpaid - paidOff);
+ 
+-  const held = input.opportunityId ? 0 : await heldCentsForProject(input.projectId, input.currency ?? 'USD');
++  const held = input.opportunityId ? 0 : await heldCentsForProject(input.projectId, input.currency ?? 'USD', input.excludedProvisionalCommitmentId);
+   const reserves = Math.max(0, reserved - released);
+ 
+   // Received and owed back to a buyer: in the account until it is refunded,
+--- a/server/services/cash/opportunities.ts
++++ b/server/services/cash/opportunities.ts
+@@ -1426,7 +1426,7 @@
+     // New reservations must still be authorized after budget/evidence reads;
+     // this also covers a reservation without an opening. The repository calls
+     // this only on a provisional new hold, before transaction commit.
+-    authorityAdmissionAfter: async () => {
++    authorityAdmissionAfter: async (provisionalCommitmentId) => {
+       try {
+         const current = await checkCommercialAuthority({
+           projectId: input.projectId, action: input.action,
+@@ -1435,10 +1435,10 @@
+         if (!current.ok || current.authority?.id !== decision.authority!.id) {
+           return 'The original commercial grant is no longer current for this commitment; make a new authorized decision.';
+         }
+-        // Check immutable publication membership/identity, not the mutable
+-        // financial basis, which already includes this provisional hold.
++        // Recheck current publication, evidence and financial basis, excluding
++        // only the repository-owned reservation introduced by this admission.
+         if (input.opportunityId && (publicationIdentity === null ||
+-            await spendPublicationIdentity(input.opportunityId) !== publicationIdentity)) {
++            await spendPublicationIdentity(input.opportunityId, provisionalCommitmentId) !== publicationIdentity)) {
+           return 'The linked published plan or live goal changed before the commitment was admitted; recheck it.';
+         }
+         // A stop can have arrived while the preceding authority judgment was
+--- a/server/services/effects/external.ts
++++ b/server/services/effects/external.ts
+@@ -346,7 +346,8 @@
+     }
+     // A very slow dependency read must not send, or rewrite an attempt a
+     // recoverer can now own. Leave its conservative SENT marker for recovery.
+-    if (operationNow() >= armedUntil) throw new OperationInProgress(operation);
++    const remainingLeaseMs = Date.parse(armedUntil) - Date.parse(operationNow());
++    if (!Number.isFinite(remainingLeaseMs) || remainingLeaseMs <= 0) throw new OperationInProgress(operation);
+     if (held !== null) {
+       // We know this attempt never invoked the provider. Retain the closed
+       // intent (not a provider failure), so neither the circuit nor recovery
+@@ -357,6 +358,11 @@
+       });
+       return await withholdNewSend(held, 'NOT_AUTHORIZED');
+     }
++    // The final read may consume most of the lease. A positive authorization
++    // is not permission to start a provider wait that can run past recovery.
++    // Keep the conservative SENT marker; the normal recoverer asks, never
++    // assumes an outcome or resumes blindly. No await before invocation.
++    if (remainingLeaseMs <= sendTimeoutMs) throw new OperationInProgress(operation);
+   }
+ 
+   let outcome: SendOutcome;
+--- a/server/services/goals/spending.ts
++++ b/server/services/goals/spending.ts
+@@ -60,7 +60,7 @@
+   return { historical };
+ }
+ 
+-async function goalFundingReading(goal: GoalRow, target: TargetReading, now: Date, opportunity?: CashOpportunity, scope?: Awaited<ReturnType<typeof fundingOpeningScope>>) {
++async function goalFundingReading(goal: GoalRow, target: TargetReading, now: Date, opportunity?: CashOpportunity, scope?: Awaited<ReturnType<typeof fundingOpeningScope>>, excludedProvisionalCommitmentId?: string) {
+   const { historical } = scope ?? await fundingOpeningScope(goal.id, opportunity?.id);
+   const openings = await getOpportunitiesByIds([...historical]);
+   if (opportunity) openings.set(opportunity.id, opportunity);
+@@ -78,10 +78,12 @@
+     if (opening.currency !== target.currency) throw new Error('goal and opening currencies disagree');
+     scoped.push(opening);
+   }
+-  const [holds, totals] = await Promise.all([listCommitments(target.projectId), scopedGoalMoneyTotals({
++  const [allHolds, totals] = await Promise.all([listCommitments(target.projectId), scopedGoalMoneyTotals({
+     projectId: target.projectId, currency: target.currency, opportunityIds: scoped.map(o=>o.id),
+     goalSince: goal.target!.setAt, proofSince: target.since, asOf: now.toISOString(),
+   })]);
++  // Exclude one exact provisional hold from both current and weekly exposure.
++  const holds = allHolds.filter(h => h.id !== excludedProvisionalCommitmentId);
+   const byOpening = [];
+   for (const opening of scoped) {
+     const id = opening.id;
+@@ -113,11 +115,11 @@
+  * Mere research/source links with no attributed money or active exposure
+  * do not stale a checked revision; adding a previous costly pursuit does.
+  * Stable id order binds attribution even when competing scopes sum equally. */
+-export async function goalFundingBasis(goal: GoalRow, target: TargetReading | null, now: Date = new Date(), selectedIds: readonly string[] = []) {
++export async function goalFundingBasis(goal: GoalRow, target: TargetReading | null, now: Date = new Date(), selectedIds: readonly string[] = [], excludedProvisionalCommitmentId?: string) {
+   if (!goal.target) return null;
+   if (!target) throw new Error('missing live financial target');
+   if (target.capitalBeforeProofCents === null && target.capitalCeilingCents === null && target.capitalPerWeekCents === null) return null;
+-  const actual = await goalFundingReading(goal, target, now, undefined, await fundingOpeningScope(goal.id, undefined, selectedIds));
++  const actual = await goalFundingReading(goal, target, now, undefined, await fundingOpeningScope(goal.id, undefined, selectedIds), excludedProvisionalCommitmentId);
+   const rows = actual.byOpening.map(row => ({
+     id: row.opening.id, spent: row.spent, held: row.held, unpaid: row.unpaid,
+     payments: row.payments, refunds: row.refunds,
+--- a/server/services/planning/contactAdmission.ts
++++ b/server/services/planning/contactAdmission.ts
+@@ -31,17 +31,33 @@
+ /** An immutable publication fence for a provisional commitment. The full
+  * admission still runs before insertion: its financial basis would otherwise
+  * count the reservation itself. This read detects a changed publication or
+- * live goal identity or an intervening contract/revision/check/review/
++ * live goal identity or opening evidence which changed without a transition, or an intervening contract/revision/check/review/
+  * invalidation without reconstructing a plan or authorizing any action. */
+-export async function spendPublicationIdentity(opportunityId: string): Promise<string> {
++export async function spendPublicationIdentity(opportunityId: string, excludedProvisionalCommitmentId?: string): Promise<string> {
+   const scoped = [];
+   for (const goalId of await publishedOpeningGoalIds(opportunityId)) {
+     const goal = await getWorkstream(goalId);
+     const publications = await allWorkstreamEventsOfKind(goalId, PUBLISHED_PLAN_EVENT);
+     if (!goal || !publications.length) throw new Error('unreadable publication identity');
++    // The plan's opening evidence (including its claim provenance/validity)
++    // may change without creating any planning transition. Reuse the planner's
++    // own batched evidence reader; never count our provisional hold as drift.
++    const latest = publications[0]!.detail;
++    const basis = latest['basis'] as { quantProjectId?: string; quantEvidence?: string } | undefined;
++    if (basis?.quantProjectId || basis?.quantEvidence) {
++      if (typeof basis.quantProjectId !== 'string' || typeof basis.quantEvidence !== 'string' || !basis.quantEvidence ||
++          basis.quantProjectId !== (goal.target?.projectId ?? goal.projectId)) throw new Error('unreadable forecast evidence scope');
++    }
++    const { publishedPlanEvidenceIdentity, publishedPlanFinancialIdentity, publishedPlanIntentIdentity } = await import('./sessionPlanning.ts');
++    const ids = openingIdsOfPublication(latest);
++    const evidence = await publishedPlanEvidenceIdentity(ids, basis?.quantProjectId);
++    const financial = await publishedPlanFinancialIdentity(goalId, ids, excludedProvisionalCommitmentId);
++    const revisionId = latest['revisionId'];
++    if (typeof revisionId !== 'string' || !revisionId) throw new Error('unreadable publication revision');
++    const intent = await publishedPlanIntentIdentity(goalId, revisionId);
+     scoped.push([goalId, goal.projectId, goal.target?.projectId ?? null,
+       goal.updatedAt, goal.archivedAt, goal.cancelledAt, goal.pausedAt,
+-      publications.map((event) => event.id), await planningAdmissionEventIds(goalId)]);
++      publications.map((event) => event.id), await planningAdmissionEventIds(goalId), evidence, financial, intent]);
+   }
+   return JSON.stringify(scoped);
+ }
+@@ -77,7 +93,7 @@
+       // planner; the existing continuation owns reconstruction.
+       const { planningState } = await import('./sessionPlanning.ts');
+       const state = await planningState(goalId, { resumePending: false });
+-      if (!state.final?.basis || !state.currentCheck?.basis || state.currentCheck.brain?.completed !== true || state.currentCheck.brain.error !== null ||
++      if (!state.publishedIntentIdentity || !state.final?.basis || !state.currentCheck?.basis || state.currentCheck.brain?.completed !== true || state.currentCheck.brain.error !== null ||
+           ['EVALUATION_PENDING', 'EVALUATION_FAILED'].includes(state.currentCheck.brain.financial?.status ?? '') ||
+           state.currentCheck.digest !== state.final.digest ||
+           state.currentCheck.contractDigest !== state.final.contractDigest || state.currentCheck.problems.length ||
+--- a/server/services/planning/sessionPlanning.ts
++++ b/server/services/planning/sessionPlanning.ts
+@@ -834,6 +834,26 @@
+   return 'card-v3:' + sha256(canonicalJson({ card: record.card, agreements, facts, openingSource: openingClaimId ? { id: openingClaimId, source: sources.get(openingClaimId) } : null }));
+ }
+ 
++/** Read the same material opening basis used by planBasis, without financial
++ * balances or the provisional commitment itself. A discretionary admission
++ * can compare this identity on either side of its own hold/audit write. */
++export async function publishedPlanEvidenceIdentity(opportunityIds: readonly string[], quantProjectId?: string): Promise<string> {
++  const ids = [...new Set(opportunityIds)].sort();
++  const records = await openingRecords(ids, true);
++  const openings = ids.map((id) => {
++    const key = records.get(id)?.basisKey;
++    if (!key || !key.startsWith('card-v3:')) throw new Error('unreadable or inadmissible opening basis');
++    return [id, key];
++  });
++  let quantEvidence: string | undefined;
++  if (quantProjectId) {
++    const { revisionEvidenceFingerprint } = await import('./revisionModel.ts');
++    quantEvidence = await revisionEvidenceFingerprint(quantProjectId);
++    if (typeof quantEvidence !== 'string' || !quantEvidence) throw new Error('unreadable forecast evidence basis');
++  }
++  return sha256(canonicalJson({ openings, quantProjectId, quantEvidence }));
++}
++
+ /** An opening's readiness stage read off its engine card (F-05): never SUPPORTED while a core link rests on an estimate. */
+ function readinessOfCard(opening: CashOpportunity, facts: CashCardFact[]): OpeningReadiness {
+   return engineCardReadiness(cashEngineCard({ opportunity: opening, facts }), opening.currency);
+@@ -1547,6 +1567,22 @@
+   return null;
+ }
+ 
++/** The published revision's intent is negative permission only. Unknown,
++ * missing or superseded governing intent cannot authorize a new action. */
++function admissionIntentIdentity(published: import('../../domain/instructionFidelity.ts').IntentHeader | null, now: import('../../domain/instructionFidelity.ts').IntentHeader | null): string | null {
++  if (!published || !now || !now.intentId || !now.digest || intentDrift(published, now)) return null;
++  return JSON.stringify([now.intentId, now.digest]);
++}
++
++/** Fresh read for the provisional-spend fence, outside planning continuation. */
++export async function publishedPlanIntentIdentity(goalId: string, revisionId: string): Promise<string> {
++  const now = await (await fidelity()).intentHeaders().then(h => h.governing);
++  const published = await revisionIntentStamp(goalId, revisionId);
++  const identity = admissionIntentIdentity(published, now);
++  if (identity === null) throw new Error('unreadable or superseded governing plan intent');
++  return identity;
++}
++
+ /** The intent header a revision was stamped with when it was submitted (null: produced before the referee, or unbound). */
+ export async function revisionIntentStamp(goalId: string, revisionId: string): Promise<import('../../domain/instructionFidelity.ts').IntentHeader | null> {
+   const e = (await events(goalId, PLANNING_EVENTS.revision)).find((x) => (x.detail['revision'] as PlanRevision).revisionId === revisionId);
+@@ -2172,6 +2208,7 @@
+   // reported as current, so no session knew to re-plan).
+   const finalCheck = final ? checks.filter((c) => c.revisionId === final.revisionId && c.digest === final.digest).pop() : null;
+   const publishedBasisRead: { digest?: string } = {};
++  let publishedIntentIdentity: string | null = null;
+   const changed = final?.basis ? await basisChanges(goalId, final.basis, final.plan, !!finalCheck?.brain?.financial?.revisionForecast, publishedBasisRead) : final ? ['the published revision has no recorded evidence basis; recheck it'] : [];
+   if (final) {
+     if (final.qualification?.qualifies && final.plan.execution?.legs.length) {
+@@ -2186,6 +2223,7 @@
+     // transitions that need it hold on their own.
+     const governingNow = await (await fidelity()).intentHeaders().then((h) => h.governing).catch(() => null);
+     const publishedUnder = await revisionIntentStamp(goalId, final.revisionId);
++    publishedIntentIdentity = admissionIntentIdentity(publishedUnder, governingNow);
+     const drift = intentDrift(publishedUnder, governingNow);
+     if (drift) changed.push(drift);
+     // Do not perpetuate a historical qualification that used only matching opening IDs.
+@@ -2250,6 +2288,7 @@
+     reviews,
+     // A final built on a superseded revision, an old contract or a basis that has since changed is history, not the plan.
+     final: current_ ? final : null,
++    publishedIntentIdentity: current_ ? publishedIntentIdentity : null,
+     /*
+      * Whether the published plan meets the owner's financial goal (§95's 90% on a defensible probability, judged on the
+      * exact revision when it was published). False for any experiment, any stale plan and any plan published before the
+@@ -2300,32 +2339,29 @@
+ 
+ const fingerprint = (value: unknown): string => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
+ 
+-async function planBasis(goalId: string, opportunityIds: readonly string[]): Promise<PlanBasis> {
+-  const goal = await liveGoal(goalId);
+-  const now = new Date();
+-  // The figures the record holds; the words-derived readings (exclusions, physical work, requirement) follow `intent`.
+-  const { proven, projectId, actualProgressCents, exclusions: _x, ownerPhysicalWork: _w, requiredProbability: _q, ...terms } = await storedTerms(goalId, now);
+-  const openings: Record<string, string> = {};
+-  const ids = [...new Set(opportunityIds)].sort();
+-  const records = await openingRecords(ids, true);
+-  for (const id of ids) openings[id] = records.get(id)!.basisKey ?? 'unreadable';
++/** Read exactly the existing material financial basis. A new-admission
++ * final fence compares it without the one treasury-provisional row, not by
++ * ignoring all commitments or changing the checked plan's accounting. */
++async function planFinancialFeedback(goal: Awaited<ReturnType<typeof liveGoal>>, now: Date, ids: readonly string[],
++  { projectId, currency, proven, actualProgressCents }: Pick<Awaited<ReturnType<typeof storedTerms>>, 'projectId' | 'currency' | 'proven' | 'actualProgressCents'>,
++  excludedProvisionalCommitmentId?: string): Promise<string | undefined> {
+   // Actual money and obligations can change while every card and the owner's
+   // stated terms remain identical. A fresh check/review is required even for
+   // a conditional plan with no exact-plan forecast. Unknown scope is not
+   // assigned an invented currency; nonfinancial goals need no ledger query.
+   let financialFeedback: string | undefined;
+-  if (projectId && terms.currency) {
+-    const ledger = await cashPlanningBasis({ projectId, currency: terms.currency });
++  if (projectId && currency) {
++    const ledger = await cashPlanningBasis({ projectId, currency: currency });
+     // The live position also incorporates liabilities derived from invoice
+     // and agreement state. A changed obligation need not append money yet.
+-    const position = goal.executionStartedAt ? await cashPosition({ projectId, currency: terms.currency }) : null;
++    const position = goal.executionStartedAt ? await cashPosition({ projectId, currency, excludedProvisionalCommitmentId }) : null;
+     // An existing expense can become attributable to the goal by a changed
+     // pursuit link, even if the ledger, forecast cards and owner words are
+     // untouched. Bind the exact material scope used by the spending guard.
+     const currentTarget = goal.target ? await readTarget(goal, now) : null;
+-    const scopedFunding = goal.target ? await goalFundingBasis(goal, currentTarget, now, ids) : null;
++    const scopedFunding = goal.target ? await goalFundingBasis(goal, currentTarget, now, ids, excludedProvisionalCommitmentId) : null;
+     financialFeedback = createHash('sha256').update(JSON.stringify({
+-      ledger, held: position?.heldCommitmentsCents ?? await heldCentsForProject(projectId, terms.currency),
++      ledger, held: position?.heldCommitmentsCents ?? await heldCentsForProject(projectId, currency, excludedProvisionalCommitmentId),
+       deployable: position?.deployableCents ?? null,
+       proven, actualProgressCents, metric: goal.target?.metric ?? null, setAt: goal.target?.setAt ?? null,
+       executionStartedAt: goal.executionStartedAt ?? null,
+@@ -2337,6 +2373,28 @@
+       ...(currentTarget?.recurringAttribution ? { recurringAttribution: currentTarget.recurringAttribution } : {}),
+     })).digest('hex');
+   }
++  return financialFeedback;
++}
++
++/** Admission-only, read-only financial identity; never resumes planning. */
++export async function publishedPlanFinancialIdentity(goalId: string, opportunityIds: readonly string[], excludedProvisionalCommitmentId?: string): Promise<string | undefined> {
++  const goal = await liveGoal(goalId);
++  const now = new Date();
++  return planFinancialFeedback(goal, now, [...new Set(opportunityIds)].sort(), await storedTerms(goalId, now), excludedProvisionalCommitmentId);
++}
++
++async function planBasis(goalId: string, opportunityIds: readonly string[]): Promise<PlanBasis> {
++  const goal = await liveGoal(goalId);
++  const now = new Date();
++  // The figures the record holds; the words-derived readings (exclusions, physical work, requirement) follow `intent`.
++  const { proven, projectId, actualProgressCents, exclusions: _x, ownerPhysicalWork: _w, requiredProbability: _q, ...terms } = await storedTerms(goalId, now);
++  const openings: Record<string, string> = {};
++  const ids = [...new Set(opportunityIds)].sort();
++  const records = await openingRecords(ids, true);
++  for (const id of ids) openings[id] = records.get(id)!.basisKey ?? 'unreadable';
++  const financialFeedback = await planFinancialFeedback(goal, now, ids, {
++    projectId, currency: terms.currency, proven, actualProgressCents,
++  });
+   return { intent: (goal.intent ?? '').replace(/\s+/g, ' ').trim(), terms: fingerprint(terms), openings, ...(financialFeedback ? { financialFeedback } : {}) };
+ }
+ 
+--- a/server/services/quant/forecast.ts
++++ b/server/services/quant/forecast.ts
+@@ -136,13 +136,28 @@
+   return (rows - 1) / (rows + 1);
+ }
+ 
++/** Exact UTC order for explicit clock instants or legacy ISO calendar dates.
++ * Match the existing authority clock convention: fixed-width whole seconds,
++ * then every supplied fractional digit, trimming only trailing zero padding.
++ * Reject calendar normalization and local-time guesses before comparing.
++ */
++export function forecastInstant(value: string): string | null {
++  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}(?:T(?:[01]\d|2[0-3]):\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2}))?$/.test(value)) return null;
++  const day = Date.parse(value.slice(0, 10));
++  const time = Date.parse(value);
++  if (!Number.isFinite(day) || !Number.isFinite(time) || new Date(day).toISOString().slice(0, 10) !== value.slice(0, 10)) return null;
++  const seconds = Math.floor(time / 1000) + 100_000_000_000;
++  const fraction = (value.match(/\.(\d+)/)?.[1] ?? '').replace(/0+$/, '');
++  return String(seconds).padStart(12, '0') + '.' + fraction;
++}
++
+ /** Immutable prediction evidence: equal retry payloads and the same actual
+  * clock instant are one witness. Competing ids for the same claim version,
+  * or one id with competing fields, are not interchangeable evidence.
+  */
+ export function samePrediction(a: PredictionRow, b: PredictionRow): boolean {
+-  const clock = typeof a.madeAt === 'string' ? Date.parse(a.madeAt) : NaN;
+-  return Number.isFinite(clock) && typeof b.madeAt === 'string' && clock === Date.parse(b.madeAt) &&
++  const clock = forecastInstant(a.madeAt);
++  return clock !== null && clock === forecastInstant(b.madeAt) &&
+     a.id === b.id && a.claimId === b.claimId && a.version === b.version &&
+     a.outcome === b.outcome && a.horizonDays === b.horizonDays && a.population === b.population &&
+     a.probability === b.probability && a.comparableKey === b.comparableKey &&
+@@ -177,13 +192,13 @@
+  * Compare instants rather than timestamp spellings (legacy offset/precision). An
+  * unreadable clock on this claim cannot establish which version was current. */
+ export function versionAt(predictions: readonly PredictionRow[], claimId: string, at: string): PredictionRow | null {
+-  const cutoff = typeof at === 'string' ? Date.parse(at) : NaN;
+-  if (!Number.isFinite(cutoff)) return null;
++  const cutoff = forecastInstant(at);
++  if (cutoff === null) return null;
+   let found: PredictionRow | null = null;
+   for (const p of predictions) {
+     if (p.claimId !== claimId) continue;
+-    const made = typeof p.madeAt === 'string' ? Date.parse(p.madeAt) : NaN;
+-    if (!Number.isFinite(made)) return null;
++    const made = forecastInstant(p.madeAt);
++    if (made === null) return null;
+     if (made > cutoff) continue;
+     if (!found || p.version > found.version) found = p;
+   }
+@@ -206,13 +221,13 @@
+  * A competing amount, boolean, cause or clock for the same receipt is not.
+  */
+ export function sameOutcome(a: OutcomeRow, b: OutcomeRow): boolean {
+-  const at = typeof a.observedAt === 'string' ? Date.parse(a.observedAt) : NaN;
++  const at = forecastInstant(a.observedAt);
+   const causes = (row: OutcomeRow) => row.observedCauses === undefined ? [] :
+     Array.isArray(row.observedCauses) && row.observedCauses.every(cause => (MISS_CAUSES as readonly string[]).includes(cause))
+       ? [...row.observedCauses].sort() : null;
+   const ac = causes(a);
+   const bc = causes(b);
+-  return Number.isFinite(at) && typeof b.observedAt === 'string' && at === Date.parse(b.observedAt) &&
++  return at !== null && at === forecastInstant(b.observedAt) &&
+     a.predictionId === b.predictionId && (a.evidence ?? '') === (b.evidence ?? '') &&
+     typeof a.occurred === 'boolean' && a.occurred === b.occurred &&
+     (a.realized === undefined || Number.isFinite(a.realized)) && a.realized === b.realized &&
+@@ -691,6 +706,30 @@
+   verdict: 'NO_NEW_OBSERVATIONS' | 'TOO_FEW' | 'IMPROVED' | 'NOT_IMPROVED';
+ }
+ 
++/** Assign a usable observation to its correction cohort by actual clock time.
++ * A delayed result of the old forecast was unknown at the correction and
++ * cannot measure the corrected forecast. Leave it out of BOTH cohorts; it
++ * remains an outcome for ordinary calibration. A known exposure must also
++ * fall within the forecast-to-observation interval.
++ * Null cutoff means the initial, unpartitioned calibration sample.
++ */
++export function correctionObservationSide(
++  entry: LedgerEntry,
++  comparableKey: string,
++  correctedAt: string | null,
++): 'BEFORE' | 'AFTER' | null {
++  if (entry.prediction.comparableKey !== comparableKey || !entry.outcome || impliedProbability(entry.prediction) === null) return null;
++  const made = forecastInstant(entry.prediction.madeAt);
++  const seen = forecastInstant(entry.outcome.observedAt);
++  const exposed = entry.exposure ? forecastInstant(entry.exposure.exposedAt) : made;
++  if (made === null || seen === null || exposed === null || made > exposed || exposed > seen) return null;
++  if (correctedAt === null) return 'BEFORE';
++  const cutoff = forecastInstant(correctedAt);
++  if (cutoff === null) return null;
++  if (seen < cutoff) return 'BEFORE';
++  return made >= cutoff ? 'AFTER' : null;
++}
++
+ /** Compares the next production observations with the ones that exposed the cause. */
+ export function compareAfterCorrection(
+   entries: readonly LedgerEntry[],
+@@ -698,13 +737,12 @@
+   correctedAt: string,
+   minSample = MIN_CALIBRATION_SAMPLE,
+ ): CorrectionComparison {
+-  const own = entries.filter((e) => e.prediction.comparableKey === comparableKey && e.outcome && impliedProbability(e.prediction) !== null);
+   const gapOf = (list: LedgerEntry[]): number | null =>
+     list.length < minSample
+       ? null
+       : list.filter((e) => e.outcome!.occurred).length / list.length - list.reduce((s, e) => s + (impliedProbability(e.prediction) as number), 0) / list.length;
+-  const beforeSet = own.filter((e) => e.outcome!.observedAt < correctedAt);
+-  const afterSet = own.filter((e) => e.outcome!.observedAt >= correctedAt);
++  const beforeSet = entries.filter((e) => correctionObservationSide(e, comparableKey, correctedAt) === 'BEFORE');
++  const afterSet = entries.filter((e) => correctionObservationSide(e, comparableKey, correctedAt) === 'AFTER');
+   if (afterSet.length === 0) return { before: gapOf(beforeSet), after: null, nBefore: beforeSet.length, nAfter: 0, verdict: 'NO_NEW_OBSERVATIONS' };
+   const before = gapOf(beforeSet);
+   const after = gapOf(afterSet);
+--- a/server/services/quant/knowledge.ts
++++ b/server/services/quant/knowledge.ts
+@@ -45,7 +45,7 @@
+ import { assessProjectIndependence } from './fallbackIndependence.ts';
+ import { watchForecastPath, type FallbackWatch } from './fallbackWatch.ts';
+ import { assessModelLearning, type ModelLearningReading } from './learning.ts';
+-import { compareAfterCorrection, impliedProbability, MIN_CALIBRATION_SAMPLE } from './forecast.ts';
++import { compareAfterCorrection, correctionObservationSide, forecastInstant, MIN_CALIBRATION_SAMPLE, unambiguousPredictions } from './forecast.ts';
+ import type { Correction, CorrectionComparison, ExposureRow, OutcomeRow, PredictionRow } from './forecast.ts';
+ import { getDb } from '../../db/database.ts';
+ import { listWorkstreamEvents, recordWorkstreamEvent } from '../../repos/register.ts';
+@@ -397,10 +397,10 @@
+ /** When the MIN_CALIBRATION_SAMPLE-th resolved forecast in a bucket at or after `from` was observed: the moment it could be judged. */
+ function judgeableAt(ledger: ModelLearningReading['ledger'], comparableKey: string, from: string): string | null {
+   const times = ledger
+-    .filter((e) => e.prediction.comparableKey === comparableKey && e.outcome && e.outcome.observedAt >= from && impliedProbability(e.prediction) !== null)
+-    .map((e) => e.outcome!.observedAt)
+-    .sort();
+-  return times[MIN_CALIBRATION_SAMPLE - 1] ?? null;
++    .filter((e) => correctionObservationSide(e, comparableKey, from || null) === (from ? 'AFTER' : 'BEFORE'))
++    .map((e) => ({ observedAt: e.outcome!.observedAt, instant: forecastInstant(e.outcome!.observedAt)! }))
++    .sort((a, b) => a.instant < b.instant ? -1 : a.instant > b.instant ? 1 : 0);
++  return times[MIN_CALIBRATION_SAMPLE - 1]?.observedAt ?? null;
+ }
+ 
+ /**
+@@ -425,21 +425,29 @@
+       const misses = reading.diagnoses
+         .filter((d) => d.kind === 'SYSTEMATIC' && d.claimId === claimId && d.causes.includes(correction.cause))
+         .map((d) => entry.get(keyOf(d.predictionId, d.observedAt, d.evidence)))
+-        .filter((e): e is NonNullable<typeof e> => !!e?.outcome)
+-        .sort((a, b) => a.outcome!.observedAt.localeCompare(b.outcome!.observedAt));
++        .filter((e): e is NonNullable<typeof e> => !!e?.outcome && correctionObservationSide(e, e.prediction.comparableKey, null) === 'BEFORE')
++        .sort((a, b) => {
++          const aAt = forecastInstant(a.outcome!.observedAt)!, bAt = forecastInstant(b.outcome!.observedAt)!;
++          return aAt < bAt ? -1 : aAt > bAt ? 1 : 0;
++        });
+       const firstMiss = misses[0];
+       if (!firstMiss) continue;
+-      const versions = predictions.filter((p) => p.claimId === claimId).sort((a, b) => a.madeAt.localeCompare(b.madeAt));
++      const versions = [...unambiguousPredictions(predictions).values()].filter((p) => p.claimId === claimId)
++        .map(p => ({ prediction: p, instant: forecastInstant(p.madeAt)! }))
++        .sort((a, b) => a.instant < b.instant ? -1 : a.instant > b.instant ? 1 : 0);
+       const exposed = judgeableAt(reading.ledger, firstMiss.prediction.comparableKey, '');
+-      const from = exposed && exposed > firstMiss.outcome!.observedAt ? exposed : firstMiss.outcome!.observedAt;
+-      let revision = versions.find((p) => p.madeAt > from);
++      const firstAt = forecastInstant(firstMiss.outcome!.observedAt)!;
++      const exposedAt = exposed === null ? null : forecastInstant(exposed);
++      const from = exposedAt !== null && exposedAt > firstAt ? exposedAt : firstAt;
++      let revision = versions.find((p) => p.instant > from)?.prediction;
+       if (!revision) continue;
+       const failed: CorrectionVerdict[] = [];
+       for (let guard = 0; guard < 50; guard++) {
+         const comparison = compareAfterCorrection(reading.ledger, revision.comparableKey, revision.madeAt);
+         if (comparison.verdict !== 'NOT_IMPROVED') break;
+         const judged = judgeableAt(reading.ledger, revision.comparableKey, revision.madeAt);
+-        const next = judged ? versions.find((p) => p.madeAt > judged) : undefined;
++        const judgedAt = judged === null ? null : forecastInstant(judged);
++        const next = judgedAt === null ? undefined : versions.find((p) => p.instant > judgedAt)?.prediction;
+         if (!next) break;
+         failed.push({ comparableKey: revision.comparableKey, correctedAt: revision.madeAt, comparison });
+         revision = next;
+@@ -447,7 +455,7 @@
+       // One comparison per bucket: the latest round on it is the one being judged, and every failed round is kept.
+       const held = out.get(revision.comparableKey);
+       out.set(revision.comparableKey, {
+-        correctedAt: held && held.correctedAt > revision.madeAt ? held.correctedAt : revision.madeAt,
++        correctedAt: held && forecastInstant(held.correctedAt)! > forecastInstant(revision.madeAt)! ? held.correctedAt : revision.madeAt,
+         failed: [...(held?.failed ?? []), ...failed],
+       });
+     }
+--- a/server/services/quant/ledger.ts
++++ b/server/services/quant/ledger.ts
+@@ -29,7 +29,7 @@
+ import { getCashMode } from '../../repos/cashMode.ts';
+ import type { CashOutcome } from '../../domain/cashJourney.ts';
+ import { asReason, type OutcomeReason } from '../../domain/cashOutcomeReasons.ts';
+-import { outcomeKey, sameOutcome, unambiguousOutcomes, samePrediction, unambiguousPredictions, versionAt, type ExposureRow, type MissCause, type OutcomeRow, type PredictionRow } from './forecast.ts';
++import { forecastInstant, outcomeKey, sameOutcome, unambiguousOutcomes, samePrediction, unambiguousPredictions, versionAt, type ExposureRow, type MissCause, type OutcomeRow, type PredictionRow } from './forecast.ts';
+ 
+ export const LEDGER_EVENTS = {
+   PREDICTION: 'FORECAST_PREDICTION',
+@@ -99,8 +99,8 @@
+   for (const e of rows) {
+     if (typeof e.predictionId !== 'string' || ambiguous.has(e.predictionId)) continue;
+     const held = exposures.get(e.predictionId);
+-    const at = typeof e.exposedAt === 'string' ? Date.parse(e.exposedAt) : NaN;
+-    if (!Number.isFinite(at) || (held && (Date.parse(held.exposedAt) !== at || held.atRiskCents !== e.atRiskCents))) {
++    const at = forecastInstant(e.exposedAt);
++    if (at === null || (held && (forecastInstant(held.exposedAt) !== at || held.atRiskCents !== e.atRiskCents))) {
+       exposures.delete(e.predictionId);
+       ambiguous.add(e.predictionId);
+     } else if (!held) exposures.set(e.predictionId, e);
+@@ -525,8 +525,8 @@
+   if (isVersionedEconomicOutcome(row)) {
+     try { at = JSON.parse(row.basis).asOf; } catch { return null; }
+   }
+-  return typeof at === 'string' && Number.isFinite(Date.parse(at)) &&
+-      Number.isFinite(Date.parse(row.createdAt)) && Date.parse(at) <= Date.parse(row.createdAt) ? at : null;
++  const atKey = forecastInstant(at), appendKey = forecastInstant(row.createdAt);
++  return atKey !== null && appendKey !== null && atKey <= appendKey ? at : null;
+ }
+ 
+ /**
+@@ -556,27 +556,33 @@
+     // Do not learn from a forecast exposed in that gap. A backwards root clock
+     // contradicts the claimed cutoff; hold instead of inventing a chronology.
+     const rootKnownThrough = root ? terminalKnowledgeCutoff(root.row) : null;
+-    if (root && (!rootKnownThrough || Date.parse(rootKnownThrough) >
+-        Math.min(Date.parse(root.cost.createdAt), Date.parse(root.refund.createdAt)))) continue;
++    if (root) {
++      const cutoffKey = rootKnownThrough === null ? null : forecastInstant(rootKnownThrough);
++      const costKey = forecastInstant(root.cost.createdAt), refundKey = forecastInstant(root.refund.createdAt);
++      if (cutoffKey === null || costKey === null || refundKey === null || cutoffKey > costKey || cutoffKey > refundKey) continue;
++    }
+     const legacy = group.filter(row => !isVersionedEconomicOutcome(row));
+     const ends = legacy.filter(row => row.kind === 'REALIZED_CONTRIBUTION');
+-    if (ends.some(row => !Number.isFinite(Date.parse(row.createdAt)) || !Number.isSafeInteger(row.valueCents) || !row.currency)) continue;
+-    ends.sort((a,b) => Date.parse(a.createdAt) - Date.parse(b.createdAt) || a.id.localeCompare(b.id));
++    if (ends.some(row => forecastInstant(row.createdAt) === null || !Number.isSafeInteger(row.valueCents) || !row.currency)) continue;
++    ends.sort((a,b) => {
++      const aAt = forecastInstant(a.createdAt)!, bAt = forecastInstant(b.createdAt)!;
++      return aAt < bAt ? -1 : aAt > bAt ? 1 : a.id.localeCompare(b.id);
++    });
+     const first = ends[0];
+     let row: CashOutcome;
+     let cost: CashOutcome | undefined;
+     let refundId: string | null = null;
+     // Preserve an earlier legacy end through migration. A reconstruction cannot
+     // resolve historical same-clock competition or create a second draw.
+-    if (first && (!root || Date.parse(first.createdAt) <= Date.parse(rootKnownThrough!))) {
+-      const ties = ends.filter(one => Date.parse(one.createdAt) === Date.parse(first.createdAt));
++    if (first && (!root || forecastInstant(first.createdAt)! <= forecastInstant(rootKnownThrough!)!)) {
++      const ties = ends.filter(one => forecastInstant(one.createdAt) === forecastInstant(first.createdAt));
+       if (new Set(ties.map(one => JSON.stringify([one.valueCents, one.currency, one.mechanism, one.channel, suffix(one)]))).size !== 1 ||
+           new Set(group.map(one => one.currency)).size !== 1) continue;
+-      if (root && Date.parse(first.createdAt) === Date.parse(rootKnownThrough!) &&
++      if (root && forecastInstant(first.createdAt) === forecastInstant(rootKnownThrough!) &&
+           (first.valueCents !== root.row.valueCents || first.mechanism !== root.row.mechanism || first.channel !== root.row.channel)) continue;
+       row = first;
+       const costs = legacy.filter(one => one.kind === 'ACTUAL_COST' && one.currency === row.currency &&
+-        suffix(one) === suffix(row) && Date.parse(one.createdAt) <= Date.parse(row.createdAt));
++        suffix(one) === suffix(row) && forecastInstant(one.createdAt) !== null && forecastInstant(one.createdAt)! <= forecastInstant(row.createdAt)!);
+       if (costs.length && costs.every(one => Number.isSafeInteger(one.valueCents) && (one.valueCents ?? -1) >= 0 && one.valueCents === costs[0]!.valueCents)) {
+         cost = [...costs].sort((a,b) => a.id.localeCompare(b.id))[0];
+       }
+@@ -584,7 +590,7 @@
+       // A legacy terminal row in the read/append gap is not earlier history.
+       // Conflicting first receipts during that same reading cannot establish
+       // which result was initially measured.
+-      if (first && Date.parse(first.createdAt) <= Date.parse(root.row.createdAt) &&
++      if (first && forecastInstant(first.createdAt)! <= forecastInstant(root.row.createdAt)! &&
+           (first.valueCents !== root.row.valueCents || first.mechanism !== root.row.mechanism || first.channel !== root.row.channel)) continue;
+       row = root.row;
+       cost = root.cost;
+@@ -642,7 +648,7 @@
+   if (deal && !knownThrough) return {};
+   const rows = measured.filter(row => row.opportunityId === opportunityId && (!deal ||
+     (row.projectId === deal.projectId && (row.currency === deal.currency || (row.kind === 'FAILURE_REASON' && row.currency === null)) &&
+-      (row.id === deal.terminalRefundId || Date.parse(row.createdAt) <= Date.parse(knownThrough!)) &&
++      (row.id === deal.terminalRefundId || (forecastInstant(row.createdAt) !== null && forecastInstant(row.createdAt)! <= forecastInstant(knownThrough!)!)) &&
+       (!isVersionedEconomicOutcome(row) || row.id === deal.terminalRefundId) &&
+       (row.kind !== 'REFUNDED' || deal.terminalRefundId === row.id ||
+         (!deal.terminalRefundId && row.requestKey.split(':').at(-1) === deal.terminalRow.requestKey.split(':').at(-1))))));
+@@ -716,20 +722,20 @@
+       if (realized === null || evidence === null) continue;
+       const knownThrough = terminalKnowledgeCutoff(deal.terminalRow);
+       if (!knownThrough) continue;
+-      const cutoff = Date.parse(knownThrough);
++      const cutoff = forecastInstant(knownThrough);
+       const version = versionAt(ledger.predictions, `cash:${projectId}:${deal.currency}:${figure}`, knownThrough);
+       if (!version) continue;
+-      const made = Date.parse(version.madeAt);
++      const made = forecastInstant(version.madeAt);
+       const exposed = exposures.get(version.id)?.exposedAt;
+-      const exposedClock = typeof exposed === 'string' ? Date.parse(exposed) : NaN;
++      const exposedClock = typeof exposed === 'string' ? forecastInstant(exposed) : null;
+       // Exposure cannot support a forecast that did not yet exist. Certify the
+       // whole ordered interval before admitting a new or historical draw.
+-      if (!Number.isFinite(cutoff) || !Number.isFinite(made) ||
+-          !Number.isFinite(exposedClock) || made > exposedClock || exposedClock > cutoff) continue;
++      if (cutoff === null || made === null ||
++          exposedClock === null || made > exposedClock || exposedClock > cutoff) continue;
+       const range = claimedRange(version);
+       if (!range) continue;
+       const horizonEnd = version.horizonDays === null ? null : Date.parse(version.madeAt) + version.horizonDays * 86_400_000;
+-      const lateByDays = horizonEnd === null || !Number.isFinite(horizonEnd) ? 0 : Math.floor((cutoff - horizonEnd) / 86_400_000);
++      const lateByDays = horizonEnd === null || !Number.isFinite(horizonEnd) ? 0 : Math.floor((Date.parse(knownThrough) - horizonEnd) / 86_400_000);
+       const signals: OutcomeSignals = { ...dealSignals(deal.opportunityId, scoped, deal), ...(lateByDays > 0 ? { lateByDays } : {}) };
+       result.push({ prediction: version, tag: `${evidence}#${figure}`, realized, occurred: realized >= range.low && realized <= range.high, signals, endedAt: deal.endedAt, terminalIds, figure });
+     }
+@@ -743,7 +749,8 @@
+ }
+ 
+ function matchesCashDraw(row: OutcomeRow, draw: CashDraw): boolean {
+-  return row.predictionId === draw.prediction.id && Date.parse(row.observedAt) === Date.parse(draw.endedAt) &&
++  const at = forecastInstant(row.observedAt);
++  return row.predictionId === draw.prediction.id && at !== null && at === forecastInstant(draw.endedAt) &&
+     row.realized === draw.realized && row.occurred === draw.occurred &&
+     (Array.isArray(row.observedCauses) || row.observedCauses === undefined) &&
+     JSON.stringify([...(row.observedCauses ?? [])].sort()) === JSON.stringify(observedCausesOf(draw.prediction, draw.signals).sort());
+--- a/tests/program-ea512f54-model-learning-d0-p1-outcomes.test.ts
++++ b/tests/program-ea512f54-model-learning-d0-p1-outcomes.test.ts
+@@ -12,8 +12,9 @@
+   recordOutcome,
+ } from '../server/services/quant/ledger.ts';
+ import type { CashOutcome } from '../server/domain/cashJourney.ts';
+-import { MIN_CALIBRATION_SAMPLE, buildLedger, versionAt, type ExposureRow, type OutcomeRow, type PredictionRow } from '../server/services/quant/forecast.ts';
++import { MIN_CALIBRATION_SAMPLE, buildLedger, compareAfterCorrection, samePrediction, sameOutcome, versionAt, type ExposureRow, type OutcomeRow, type PredictionRow } from '../server/services/quant/forecast.ts';
+ import { assessModelLearning } from '../server/services/quant/learning.ts';
++import { correctionRounds } from '../server/services/quant/knowledge.ts';
+ 
+ /*
+  * F-NO-OUTCOME-PRODUCER: the outcome ledger has a production producer. A deal
+@@ -466,6 +467,89 @@
+     l2.outcomes.push({ predictionId: 'other@v1', observedAt: 't', occurred: true, evidence: 'cash_outcomes:a#contribution' });
+     expect(await recordCashOutcomes('p', [ended('a', 'o1', 900, '2026-01-20T00:00:00Z')], l2.deps as never)).toEqual([]);
+   });
++  it('does not mistake a late receipt under the previous forecast for a result of the correction', async () => {
++    // Existing controlled 03ae terminal receipt: known through 10:00:00Z,
++    // appended after the next forecast was issued. This is not a market case.
++    const l = ledger();
++    const cut = '2026-12-29T10:00:01Z';
++    const delayed = '2026-12-29T10:00:02Z';
++    const before = '2026-12-29T10:00:00Z';
++    const after = '2026-12-29T10:00:03Z';
++    const [old, revised] = l.predictions;
++    old!.madeAt = l.exposures[0]!.exposedAt = '2026-12-29T09:00:00Z';
++    revised!.madeAt = l.exposures[1]!.exposedAt = cut;
++    const rows = revisedTerminalRows().slice(0,3).map(row => ({ ...row, createdAt: delayed }));
++    const [receipt] = await recordCashOutcomes('p', rows, l.deps as never);
++    expect(receipt).toMatchObject({ predictionId: old!.id, observedAt: delayed, realized: 100 });
++    const admitted = admissibleCashLedger({ ...l, outcomes: [receipt!] }, rows, ['p']);
++    expect(admitted.outcomes).toEqual([receipt]);
++    const key = old!.comparableKey;
++    // Synthetic independent ids/outcomes test the statistical denominator only.
++    const sample = (p: PredictionRow, at: string, occurred: boolean, prefix: string, n = 20): OutcomeRow[] =>
++      Array.from({length:n}, (_,i) => ({predictionId:p.id, observedAt:at, occurred, evidence: 'controlled:' + prefix + i}));
++    const baseline = sample(old!, before, false, 'baseline');
++    const legacy = sample(old!, delayed, true, 'delayed', 16).concat(sample(old!, delayed, false, 'delayed-loss', 4));
++    const corrected = sample(revised!, after, true, 'new', 16).concat(sample(revised!, after, false, 'new-loss', 4));
++    const reading = (outcomes: OutcomeRow[], predictions = l.predictions, exposures = l.exposures) =>
++      assessModelLearning({ predictions, exposures, outcomes });
++    const actual = (outcomes: OutcomeRow[], at = cut) => compareAfterCorrection(reading(outcomes).ledger, key, at);
++    expect(actual([...baseline, ...legacy, ...admitted.outcomes])).toMatchObject({nBefore:20,nAfter:0,verdict:'NO_NEW_OBSERVATIONS'});
++    expect(actual([...baseline, ...legacy, ...corrected], '2026-12-29T05:00:01-05:00')).toMatchObject({nBefore:20,nAfter:20,verdict:'IMPROVED'});
++    expect(actual([...baseline, ...legacy, ...sample(revised!, after, false, 'failed')])).toMatchObject({nBefore:20,nAfter:20,verdict:'NOT_IMPROVED'});
++    expect(actual([...baseline, ...sample(revised!, before, true, 'impossible')])).toMatchObject({nBefore:20,nAfter:0,verdict:'NO_NEW_OBSERVATIONS'});
++    const futureExposure = [{...l.exposures[0]!},{...l.exposures[1]!,exposedAt:'2026-12-29T10:00:05Z'}];
++    expect(compareAfterCorrection(reading([...baseline,...corrected],l.predictions,futureExposure).ledger,key,cut)).toMatchObject({nAfter:0,verdict:'NO_NEW_OBSERVATIONS'});
++    const later = {...revised!,id:old!.claimId+'@v3',version:3,madeAt:after};
++    const ambiguous = [old!,revised!,{...revised!,outcome:'conflicting immutable revision'},later];
++    const base = reading(baseline,ambiguous);
++    expect(correctionRounds(base,ambiguous).get(key)?.correctedAt).toBe(after);
++  });
++
++  it('preserves exact forecast, exposure, terminal and correction clock order below a millisecond', async () => {
++    const l = ledger();
++    const [old, revised] = l.predictions;
++    const cutoff = '2026-12-29T10:00:00Z';
++    const afterCutoff = '2026-12-29T10:00:00.000001Z';
++    const appended = '2026-12-29T10:00:02Z';
++    old!.madeAt = l.exposures[0]!.exposedAt = '2026-12-29T09:00:00Z';
++    revised!.madeAt = l.exposures[1]!.exposedAt = afterCutoff;
++    const rows = revisedTerminalRows().slice(0,3).map(row => ({ ...row, createdAt: appended }));
++    // Controlled 03ae sealed first receipt is known through cutoff, not the
++    // sub-ms later forecast; it must still resolve under the earlier version.
++    const [receipt] = await recordCashOutcomes('p', rows, l.deps as never);
++    expect(receipt).toMatchObject({ predictionId: old!.id, observedAt: appended, realized: 100 });
++    expect(versionAt(l.predictions, old!.claimId, cutoff)?.id).toBe(old!.id);
++    expect(admissibleCashLedger({...l, outcomes:[{ ...receipt!, observedAt:'2026-12-29T10:00:02.000001Z' }]},rows,['p']).outcomes).toEqual([]);
++    expect(admissibleCashLedger({...l, exposures:[{...l.exposures[0]!,exposedAt:afterCutoff},l.exposures[1]!], outcomes:[receipt!]},rows,['p']).outcomes).toEqual([]);
++    expect(admissibleCashLedger({...l, exposures:[...l.exposures,{...l.exposures[0]!,exposedAt:'2026-12-29T09:00:00.000001Z'}],outcomes:[receipt!]},rows,['p']).outcomes).toEqual([]);
++    const naive = rows.map(row => ({...row,basis:JSON.stringify({...JSON.parse(row.basis),asOf:'2026-12-29T10:00:00'})}));
++    expect(realizedDealsFrom(naive)).toEqual([]);
++
++    const cut = '2026-12-29T10:00:01.0000002Z';
++    const prior = '2026-12-29T10:00:01.0000001Z';
++    const later = '2026-12-29T10:00:01.0000003Z';
++    revised!.madeAt = l.exposures[1]!.exposedAt = prior;
++    const sample = (p: PredictionRow, observedAt: string, occurred: boolean, prefix: string, n=20): OutcomeRow[] =>
++      Array.from({length:n}, (_,i)=>({predictionId:p.id,observedAt,occurred,evidence:'controlled:'+prefix+i}));
++    const baseline=sample(old!,prior,false,'old');
++    const previous=sample(revised!,later,true,'late');
++    const read = (outcomes: OutcomeRow[], predictions=l.predictions, exposures=l.exposures) =>
++      compareAfterCorrection(buildLedger(predictions,exposures,outcomes),old!.comparableKey,cut);
++    expect(read([...baseline,...previous])).toMatchObject({nBefore:20,nAfter:0,verdict:'NO_NEW_OBSERVATIONS'});
++    revised!.madeAt = l.exposures[1]!.exposedAt = cut;
++    const trueNew=sample(revised!,later,true,'new',12).concat(sample(revised!,later,false,'new-miss',8));
++    expect(read([...baseline,...trueNew])).toMatchObject({nBefore:20,nAfter:20,verdict:'IMPROVED'});
++    expect(read([...baseline,...trueNew],l.predictions,[l.exposures[0]!,{...l.exposures[1]!,exposedAt:'2026-12-29T10:00:01.0000004Z'}])).toMatchObject({nAfter:0});
++    expect(samePrediction(revised!,{...revised!,madeAt:'2026-12-29T05:00:01.000000200-05:00'})).toBe(true);
++    expect(samePrediction(revised!,{...revised!,madeAt:later})).toBe(false);
++    expect(sameOutcome(trueNew[0]!,{...trueNew[0]!,observedAt:cut})).toBe(false);
++    for (const clock of ['2026-02-30T10:00:01Z','2026-12-29T10:00:01','2026-12-29T24:00:00Z']) {
++      expect(compareAfterCorrection(buildLedger(l.predictions,l.exposures,[...baseline,...trueNew]),old!.comparableKey,clock)).toMatchObject({nBefore:0,nAfter:0,verdict:'NO_NEW_OBSERVATIONS'});
++      expect(samePrediction({...revised!,madeAt:clock},{...revised!,madeAt:clock})).toBe(false);
++    }
++  });
++
++
+ });
+ 
+ describe('the production path: an ended deal reaches the outcome ledger through loadCashKnowledge', () => {

@@ -1,0 +1,13 @@
+joint/server/services/goals/spending.ts OK
+joint/server/services/planning/contactAdmission.ts OK
+joint/server/services/planning/sessionPlanning.ts OK
+joint/server/services/cash/authority.ts OK
+joint/server/services/cash/opportunities.ts OK
+joint/server/services/cash/effects.ts OK
+joint/server/services/cash/money.ts OK
+joint/server/services/quant/knowledge.ts OK
+joint/server/services/quant/forecast.ts OK
+joint/server/services/quant/ledger.ts OK
+joint/server/services/effects/external.ts OK
+joint/server/repos/cashAuthority.ts OK
+joint/tests/program-ea512f54-model-learning-d0-p1-outcomes.test.ts OK
