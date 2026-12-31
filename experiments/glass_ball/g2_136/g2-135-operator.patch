@@ -1,0 +1,40 @@
+--- a/server/services/cash/goalScenario.ts
++++ b/server/services/cash/goalScenario.ts
+@@ -2919,6 +2919,7 @@
+     // Read as a transaction against this opening: who pays whom, for what, and which way the money runs relative to Brain (Task E, 2026-11-24).
+     const reading = priceFact && typeof priceFact.value === 'string' ? readPriceEvidence(priceFact.value, opportunity) : null;
+     price = { ...price, measures: priceMeasure(reading, paidFor, priceFact?.value ?? null, opportunity.title, currency) };
++    let rejectedPriceBasis = false;
+     if (reading && !reading.counts) {
+       const lead = reading.direction === 'PAYOUT' ? 'not a price' : reading.direction === 'AGGREGATE_VALUE' ? 'not a price per sale' : reading.direction === 'OFF_MARKET' ? "not these buyers' price" : reading.direction === 'NO_EXCHANGE_SHOWN' ? 'not shown to be a purchase' : "not this buyer's price for this deliverable";
+       /*
+@@ -2928,8 +2929,13 @@
+        * a funder pays the buyer keeps none either (glass balls M1: an SBIR Phase I award of $150,000 was the price of
+        * writing the proposal, PROVEN): it is money the buyer receives, not a range what the buyer pays falls in.
+        */
+-      const bounded = price.measures !== 'AGGREGATE' && price.measures !== 'AWARD';
+-      price = { ...price, value: null, low: bounded ? (price.low ?? price.value) : null, high: bounded ? (price.high ?? price.value) : null, provenance: 'UNKNOWN', note: `${lead}: the only figure on record is ${reading.why}; what these buyers pay for the deliverable is not established` };
++      // As with a market range without a card column, another transaction's price cannot bound this one.
++      // A same-scope, explicitly unobserved proposal may remain a stress assumption, never support.
++      const proposal = p.provenance === 'ASSUMPTION' && reading.direction === 'NO_EXCHANGE_SHOWN' &&
++        !contests.some((c) => c.scope === 'OPENING' || c.field === 'price' || c.field === 'revenueRange');
++      const bounded = proposal && price.measures !== 'AGGREGATE' && price.measures !== 'AWARD';
++      rejectedPriceBasis = !bounded;
++      price = { ...price, value: null, low: bounded ? (price.low ?? price.value) : null, high: bounded ? (price.high ?? price.value) : null, provenance: bounded ? 'ASSUMPTION' : 'UNKNOWN', note: `${lead}: the only figure on record is ${reading.why}; what these buyers pay for the deliverable is not established` };
+     }
+     const disagree = twinPrices.filter((one) => one > 0 && (one > card * PRICE_CONTRADICTION_RATIO || one * PRICE_CONTRADICTION_RATIO < card));
+     if (disagree.length > 0 && !price.contested) {
+@@ -2938,10 +2944,10 @@
+       price = {
+         ...price,
+         value: null,
+-        low: Math.min(...all, price.low ?? card),
+-        high: Math.max(...all, price.high ?? card),
++        low: rejectedPriceBasis ? null : Math.min(...all, price.low ?? card),
++        high: rejectedPriceBasis ? null : Math.max(...all, price.high ?? card),
+         provenance: price.provenance === 'UNKNOWN' ? 'UNKNOWN' : 'ASSUMPTION',
+-        note: `contested: this card says ${card}, but ${disagree.length} further record(s) of the same offering state ${[...new Set(disagree)].sort((a, b) => a - b).join(', ')}; settle the price before planning on it`,
++        note: `contested: this card says ${card}, but ${disagree.length} further record(s) of the same offering state ${[...new Set(disagree)].sort((a, b) => a - b).join(', ')}; settle the price before planning on it${rejectedPriceBasis ? `; ${price.note}` : ''}`,
+         contested: { card, stated },
+       };
+     }

@@ -1,0 +1,16 @@
+{"name":"bid document fee (documented live audit category)","direction":"PAID_BY_SELLER","price":{"low":null,"high":null,"value":null,"provenance":"UNKNOWN","contested":false},"reach":0,"supported":false}
+{"name":"broker fee (documented live audit category)","direction":"ANOTHER_DELIVERABLE","price":{"low":null,"high":null,"value":null,"provenance":"UNKNOWN","contested":false},"reach":0,"supported":false}
+{"name":"intermediary cut (controlled)","direction":"PAID_BY_SELLER","price":{"low":null,"high":null,"value":null,"provenance":"UNKNOWN","contested":false},"reach":0,"supported":false}
+{"name":"seller ask (historical negative category; controlled generic text)","direction":"ASKING_PRICE","price":{"low":null,"high":null,"value":null,"provenance":"UNKNOWN","contested":false},"reach":0,"supported":false}
+{"name":"same-scope unobserved evidence","direction":"NO_EXCHANGE_SHOWN","price":{"low":null,"high":null,"value":null,"provenance":"UNKNOWN","contested":false},"reach":0,"supported":false}
+{"name":"aggregate rejected basis with raw twin (controlled)","direction":"AGGREGATE_VALUE","price":{"low":null,"high":null,"value":null,"provenance":"UNKNOWN","contested":true},"reach":0,"supported":false}
+{"name":"valid buyer purchase","direction":"SALE","price":{"low":200,"high":200,"value":200,"provenance":"EVIDENCE","contested":false},"reach":200,"supported":true}
+{"name":"raw unsourced hypothesis","direction":null,"price":{"low":200,"high":200,"value":200,"provenance":"ASSUMPTION","contested":false},"reach":200,"supported":false}
+{"name":"same-scope explicit unobserved proposal","direction":"NO_EXCHANGE_SHOWN","price":{"low":200,"high":200,"value":null,"provenance":"ASSUMPTION","contested":false},"reach":200,"supported":false}
+{"name":"prior G2-113 no-column rejection","direction":"PAID_BY_SELLER","price":{"low":null,"high":null,"value":null,"provenance":"UNKNOWN","contested":false},"reach":0,"supported":false}
+{"name":"no-column actual purchase","direction":"SALE","price":{"low":200,"high":200,"value":null,"provenance":"EVIDENCE","contested":false},"reach":200,"supported":true}
+{"name":"seller is actual buyer of this deliverable","direction":"SALE","price":{"low":200,"high":200,"value":200,"provenance":"EVIDENCE","contested":false},"reach":200,"supported":true}
+{"name":"valid price twin contradiction remains contested","direction":"SALE","price":{"low":200,"high":500,"value":null,"provenance":"ASSUMPTION","contested":true},"reach":500,"supported":false}
+PASS 13 focused source/native reach cases
+(node:15) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
