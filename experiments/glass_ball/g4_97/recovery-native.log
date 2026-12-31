@@ -1,0 +1,28 @@
+✔ explicit CLI candidate DONE remains ACTIVE and nonzero when terminal publication fails; recovers once target is valid (1276.425013ms)
+✔ normal native Stop and old locally DONE fast path refuse an absent durable capture (1255.157233ms)
+✔ capped capture failures cannot release a stop; after cooldown one attempt recovers and stale local receipt cannot mask failed re-read (2654.623835ms)
+✔ ordinary checkpoint-disabled native Stop remains inactive (165.214951ms)
+✔ stale closed continuation missing a terminal check is reclassified ACTIVE and refused (536.79083ms)
+✔ opted-in legacy continuation terminal re-read cannot move its claim time or replace evidence (1065.435022ms)
+✔ old locally DONE candidate cannot mint a first claim from proof that no longer passes (238.113919ms)
+✔ unchanged command proof revalidates its exact durable receipt, while disappeared command proof cannot release (1064.355539ms)
+✔ carrier file and command cannot satisfy the same failing target evidence (422.543437ms)
+✔ no evidence command runs on an absent, dirty or wrong repository checkout (1015.754459ms)
+✔ same-number PR evidence follows the verified repository and its production branch (872.389662ms)
+✔ workflow evidence requires a successful target release job even when the run succeeded (719.566756ms)
+✔ registered deployment proof cannot borrow a descendant release or select another SHA (462.145335ms)
+✔ requires private storage and an untouched scheduled ledger (228.428045ms)
+✔ one V4 carrier recovers an expired legacy checkpoint and rejects a replaced version (857.421704ms)
+✔ ordinary V4 sessions stay untouched and a mismatched Codex session cannot finish (316.237216ms)
+✔ origin-checkpoint V4 heartbeat preserves the assigned repository and only accepts its exact terminal target (3.37323ms)
+✔ saved V4 heartbeat preserves the assigned repository and only accepts its exact terminal target (2.034169ms)
+✔ capture opens the assigned checkout and ignores the target tuple in stdin (5329.957777ms)
+✔ review must cover the actual second parent of the protected production merge (1.347117ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11863.893646
