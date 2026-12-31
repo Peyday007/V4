@@ -1,0 +1,151 @@
+FAIL exact scope deliveryCapacity AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'CONTROLLED exact question? Preserve two spaces and new line. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+FAIL exact scope paymentFees AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'CONTROLLED exact question? Preserve two spaces and new line. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+FAIL exact scope executionFixedCosts AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'CONTROLLED exact question? Preserve two spaces and new line. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+FAIL exact scope executionSuccess AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'CONTROLLED exact question? Preserve two spaces and new line. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+FAIL exact scope executionDelivery AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'CONTROLLED exact question? Preserve two spaces and new line. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+FAIL exact scope executionPayment AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'CONTROLLED exact question? Preserve two spaces and new line. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+FAIL exact scope executionRefund AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'CONTROLLED exact question? Preserve two spaces and new line. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+FAIL same bounded prefix distinct tail -> distinct objective AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:
+
+'CONTROLLED exact question? Preserve two spaces and new line. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+FAIL refuses no explicit dimensions AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+true !== false
+
+    at /workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:24:626
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async test (/workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:19:33)
+    at async /workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:24:587
+FAIL refuses dimensions disagree AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+true !== false
+
+    at /workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:24:626
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async test (/workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:19:33)
+    at async /workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:24:587
+FAIL refuses missing end AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+true !== false
+
+    at /workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:24:626
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async test (/workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:19:33)
+    at async /workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:24:587
+FAIL refuses duplicate scope AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+true !== false
+
+    at /workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:24:626
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async test (/workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:19:33)
+    at async /workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:24:587
+FAIL refuses trailing text AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+true !== false
+
+    at /workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:24:626
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async test (/workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:19:33)
+    at async /workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:24:587
+FAIL refuses bad JSON AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+true !== false
+
+    at /workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:24:626
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async test (/workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:19:33)
+    at async /workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:24:587
+FAIL refuses oversize AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+true !== false
+
+    at /workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:24:626
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async test (/workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:19:33)
+    at async /workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:24:587
+FAIL refuses unknown dimension AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+true !== false
+
+    at /workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:24:626
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async test (/workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:19:33)
+    at async /workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:24:587
+FAIL conflicting person request AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+true !== false
+
+    at /workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:25:52
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async test (/workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:19:33)
+    at async /workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:25:1
+FAIL wrong candidate project AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+true !== false
+
+    at /workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:26:49
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async test (/workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:19:33)
+    at async /workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:26:1
+PASS subject geography conflict
+PASS ordinary compiler retained
+PASS immutable question never split
+FAIL direct split rejects before writes AssertionError [ERR_ASSERTION]: Missing expected rejection.
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async /workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:30:77
+    at async test (/workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:19:33)
+    at async /workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:30:1
+FAIL scoped repair refuses narrowing AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
++   'NARROW_THE_CLAIM'
+-   'MARK_UNRESOLVED'
+  ]
+
+    at /workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:32:107
+    at test (/workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:19:39)
+    at /workspace/scratch/89a5d07a9bea/g2-138-research-owned/replay-before.cjs:32:7
+    at process.processTicksAndRejectio
+PASS ordinary repair preserves narrowing
+PASS ordinary question still splits
+FAIL retry boundary scoped AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'narrowed?'
+- 'CONTROLLED  exact question?  Preserve  two  spaces and\n' +
+-   'new line. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+PASS retry boundary ordinary
+FAIL retry boundary malformed scoped AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'narrowed?'
+- 'CONTROLLED  exact question?  Preserve  two  spaces and\n' +
+-   'new line. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+{
+  pass: 6,
+  fail: 22,
+  classification: 'controlled native function slices; no live effects'
+}

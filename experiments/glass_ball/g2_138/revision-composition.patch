@@ -1,0 +1,1206 @@
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -1,12 +1,18 @@
+-import { digestOf, grounded, type PlanRevisionInput, type GoalContract, type GroundedGap } from '../../domain/sessionPlanning.ts';
++import { EXECUTION_EVIDENCE_FIELDS, EXECUTION_ASK_SCOPE_MARKER, EXECUTION_ASK_SCOPE_END, executionQuestionDigest, executionQuestionMatchesFragment, executionAskTransport, executionDimensionsDeclaration, explicitDimensions, executionNeedIdentity } from '../../domain/executionAskTransport.ts';
++import type { CashOpportunity, CashNeed, CashEvent, CashCardFact } from '../../domain/types.ts';
++import { digestOf, grounded, executionOutcomeScope, type ExecutionOutcomeScope, type PlanRevisionInput, type GoalContract, type GroundedGap } from '../../domain/sessionPlanning.ts';
+ import type { RevisionModel, RevisionModelLeg, ExecutionCapacity, PaymentFees } from './revisionForecast.ts';
+ import { inferCashQuantity, nodeFor, type CashKnowledge, type InferenceTarget } from '../quant/knowledge.ts';
+ import { reconstruct } from '../quant/reconstruct.ts';
+ import { OUTREACH_EVIDENCE_POLICY } from '../goals/evidenceAuthority.ts';
++import { ageOf } from '../quant/pool.ts';
++import type { ModelInput } from '../cash/goalScenario.ts';
++import { readMoneyFigures } from '../cash/figures.ts';
++import { ANY_NAMED_MARKET } from '../research/approvalEnvelope.ts';
+ const integer = (n: number, low = 0) => Number.isSafeInteger(n) && n >= low;
+ 
+ /** The execution evidence fields the revision forecast reads as structured JSON card facts (and raises questions for). */
+-export const EXECUTION_EVIDENCE_FIELDS = ['deliveryCapacity', 'paymentFees', 'executionFixedCosts', 'executionSuccess', 'executionDelivery', 'executionPayment', 'executionRefund'] as const;
++export { EXECUTION_EVIDENCE_FIELDS };
+ export type ExecutionEvidenceField = (typeof EXECUTION_EVIDENCE_FIELDS)[number];
+ 
+ const OUTCOME_DEFINITION: Record<'executionSuccess' | 'executionDelivery' | 'executionPayment' | 'executionRefund', string> = {
+@@ -29,30 +35,731 @@
+   }
+ }
+ 
++/** The exact flat records requested by revisionForecast's execution-evidence questions. */
++const EXECUTION_RECORD_KEYS: Record<ExecutionEvidenceField, readonly string[]> = {
++  deliveryCapacity: ['orders', 'withinDays', 'ownerHoursPerOrder', 'recurringCostAfterWindowCents', 'recurringPayer'],
++  paymentFees: ['basisPoints', 'fixedCents'],
++  executionFixedCosts: ['costCents', 'maxContacts', 'windowDays'],
++  executionSuccess: ['successes', 'trials', 'unit', 'definition', 'withinDays', 'refundDays'],
++  executionDelivery: ['successes', 'trials', 'unit', 'definition', 'withinDays'],
++  executionPayment: ['successes', 'trials', 'unit', 'definition', 'withinDays'],
++  executionRefund: ['successes', 'trials', 'unit', 'definition', 'refundDays'],
++};
++
++/** A single explicit flat record; JSON.parse alone silently accepts duplicate keys. */
++function canonicalExecutionRecord(field: ExecutionEvidenceField, raw: string): string | null {
++  try {
++    const value = JSON.parse(raw);
++    const keys = EXECUTION_RECORD_KEYS[field];
++    if (!validExecutionEvidence(field, value) || Object.keys(value).length !== keys.length || keys.some((key) => !Object.prototype.hasOwnProperty.call(value, key))) return null;
++    // Every allowed value is a primitive; thus string tokens followed by a colon
++    // are precisely the flat object's keys. Count before JSON.parse can erase a duplicate.
++    const tokens = [...raw.matchAll(/("(?:[^"\\]|\\.)*")\s*:/g)].map((m) => JSON.parse(m[1]!));
++    if (tokens.length !== keys.length || new Set(tokens).size !== keys.length) return null;
++    return JSON.stringify(Object.fromEntries(keys.map((key) => [key, value[key]])));
++  } catch { return null; }
++}
++
+ /**
+- * The structured value a sourced claim states for one execution field, as canonical JSON, or null when it states no
+- * complete one. The claim carries the record as a JSON object (the format its question names); a claim with none, or
+- * with a partial record, answers nothing — a missing field is never filled in.
++ * A claim establishes one unambiguous structured record, never the first of
++ * conflicting values, a nested illustrative payload, or a last-key-wins value.
++ * Identical records repeated in different key orders are harmless. Unrelated
++ * JSON is not evidence; a malformed or partial record for this field is unresolved.
+  */
++function assessedExecutionRecord(field: ExecutionEvidenceField, text: string): { value: string | null; ambiguous: boolean } {
++  const genericKeys = new Set(['unit', 'definition']);
++  const keys = new Set(EXECUTION_RECORD_KEYS[field].filter((key) => !genericKeys.has(key)));
++  let found: string | null = null;
++  for (let start = text.search(/[\[{]/); start >= 0;) {
++    let depth = 0, quoted = false, escaped = false, end = start;
++    for (; end < text.length; end++) {
++      const c = text[end];
++      if (quoted) {
++        if (escaped) escaped = false;
++        else if (c === '\\') escaped = true;
++        else if (c === '"') quoted = false;
++      } else if (c === '"') quoted = true;
++      else if (c === '{' || c === '[') depth++;
++      else if ((c === '}' || c === ']') && --depth === 0) break;
++    }
++    const raw = text.slice(start, end + 1);
++    const record = depth === 0 ? canonicalExecutionRecord(field, raw) : null;
++    if (record) {
++      if (found !== null && found !== record) return { value: null, ambiguous: true };
++      found = record;
++    } else if (!EXECUTION_EVIDENCE_FIELDS.some((other) => other !== field && canonicalExecutionRecord(other, raw) !== null)) {
++      // A complete record for another execution field may share common keys;
++      // it does not contradict this field. A wrapper, duplicate, partial, or malformed field-bearing object cannot
++      // be resolved by selecting another favourable record from the same answer.
++      const names = [...raw.matchAll(/("(?:[^"\\]|\\.)*")\s*:/g)];
++      const definition = field.startsWith('execution') && field !== 'executionFixedCosts' ? OUTCOME_DEFINITION[field as keyof typeof OUTCOME_DEFINITION] : undefined;
++      if (names.some((m) => { try { return keys.has(JSON.parse(m[1]!)); } catch { return false; } }) ||
++          (definition !== undefined && raw.includes(JSON.stringify(definition)))) return { value: null, ambiguous: true };
++    }
++    if (depth !== 0) break;
++    const next = text.slice(end + 1).search(/[\[{]/);
++    start = next < 0 ? -1 : end + 1 + next;
++  }
++  return { value: found, ambiguous: false };
++}
++
++
+ export function executionEvidenceValue(field: ExecutionEvidenceField, text: string): string | null {
+-  for (let start = text.indexOf('{'); start >= 0; start = text.indexOf('{', start + 1)) {
+-    for (let end = text.indexOf('}', start); end >= 0; end = text.indexOf('}', end + 1)) {
+-      try {
+-        const v = JSON.parse(text.slice(start, end + 1));
+-        if (validExecutionEvidence(field, v)) return JSON.stringify(v);
+-      } catch { /* not a complete object yet */ }
++  return assessedExecutionRecord(field, text).value;
++}
++
++/** Shared operational admission: the same 365-day/current-source rule must hold
++ * before a need closes and again before its fact contributes to a forecast.
++ * A quoted or sourced factual record is a candidate, not independent validation.
++ */
++type ExecutionClaimStatus = {
++  accepted: boolean; sourced: boolean; derived: boolean; claimType: string; validationState: string; contradictionState: string;
++  sourceUrl?: string | null; sourceDate?: string | null; validUntil?: string | null; invalidationMetAt?: string | null;
++  retrievalState?: string | null; evidenceExcerpt?: string | null; fragmentId?: string | null; orchestrationId?: string | null;
++  geography?: string | null; timeframe?: string | null; population?: string | null; definition?: string | null;
++  scopeMatch?: unknown;
++};
++
++const EXECUTION_SOURCE_MAX_AGE_DAYS = 365;
++
++function directExecutionClaim(claim: ExecutionClaimStatus): boolean {
++  return claim.accepted === true && claim.sourced === true && claim.derived === false && claim.validationState === 'SOURCED' &&
++    (claim.claimType === 'SOURCED_FACT' || claim.claimType === 'QUOTATION');
++}
++
++function currentExecutionClaim(claim: ExecutionClaimStatus, now: number): boolean {
++  return directExecutionClaim(claim) && sourceValidity(claim, now, EXECUTION_SOURCE_MAX_AGE_DAYS);
++}
++
++/** An auditable temporal reason to seek newer evidence. Missing, malformed,
++ * rejected, unbound or disputed records are not permission to replace evidence.
++ * A successor must be observed after the old observation and any expired
++ * explicit validity/invalidation boundary. This is not market corroboration.
++ */
++export function executionObsoleteAfter(claim: ExecutionClaimStatus, now = Date.now()): number | null {
++  if (!directExecutionClaim(claim) || !claim.sourceUrl?.trim() || !claim.sourceDate ||
++      (claim.contradictionState !== 'UNCHALLENGED' && claim.contradictionState !== 'SUPPORTED')) return null;
++  const observed = Date.parse(claim.sourceDate);
++  const expiry = claim.validUntil == null ? null : Date.parse(claim.validUntil);
++  const invalidated = claim.invalidationMetAt == null ? null : Date.parse(claim.invalidationMetAt);
++  if (!Number.isFinite(observed) || observed > now ||
++      (expiry !== null && (!Number.isFinite(expiry) || expiry < observed)) ||
++      (invalidated !== null && (!Number.isFinite(invalidated) || invalidated < observed || invalidated > now))) return null;
++  if (now - observed <= EXECUTION_SOURCE_MAX_AGE_DAYS * 86_400_000 &&
++      (expiry === null || expiry >= now) && invalidated === null) return null;
++  return Math.max(observed, expiry !== null && expiry < now ? expiry : observed, invalidated ?? observed);
++}
++
++/** An accepted claim is not automatically scoped execution evidence. Keep the
++ * retrieval witness, claim labels and verifier's per-dimension verdict/basis
++ * together. Unspecified/NA is not proof of applicability for an execution input.
++ * This verifies retained admission metadata, not that a particular offer fits
++ * the scope, nor that the source independently proves every extracted number.
++ */
++function executionSourceAttested(claim: ExecutionClaimStatus): boolean {
++  const nonempty = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0;
++  if (claim.retrievalState !== 'RETRIEVED' || !nonempty(claim.evidenceExcerpt) || !nonempty(claim.fragmentId)) return false;
++  const scope = claim.scopeMatch;
++  if (!scope || typeof scope !== 'object' || Array.isArray(scope)) return false;
++  const verdict = scope as Record<string, unknown>;
++  if (!verdict.basis || typeof verdict.basis !== 'object' || Array.isArray(verdict.basis)) return false;
++  const basis = verdict.basis as Record<string, unknown>;
++  return ([['geography', claim.geography], ['timeframe', claim.timeframe],
++    ['population', claim.population], ['definitions', claim.definition]] as const)
++    .every(([key, label]) => nonempty(label) && verdict[key] === 'MATCH' && nonempty(basis[key]));
++}
++
++type ExecutionFragmentWitness = {
++  id: string | null; orchestrationId: string | null; projectId: string | null; status: string | null;
++  geography?: string | null; timeframe?: string | null; population?: string | null; definitions?: string | null;
++};
++
++/** Current research verdict shared by ordinary numeric plan inputs and their
++ * generic card-need readback. This does not establish exact quantity/scope
++ * transfer, which the plan's quantitative and independent review gates own.
++ */
++function numericResearchVerdictCurrent(
++  claim: Pick<ExecutionClaimStatus, 'accepted' | 'sourced' | 'validationState' | 'contradictionState' | 'fragmentId' | 'orchestrationId'>,
++  fragment: Pick<ExecutionFragmentWitness, 'id' | 'orchestrationId' | 'status'> | null,
++): boolean {
++  return claim.accepted === true && claim.sourced === true && claim.validationState === 'SOURCED' &&
++    (claim.contradictionState === 'UNCHALLENGED' || claim.contradictionState === 'SUPPORTED') &&
++    Boolean(claim.fragmentId) && fragment !== null && fragment.id === claim.fragmentId &&
++    Boolean(claim.orchestrationId) && fragment.orchestrationId === claim.orchestrationId &&
++    (fragment.status === 'ACCEPTED' || fragment.status === 'BLOCKED');
++}
++
++/** A recorded ordinary number is still only a source, not an executable
++ * plan. The forecast separately applies direct/comparable age and fit.
++ */
++export function ordinaryNumericClaimCurrent(claim: ExecutionClaimStatus,
++  fragment: ExecutionFragmentWitness | null, now = Date.now()): boolean {
++  return numericResearchVerdictCurrent(claim, fragment) && sourceValidity(claim, now);
++}
++
++/** Stored ordinary facts carry the published sentence, normalized by one
++ * of the two existing card writers. A different amount/body is not the
++ * current claim, even if the ID remains accepted. */
++export function ordinaryNumericValueMatches(value: string, claimText: string): boolean {
++  if (typeof claimText !== 'string' || typeof value !== 'string') return false;
++  const tidy = claimText.replace(/\s+/g, ' ').trim();
++  if (!tidy || !value) return false;
++  if (tidy.length <= 600) return value === tidy;
++  const cut = tidy.slice(0, 600);
++  const space = cut.lastIndexOf(' ');
++  const modern = (space > 360 ? cut.slice(0, space) : cut).trim();
++  return value === modern || value === `${tidy.slice(0, 599)}…`;
++}
++
++/** General historical comparables do not become replaceable by age alone.
++ * An explicit elapsed source validity boundary, with intact provenance and
++ * unchallenged verdict, is the narrow automatic correction authority. */
++export function ordinaryNumericRefreshBoundary(claim: ExecutionClaimStatus,
++  fragment: ExecutionFragmentWitness | null, projectId: string, now = Date.now()): number | null {
++  if (!numericResearchVerdictCurrent(claim, fragment) || !executionFragmentAttested(claim, fragment, projectId)) return null;
++  const expiry = claim.validUntil == null ? NaN : Date.parse(claim.validUntil);
++  const invalidated = claim.invalidationMetAt == null ? NaN : Date.parse(claim.invalidationMetAt);
++  if (!(Number.isFinite(expiry) && expiry < now) && !(Number.isFinite(invalidated) && invalidated <= now)) return null;
++  return executionObsoleteAfter(claim, now);
++}
++
++/** Scope basis was judged against a real question, not an arbitrary attached
++ * fragment ID. An explicit MATCH on an unrelated fragment is not portable.
++ * The verifier owns semantic support; here require its basis to name the
++ * actual declared dimension (normalized case/spacing). A paraphrase that
++ * cannot be checked this way stays unresolved until clarified.
++ */
++export function executionFragmentAttested(claim: ExecutionClaimStatus, fragment: ExecutionFragmentWitness | null, projectId: string): boolean {
++  if (!executionSourceAttested(claim) || !fragment || !claim.orchestrationId ||
++      // Match the repository's citableClaims lifecycle. An accepted bit alone
++      // does not authorize a claim on a non-citable fragment. BLOCKED can
++      // retain a per-claim result; it does not close the packet's missing lane.
++      (fragment.status !== 'ACCEPTED' && fragment.status !== 'BLOCKED') ||
++      fragment.id !== claim.fragmentId || fragment.orchestrationId !== claim.orchestrationId ||
++      !projectId || fragment.projectId !== projectId || fragment.geography === ANY_NAMED_MARKET) return false;
++  const basis = (claim.scopeMatch as { basis: Record<string, string> }).basis;
++  const normalize = (s: string) => s.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
++  return (['geography', 'timeframe', 'population', 'definitions'] as const).every((key) => {
++    const declared = fragment[key];
++    if (typeof declared !== 'string') return false;
++    const name = normalize(declared), explanation = normalize(basis[key]!);
++    if (!name) return false;
++    // A short declared place/unit such as US must not match inside another word.
++    const word = (c: string) => /[\p{L}\p{N}]/u.test(c);
++    for (let at = explanation.indexOf(name); at >= 0; at = explanation.indexOf(name, at + 1)) {
++      if (!word(explanation.slice(0, at).slice(-1)) && !word(explanation[at + name.length] ?? '')) return true;
++    }
++    return false;
++  });
++}
++
++/** The original cash question, not a claim's own assertion that it belongs
++ * to an opening. Both existing producers leave durable links: a need's exact
++ * requestKey/candidate, or the pathway asked event. A discovery round for a
++ * different opening or field is not portable execution evidence.
++ */
++// Scope is the actual opening and requested quantity at creation, not a
++// claim's own assertion of MATCH. Include only observed fields; null remains
++// unknown. Normal activity/status changes do not invalidate a commercial ask.
++const EXECUTION_ASK_SCOPE_FIELDS = ['id', 'projectId', 'title', 'mechanism', 'industry', 'industryNodeId',
++  'source', 'sourceClaimId', 'fragmentId', 'opportunitySignal', 'payer', 'reachableChannel', 'buyingSignal',
++  'signalObservedAt', 'offerScope', 'acceptanceCondition', 'priceCents', 'currency', 'paymentTerms',
++  'fulfillmentOwner', 'deliveryMethod', 'requiredInputs', 'deadline', 'peakFundingCents', 'humanHours',
++  'expiresAt', 'dependsOnId', 'duplicateOfId', 'requiredCapabilities', 'executionAsset', 'assetRevision'] as const;
++type ExecutionAskNeed = Pick<CashNeed, 'id' | 'nextStep'>;
++function executionAskScopeSuffix(opening: CashOpportunity, field: string, need: ExecutionAskNeed | null): string {
++  return EXECUTION_ASK_SCOPE_MARKER + JSON.stringify({
++    opening: Object.fromEntries(EXECUTION_ASK_SCOPE_FIELDS.map((key) => [key, opening[key] ?? null])),
++    field, need: need ? { id: need.id, nextStep: need.nextStep } : null,
++  }) + EXECUTION_ASK_SCOPE_END;
++}
++/** Scope for a *question*, never an admission of an execution figure. The exact
++ * source that originated this opening must have a retained, current, explicitly
++ * scoped claim/fragment. A broad discovery query, mere payer name, source date
++ * or approved geography is not sufficient. Do not borrow another claim's scope. */
++const EXECUTION_RESEARCH_DEFINITIONS: Record<ExecutionEvidenceField, string> = {
++  deliveryCapacity: 'Orders fulfilled and accepted within the requested delivery window, including owner hours and post-window obligations',
++  paymentFees: 'Payment processing fee per collected order in the stated currency',
++  executionFixedCosts: 'Total fixed execution cost for the stated contact volume and window',
++  executionSuccess: 'Delivered, accepted, settled and unrefunded orders within the requested windows',
++  executionDelivery: 'Delivered and accepted orders within the requested delivery window',
++  executionPayment: 'Orders settled within the requested payment window',
++  executionRefund: 'Orders without a refund through the requested refund observation window',
++};
++const EXECUTION_SCOPE_ORIGIN = 'Execution scope origin v1: ';
++const EXECUTION_SCOPE_CLARIFICATION = 'Establish the exact source-supported research geography, observation timeframe, buyer/transaction population and requested quantity definition; retain the exact source claim and fragment. Do not substitute the source publication date, a payer name or the allowed research envelope.';
++
++async function executionResearchOrigin(opening: CashOpportunity, field: ExecutionEvidenceField, now: number) {
++  if (!opening.sourceClaimId || !opening.fragmentId || !opening.orchestrationId || !opening.source || !opening.buyingSignal) return null;
++  const { getClaim, getFragment } = await import('../../repos/research.ts');
++  const claim = await getClaim(opening.sourceClaimId);
++  if (!claim || claim.id !== opening.sourceClaimId || claim.fragmentId !== opening.fragmentId ||
++      claim.orchestrationId !== opening.orchestrationId || claim.sourceUrl !== opening.source ||
++      claim.claim !== opening.buyingSignal || !executionClaimEligible(claim, now)) return null;
++  const fragment = await getFragment(opening.fragmentId);
++  if (!fragment || !executionFragmentAttested(claim, fragment, opening.projectId) ||
++      claim.geography !== fragment.geography || claim.timeframe !== fragment.timeframe ||
++      claim.population !== fragment.population || claim.definition !== fragment.definitions ||
++      !claim.geography || !claim.timeframe || !claim.population) return null;
++  // The observed source's timeframe is a research cohort, not the plan's
++  // prospective operating window. The quantity definition is the question's
++  // defined metric, not a claim the originating source already answered.
++  const declaration = executionDimensionsDeclaration({ geography: claim.geography, timeframe: claim.timeframe,
++    population: claim.population, definitions: EXECUTION_RESEARCH_DEFINITIONS[field] });
++  if (!declaration) return null;
++  const digest = executionQuestionDigest(JSON.stringify({ opening: executionAskScopeSuffix(opening, field, null),
++    claim: claim.id, sourceUrl: claim.sourceUrl, sourceDate: claim.sourceDate, validUntil: claim.validUntil ?? null,
++    excerpt: claim.evidenceExcerpt, scope: claim.scopeMatch, fragment: fragment.id, declaration }));
++  return { declaration, digest };
++}
++
++/** Build the original request at the question producer, before a need is
++ * persisted. Untrusted detail cannot inject a scope marker; a missing scope
++ * leaves an explicit actionable gap rather than a runnable execution ask. */
++export async function executionResearchQuestion(opening: CashOpportunity, field: ExecutionEvidenceField,
++  question: string, now = Date.now()): Promise<{ question: string; ready: boolean }> {
++  if (/Execution (?:ask scope|research dimensions|scope origin) v1/.test(question)) return {
++    question: EXECUTION_SCOPE_CLARIFICATION, ready: false,
++  };
++  const origin = await executionResearchOrigin(opening, field, now);
++  if (!origin) return { question: `${question} ${EXECUTION_SCOPE_CLARIFICATION}`, ready: false };
++  return { question: `${question}\nUse the originating source's declared research cohort only; establish applicability to the exact requested commercial terms and schedule separately.\n${EXECUTION_SCOPE_ORIGIN}${origin.digest}${origin.declaration}`, ready: true };
++}
++
++/** Generated scope is only current while its original source and opening
++ * remain exactly bound. An explicit original human-authored declaration need
++ * not claim this generated origin. No scope can be added at launch time. */
++export async function executionResearchQuestionCurrent(opening: CashOpportunity, field: ExecutionEvidenceField,
++  question: string, now = Date.now()): Promise<boolean> {
++  const dimensions = explicitDimensions(question);
++  if (!dimensions) return false;
++  const parts = question.split(EXECUTION_SCOPE_ORIGIN);
++  if (parts.length === 1) return true;
++  if (parts.length !== 2) return false;
++  const match = /^([a-f0-9]{64})\nExecution research dimensions v1: /.exec(parts[1]);
++  if (!match) return false;
++  const origin = await executionResearchOrigin(opening, field, now);
++  return !!origin && match[1] === origin.digest && question.endsWith(origin.declaration);
++}
++
++export function scopeExecutionAsk(question: string, opening: CashOpportunity, field: string | null,
++  need: ExecutionAskNeed | null): string {
++  return field && (EXECUTION_EVIDENCE_FIELDS as readonly string[]).includes(field)
++    ? question + executionAskScopeSuffix(opening, field, need) : question;
++}
++export function executionAskScopeMatches(statement: string, opening: CashOpportunity, field: string,
++  need: ExecutionAskNeed | null): boolean {
++  // The captured candidate statement is immutable. Legacy candidates were
++  // never asked with this binding; do not retrofit or bless them.
++  return typeof statement === 'string' && executionAskTransport(statement).kind === 'SCOPED' && statement.split(EXECUTION_ASK_SCOPE_MARKER).length === 2 &&
++    statement.split(EXECUTION_ASK_SCOPE_END).length === 2 &&
++    statement.includes(executionAskScopeSuffix(opening, field, need));
++}
++
++// Only an explicitly different commercial term establishes a different opening
++// version. A changed timestamp, provenance ID, missing value or wording alone
++// is not a reason to dispose of a still-current opposing record.
++const MATERIAL_ASK_SCOPE_FIELDS = ['mechanism', 'industry', 'industryNodeId', 'payer', 'reachableChannel',
++  'offerScope', 'acceptanceCondition', 'priceCents', 'currency', 'paymentTerms', 'fulfillmentOwner',
++  'deliveryMethod', 'executionAsset', 'assetRevision'] as const;
++
++type HistoricalExecutionScope = { changedFields: string[]; currency: string | null; repointedAt: string | null;
++  terms: { field: string; previous: string; current: string }[] };
++function executionScopeTerm(value: string | number): string {
++  return typeof value === 'number' ? `${value} cents` :
++    value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
++}
++
++function executionScopeHasTerm(text: unknown, term: string): boolean {
++  if (typeof text !== 'string' || !term) return false;
++  return (' ' + executionScopeTerm(text) + ' ').includes(' ' + term + ' ');
++}
++
++/** The prior/current verifier labels must explicitly name the changed term.
++ * A version string alone does not show that two conflicting quantities were
++ * for different commercial terms. Internal IDs and incidental prose do not
++ * establish this. A paraphrase or non-literal amount remains unresolved. */
++export function executionRescopeTerms(scope: HistoricalExecutionScope, claim: ExecutionClaimStatus, side: 'previous' | 'current'): string[] {
++  const basis = (claim.scopeMatch as { basis?: Record<string, unknown> } | null)?.basis;
++  const dimensions: Record<string, readonly ('population' | 'definitions')[]> = {
++    payer: ['population'], industry: ['population'], reachableChannel: ['population', 'definitions'],
++    offerScope: ['definitions'], acceptanceCondition: ['definitions'], priceCents: ['definitions'],
++    currency: ['definitions'], paymentTerms: ['definitions'], fulfillmentOwner: ['definitions'],
++    deliveryMethod: ['definitions'], mechanism: ['definitions'],
++  };
++  return scope.terms.filter((term) => (dimensions[term.field] ?? []).some((dim) => {
++    const name = term[side], other = term[side === 'previous' ? 'current' : 'previous'];
++    const label = dim === 'definitions' ? claim.definition : claim.population;
++    // An overlapping name ("ACME" / "ACME Inc") is ambiguous, as is a
++    // statement/basis that names both term versions without disambiguating.
++    return executionScopeHasTerm(label, name) && executionScopeHasTerm(basis?.[dim], name) &&
++      !executionScopeHasTerm(label, other) && !executionScopeHasTerm(basis?.[dim], other);
++  })).map((term) => term.field);
++}
++function differentExecutionAskScope(statement: string, opening: CashOpportunity, field: string,
++  needId: string | null): Omit<HistoricalExecutionScope, 'repointedAt'> | null {
++  if (typeof statement !== 'string' || statement.split(EXECUTION_ASK_SCOPE_MARKER).length !== 2 ||
++      statement.split(EXECUTION_ASK_SCOPE_END).length !== 2) return null;
++  const raw = statement.split(EXECUTION_ASK_SCOPE_MARKER)[1]!.split(EXECUTION_ASK_SCOPE_END)[0]!;
++  let parsed: { opening?: CashOpportunity; field?: unknown; need?: ExecutionAskNeed | null };
++  try { parsed = JSON.parse(raw); } catch { return null; }
++  if (!parsed || !parsed.opening || parsed.field !== field || parsed.opening.id !== opening.id ||
++      parsed.opening.projectId !== opening.projectId) return null;
++  const originalNeed = parsed.need;
++  if (needId === null ? originalNeed !== null : (!originalNeed || originalNeed.id !== needId ||
++      typeof originalNeed.nextStep !== 'string' || !originalNeed.nextStep.trim())) return null;
++  // Check the exact producer serialization (all keys, no duplicate keys,
++  // no extra top-level payload, no reconstructed legacy snapshot).
++  if (executionAskScopeSuffix(parsed.opening, field, originalNeed ?? null) !==
++      EXECUTION_ASK_SCOPE_MARKER + raw + EXECUTION_ASK_SCOPE_END) return null;
++  const known = (v: unknown) => typeof v === 'string' ? v.trim().length > 0 : typeof v === 'number' && Number.isFinite(v);
++  const terms = MATERIAL_ASK_SCOPE_FIELDS.flatMap((key) => {
++    const old = parsed.opening![key], current = opening[key];
++    if (!known(old) || !known(current) || typeof old !== typeof current) return [];
++    const previous = executionScopeTerm(old as string | number), next = executionScopeTerm(current as string | number);
++    if (!previous || !next || previous === next ||
++        executionScopeHasTerm(previous, next) || executionScopeHasTerm(next, previous)) return [];
++    return [{ field: key, previous, current: next }];
++  });
++  return terms.length ? { changedFields: terms.map((term) => term.field), terms,
++    currency: typeof parsed.opening.currency === 'string' ? parsed.opening.currency : null } : null;
++}
++
++/** Trace only the authoritative CAS-created history of this need. A fork,
++ * broken chain, duplicate receipt, missing clock or cycle proves nothing. */
++function historicalNeedCandidates(need: CashNeed, events: readonly CashEvent[]): { candidateId: string; eventIds: string[]; repointedAt: string | null }[] {
++  if (!need.candidateId) return [];
++  const edges = events.filter((e) => e.detail?.needId === need.id);
++  const previous = new Map<string, { id: string; eventId: string; at: string }>();
++  const outgoing = new Set<string>(), receipts = new Set<string>();
++  for (const e of edges) {
++    const d = e.detail;
++    if (e.projectId !== need.projectId || e.opportunityId !== need.opportunityId || e.kind !== 'CASH_EXECUTION_ASK_RESCOPED' ||
++        e.actorRef !== 'BRAIN' || !e.id || receipts.has(e.id) || d.requestKey !== need.requestKey ||
++        typeof d.previousCandidateId !== 'string' || !d.previousCandidateId || typeof d.candidateId !== 'string' ||
++        !d.candidateId || d.candidateId === d.previousCandidateId || previous.has(d.candidateId) ||
++        outgoing.has(d.previousCandidateId) || !Number.isFinite(Date.parse(e.createdAt)) || Date.parse(e.createdAt) > Date.now()) return [];
++    previous.set(d.candidateId, { id: d.previousCandidateId, eventId: e.id, at: e.createdAt });
++    outgoing.add(d.previousCandidateId); receipts.add(e.id);
++  }
++  const chain: { candidateId: string; eventIds: string[]; repointedAt: string | null }[] =
++    [{ candidateId: need.candidateId, eventIds: [], repointedAt: null }];
++  const seen = new Set([need.candidateId]);
++  let id = need.candidateId, latestAt = Infinity;
++  for (let edge = previous.get(id); edge; edge = previous.get(id)) {
++    const at = Date.parse(edge.at);
++    if (seen.has(edge.id) || chain.length >= 64 || at > latestAt) return [];
++    latestAt = at; seen.add(edge.id);
++    chain.push({ candidateId: edge.id, eventIds: [edge.eventId, ...chain.at(-1)!.eventIds], repointedAt: edge.at });
++    id = edge.id;
++  }
++  return chain.length - 1 === edges.length ? chain : [];
++}
++
++type ExecutionAskRef = { projectId: string; opportunityId: string; field: string; needId: string | null; orchestrationId: string | null; fragmentId: string | null; claimId?: string | null };
++type ExecutionAskWitness = { candidateId: string; sourceMissionId: string; missionId: string; orchestrationId: string; latestOrchestrationId: string; needId: string | null; fragmentId: string; questionDigest: string; eventIds: string[]; historicalScope?: HistoricalExecutionScope; forecast?: import('../cash/needs.ts').ExecutionForecastBinding };
++export async function executionAskWitnesses(projectId: string, refs: readonly ExecutionAskRef[], mode: 'CURRENT' | 'READ_CURRENT' | 'DIFFERENT_OPENING' = 'CURRENT'): Promise<(ExecutionAskWitness | null)[]> {
++  const valid = refs.map((r) => r.projectId === projectId && Boolean(r.opportunityId) && Boolean(r.orchestrationId) && Boolean(r.fragmentId) &&
++    (EXECUTION_EVIDENCE_FIELDS as readonly string[]).includes(r.field));
++  if (!valid.some(Boolean)) return refs.map(() => null);
++  const { listNeeds, getOpportunity } = await import('../../repos/cashPortfolio.ts');
++  const { getCandidates } = await import('../../repos/russellCandidates.ts');
++  const { cashEventsOfKindInProject } = await import('../../repos/cashMode.ts');
++  const { missionsForCandidates } = await import('../../repos/russellMissions.ts');
++  const { questionKey } = await import('../cash/conditions.ts');
++  // The same candidate cannot stand for two different questions, even if
++  // one was later withdrawn. Read the durable links once per batch.
++  const [needs, events, rescopes] = await Promise.all([listNeeds({ projectId }),
++    cashEventsOfKindInProject(projectId, 'CASH_PATHWAY_ROUND_ASKED'),
++    cashEventsOfKindInProject(projectId, 'CASH_EXECUTION_ASK_RESCOPED')]);
++  const byNeed = new Map(needs.map((n) => [n.id, n]));
++  const targets = new Map<string, Set<string>>();
++  const addTarget = (candidate: string, key: string) => {
++    const prior = targets.get(candidate) ?? new Set<string>();
++    prior.add(key); targets.set(candidate, prior);
++  };
++  for (const n of needs) {
++    if (n.projectId !== projectId || !n.candidateId) continue;
++    // Keep even a malformed, missing or nonexecution key as incompatible.
++    addTarget(n.candidateId, JSON.stringify([n.opportunityId, n.requestKey]));
++  }
++  for (const e of rescopes) {
++    if (e.projectId !== projectId) continue;
++    const d = e.detail;
++    if (!d) continue;
++    const key = JSON.stringify([e.opportunityId, typeof d.requestKey === 'string' ? d.requestKey : null]);
++    const n = typeof d.needId === 'string' ? byNeed.get(d.needId) : null;
++    const trusted = e.actorRef === 'BRAIN' && n && n.projectId === projectId && n.opportunityId === e.opportunityId &&
++      n.requestKey === d.requestKey && e.kind === 'CASH_EXECUTION_ASK_RESCOPED';
++    for (const candidate of [d.previousCandidateId, d.candidateId]) {
++      if (typeof candidate === 'string' && candidate) addTarget(candidate, trusted ? key : JSON.stringify([null, e.id]));
++    }
++  }
++  const pathway = new Map<string, Map<string, string[]>>();
++  for (const e of events) {
++    if (e.projectId !== projectId) continue;
++    const d = e.detail as { candidateId?: unknown; field?: unknown; bucketId?: unknown } | null;
++    if (!d || typeof d.candidateId !== 'string' || !d.candidateId) continue;
++    const key = JSON.stringify([e.opportunityId, e.opportunityId && typeof d.field === 'string' ? questionKey(e.opportunityId, d.field) : null]);
++    addTarget(d.candidateId, key);
++    if (e.actorRef !== 'BRAIN' || !e.id || typeof d.bucketId !== 'string' || !d.bucketId.trim()) continue;
++    const candidates = pathway.get(key) ?? new Map<string, string[]>();
++    candidates.set(d.candidateId, [...(candidates.get(d.candidateId) ?? []), e.id]);
++    pathway.set(key, candidates);
++  }
++  const candidates = refs.map((r, at): { candidateId: string; eventIds: string[]; repointedAt?: string | null }[] => {
++    if (!valid[at]) return [];
++    const n = r.needId !== null ? byNeed.get(r.needId) : null;
++    const key = JSON.stringify([r.opportunityId, r.needId !== null ? n?.requestKey : questionKey(r.opportunityId, r.field)]);
++    const onlyThisQuestion = (id: string) => targets.get(id)?.size === 1 && targets.get(id)?.has(key);
++    if (r.needId !== null) {
++      if (!n || n.projectId !== projectId || n.opportunityId !== r.opportunityId || executionNeedIdentity(r.opportunityId, n.requestKey)?.field !== r.field ||
++          !n.candidateId || !['OPEN', 'RESOLVED'].includes(n.state) || !onlyThisQuestion(n.candidateId)) return [];
++      const chain = historicalNeedCandidates(n, rescopes);
++      if (!chain.length || chain.some((one) => !onlyThisQuestion(one.candidateId))) return [];
++      return mode !== 'DIFFERENT_OPENING' ? chain.slice(0, 1) : chain;
++    }
++    return [...(pathway.get(key) ?? new Map<string, string[]>())].filter(([id]) => onlyThisQuestion(id))
++      .map(([candidateId, eventIds]) => ({ candidateId, eventIds: [...new Set(eventIds)].sort() }));
++  });
++  const candidateIds = [...new Set(candidates.flatMap((rows) => rows.map((one) => one.candidateId)))];
++  if (!candidateIds.length) return refs.map(() => null);
++  const openingIds = [...new Set(refs.filter((_, i) => candidates[i]!.length).map((r) => r.opportunityId))];
++  const { getFragment } = await import('../../repos/research.ts');
++  const fragmentIds = [...new Set(refs.filter((_, i) => candidates[i]!.length).flatMap(r => r.fragmentId ? [r.fragmentId] : []))];
++  const [missions, captured, openings, fragments] = await Promise.all([
++    missionsForCandidates(candidateIds), getCandidates(candidateIds),
++    Promise.all(openingIds.map(async (id) => [id, await getOpportunity(id)] as const)),
++    Promise.all(fragmentIds.map(async (id) => [id, await getFragment(id)] as const)),
++  ]);
++  const byOpening = new Map(openings), byFragment = new Map(fragments);
++  return Promise.all(refs.map(async (r, at) => {
++    const matches = candidates[at]!.flatMap(({ candidateId, eventIds }): Omit<ExecutionAskWitness, 'questionDigest'>[] => {
++      // Same latest-attempt rule as roundMissions, but keep the exact
++      // source attempt as well. An older accepted claim may be retained when
++      // the newest attempt completed; a different project's attempt may not.
++      const attempts = missions.get(candidateId) ?? [], latest = attempts.at(-1);
++      const source = attempts.filter((m) => m.orchestrationId === r.orchestrationId);
++      if (!r.orchestrationId || !latest || latest.projectId !== projectId || latest.candidateId !== candidateId ||
++          latest.state !== 'DONE' || !latest.orchestrationId || source.length !== 1 ||
++          source[0]!.projectId !== projectId || source[0]!.candidateId !== candidateId) return [];
++      return [{ candidateId, sourceMissionId: source[0]!.id, missionId: latest.id, orchestrationId: r.orchestrationId,
++        latestOrchestrationId: latest.orchestrationId, needId: r.needId, fragmentId: r.fragmentId!, eventIds }];
++    });
++    // An orchestration must lead to one actual question/round, not a
++    // favourable choice between ambiguous pathway bindings.
++    if (matches.length !== 1) return null;
++    const match = matches[0]!;
++    const opening = byOpening.get(r.opportunityId);
++    const original = captured.get(match.candidateId);
++    const need = r.needId === null ? null : byNeed.get(r.needId);
++    if (!opening || opening.id !== r.opportunityId || opening.projectId !== projectId ||
++          !original || original.id !== match.candidateId || original.projectId !== projectId ||
++          (r.needId !== null && !need)) return null;
++    const fragment = r.fragmentId ? byFragment.get(r.fragmentId) : null;
++    if (!fragment || fragment.id !== r.fragmentId || fragment.orchestrationId !== r.orchestrationId ||
++        fragment.projectId !== projectId || (fragment.status !== 'ACCEPTED' && fragment.status !== 'BLOCKED') ||
++        !executionQuestionMatchesFragment(original.statement, fragment)) return null;
++    const bound = { ...match, questionDigest: executionQuestionDigest(original.statement) };
++    if (mode !== 'DIFFERENT_OPENING') {
++      if (!executionAskScopeMatches(original.statement, opening, r.field, need ?? null)) return null;
++      const originalQuestion = need?.nextStep ?? original.statement.slice(0, original.statement.indexOf(EXECUTION_ASK_SCOPE_MARKER));
++      if (!(await executionResearchQuestionCurrent(opening, r.field as ExecutionEvidenceField, originalQuestion))) return null;
++      // A stamped generic need and a goal-keyed need both carry the
++      // quantity of the originating objective. Missing or stale generated
++      // provenance is not a source-only escape hatch.
++      const authority = need
++        ? await (await import('../cash/needs.ts')).executionForecastEvidenceAuthority(need, r.field) : {};
++      if (!authority) return null;
++      // A later ordinary need or pathway can contradict a previously accepted
++      // record just as a forecast-generated sibling can.
++      if (mode === 'READ_CURRENT') {
++        const { getClaim } = await import('../../repos/research.ts');
++        const incoming = r.claimId ? await getClaim(r.claimId) : null;
++        if (!incoming || incoming.orchestrationId !== r.orchestrationId || incoming.fragmentId !== r.fragmentId) return null;
++        const { executionReadConflicts } = await import('../cash/answers.ts');
++        if (await executionReadConflicts(projectId, r.opportunityId, r.field as ExecutionEvidenceField, incoming, Date.now())) return null;
++      }
++      return { ...bound, ...authority };
++    }
++    const previous = differentExecutionAskScope(original.statement, opening, r.field, r.needId);
++    if (!previous) return null;
++    const link = candidates[at]!.find((one) => one.candidateId === match.candidateId);
++    return { ...bound, historicalScope: { ...previous, repointedAt: link?.repointedAt ?? null } };
++  }));
++}
++
++export function executionClaimEligible(claim: ExecutionClaimStatus, now = Date.now()): boolean {
++  return currentExecutionClaim(claim, now) && executionSourceAttested(claim) && (claim.contradictionState === 'UNCHALLENGED' || claim.contradictionState === 'SUPPORTED');
++}
++
++/** One card field cannot choose between incompatible descriptions of its exact execution quantity.
++ * Different valid cohorts/terms may explain the difference; they require scope resolution, not
++ * a negative market conclusion or a favourable-first answer. Non-current records remain in history,
++ * but cannot override a current record. A still-current, gated but disputed record is unresolved.
++ */
++export function executionEvidenceConflict(field: string, claims: readonly (ExecutionClaimStatus & { claim: string })[], now = Date.now()): boolean {
++  if (!(EXECUTION_EVIDENCE_FIELDS as readonly string[]).includes(field)) return false;
++  const unique = new Set<string>();
++  for (const claim of claims) {
++    if (!currentExecutionClaim(claim, now)) continue;
++    const result = assessedExecutionRecord(field as ExecutionEvidenceField, claim.claim);
++    if (result.ambiguous) return true;
++    if (result.value !== null) {
++      if (!executionClaimEligible(claim, now)) return true;
++      unique.add(result.value);
++    }
++    if (unique.size > 1) return true;
++  }
++  return false;
++}
++
++/** A stored record is not independent of its original, still-current claim. */
++export function boundExecutionRecord(field: ExecutionEvidenceField, factValue: string, claimText: string | null | undefined): boolean {
++  if (typeof claimText !== 'string') return false;
++  const record = canonicalExecutionRecord(field, factValue);
++  return record !== null && record === executionEvidenceValue(field, claimText);
++}
++
++/** Literal, conservative witnesses for bounded execution cost, capacity,
++ * payment-fee pairs and measured order outcome counts. Claim JSON, a MATCH verdict and a nonempty quote alone do not
++ * establish the quantities. Explicit role, units, currency and horizon are
++ * necessary, not sufficient for commercial applicability.
++ * Ambiguous prose is held for a narrower source question, not rejected as a market.
++ */
++export function executionRecordExcerptMatches(field: ExecutionEvidenceField, factValue: string,
++  excerpt: string | null | undefined, currency: string | null | undefined): boolean {
++  if (field !== 'paymentFees' && field !== 'deliveryCapacity' && field !== 'executionFixedCosts') {
++    const canonical = canonicalExecutionRecord(field, factValue);
++    if (!canonical || !excerpt || excerpt.length > 12_000) return false;
++    const record = JSON.parse(canonical) as { successes: number; trials: number; withinDays?: number; refundDays?: number };
++    // A rate, policy, forecast, isolated component or unsized marketing
++    // percentage is not an observed order-level count. Require one coherent
++    // past-tense observation of numerator + denominator + event + horizon.
++    // Keep the whole excerpt bounded: don't join different cohorts or
++    // cherry-pick a favourable line from conflicting observations.
++    const count = '(?:(\\d+)\\s+(?:of|out of)\\s+(\\d+)\\s+orders|of\\s+(\\d+)\\s+orders,\\s*(\\d+))';
++    const duration = '(\\d+)\\s+(days?|weeks?)';
++    const event = {
++      executionSuccess: 'were delivered and accepted and had funds settled, all within ' + duration + ', and had no refunds through ' + duration,
++      executionDelivery: 'were delivered and accepted within ' + duration,
++      executionPayment: 'had funds settled within ' + duration,
++      executionRefund: 'had no refunds through ' + duration,
++    }[field];
++    const match = new RegExp('^(?:observed:\\s*)?' + count + '\\s+' + event + '\\.?$', 'i').exec(excerpt.trim());
++    if (!match) return false;
++    const [, first, total, reversedTotal, reversedFirst, amount, unit, refundAmount, refundUnit] = match;
++    const successes = Number(first ?? reversedFirst), trials = Number(total ?? reversedTotal);
++    if (successes !== record.successes || trials !== record.trials) return false;
++    const days = (n: string | undefined, u: string | undefined) => {
++      const value = Number(n) * (u?.toLowerCase().startsWith('week') ? 7 : 1);
++      return integer(value, 1) ? value : null;
++    };
++    if (field === 'executionRefund') return days(amount, unit) === record.refundDays;
++    return days(amount, unit) === record.withinDays &&
++      (field !== 'executionSuccess' || days(refundAmount, refundUnit) === record.refundDays);
++  }
++  const canonical = canonicalExecutionRecord(field, factValue);
++  if (!canonical || !excerpt || !currency || excerpt.length > 12_000) return false;
++  const units: Record<string, string[]> = {
++    USD: ['$','US$','USD'], CAD: ['C$','CA$','CAD'], AUD: ['A$','AU$','AUD'],
++    NZD: ['NZ$','NZD'], EUR: ['€','EUR'], GBP: ['£','GBP'],
++  };
++  if (!Object.hasOwn(units, currency)) return false;
++  // Don't round a finer-grained rate or currency amount into a plausible number.
++  const scaled = (s: string, places: number): number | null => {
++    const [whole, fraction = ''] = s.split('.');
++    if (!whole || s.length > 24 || /[^0]/.test(fraction.slice(places))) return null;
++    const value = Number(whole + fraction.slice(0, places).padEnd(places, '0'));
++    return Number.isSafeInteger(value) ? value : null;
++  };
++  const quote = excerpt.trim();
++  if (field === 'deliveryCapacity' || field === 'executionFixedCosts') {
++    // The whole bounded offer must support the cost/volume/window or
++    // capacity/owner effort/continuing payer together. A price list, a
++    // minimum order or a marketing audience size is not capacity.
++    const amount = '(US\\$|CA\\$|AU\\$|NZ\\$|C\\$|A\\$|USD|CAD|AUD|NZD|EUR|GBP|[$€£])\\s*(\\d+(?:\\.\\d+)?)';
++    const duration = '(\\d+)\\s+(days?|weeks?)';
++    const days = (n: string, u: string) => {
++      const value = Number(n) * (u.toLowerCase().startsWith('week') ? 7 : 1);
++      return integer(value) ? value : null;
++    };
++    const cents = (marker: string | undefined, raw: string | undefined) =>
++      marker && raw && units[currency]!.includes(marker.toUpperCase()) ? scaled(raw, 2) : null;
++    if (field === 'executionFixedCosts') {
++      const m = new RegExp('^total fixed execution cost:\\s*' + amount + '\\s+for up to\\s+(\\d+)\\s+contacts within\\s+' + duration + '\\.?$', 'i').exec(quote);
++      if (!m) return false;
++      const [, marker, raw, contacts, window, unit] = m;
++      const r = JSON.parse(canonical) as { costCents: number; maxContacts: number; windowDays: number };
++      return cents(marker, raw) === r.costCents && Number(contacts) === r.maxContacts &&
++        days(window!, unit!) === r.windowDays;
+     }
++    const m = new RegExp('^delivery capacity:\\s*(\\d+)\\s+orders within\\s+' + duration +
++      ';\\s*owner work\\s+(\\d+(?:\\.\\d+)?)\\s+(hours?|minutes?) per order;\\s*(?:(no recurring cost after window)|recurring cost after window\\s+' +
++      amount + '\\s+paid by (owner|client))\\.?$', 'i').exec(quote);
++    if (!m) return false;
++    const [, orders, window, unit, effort, effortUnit, none, marker, money, payer] = m;
++    const r = JSON.parse(canonical) as { orders: number; withinDays: number; ownerHoursPerOrder: number; recurringCostAfterWindowCents: number; recurringPayer: string };
++    const measured = scaled(effort!, effortUnit!.toLowerCase().startsWith('minute') ? 0 : 6);
++    // Exact finite conversion only. A recurring decimal fraction of an hour
++    // cannot silently become a precise planning value.
++    const hours = measured === null ? null : effortUnit!.toLowerCase().startsWith('minute')
++      ? measured % 3 === 0 ? measured / 60 : null : measured / 1_000_000;
++    return Number(orders) === r.orders && days(window!, unit!) === r.withinDays &&
++      hours === r.ownerHoursPerOrder && (none ? 0 : cents(marker, money)) === r.recurringCostAfterWindowCents &&
++      (none ? 'NONE' : payer?.toUpperCase()) === r.recurringPayer;
+   }
+-  return null;
++  // Count all rate expressions, including malformed/range-adjacent ones;
++  // do not select the cheapest pair out of alternative payment methods.
++  const rates = [...quote.matchAll(/\d+(?:\.\d+)?\s*(?:%|percent\b|basis points?\b|bps?\b)/gi)];
++  if (rates.length !== 1) return false;
++  const rate = '(\\d+(?:\\.\\d+)?)\\s*(%|percent|basis points?|bps?)';
++  const fixed = '(?:(US\\$|CA\\$|AU\\$|NZ\\$|C\\$|A\\$|USD|CAD|AUD|NZD|EUR|GBP|[$€£])\\s*(\\d+(?:\\.\\d+)?)|(\\d+(?:\\.\\d+)?)\\s*(¢|cents?)|(no fixed fee))';
++  const pair = rate + '\\s*(?:\\+|plus)\\s*' + fixed;
++  const role = '(?:payment\\s+)?processing\\s+(?:fee|rate)';
++  const unit = '(?:\\s+per\\s+(?:transaction|order|payment))?';
++  // Explicit role and bounded suffix are required. A nearby ticket/service/
++  // platform fee, a range, or a second charge is not this record.
++  const forms = [
++    new RegExp('(?:^|[.!?]\\s+)\\*?(?:the\\s+)?' + role + '\\s*(?::|(?:is|of)\\s+)?\\s*' + pair + unit + '(?=\\s*(?:[.!?](?:\\s|$)|$))', 'gi'),
++    new RegExp('(?:^|[.!?]\\s+)\\*?(?:the\\s+)?' + pair + '\\s+' + role + unit +
++      '(?:\\s+applies\\s+for\\s+new\\s+[\\w -]+\\s+customers)?(?=\\s*(?:[.!?](?:\\s|$)|$))', 'gi'),
++  ];
++  const matches = forms.flatMap((form) => [...quote.matchAll(form)]);
++  if (matches.length !== 1) return false;
++  const match = matches[0]!;
++  const [, rateValue, rateUnit, marker, money, centValue, , zero] = match;
++  if (!rateValue || !rateUnit) return false;
++  const basisPoints = scaled(rateValue, /^(%|percent)$/i.test(rateUnit) ? 2 : 0);
++  const fixedCents = zero ? 0 : marker && money && units[currency]!.includes(marker.toUpperCase())
++    ? scaled(money, 2) : centValue && currency === 'USD' ? scaled(centValue, 0) : null;
++  // Other isolated explicit amounts in the same excerpt require interpretation,
++  // even when a complete-looking pair occurs in one sentence.
++  const outside = quote.slice(0, match.index) + ' ' + quote.slice((match.index ?? 0) + match[0].length);
++  if (/[$€£¢]|\b(?:USD|CAD|AUD|NZD|EUR|GBP)\s*\d|\d\s*cents?\b/i.test(outside)) return false;
++  const record = JSON.parse(canonical) as { basisPoints: number; fixedCents: number };
++  return basisPoints !== null && fixedCents !== null && record.basisPoints === basisPoints && record.fixedCents === fixedCents;
+ }
+ 
+ /** Existing component reconstruction, with a lower confidence envelope valid for any dependence. */
+-export function operationalEstimate(knowledge: CashKnowledge, target: InferenceTarget) {
+-  const joint = inferCashQuantity(knowledge, 'executionSuccess', target);
+-  if (joint?.distributionJustified && !joint.contested) return joint;
++export function operationalEstimate(knowledge: CashKnowledge, target: InferenceTarget, scope?: ExecutionOutcomeScope) {
++  // Legacy callers with explicitly specified common deadlines retain that scope; never infer from missing horizons.
++  const exact = scope ?? { deliveryWithinDays: target.executionWindowDays, paymentWithinDays: target.executionWindowDays, refundObservationDays: target.executionRefundDays };
++  const { deliveryWithinDays, paymentWithinDays, refundObservationDays } = exact;
++  if (deliveryWithinDays == null || paymentWithinDays == null || refundObservationDays == null ||
++      !integer(deliveryWithinDays, 1) || !integer(paymentWithinDays, 1) || !integer(refundObservationDays, 1) ||
++      refundObservationDays < Math.max(deliveryWithinDays, paymentWithinDays)) return null;
++  // A joint record has just one completion horizon: its evidence must meet both deadlines.
++  const forQuantity = (q: keyof typeof OUTCOME_DEFINITION): InferenceTarget => ({
++    ...target,
++    executionWindowDays: q === 'executionDelivery' ? deliveryWithinDays : q === 'executionPayment' ? paymentWithinDays : Math.min(deliveryWithinDays, paymentWithinDays),
++    executionRefundDays: refundObservationDays,
++  });
++  const joint = inferCashQuantity(knowledge, 'executionSuccess', forQuantity('executionSuccess'));
++  if (joint?.contested || joint?.distributionJustified) return joint;
+   const children = ['executionDelivery', 'executionPayment', 'executionRefund'] as const;
+-  const nodes = children.map((q) => nodeFor(knowledge, q, target));
+-  const root = { ...nodeFor(knowledge, 'executionSuccess', target), observations: [], formula: `max(0, ${nodes.map((n) => n.key).join(' + ')} - 2)` };
++  const nodes = children.map((q) => nodeFor(knowledge, q, forQuantity(q)));
++  const root = { ...nodeFor(knowledge, 'executionSuccess', forQuantity('executionSuccess')), observations: [], formula: `max(0, ${nodes.map((n) => n.key).join(' + ')} - 2)` };
+   const read = reconstruct({ nodes: [...nodes, root] }, root.key);
+   const estimate = read.estimates[root.key]!;
+   const parts = nodes.map((n) => read.estimates[n.key]!);
+@@ -68,11 +775,114 @@
+   return { ...estimate, label: 'Conservative lower envelope of delivery, settlement and no-refund success', mean, sd: Math.sqrt(logits.reduce((s, x) => s + (x - mean) ** 2, 0) / logits.length), samples, p05: at(.05), p10: at(.1), p50: at(.5), p90: at(.9), p95: at(.95), trace: [...estimate.trace, 'Operational components use a Bonferroni/union lower envelope: p(component failure) is not multiplied, and independence is not assumed. Quantiles describe lower bounds, not an invented joint success distribution.'] };
+ }
+ 
++/** Admission-time source validity; historical comparables keep the quant engine's age weighting. */
++function sourceValidity(s: { sourceUrl?: string | null; sourceDate?: string | null; validUntil?: string | null; invalidationMetAt?: string | null } | null | undefined, now: number, maxAgeDays?: number): boolean {
++  if (!s?.sourceUrl?.trim() || !s.sourceDate || s.invalidationMetAt) return false;
++  const observedAt = Date.parse(s.sourceDate);
++  if (!Number.isFinite(observedAt) || observedAt > now || (maxAgeDays !== undefined && now - observedAt > maxAgeDays * 86_400_000)) return false;
++  return s.validUntil === null || s.validUntil === undefined || (Number.isFinite(Date.parse(s.validUntil)) && Date.parse(s.validUntil) >= now);
++}
++
++/** Exact arrangement inputs must name their leaf claims, not just the arrangement's aggregate identifier. */
++function arrangementAggregate(input: ModelInput): boolean {
++  return input.source?.kind === 'OTHER' && input.source.ref.startsWith('arrangement:');
++}
++
++/**
++ * A corrective writer can deliberately retain obsolete evidence and dependent
++ * projected recommendations: missing raw ownership is not authority to erase
++ * them. It is equally not a reason to admit the retained projection as a
++ * current plan. Evaluate the specific existing fact/source relationship,
++ * independently of the numerical source chosen by reconstruction.
++ */
++function heldObsoleteProjectionWitnesses(
++  projectId: string, openings: ReadonlyMap<string, CashOpportunity>,
++  cardRows: readonly CashCardFact[], claims: ReadonlyMap<string, ClaimStateRow>,
++  sources: ReadonlyMap<string, { sourceUrl?: string | null; sourceDate?: string | null; validUntil?: string | null; invalidationMetAt?: string | null }>,
++  ordinaryEconomicField: (field: string) => boolean, projectedColumns: Readonly<Record<string, string>>, now: number,
++  arrangementMemberIds: ReadonlySet<string>, precedentPriceFields: readonly string[],
++) {
++  const witnesses = [];
++  const projectedByOpening = new Map<string, CashCardFact[]>();
++  for (const f of cardRows) {
++    if (f.projectId !== projectId || f.kind !== 'RECOMMENDATION' ||
++        !Object.prototype.hasOwnProperty.call(projectedColumns, f.field)) continue;
++    const rows = projectedByOpening.get(f.opportunityId) ?? [];
++    rows.push(f);
++    projectedByOpening.set(f.opportunityId, rows);
++  }
++  for (const root of cardRows) {
++    if (root.projectId !== projectId || root.kind !== 'EVIDENCE') continue;
++    const opening = openings.get(root.opportunityId);
++    if (!opening || opening.projectId !== projectId) continue;
++    // The persisted local dependency remains visible even if the joined
++    // research row, fragment or source no longer exists. Do not use foreign
++    // claim content to diagnose it, or silently equate a failed correction
++    // with a current source verdict.
++    const dependencies = root.claimId ? (projectedByOpening.get(opening.id) ?? []).filter(f =>
++      (f.basis ?? '').match(/[A-Za-z0-9_]+/g)?.includes(root.claimId!))
++      .sort((a, b) => a.id.localeCompare(b.id)) : [];
++    const claim = root.claimId ? claims.get(root.claimId) : undefined;
++    const sameProject = !!claim && claim.id === root.claimId && claim.witness_project_id === projectId;
++    // Match the legacy withdrawal's exact raw claim-body alternative too;
++    // ordinary numeric evidence still requires the normalized writer form.
++    const exactLegacyBody = sameProject && (root.field === 'price' || root.field === 'payer') && root.value === claim!.claim;
++    const bodyMatches = sameProject && (exactLegacyBody || ordinaryNumericValueMatches(root.value, claim!.claim));
++    const source = root.claimId ? sources.get(root.claimId) : undefined;
++    const observed = Date.parse(source?.sourceDate ?? '');
++    const expiry = Date.parse(source?.validUntil ?? '');
++    const invalidated = Date.parse(source?.invalidationMetAt ?? '');
++    const elapsed = Number.isFinite(observed) && observed <= now &&
++      ((Number.isFinite(expiry) && expiry >= observed && expiry < now) ||
++       (Number.isFinite(invalidated) && invalidated >= observed && invalidated <= now));
++    const arrangementMember = arrangementMemberIds.has(opening.id);
++    let reason: string | null = null;
++    let proof: 'OBSOLETE' | 'UNVERIFIED' = 'OBSOLETE';
++    if (bodyMatches) {
++      if (root.field === 'payer' && claim!.claim_type === 'NEGATIVE_EXISTENCE' &&
++          (opening.payer == null || opening.payer === root.value || dependencies.length > 0 || arrangementMember)) reason = 'payer absence is not payer evidence';
++      if (root.field === 'price') {
++        const figures = readMoneyFigures(claim!.claim, opening.currency);
++        const stated = figures.filter(f => f.cents === opening.priceCents);
++        if ((stated.length && stated.every(f => f.perUnit && !f.perPeriod)) ||
++            (arrangementMember && figures.length && figures.every(f => f.perUnit && !f.perPeriod))) {
++          reason = 'per-unit rate is not a whole-purchase price';
++        }
++      }
++      if (ordinaryEconomicField(root.field) && elapsed && dependencies.length) reason = 'projected recommendation rests on explicitly expired or invalidated evidence';
++    }
++    // For a direct opening bind the local raw projection or exact dependent
++    // claim token; a displaced unrelated root does not poison the raw value.
++    // For selected arrangement members, construct.shownWorking consumes the
++    // payer/price EVIDENCE badge itself, even when the raw column changed.
++    const linked = dependencies.length > 0 ||
++      (root.field === 'payer' && opening.payer != null && opening.payer === root.value) ||
++      (root.field === 'price' && opening.priceCents != null &&
++        readMoneyFigures(root.value, opening.currency).some(f => f.cents === opening.priceCents)) ||
++      (arrangementMember && (root.field === 'payer' || precedentPriceFields.includes(root.field)));
++    if (!reason && linked && root.decidedBy === 'BRAIN') {
++      const current = bodyMatches && !!claim && numericResearchVerdictCurrent({
++        accepted: Number(claim.accepted) === 1, sourced: Number(claim.sourced) === 1,
++        validationState: claim.validation_state, contradictionState: claim.contradiction_state,
++        fragmentId: claim.fragment_id, orchestrationId: claim.orchestration_id,
++      }, { id: claim.witness_id, orchestrationId: claim.witness_orchestration_id, status: claim.witness_status }) &&
++        sourceValidity(source, now);
++      if (!current) {
++        proof = 'UNVERIFIED';
++        reason = 'retained projection or selected precedent lacks an exact current, scoped claim, citable fragment and source';
++      }
++    }
++    if (reason) witnesses.push({ opportunityId: opening.id, root, dependencies, reason, proof,
++      priceCents: opening.priceCents, payer: opening.payer, currency: opening.currency });
++  }
++  return witnesses.sort((a, b) => a.root.id.localeCompare(b.root.id));
++}
++
+ /** Only server-owned EVIDENCE rows with a source and current validity produce operational bounds. */
+ export async function loadRevisionModel(revision: PlanRevisionInput, contract: GoalContract): Promise<RevisionModel> {
+   const { getWorkstream } = await import('../../repos/register.ts');
+   const { readTarget } = await import('../goals/target.ts');
+-  const { composeGoalModel } = await import('../cash/goalScenario.ts');
++  const { composeGoalModel, arrangementTarget, ARRANGEMENT_ID_PREFIX } = await import('../cash/goalScenario.ts');
+   const { loadCashKnowledge, forgetKnowledge } = await import('../quant/knowledge.ts');
+   const goal = await getWorkstream(revision.goalId);
+   const target = goal ? await readTarget(goal) : null;
+@@ -88,16 +898,127 @@
+   };
+   const ids = revision.strategy.opportunityIds;
+   forgetKnowledge(target.projectId);
+-  const arrangements = ids.some((id) => id.startsWith('arr_')) ? await (await import('../goals/plan.ts')).goalArrangements(goal, target, new Date()) : [];
++  const arrangements = ids.some((id) => id.startsWith('arr_')) ? await (await import('../goals/plan.ts')).goalArrangements(goal, target, new Date(), null, true) : [];
+   const model = await composeGoalModel({ goal, target, arrangements, onlyOpportunityIds: ids, evaluatePortfolio: false });
+   const knowledge = await loadCashKnowledge(target.projectId);
+-  const profileClaims = await claimStates([...knowledge.sources.keys()]);
+-  const acceptedProfiles = new Set(profileClaims.filter((x) => Number(x.accepted) === 1 && Number(x.sourced) === 1).map((x) => x.id));
+-  const validSource = (claimId: string | null) => {
+-    const s = claimId ? knowledge.sources.get(claimId) : null;
+-    return !!(claimId && acceptedProfiles.has(claimId) && s?.sourceUrl && s.sourceDate && Number.isFinite(Date.parse(s.sourceDate)) && Date.parse(s.sourceDate) <= Date.now() && Date.now() - Date.parse(s.sourceDate) <= 365 * 86_400_000 && !s.invalidationMetAt && (!s.validUntil || (Number.isFinite(Date.parse(s.validUntil)) && Date.parse(s.validUntil) >= Date.now())));
+-  };
+-  const operationalKnowledge = { ...knowledge, facts: knowledge.facts.filter((f) => !['executionSuccess', 'executionDelivery', 'executionPayment', 'executionRefund'].includes(f.field) || validSource(f.claimId)), estimates: new Map() };
++  const numericFields = ['price', 'capital', 'hours', 'daysToCash', 'directCost', 'volume', 'respond', 'close'] as const;
++  // Construction draws from project graph facts and openings as well as card rows.
++  // Fetch only missing claims actually referenced by the selected reconstruction, in the existing batched reader.
++  const composed = [...model.considered, ...(model.estimates ?? [])];
++  const arrangementClaimIds = [...new Set(composed.filter((o) => ids.includes(o.opportunity.id)).flatMap((o) =>
++    numericFields.flatMap((field) => arrangementAggregate(o[field]) ? (o[field].inferred?.sources ?? []).filter((s) => s.kind === 'CLAIM').map((s) => s.ref) : [])))];
++  const evidenceSources = new Map(knowledge.sources);
++  const missingClaims = arrangementClaimIds.filter((id) => !evidenceSources.has(id));
++  if (missingClaims.length) {
++    const { claimSources } = await import('../../repos/research.ts');
++    for (const [id, source] of await claimSources(missingClaims)) evidenceSources.set(id, source);
++  }
++  const profileClaims = await claimStates([...evidenceSources.keys()]);
++  // The eight ordinary economic inputs and every inferred/arrangement leaf
++  // must also respect the current research verdict. A retained accepted bit
++  // alone is not enough: claim reconciliation and fragment lifecycle can
++  // change independently of the card. Keep citable BLOCKED per-claim evidence
++  // and legitimate comparables; this is not the stricter exact-ask transport
++  // gate used for execution records, nor does it establish scope transfer.
++  const acceptedProfiles = new Set(profileClaims.filter((x) => x.witness_project_id === target.projectId && numericResearchVerdictCurrent({
++    accepted: Number(x.accepted) === 1, sourced: Number(x.sourced) === 1,
++    validationState: x.validation_state, contradictionState: x.contradiction_state,
++    fragmentId: x.fragment_id, orchestrationId: x.orchestration_id,
++  }, { id: x.witness_id, orchestrationId: x.witness_orchestration_id, status: x.witness_status })).map((x) => x.id));
++  const now = Date.now();
++  const validSource = (claimId: string | null, maxAgeDays: number | undefined = 365) =>
++    !!(claimId && acceptedProfiles.has(claimId) && sourceValidity(knowledge.sources.get(claimId), now, maxAgeDays));
++  const executionProfiles = new Map(profileClaims.filter((x) => {
++    const claim = {
++      ...knowledge.sources.get(x.id), accepted: Number(x.accepted) === 1, sourced: Number(x.sourced) === 1,
++      derived: x.derived != null && Number(x.derived) === 0 ? false : true, claimType: x.claim_type, validationState: x.validation_state, contradictionState: x.contradiction_state,
++      // Match the research repo's legacy retrieval mapping; old accepted rows
++      // still need a retained excerpt and explicit scope verdict/basis.
++      retrievalState: x.retrieval_state ?? 'RETRIEVED', evidenceExcerpt: x.evidence_excerpt,
++      fragmentId: x.fragment_id, orchestrationId: x.orchestration_id, geography: x.geography, timeframe: x.timeframe,
++      population: x.population, definition: x.definition, scopeMatch: parseExecutionScope(x.scope_match),
++    };
++    return executionClaimEligible(claim, now) && executionFragmentAttested(claim, {
++      id: x.witness_id, orchestrationId: x.witness_orchestration_id, projectId: x.witness_project_id, status: x.witness_status,
++      geography: x.witness_geography, timeframe: x.witness_timeframe, population: x.witness_population, definitions: x.witness_definitions,
++    }, target.projectId);
++  }).map((x) => [x.id, x.claim]));
++  const isExecutionField = (field: string): field is ExecutionEvidenceField => (EXECUTION_EVIDENCE_FIELDS as readonly string[]).includes(field);
++  const executionFacts = knowledge.facts.filter((f) => isExecutionField(f.field) && f.kind === 'EVIDENCE');
++  const profileById = new Map(profileClaims.map((x) => [x.id, x]));
++  const { ordinaryEconomicField } = await import('../cash/conditions.ts');
++  const { COLUMN, heldDeliveryProjectionWitnesses } = await import('../cash/answers.ts');
++  const { PRICE_SHOWN_FIELDS } = await import('../cash/construct.ts');
++  // The quantitative cache intentionally holds EVIDENCE only. Read the
++  // selected current cards in one existing scoped batch; never feed their
++  // RECOMMENDATION rows into the quantitative evidence pool.
++  const { cardFactsForMany } = await import('../../repos/cashCardFacts.ts');
++  // Constructed arrangements are not stored as cash openings. Include the
++  // actual scoped openings their selected composition consumes: the direct
++  // parts, transferred precedent and the canonical same-buyer context.
++  // Reuse arrangementTarget rather than recreate its payer normalization.
++  const arrangementMembers = arrangements.filter(a => ids.includes(ARRANGEMENT_ID_PREFIX + a.key)).map(a => {
++    const arrangementId = ARRANGEMENT_ID_PREFIX + a.key;
++    const one = composed.find(o => o.opportunity.id === arrangementId);
++    const sameBuyer = one ? arrangementTarget(a, knowledge, one.price, contract.terms.currency).sameBuyer ?? [] : [];
++    const memberIds = [...new Set([
++      ...(a.relatedOpenings ?? []), ...sameBuyer,
++      ...(a.precedent ? [a.precedent.opportunityId] : []),
++      ...[a.demand, a.need, a.supply].flatMap(part => part?.from === 'OPENING' ? [part.ref] : []),
++    ])].sort();
++    const unresolved = memberIds.filter(id => knowledge.opportunities.get(id)?.projectId !== target.projectId);
++    return { arrangementId, memberIds, unresolved };
++  }).sort((a, b) => a.arrangementId.localeCompare(b.arrangementId));
++  const selectedIds = new Set([...ids, ...arrangementMembers.flatMap(a => a.memberIds)]);
++  const selectedOpenings = new Map([...knowledge.opportunities].filter(([id, o]) =>
++    selectedIds.has(id) && o.projectId === target.projectId));
++  const selectedCards = [...(await cardFactsForMany([...selectedOpenings.keys()], target.projectId)).values()].flat();
++  const heldProjectionWitnesses = heldObsoleteProjectionWitnesses(target.projectId, selectedOpenings,
++    selectedCards, profileById, evidenceSources, ordinaryEconomicField, COLUMN, now,
++    new Set(arrangementMembers.flatMap(a => a.memberIds)), PRICE_SHOWN_FIELDS);
++  const heldDeliveryWitnesses = await heldDeliveryProjectionWitnesses(target.projectId, selectedOpenings, selectedCards);
++  // The quantitative reader parses CARD_FACT.value, not today's claim text.
++  // If a claim ID backs a mismatched ordinary card body, the model's claim-only
++  // lineage cannot distinguish that use from a legitimate one. Hold affected
++  // uses until the fact is corrected rather than silently trust the ID.
++  const ordinaryNumericFacts = knowledge.facts.filter(f => f.kind === 'EVIDENCE' && ordinaryEconomicField(f.field));
++  const mismatchedNumericFacts = new Set(ordinaryNumericFacts.filter(f =>
++    !f.claimId || f.projectId !== target.projectId ||
++      !ordinaryNumericValueMatches(f.value, profileById.get(f.claimId)?.claim ?? '')));
++  // The knowledge watermark is a maximum timestamp, not the identity of
++  // every fact. Bind body and project even if a correction has the same
++  // timestamp or another unrelated fact owns the later watermark.
++  const ordinaryNumericWitnesses = ordinaryNumericFacts.map(f => ({
++    id: f.id, opportunityId: f.opportunityId, projectId: f.projectId, field: f.field, claimId: f.claimId,
++    value: f.value, updatedAt: f.updatedAt, matches: !mismatchedNumericFacts.has(f),
++  })).sort((a, b) => a.id.localeCompare(b.id));
++  const mismatchedNumericClaims = new Set([...mismatchedNumericFacts].flatMap(f => f.claimId ? [f.claimId] : []));
++  const executionWitnesses = await executionAskWitnesses(target.projectId, executionFacts.map((f) => ({
++    projectId: f.projectId, opportunityId: f.opportunityId, field: f.field, needId: f.needId,
++    orchestrationId: f.claimId ? profileById.get(f.claimId)?.orchestration_id ?? null : null,
++    fragmentId: f.claimId ? profileById.get(f.claimId)?.fragment_id ?? null : null, claimId: f.claimId,
++  })), 'READ_CURRENT');
++  const witnessByFact = new Map(await Promise.all(executionFacts.map(async (f, i) => {
++    const witness = executionWitnesses[i];
++    const legs = revision.execution?.legs.filter(l => l.opportunityId === f.opportunityId) ?? [];
++    // A goal-specific request may supply another objective only when the
++    // actual source and the exact independently recomputed requirement agree.
++    if (!witness?.forecast) return [f, witness] as const;
++    const { executionRequestedQuantity } = await import('./revisionForecast.ts');
++    return [f, legs.length !== 1 ||
++      executionRequestedQuantity(f.field, legs[0]!, contract.terms) !== witness.forecast.quantity ? null : witness] as const;
++  })));
++  const recordQuoteWitnesses = executionFacts.map((f) => {
++    const currency = (['deliveryCapacity', 'paymentFees', 'executionFixedCosts'].includes(f.field)) ? knowledge.opportunities.get(f.opportunityId)?.currency ?? null : null;
++    return { id: f.id, currency, matches: executionRecordExcerptMatches(f.field as ExecutionEvidenceField, f.value,
++      f.claimId ? profileById.get(f.claimId)?.evidence_excerpt : null, currency) };
++  }).sort((a, b) => a.id.localeCompare(b.id));
++  const recordWitnessByFact = new Map(recordQuoteWitnesses.map((w) => [w.id, w.matches]));
++  const admittedFacts = knowledge.facts.filter((f) => !mismatchedNumericFacts.has(f) && (!isExecutionField(f.field) || (
++    f.kind === 'EVIDENCE' && Boolean(witnessByFact.get(f)) && boundExecutionRecord(f.field, f.value, f.claimId ? executionProfiles.get(f.claimId) : null) &&
++    recordWitnessByFact.get(f.id) === true
++  )));
++  const operationalKnowledge = { ...knowledge, facts: admittedFacts, estimates: new Map() };
+   // Workspace analytics count email events, not a mature offer-specific buyer cohort.
+   // They cannot replace or lift revision conversion inputs. Still read sending capacity.
+   const { instantlyCapacity } = await import('../cash/providers/instantly.ts');
+@@ -110,51 +1031,168 @@
+   if (target.recurringAttribution?.status === 'UNRESOLVED') {
+     gap(grounded('SOFTWARE_LIMITATION', 'Monthly recurring objective: payment and settlement attribution to recurring contracts and earned service periods is unresolved; this fixed-execution forecast cannot establish recurring run-rate.'));
+   }
++  for (const a of arrangementMembers) if (a.unresolved.length) {
++    gap(grounded('MISSING_EVIDENCE', `${a.arrangementId}: selected construction references missing or out-of-scope openings; re-establish its current dependencies before executable planning`));
++  }
++  for (const hold of heldProjectionWitnesses) {
++    gap(grounded('MISSING_EVIDENCE', `${hold.opportunityId}: retained ${hold.proof === 'OBSOLETE' ? 'obsolete' : 'unverified'} ${hold.root.field} evidence — ${hold.reason}; correct or independently re-establish the affected card facts before executable planning`));
++  }
++  for (const hold of heldDeliveryWitnesses) {
++    gap(grounded('MISSING_EVIDENCE', `${hold.opportunityId}: retained RES-6 delivery recommendation lacks current support — ${hold.reading.because}; correct or independently re-establish delivery before executable planning`));
++  }
+   const json = <T>(id: string, field: string, valid: (v: any) => boolean): T | null => {
+-    const f = knowledge.facts.find((x) => x.opportunityId === id && x.field === field && x.kind === 'EVIDENCE');
++    const f = admittedFacts.find((x) => x.opportunityId === id && x.field === field && x.kind === 'EVIDENCE');
+     if (!f || !validSource(f.claimId)) return null;
+     try { const v = JSON.parse(f.value); return valid(v) ? v as T : null; } catch { return null; }
+   };
+   const legs = ids.flatMap((id): RevisionModelLeg[] => {
+-    const one = [...model.considered, ...(model.estimates ?? [])].find((x) => x.opportunity.id === id);
++    const one = composed.find((x) => x.opportunity.id === id);
+     if (!one) { gap(grounded('SOFTWARE_LIMITATION', `${id}: the server could not compose this opening`)); return []; }
+-    for (const field of ['price', 'capital', 'hours', 'daysToCash', 'directCost', 'volume', 'respond', 'close'] as const) {
+-      const claims = [one[field].source, ...(one[field].inferred?.sources ?? [])].filter((s) => s?.kind === 'CLAIM');
+-      if (claims.some((s) => !acceptedProfiles.has(s!.ref))) gap(grounded('MISSING_EVIDENCE', `${id}: ${field} rests on a withdrawn or unverified source claim`));
++    for (const field of numericFields) {
++      const input = one[field];
++      const sources = [input.source, ...(input.inferred?.sources ?? [])];
++      // For a direct current quotation use the existing structural three-year ceiling;
++      // older inferred observations may still inform an estimate under the quant engine's
++      // own recency policy, but never if undated, future, expired or explicitly invalidated.
++      const invalidClaim = sources.some((s) => s?.kind === 'CLAIM' &&
++        (!acceptedProfiles.has(s.ref) || mismatchedNumericClaims.has(s.ref) || !sourceValidity(evidenceSources.get(s.ref), now, input.inferred ? undefined : 3 * 365)));
++      // EVIDENCE card rows must resolve to a research claim (cashCardFacts contract).
++      // A CARD_FACT source can be an assumption, but cannot itself establish verified numbers.
++      const unlinkedEvidence = input.provenance === 'EVIDENCE' && sources.some((s) => s?.kind === 'CARD_FACT');
++      if (invalidClaim || unlinkedEvidence) gap(grounded('MISSING_EVIDENCE', `${id}: ${field} rests on a withdrawn, unverified, unlinked or no longer current source claim`));
++      // A graph fact, opening price or aftercare event without a claim is a retained
++      // research signal, not an authenticated buyer/settlement receipt. Never promote
++      // an empty/truncated or mixed unresolved aggregate into exact plan evidence.
++      if (input.provenance === 'EVIDENCE' && arrangementAggregate(input) &&
++          (!input.inferred?.sources?.length || input.inferred.sources.some((s) => s.kind !== 'CLAIM'))) {
++        gap(grounded('MISSING_EVIDENCE', `${id}: ${field} arrangement reconstruction has unresolved observation lineage; link each source claim or independently validate the underlying receipt`));
++      }
+     }
+     const l = revision.execution?.legs.find((x) => x.opportunityId === id);
++    const operationalScope = l ? executionOutcomeScope(l, contract.terms.windowDays) : null;
+     return [{ model: one,
+       capacity: json<ExecutionCapacity>(id, 'deliveryCapacity', (v) => validExecutionEvidence('deliveryCapacity', v)),
+       fees: json<PaymentFees>(id, 'paymentFees', (v) => validExecutionEvidence('paymentFees', v)),
+       fixedCosts: json(id, 'executionFixedCosts', (v) => validExecutionEvidence('executionFixedCosts', v)),
+-      executionSuccess: l ? operationalEstimate(operationalKnowledge, { ...one.opportunity, executionWindowDays: Math.max(l.deliveryDay, l.settlesDay) - l.lastContactDay, executionRefundDays: contract.terms.windowDays ?? undefined }) : null,
+-      sources: knowledge.facts.filter((f) => f.opportunityId === id && f.kind === 'EVIDENCE').map((f) => f.claimId ?? f.id),
++      executionSuccess: operationalScope ? operationalEstimate(operationalKnowledge, one.opportunity, operationalScope) : null,
++      operationalScope,
++      sources: admittedFacts.filter((f) => f.opportunityId === id && f.kind === 'EVIDENCE').map((f) => f.claimId ?? f.id),
+     }];
+   });
+   const { statedContactsPerDay } = await import('../goals/portfolio.ts');
+   const stated = statedContactsPerDay(target.resources);
+   const { missingPermissions } = await import('../goals/plan.ts');
+   const permissionsMissing = await missingPermissions(target.projectId);
+-  return { legs, permissionsMissing, actualFinancial, daysAvailable: target.daysLeft, contactsPerDay: stated ?? measured?.perDay ?? null, gaps: grounds.map((g) => g.detail), grounds, identity: digestOf({ outreachPolicy: OUTREACH_EVIDENCE_POLICY, goal: goal.intent, contract: contract.digest, actualFinancial, ...(target.recurringAttribution ? { recurringAttribution: target.recurringAttribution } : {}), facts: knowledge.watermark, sources: [...knowledge.sources].sort(([a], [b]) => a.localeCompare(b)), claimStates: [...profileClaims].sort((a, b) => a.id.localeCompare(b.id)), models: legs.map((l) => ({ model: l.model, capacity: l.capacity, fees: l.fees, success: l.executionSuccess?.used })) }) };
++  return { legs, permissionsMissing, actualFinancial, daysAvailable: target.daysLeft, contactsPerDay: stated ?? measured?.perDay ?? null, gaps: grounds.map((g) => g.detail), grounds, identity: digestOf({ outreachPolicy: OUTREACH_EVIDENCE_POLICY, goal: goal.intent, contract: contract.digest, actualFinancial, ...(target.recurringAttribution ? { recurringAttribution: target.recurringAttribution } : {}), facts: knowledge.watermark, sources: [...evidenceSources].sort(([a], [b]) => a.localeCompare(b)), recordQuoteWitnesses, ordinaryNumericWitnesses, heldProjectionWitnesses, heldDeliveryWitnesses, arrangementMembers, claimStates: [...profileClaims].sort((a, b) => a.id.localeCompare(b.id)), executionAskWitnesses: executionFacts.map((f, i) => ({ id: f.id, witness: executionWitnesses[i] })).sort((a, b) => a.id.localeCompare(b.id)), sourceValidity: [...evidenceSources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), models: legs.map((l) => ({ model: l.model, capacity: l.capacity, fees: l.fees, fixedCosts: l.fixedCosts, operationalScope: l.operationalScope, success: l.executionSuccess?.used })) }) };
+ }
+ 
+ /** Snapshot dependencies in batches, including comparables and claim validity, not just selected cards. */
+ export async function revisionEvidenceFingerprint(projectId: string): Promise<string> {
+   const { cardFactsForProject } = await import('../../repos/cashCardFacts.ts');
+   const { claimSources } = await import('../../repos/research.ts');
+-  const facts = (await cardFactsForProject(projectId)).filter((f) => f.kind === 'EVIDENCE').sort((a, b) => a.id.localeCompare(b.id));
+-  const sources = await claimSources(facts.flatMap((f) => f.claimId ? [f.claimId] : []));
+-  const claims = await claimStates([...sources.keys()]);
+-  return digestOf({ outreachPolicy: OUTREACH_EVIDENCE_POLICY, facts, sources: [...sources].sort(([a], [b]) => a.localeCompare(b)), validity: [...sources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, !!(s.sourceDate && Number.isFinite(Date.parse(s.sourceDate)) && Date.parse(s.sourceDate) <= Date.now() && Date.now() - Date.parse(s.sourceDate) <= 365 * 86_400_000 && !s.invalidationMetAt && (!s.validUntil || Date.parse(s.validUntil) >= Date.now()))]), claims: claims.sort((a, b) => a.id.localeCompare(b.id)) });
++  const { listProjectConstructionFacts } = await import('../../repos/construction.ts');
++  const { listOpportunities } = await import('../../repos/cashPortfolio.ts');
++  const { listNodes } = await import('../../repos/industry.ts');
++  const [cardRows, graphRows, openingRows, nodeRows] = await Promise.all([cardFactsForProject(projectId), listProjectConstructionFacts(projectId), listOpportunities({ projectId }), listNodes(projectId)]);
++  const facts = cardRows.filter((f) => f.kind === 'EVIDENCE').sort((a, b) => a.id.localeCompare(b.id));
++  const graphFacts = graphRows.filter((f) => f.status === 'OBSERVED' || f.status === 'VERIFIED').sort((a, b) => a.id.localeCompare(b.id));
++  // Construction reads the live map; graph observations also resolve a buyer's root through the
++  // full local map. Retaining only live nodes and their ancestors avoids churn from unrelated history.
++  const mapById = new Map(nodeRows.map((n) => [n.id, n]));
++  const mapIds = new Set<string>();
++  for (const node of nodeRows.filter((n) => !n.retiredAt)) {
++    let at: typeof node | undefined = node;
++    while (at && !mapIds.has(at.id)) {
++      mapIds.add(at.id);
++      at = at.parentId ? mapById.get(at.parentId) : undefined;
++    }
++  }
++  const graphSubjects = nodeRows.filter((n) => mapIds.has(n.id)).map((n) => ({
++    id: n.id, parentId: n.parentId, kind: n.kind, name: n.name, description: n.description, claimId: n.sourceClaimId,
++    payer: n.payer, supplier: n.supplier, retired: !!n.retiredAt,
++  })).sort((a, b) => a.id.localeCompare(b.id));
++  // A nonpriced opening can still supply a construction part, sameBuyer membership,
++  // mechanism/signal and scoped observations (including response, volume and cash timing).
++  // Bind that input even when price and tied-up capital are absent. This is a refresh
++  // witness, not admission of the opening or its claim as numeric evidence. Historical
++  // comparables remain available; duplicate and construction eligibility can change
++  // independently of the observed amounts or quantitative watermark.
++  const openingEvidence = openingRows.map((o) => ({
++    id: o.id, claimId: o.sourceClaimId, payer: o.payer, industry: o.industry, currency: o.currency,
++    priceCents: o.priceCents, peakFundingCents: o.peakFundingCents, title: o.title, offerScope: o.offerScope,
++    buyingSignal: o.buyingSignal, source: o.source, mechanism: o.mechanism, opportunitySignal: o.opportunitySignal,
++    deliveryMethod: o.deliveryMethod, paymentTerms: o.paymentTerms, duplicateOfId: o.duplicateOfId,
++    constructionEligible: !o.duplicateOfId && o.state !== 'DECLINED' && o.state !== 'ARCHIVED',
++  })).sort((a, b) => a.id.localeCompare(b.id));
++  const sourceIds = [...new Set([...facts.flatMap((f) => f.claimId ? [f.claimId] : []),
++    ...graphFacts.flatMap((f) => f.sourceClaimId ? [f.sourceClaimId] : []),
++    ...openingEvidence.flatMap((o) => o.claimId ? [o.claimId] : []),
++    ...graphSubjects.flatMap((n) => n.claimId ? [n.claimId] : [])])];
++  const sources = await claimSources(sourceIds);
++  const claims = await claimStates(sourceIds);
++  const executionFacts = facts.filter((f) => (EXECUTION_EVIDENCE_FIELDS as readonly string[]).includes(f.field));
++  const claimById = new Map(claims.map((c) => [c.id, c]));
++  const executionWitnesses = await executionAskWitnesses(projectId, executionFacts.map((f) => ({
++    projectId: f.projectId, opportunityId: f.opportunityId, field: f.field, needId: f.needId,
++    orchestrationId: f.claimId ? claimById.get(f.claimId)?.orchestration_id ?? null : null,
++    fragmentId: f.claimId ? claimById.get(f.claimId)?.fragment_id ?? null : null, claimId: f.claimId,
++  })), 'READ_CURRENT');
++  const currencyByOpening = new Map(openingRows.map((o) => [o.id, o.currency]));
++  const recordQuoteWitnesses = executionFacts.map((f) => {
++    const currency = (['deliveryCapacity', 'paymentFees', 'executionFixedCosts'].includes(f.field)) ? currencyByOpening.get(f.opportunityId) ?? null : null;
++    return { id: f.id, currency, matches: executionRecordExcerptMatches(f.field as ExecutionEvidenceField, f.value,
++      f.claimId ? claimById.get(f.claimId)?.evidence_excerpt : null, currency) };
++  });
++  const now = Date.now();
++  const { ordinaryEconomicField } = await import('../cash/conditions.ts');
++  const { COLUMN, heldDeliveryProjectionWitnesses } = await import('../cash/answers.ts');
++  const { PRICE_SHOWN_FIELDS } = await import('../cash/construct.ts');
++  const heldProjectionWitnesses = heldObsoleteProjectionWitnesses(projectId,
++    new Map(openingRows.map(o => [o.id, o])), cardRows, claimById, sources, ordinaryEconomicField, COLUMN, now,
++    new Set(openingRows.map(o => o.id)), PRICE_SHOWN_FIELDS);
++  const heldDeliveryWitnesses = await heldDeliveryProjectionWitnesses(projectId, new Map(openingRows.map(o => [o.id, o])), cardRows);
++  // Do not include the raw clock: that would make every persisted check stale on the next
++  // read. Bind the exact expiry/future-date transition and thereafter the elapsed age day
++  // and the quant engine's own displayed information-weight precision. Old observations
++  // remain comparable; this is a refresh stamp, not an admission cutoff or a new aging model.
++  const graphRecency = graphFacts.map((f) => {
++    const age = ageOf({
++      id: f.id, value: { kind: 'RANGE', low: f.low, high: f.high }, context: {},
++      lineage: [f.sourceClaimId ? `claim:${f.sourceClaimId}` : `fact:${f.id}`],
++      source: f.sourceClaimId ? { kind: 'CLAIM', ref: f.sourceClaimId } : { kind: 'OTHER', ref: `construction_fact:${f.id}` },
++      observedAt: f.observedAt, validUntil: f.validUntil,
++    }, undefined, new Date(now));
++    const observed = Date.parse(f.observedAt ?? '');
++    return [f.id, Number.isFinite(observed) ? (observed > now ? 'FUTURE' : 'OBSERVED') : 'UNDATED',
++      age.windowEnd, age.pastDays > 0, Math.floor(age.pastDays), age.weight.toPrecision(2)];
++  });
++  return digestOf({ outreachPolicy: OUTREACH_EVIDENCE_POLICY, facts, graphFacts, graphSubjects, graphRecency, openingEvidence, recordQuoteWitnesses, heldProjectionWitnesses, heldDeliveryWitnesses, executionAskWitnesses: executionFacts.map((f, i) => ({ id: f.id, witness: executionWitnesses[i] })), sources: [...sources].sort(([a], [b]) => a.localeCompare(b)), validity: [...sources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), claims: claims.sort((a, b) => a.id.localeCompare(b.id)) });
+ }
+ 
+-async function claimStates(ids: string[]): Promise<{ id: string; accepted: number; sourced: number }[]> {
++function parseExecutionScope(raw: unknown): unknown {
++  if (typeof raw !== 'string') return raw;
++  try { return JSON.parse(raw); } catch { return null; }
++}
++
++type ClaimStateRow = { id: string; accepted: number; sourced: number; claim: string; derived: number; claim_type: string; validation_state: string; contradiction_state: string;
++  retrieval_state: string | null; evidence_excerpt: string | null; fragment_id: string | null;
++  geography: string | null; timeframe: string | null; population: string | null; definition: string | null;
++  scope_match: string | null; orchestration_id: string | null;
++  witness_id: string | null; witness_orchestration_id: string | null; witness_project_id: string | null; witness_status: string | null;
++  witness_geography: string | null; witness_timeframe: string | null; witness_population: string | null; witness_definitions: string | null;
++};
++
++async function claimStates(ids: string[]): Promise<ClaimStateRow[]> {
+   const { getDb } = await import('../../db/database.ts');
+   const unique = [...new Set(ids)];
+-  const rows: { id: string; accepted: number; sourced: number }[] = [];
++  const rows: ClaimStateRow[] = [];
+   for (let at = 0; at < unique.length; at += 200) {
+     const batch = unique.slice(at, at + 200);
+-    rows.push(...await getDb().all<{ id: string; accepted: number; sourced: number }>(`SELECT id, accepted, sourced FROM research_claims WHERE id IN (${batch.map(() => '?').join(',')})`, batch));
++    rows.push(...await getDb().all<ClaimStateRow>(`SELECT c.id, c.accepted, c.sourced, c.claim, c.derived, c.claim_type, c.validation_state, c.contradiction_state,
++      c.retrieval_state, c.evidence_excerpt, c.fragment_id, c.orchestration_id, c.geography, c.timeframe, c.population, c.definition, c.scope_match,
++      f.id AS witness_id, f.orchestration_id AS witness_orchestration_id, f.project_id AS witness_project_id, f.status AS witness_status, f.geography AS witness_geography,
++      f.timeframe AS witness_timeframe, f.population AS witness_population, f.definitions AS witness_definitions
++      FROM research_claims c LEFT JOIN research_fragments f ON f.id = c.fragment_id WHERE c.id IN (${batch.map(() => '?').join(',')})`, batch));
+   }
+   return rows;
+ }

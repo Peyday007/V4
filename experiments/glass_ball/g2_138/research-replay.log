@@ -1,0 +1,33 @@
+PASS exact scope deliveryCapacity
+PASS exact scope paymentFees
+PASS exact scope executionFixedCosts
+PASS exact scope executionSuccess
+PASS exact scope executionDelivery
+PASS exact scope executionPayment
+PASS exact scope executionRefund
+PASS same bounded prefix distinct tail -> distinct objective
+PASS refuses no explicit dimensions
+PASS refuses dimensions disagree
+PASS refuses missing end
+PASS refuses duplicate scope
+PASS refuses trailing text
+PASS refuses bad JSON
+PASS refuses oversize
+PASS refuses unknown dimension
+PASS conflicting person request
+PASS wrong candidate project
+PASS subject geography conflict
+PASS ordinary compiler retained
+PASS immutable question never split
+PASS direct split rejects before writes
+PASS scoped repair refuses narrowing
+PASS ordinary repair preserves narrowing
+PASS ordinary question still splits
+PASS retry boundary scoped
+PASS retry boundary ordinary
+PASS retry boundary malformed scoped
+{
+  pass: 28,
+  fail: 0,
+  classification: 'controlled native function slices; no live effects'
+}

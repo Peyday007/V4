@@ -1,0 +1,162 @@
+diff --git a/server/services/research/orchestrator.ts b/server/services/research/orchestrator.ts
+index 96ca55a2598e1155d260e869cf8b63bb9ef42bc3..05683a5e07b6f81ae8cc660e6a3e4dd4534e5b0e 100644
+--- a/server/services/research/orchestrator.ts
++++ b/server/services/research/orchestrator.ts
+@@ -25,6 +25,7 @@
+  * Nothing hangs. Every provider call is bounded and cancellable, and cancelling
+  * kills the work rather than orphaning it.
+  */
++import { mentionsExecutionAsk } from '../../domain/executionAskTransport.ts';
+ import crypto from 'node:crypto';
+ import { dependencyKeys } from '../../domain/dependencies.ts';
+ import type {
+@@ -1077,7 +1078,7 @@ async function planRepair(
+       layerId: fragment.layerId,
+       fragmentIndex: fragment.fragmentIndex,
+       fragmentKey: fragment.fragmentKey,
+-      question: plan.narrowerQuestion ?? fragment.question,
++      question: mentionsExecutionAsk(fragment.question) ? fragment.question : plan.narrowerQuestion ?? fragment.question,
+       geography: fragment.geography,
+       timeframe: fragment.timeframe,
+       population: fragment.population,
+diff --git a/server/services/research/repair.ts b/server/services/research/repair.ts
+index 4e492c734234026c319513386756f6b613b31f31..561b7d36d133d2d37a1a5ea758a52a4c3dbe99fb 100644
+--- a/server/services/research/repair.ts
++++ b/server/services/research/repair.ts
+@@ -13,6 +13,7 @@
+  * used. When the ladder runs out, the honest outcome is "unresolved", recorded
+  * as such — not a fourth identical attempt.
+  */
++import { mentionsExecutionAsk } from '../../domain/executionAskTransport.ts';
+ import type {
+   RepairPlan,
+   RepairStrategy,
+@@ -330,7 +331,8 @@ export function buildRepairPlan(input: BuildRepairPlanInput): RepairPlan {
+      * now share the rule: it is offered only alone, when the budget is down to
+      * its last attempt or no search rung is left.
+      */
+-    const fresh = ordered.filter((strategy) => strategy !== 'MARK_UNRESOLVED' && !used.has(strategy));
++    const fresh = ordered.filter((strategy) => strategy !== 'MARK_UNRESOLVED' && !used.has(strategy) &&
++      (strategy !== 'NARROW_THE_CLAIM' || !mentionsExecutionAsk(fragment.question)));
+     strategies =
+       input.remainingBudget <= 1 || fresh.length === 0
+         ? ['MARK_UNRESOLVED']
+@@ -455,7 +457,7 @@ export function buildRepairPlan(input: BuildRepairPlanInput): RepairPlan {
+     ).slice(0, 4),
+     alternativeTerminology: terminologyFromEvidence(fragment, input.claims),
+     alternativeClassifications: strategies.includes('USE_CLASSIFICATION_CODES') ? CLASSIFICATIONS : [],
+-    narrowerQuestion: strategies.includes('NARROW_THE_CLAIM') ? narrower(fragment) : null,
++    narrowerQuestion: strategies.includes('NARROW_THE_CLAIM') && !mentionsExecutionAsk(fragment.question) ? narrower(fragment) : null,
+     splitRequired: input.splitRequired,
+     remainingBudget: Math.max(0, input.remainingBudget),
+     strategies,
+diff --git a/server/services/research/splitting.ts b/server/services/research/splitting.ts
+index 0812f7ee372951749efad8d93872f453760a7e14..8113d1f8b728e28737dd9f30e1f7e597b34c892c 100644
+--- a/server/services/research/splitting.ts
++++ b/server/services/research/splitting.ts
+@@ -12,6 +12,7 @@
+  * answer that may have to be thrown away, so foundations go first and cycles are
+  * surfaced rather than silently ordered around.
+  */
++import { mentionsExecutionAsk } from '../../domain/executionAskTransport.ts';
+ import { dependencyKeys, toDependencies } from '../../domain/dependencies.ts';
+ import type {
+   FragmentDependency, ResearchFragment } from '../../domain/types.ts';
+@@ -65,6 +66,11 @@ export function shouldSplit(
+   fragment: ResearchFragment,
+   gate: GateResult | null,
+ ): SplitSignal | null {
++  if (mentionsExecutionAsk(fragment.question)) {
++    const reason = 'Not split: the immutable execution question and all of its scope dimensions must remain together.';
++    if (gate && !gate.reasons.includes(reason)) gate.reasons.push(reason);
++    return null;
++  }
+   // Two questions in one. The plan is supposed to catch this; a fragment that
+   // slipped through asks for an answer nobody can give in one place.
+   const questionMarks = fragment.question.split('?').filter((part) => part.trim().length > 0);
+@@ -133,6 +139,9 @@ export async function splitFragment(input: {
+   startIndex: number;
+ }): Promise<ResearchFragment[]> {
+   const { fragment, signal } = input;
++  if (mentionsExecutionAsk(fragment.question)) {
++    throw new RangeError('An immutable execution question cannot be split into different questions.');
++  }
+   if (signal.questions.length > MAX_SPLIT_PARTS) {
+     throw new RangeError(
+       `A split may produce at most ${MAX_SPLIT_PARTS} fragments and this one names ` +
+diff --git a/server/services/russell/compiler.ts b/server/services/russell/compiler.ts
+index 8b3a6f9cb2746ee02bdd1a6c1dc565b363320933..30099a96f5a6dc87c678a0a80003c6f980c807de 100644
+--- a/server/services/russell/compiler.ts
++++ b/server/services/russell/compiler.ts
+@@ -63,6 +63,7 @@
+  * still supplies neither observation. A compiler cannot judge whether a look
+  * would be worth it; it can read whether there is something to look at.
+  */
++import { executionAskTransport, executionQuestionDigest } from '../../domain/executionAskTransport.ts';
+ import { getMessage, listTurns } from '../../repos/russellConversations.ts';
+ import {
+   fillAssignmentTemplate,
+@@ -734,7 +735,15 @@ export async function compileMission(input: {
+   const statement = tidy(candidate.statement);
+   if (!statement) return refuse('this idea has no statement to compile a mission from');
+ 
+-  const question = request || statement;
++  const scoped = executionAskTransport(candidate.statement);
++  if (scoped.kind === 'INVALID') return refuse(scoped.reason);
++  if (scoped.kind === 'SCOPED' && (candidate.projectId !== project.id || scoped.projectId !== project.id ||
++      (asked && asked !== candidate.statement))) {
++    return refuse('The original scoped execution question conflicts with its project or person request; clarify rather than replace it.');
++  }
++  // A person's different question is still preferred for ordinary candidates.
++  // The captured cash question is immutable; tidy() corrupts its JSON strings.
++  const question = scoped.kind === 'SCOPED' ? candidate.statement : request || statement;
+ 
+   /*
+    * What the idea is about, from rows.
+@@ -744,8 +753,17 @@ export async function compileMission(input: {
+    * pure and directly testable.
+    */
+   const subject = await subjectContextFor(candidate);
+-  const jurisdiction = jurisdictionFor(question, envelope, subject, profile);
+-  if ('refusal' in jurisdiction) return refuse(jurisdiction.refusal);
++  const named = jurisdictionFor(question, envelope, subject, profile);
++  if ('refusal' in named) return refuse(named.refusal);
++  let jurisdiction = named;
++  if (scoped.kind === 'SCOPED') {
++    const place = scoped.dimensions.geography;
++    if ((named.from !== 'ENVELOPE' && named.value !== place) ||
++        !envelope.geography.test(place) || envelope.forbiddenScope.test(place)) {
++      return refuse('Execution research geography conflicts with the named subject/question or approved envelope; clarify the exact scope.');
++    }
++    jurisdiction = { value: place, from: named.from === 'SUBJECT' ? 'SUBJECT' : 'QUESTION' };
++  }
+ 
+   const sources = sourceClassesFor(envelope, profile);
+   if (sources.length === 0) {
+@@ -859,9 +877,9 @@ export async function compileMission(input: {
+     fragmentKey: profile.fragmentKey,
+     question,
+     geography: jurisdiction.value,
+-    timeframe: null,
+-    population: null,
+-    definitions: null,
++    timeframe: scoped.kind === 'SCOPED' ? scoped.dimensions.timeframe : null,
++    population: scoped.kind === 'SCOPED' ? scoped.dimensions.population : null,
++    definitions: scoped.kind === 'SCOPED' ? scoped.dimensions.definitions : null,
+     requiredEvidence: lanes,
+     acceptableSourceTypes: sources,
+     excludedSourceTypes: profile.excludedSources,
+@@ -898,7 +916,12 @@ export async function compileMission(input: {
+       observations: { cheapToReduce: false, expectedValue: 0, blockedBy: null },
+       spec: {
+         title,
+-        objective: clamp(objective, 1_800),
++        // The native specification key uses the bounded objective and whyNow.
++        // Preserve identity even when the different scope is beyond that cap.
++        objective: scoped.kind === 'SCOPED'
++          ? clamp(objective, 1_800 - 89) + ' [execution ask SHA256 ' +
++            executionQuestionDigest(question) + ']'
++          : clamp(objective, 1_800),
+         assignment,
+         whyNow: clamp(whyNow, 900),
+         acceptableSources: sources,

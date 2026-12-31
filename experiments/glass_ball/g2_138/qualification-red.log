@@ -1,0 +1,15 @@
+PASS controlled exact accepted intact
+FAIL goal-level TARGET_MET cannot stand for exact plan []
+FAIL zero lower bound without threshold []
+FAIL fractional sample []
+FAIL NaN trace []
+FAIL noninteger target []
+FAIL duplicated accepted opening []
+FAIL duplicated selected opening []
+FAIL missing chain []
+FAIL accepted summary with detailed gap []
+PASS owner-limit negative
+PASS wrong revision forecast
+PASS threshold stays intact
+PASS starter nonnumerical
+CONTROLLED financial qualification: 5/14

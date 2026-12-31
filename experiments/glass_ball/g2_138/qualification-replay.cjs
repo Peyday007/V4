@@ -1,0 +1,26 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),ts=require('typescript');
+const root=process.argv[2],file='server/domain/sessionPlanning.ts';
+const s=ts.createSourceFile(file,fs.readFileSync(root+'/'+file,'utf8'),ts.ScriptTarget.Latest,true);
+const names=['financialQualification','forecastGrounds','grounded','claimsCommercialFailure','blockerOutcome','requiredProbabilityOf','problemBasis'],constants=['QUALIFYING_BASES','BASIS_RESPONSE','SOFTWARE_LIMIT_NOTE','CHECK_BASIS'];
+const selected=s.statements.filter(x=>(ts.isFunctionDeclaration(x)&&names.includes(x.name?.text))||(ts.isVariableStatement(x)&&x.declarationList.declarations.some(z=>constants.includes(z.name.getText(s))))).map(x=>x.getText(s).replace(/^export /,'')).join('\n');
+const code=ts.transpileModule(selected+'\nreturn financialQualification;',{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
+const Q=new Function(code)();
+const base={targetCents:1000,required:null,revision:{digest:'r',contractDigest:'c',stance:'EXECUTABLE',strategy:{opportunityIds:['o']},chain:[{opportunityId:'o',missing:[]}],steps:[],quantities:[]},check:{digest:'r',problems:[],trace:{collectedInWindowCents:1000},brain:{completed:true,error:null,financial:{status:'ACCEPTED',required:null,probability:{value:.8,lowerBound:.7,sample:10,basis:'EVIDENCED_PORTFOLIO'},acceptedIds:['o'],revisionForecast:{revisionDigest:'r',contractDigest:'c',scope:'WHOLE_PLAN'}}}}};
+let passes=0,failed=0;
+function test(name,edit,qualifies){const x=structuredClone(base);edit(x);const result=Q(x);try{assert.equal(result.qualifies,qualifies);passes++;console.log('PASS',name)}catch(e){failed++;console.log('FAIL',name, result.reasons)}}
+test('controlled exact accepted intact',()=>{},true);
+test('goal-level TARGET_MET cannot stand for exact plan',x=>x.check.brain.financial.probability.basis='TARGET_MET',false);
+test('zero lower bound without threshold',x=>x.check.brain.financial.probability.lowerBound=0,false);
+test('fractional sample',x=>x.check.brain.financial.probability.sample=1.5,false);
+test('NaN trace',x=>x.check.trace.collectedInWindowCents=NaN,false);
+test('noninteger target',x=>x.targetCents=999.5,false);
+test('duplicated accepted opening',x=>x.check.brain.financial.acceptedIds.push('o'),false);
+test('duplicated selected opening',x=>x.revision.strategy.opportunityIds.push('o'),false);
+test('missing chain',x=>x.revision.chain=[],false);
+test('accepted summary with detailed gap',x=>x.check.brain.revisionEvaluation={gaps:['controlled gap']},false);
+test('owner-limit negative',x=>x.check.trace.collectedInWindowCents=900,false);
+test('wrong revision forecast',x=>x.check.brain.financial.revisionForecast.revisionDigest='old',false);
+test('threshold stays intact',x=>x.required=.8,false);
+test('starter nonnumerical',x=>{x.targetCents=null;x.check.brain.financial=null;},true);
+console.log('CONTROLLED financial qualification:',passes+'/'+(passes+failed));if(failed)process.exitCode=1;

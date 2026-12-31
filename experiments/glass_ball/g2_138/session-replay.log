@@ -1,0 +1,23 @@
+PASS distinct delivery, settlement and refund observation horizons
+PASS scope equality, mismatches and absence
+PASS same-day delivery
+PASS same-day settlement
+PASS delivery after window
+PASS settlement after window
+PASS missing window
+PASS fractional last contact
+PASS exact proposed quantity deliveryCapacity
+PASS exact proposed quantity paymentFees
+PASS exact proposed quantity executionFixedCosts
+PASS exact proposed quantity executionSuccess
+PASS exact proposed quantity executionDelivery
+PASS exact proposed quantity executionPayment
+PASS exact proposed quantity executionRefund
+PASS negative start
+PASS invalid start after last
+PASS contact overflow
+PASS invalid order cap
+PASS invalid price
+PASS missing currency
+PASS unknown requested field held
+CONTROLLED exact helper source replay: 22 passed; three files parsed/transpiled. Not real acceptance.

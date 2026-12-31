@@ -1,0 +1,10 @@
+PASS existing obsolete row one bounded refresh
+PASS no row ordinary need
+PASS PERSON source held
+PASS nonordinary EVIDENCE held
+PASS changed row under lock held
+PASS current/no valid refresh held
+PASS open occurrence held
+PASS terminal same revision held
+PASS different old terminal occurrence permits current marker
+CONTROLLED ordinary guarded refresh: 9/9

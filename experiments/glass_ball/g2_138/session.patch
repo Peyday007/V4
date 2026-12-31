@@ -1,0 +1,251 @@
+--- a/server/domain/sessionPlanning.ts
++++ b/server/domain/sessionPlanning.ts
+@@ -504,6 +504,27 @@
+   settlesDay: number;
+ }
+ 
++/** Evidence deadlines are separate: later delivery must never relax a bank settlement deadline (or vice versa). */
++export interface ExecutionOutcomeScope {
++  deliveryWithinDays: number;
++  paymentWithinDays: number;
++  refundObservationDays: number;
++}
++
++/** The existing outcome records require positive elapsed-day horizons; unsupported schedules have no evidence scope. */
++export function executionOutcomeScope(l: Pick<ExecutionLeg, 'lastContactDay' | 'deliveryDay' | 'settlesDay'>, windowDays: number | null): ExecutionOutcomeScope | null {
++  if (windowDays == null || !Number.isSafeInteger(windowDays) || windowDays < 1 ||
++      ![l.lastContactDay, l.deliveryDay, l.settlesDay].every((n) => Number.isSafeInteger(n) && n >= 0) ||
++      l.deliveryDay <= l.lastContactDay || l.settlesDay <= l.lastContactDay ||
++      l.deliveryDay > windowDays || l.settlesDay > windowDays) return null;
++  return { deliveryWithinDays: l.deliveryDay - l.lastContactDay, paymentWithinDays: l.settlesDay - l.lastContactDay, refundObservationDays: windowDays };
++}
++
++export function matchesExecutionOutcomeScope(expected: ExecutionOutcomeScope | null, actual: ExecutionOutcomeScope | null | undefined): boolean {
++  return !!expected && !!actual && expected.deliveryWithinDays === actual.deliveryWithinDays &&
++    expected.paymentWithinDays === actual.paymentWithinDays && expected.refundObservationDays === actual.refundObservationDays;
++}
++
+ /** The chain links a cash plan rests on (the planner's `CHAIN_LINKS`). */
+ export const CHAIN_LINKS = ['REACHABLE_BUYER', 'CURRENT_DEMAND', 'OFFER_AND_PRICE', 'CONVERSION', 'MARKET_VOLUME', 'FULFILMENT', 'ECONOMICS', 'SETTLES_IN_TIME'] as const;
+ const LINKS = { type: 'array', items: { type: 'string', enum: [...CHAIN_LINKS] } } as const;
+@@ -1687,11 +1708,20 @@
+       for (const one of problems) byBasis.set(problemBasis(one), [...(byBasis.get(problemBasis(one)) ?? []), one.code]);
+       for (const [basis, codes] of byBasis) block(basis, `its check found ${check.problems.length} problem(s)${byBasis.size > 1 || basis !== 'MISSING_EVIDENCE' ? ` (${basis}: ${[...new Set(codes)].join(', ')})` : ''}`, basis === 'ADVERSE_EVIDENCE' ? codes.map((c) => `check:${c}`) : []);
+     }
+-    if (input.targetCents !== null && (!check.trace || check.trace.collectedInWindowCents < input.targetCents)) block('OWNER_CONSTRAINT', `its cash collects ${(check.trace?.collectedInWindowCents ?? 0) / 100} in the window, under the ${input.targetCents / 100} target`);
++    if (input.targetCents !== null) {
++      if (!Number.isSafeInteger(input.targetCents) || input.targetCents < 0) block('SOFTWARE_LIMITATION', 'the financial target is not a valid non-negative minor-unit amount');
++      else if (!check.trace || !Number.isSafeInteger(check.trace.collectedInWindowCents))
++        block('MISSING_EVIDENCE', 'the recorded cash trace lacks a valid integer minor-unit collection total');
++      else if (check.trace.collectedInWindowCents < input.targetCents)
++        block('OWNER_CONSTRAINT', `its cash collects ${check.trace.collectedInWindowCents / 100} in the window, under the ${input.targetCents / 100} target`);
++    }
+   }
+   if (r.stance !== 'EXECUTABLE') block('MISSING_EVIDENCE', `it is ${r.stance}: an experiment or a finding, not a plan that meets the goal`);
+   if ((r.validation?.decides ?? []).length > 0) block('MISSING_EVIDENCE', `a test still decides whether it goes on (${r.validation!.decides!.join(', ')})`);
+   const own = new Set(r.strategy.opportunityIds);
++  if (input.targetCents !== null && (!own.size || own.size !== r.strategy.opportunityIds.length ||
++      [...own].some(id => (r.chain ?? []).filter(c => c.opportunityId === id).length !== 1)))
++    block('MISSING_EVIDENCE', 'the financial plan needs each selected opening exactly once, with one explicit chain reading for each');
+   const broken = (r.chain ?? []).filter((c) => own.has(c.opportunityId) && c.missing.length > 0);
+   if (broken.length > 0) block('MISSING_EVIDENCE', `its chain is incomplete: ${broken.map((c) => `${c.opportunityId} lacks ${c.missing.join(', ')}`).join('; ')}`);
+   const cited = new Set((r.steps ?? []).flatMap((s) => s.evidence ?? []));
+@@ -1710,25 +1740,37 @@
+   else if (!financial) block('SOFTWARE_LIMITATION', 'the planner run behind this check recorded no financial acceptance');
+   else if (financial.status !== 'ACCEPTED' || !financial.probability) {
+     block('MISSING_EVIDENCE', `Brain's financial acceptance is ${financial.status}: no defensible probability of reaching the target`);
+-    blockers.push(...forecastGrounds(check.brain.revisionEvaluation));
+   }
+   else {
+     const p = financial.probability;
+-    if (![p.value, p.lowerBound, p.sample].every(Number.isFinite) || p.lowerBound < 0 || p.value > 1 || p.lowerBound > p.value || p.sample < 1) block('SOFTWARE_LIMITATION', 'the probability has invalid bounds or sample size');
++    if (![p.value, p.lowerBound, p.sample].every(Number.isFinite) || p.lowerBound < 0 || p.value > 1 || p.lowerBound > p.value || !Number.isSafeInteger(p.sample) || p.sample < 1) block('SOFTWARE_LIMITATION', 'the probability has invalid bounds or sample size');
+     if (!(QUALIFYING_BASES as readonly string[]).includes(p.basis)) block('MISSING_EVIDENCE', `the probability's basis ${p.basis} is not evidence of reaching the target`);
++    if (p.lowerBound === 0) block('MISSING_EVIDENCE', 'the exact forecast establishes no positive financial lower bound; absence of an owner likelihood does not establish reach');
+     if (required !== null && p.lowerBound < required) block('ADVERSE_EVIDENCE', `the defensible lower bound is ${pct(p.lowerBound)}, under the required ${pct(required)} (a finding about this exact plan, not the goal)`, [financial.revisionForecast?.inputsKey ? `forecast:${financial.revisionForecast.inputsKey}` : `forecast:${p.basis}`]);
+-    if (p.basis !== 'TARGET_MET') {
++    // Goal-level attainment is an actual ledger reading, not a forecast of this
++    // proposed execution schedule. Preserve that reading in the goal; it does
++    // not establish a new executable plan or permission to repeat the sale.
++    if (p.basis === 'TARGET_MET') {
++      block('MISSING_EVIDENCE', 'the ledger already holds the goal target; that goal-level result is not a forecast of this exact proposed revision');
++    } else {
+       const bound = financial.revisionForecast;
+       if (!bound || bound.revisionDigest !== r.digest || bound.contractDigest !== r.contractDigest || bound.scope !== 'WHOLE_PLAN') {
+         block('MISSING_EVIDENCE', 'the financial forecast did not evaluate this exact revision and contract as a whole plan; matching opening IDs alone is insufficient');
+       }
+       const accepted = new Set(financial.acceptedIds ?? []);
+-      const same = accepted.size > 0 && accepted.size === own.size && [...own].every((id) => accepted.has(id));
++      const same = accepted.size > 0 && accepted.size === (financial.acceptedIds ?? []).length && accepted.size === own.size && [...own].every((id) => accepted.has(id));
+       if (!same) block('MISSING_EVIDENCE', `Brain accepted a different plan (${[...accepted].join(', ') || 'none'}), not this revision's openings (${[...own].join(', ') || 'none'})`);
+     }
+   }
+   // What the whole-plan evaluation could not represent or evidence is named, whatever its status (never silently dropped).
+-  if (input.targetCents !== null) for (const gap of forecastGrounds(financial)) blockers.push({ ...gap, detail: `the whole-plan forecast could not evaluate it: ${gap.detail}` });
++  if (input.targetCents !== null) {
++    // Both records are written by the native check. A legacy or inconsistent
++    // accepted summary must never erase a still-present detailed forecast gap.
++    const summaries = forecastGrounds(financial);
++    const seen = new Set(summaries.map(g => g.detail));
++    for (const g of forecastGrounds(check?.brain?.revisionEvaluation)) if (!seen.has(g.detail)) { summaries.push(g); seen.add(g.detail); }
++    for (const gap of summaries) blockers.push({ ...gap, detail: `the whole-plan forecast could not evaluate it: ${gap.detail}` });
++  }
+   return { qualifies: blockers.length === 0, required, probability: financial?.probability ?? null, reasons: blockers.map((b) => b.detail), blockers, outcome: blockerOutcome(blockers), commercialFailure: claimsCommercialFailure(blockers) };
+ }
+ 
+--- a/server/services/planning/sessionPlanning.ts
++++ b/server/services/planning/sessionPlanning.ts
+@@ -1800,7 +1800,7 @@
+     let brainRun = input.brainRun.financial?.status === 'EVALUATION_PENDING' ? { ...input.brainRun, financial: input.brainRun.goalFinancial ?? null } : input.brainRun;
+     const { forecastRevision, requiredProbabilityFor } = await import('../goals/plan.ts');
+     try {
+-      const evaluated = await forecastRevision({ goalId: r.goalId, revision: { ...r, digest }, contract, considered: (brainRun.openings ?? []).map((o) => ({ opportunityId: o.opportunityId, missing: o.missing })) });
++      const evaluated = await forecastRevision({ goalId: r.goalId, revision: { ...r, digest }, revisionId: revision.revisionId, contract, considered: (brainRun.openings ?? []).map((o) => ({ opportunityId: o.opportunityId, missing: o.missing })) });
+       brainRun = { ...brainRun, goalFinancial: brainRun.goalFinancial ?? brainRun.financial, financial: evaluated.financial, ...(evaluated.execution ? { revisionEvaluation: evaluated.execution, committee: evaluated.execution.committee ?? brainRun.committee } : {}) };
+     } catch (error) {
+       const gap = error instanceof Error ? error.message : String(error);
+--- a/server/services/planning/revisionForecast.ts
++++ b/server/services/planning/revisionForecast.ts
+@@ -2,7 +2,7 @@
+  * No search, probability supplied by an author, or independent-risk assumption is used here.
+  * Unsupported transaction shapes stay explicit gaps. Nothing in this module spends or sends.
+  */
+-import { cashTrace, digestOf, grounded, type BlockerBasis, type ExecutionLeg, type FinancialAcceptance, type GoalContract, type GroundedGap, type PlanRevisionInput } from '../../domain/sessionPlanning.ts';
++import { cashTrace, digestOf, grounded, executionOutcomeScope, type BlockerBasis, type ExecutionLeg, type FinancialAcceptance, type GoalContract, type GroundedGap, type PlanRevisionInput } from '../../domain/sessionPlanning.ts';
+ import type { Estimate } from '../../domain/quant.ts';
+ import type { ModelledOpportunity, ModelInput } from '../cash/goalScenario.ts';
+ import { activityOf, demandWorlds, inputEvidence, parameterReachOf, sampleSizeOf, unverifiableOf, type Recipe, type Worlds, type PlannedOpening } from '../goals/portfolio.ts';
+@@ -263,16 +263,75 @@
+   return required === null || (lowerBound ?? 0) >= required;
+ }
+ 
+-export async function forecastExecutionRevision(input: { revision: PlanRevisionInput; digest: string; contract: GoalContract; required: number | null }): Promise<RevisionEvaluation> {
++/** The requested quantity is a proposed requirement, not observed evidence.
++ * Bind the exact leg's unit, dates and relevant limit without turning them
++ * into a measured cohort or silently accepting a malformed schedule. */
++export function executionRequestedQuantity(field: string, leg: ExecutionLeg, terms: GoalContract['terms']): string | null {
++  const scope = executionOutcomeScope(leg, terms.windowDays);
++  if (!scope || !integer(leg.startDay) || leg.startDay > leg.lastContactDay || !integer(leg.contactsPerDay, 1) ||
++      !integer(leg.maxOrders, 1) || !integer(leg.priceCents, 1) || !terms.currency?.trim()) return null;
++  const contacts = leg.contactsPerDay * (leg.lastContactDay - leg.startDay + 1);
++  if (!integer(contacts, 1)) return null;
++  let requested: object;
++  switch (field) {
++    case 'deliveryCapacity': requested = { orders: leg.maxOrders, withinDays: scope.deliveryWithinDays }; break;
++    case 'paymentFees': requested = { unit: 'ORDER', priceCents: leg.priceCents, currency: terms.currency }; break;
++    case 'executionFixedCosts': requested = { maxContacts: contacts, windowDays: terms.windowDays, currency: terms.currency }; break;
++    case 'executionSuccess': requested = { unit: 'ORDER', ...scope }; break;
++    case 'executionDelivery': requested = { unit: 'ORDER', withinDays: scope.deliveryWithinDays }; break;
++    case 'executionPayment': requested = { unit: 'ORDER', withinDays: scope.paymentWithinDays }; break;
++    case 'executionRefund': requested = { unit: 'ORDER', refundDays: scope.refundObservationDays }; break;
++    default: return null;
++  }
++  return `Exact proposed execution requirement (not an observed figure): ${JSON.stringify(requested)}.`;
++}
++
++/** A held obsolete ordinary fact needs a strictly bounded correction
++ * question, not unconditional EVIDENCE skip or a new question namespace.
++ * Keep the row until the existing guarded writer has actual replacement
++ * evidence. Repeated evaluations and a terminal attempt for this fact
++ * revision never allocate another occurrence automatically. */
++async function raiseOrdinaryForecastNeed(input: Parameters<typeof import('../cash/needs.ts').raiseNeed>[0] &
++  { opportunityId: string; field: string; requestKey: string }): Promise<void> {
++  const { raiseNeed } = await import('../cash/needs.ts');
++  const { ordinaryEconomicField } = await import('../cash/conditions.ts');
++  const { cardFact } = await import('../../repos/cashCardFacts.ts');
++  const { field, ...request } = input;
++  const fact = await cardFact(input.opportunityId, field);
++  const ordinary = ordinaryEconomicField(field);
++  if (!ordinary || fact?.kind !== 'EVIDENCE') {
++    // A PERSON row cannot be replaced by this research route, and is not
++    // sourced economics. Keep the forecast hold rather than churn a need.
++    if (fact?.kind !== 'EVIDENCE' && !(ordinary && fact?.kind === 'PERSON')) await raiseNeed(request);
++    return;
++  }
++  const { getDb } = await import('../../db/database.ts');
++  const db = getDb();
++  await db.transaction(async () => {
++    if (db.dialect === 'postgres') await db.all('SELECT id FROM cash_opportunities WHERE id = ? AND project_id = ? FOR UPDATE', [input.opportunityId, input.projectId]);
++    const current = await cardFact(input.opportunityId, field);
++    if (!current || current.kind !== 'EVIDENCE' || current.id !== fact.id ||
++        current.updatedAt !== fact.updatedAt || current.claimId !== fact.claimId || current.value !== fact.value) return;
++    const { ordinaryEconomicRefreshQuestion } = await import('../cash/answers.ts');
++    const refresh = await ordinaryEconomicRefreshQuestion(current, input.projectId, input.opportunityId, field);
++    if (!refresh) return;
++    const { listNeeds } = await import('../../repos/cashPortfolio.ts');
++    const history = await listNeeds({ projectId: input.projectId, requestKey: input.requestKey });
++    if (history.some(n => n.state === 'OPEN' || n.nextStep.includes(refresh.marker))) return;
++    await raiseNeed({ ...request, nextStep: `${request.nextStep} ${refresh.instruction}` });
++  });
++}
++
++export async function forecastExecutionRevision(input: { revision: PlanRevisionInput; digest: string; revisionId?: string; contract: GoalContract; required: number | null }): Promise<RevisionEvaluation> {
+   if (!input.revision.execution?.legs.length || input.revision.stance !== 'EXECUTABLE') return evaluateRevision({ ...input, model: { legs: [], contactsPerDay: null, gaps: [], identity: 'no-execution-model' } });
+-  const { loadRevisionModel } = await import('./revisionModel.ts');
++  const { loadRevisionModel, executionResearchQuestion } = await import('./revisionModel.ts');
+   const job = { ...input, model: await loadRevisionModel(input.revision, input.contract) };
+   const { sharedEvaluator, inlineEvaluator } = await import('../goals/reasoning/evaluatorPool.ts');
+   const evaluator = sharedEvaluator();
+   try {
+     const result = await (evaluator.revision ? evaluator.revision(job) : inlineEvaluator().revision!(job));
+     const fields = ['deliveryCapacity', 'paymentFees', 'executionFixedCosts', 'executionSuccess', 'executionDelivery', 'executionPayment', 'executionRefund'] as const;
+-    const { raiseNeed } = await import('../cash/needs.ts');
++    const { raiseExecutionForecastNeed } = await import('../cash/needs.ts');
+     const { questionKey } = await import('../cash/conditions.ts');
+     const { getWorkstream } = await import('../../repos/register.ts');
+     const goal = await getWorkstream(input.revision.goalId);
+@@ -300,7 +359,6 @@
+      */
+     const CARD_FIELD: Record<string, string> = { capital: 'requiredCapital', hours: 'hours', daysToCash: 'timeToFirstCash', directCost: 'directCosts', price: 'revenueRange', volume: 'buyerVolume', respond: 'conversionRates', close: 'conversionRates' };
+     if (projectId) {
+-      const { cardFact } = await import('../../repos/cashCardFacts.ts');
+       const selected = new Set(input.revision.strategy.opportunityIds);
+       const asked = new Set<string>();
+       for (const u of result.unestablished ?? []) {
+@@ -308,10 +366,7 @@
+         if (!field || !selected.has(u.opportunityId) || asked.has(`${u.opportunityId}:${field}`)) continue;
+         asked.add(`${u.opportunityId}:${field}`);
+         const detail = (result.gaps ?? []).find((g) => g.startsWith(`${u.opportunityId}:`) && /assumed|not established|unverif|unknown/i.test(g)) ?? `${u.opportunityId}: ${u.field} is not established`;
+-        // Already evidenced, and still not establishing it: what the evidence says is the finding, and asking the same
+-        // question again would be settled at once.
+-        if ((await cardFact(u.opportunityId, field))?.kind === 'EVIDENCE') continue;
+-        await raiseNeed({ projectId, opportunityId: u.opportunityId, actorRef: 'brain:revision-forecast', blockedAction: 'qualify exact plan', whyItMatters: detail, recommendedPath: 'RESEARCH', setupEffort: 'published evidence or existing operational records; no spending or contact', nextStep: `Research ${field} for this opening: ${detail}. State the figure with its source, the exact passage and its date; never invent a missing figure. Comparable/component evidence is admissible when justified by the quantitative engine.`, completionCondition: `The ${field} is recorded on this card.`, requestKey: questionKey(u.opportunityId, field) });
++        await raiseOrdinaryForecastNeed({ field, projectId, opportunityId: u.opportunityId, actorRef: 'brain:revision-forecast', blockedAction: 'qualify exact plan', whyItMatters: detail, recommendedPath: 'RESEARCH', setupEffort: 'published evidence or existing operational records; no spending or contact', nextStep: `Research ${field} for this opening: ${detail}. State the figure with its source, the exact passage and its date; never invent a missing figure. Comparable/component evidence is admissible when justified by the quantitative engine.`, completionCondition: `The ${field} is recorded on this card.`, requestKey: questionKey(u.opportunityId, field) });
+       }
+       /*
+        * The exact-plan committee's open questions (a role that could not settle a fact) are research questions about
+@@ -326,8 +381,7 @@
+           const field = FACT_FIELD[q.fact];
+           if (!field || !q.opportunityId || !selected.has(q.opportunityId) || asked.has(`${q.opportunityId}:${field}`)) continue;
+           asked.add(`${q.opportunityId}:${field}`);
+-          if ((await cardFact(q.opportunityId, field))?.kind === 'EVIDENCE') continue;
+-          await raiseNeed({ projectId, opportunityId: q.opportunityId, actorRef: 'brain:revision-forecast', blockedAction: 'qualify exact plan', whyItMatters: `${role.role} could not settle ${q.subject.replace(/^[A-Z_]+: /, '')}`, recommendedPath: 'RESEARCH', setupEffort: 'published evidence; no spending or contact', nextStep: `Research ${field} for this opening: ${q.question}`, completionCondition: `The ${field} is recorded on this card.`, requestKey: questionKey(q.opportunityId, field) });
++          await raiseOrdinaryForecastNeed({ field, projectId, opportunityId: q.opportunityId, actorRef: 'brain:revision-forecast', blockedAction: 'qualify exact plan', whyItMatters: `${role.role} could not settle ${q.subject.replace(/^[A-Z_]+: /, '')}`, recommendedPath: 'RESEARCH', setupEffort: 'published evidence; no spending or contact', nextStep: `Research ${field} for this opening: ${q.question}`, completionCondition: `The ${field} is recorded on this card.`, requestKey: questionKey(q.opportunityId, field) });
+         }
+       }
+     }
+@@ -336,7 +390,23 @@
+       const gap = (result.grounds ?? []).find((g) => g.detail.startsWith(`${id}:`) && g.detail.includes(field) && (g.basis === 'MISSING_EVIDENCE' || g.basis === 'ADVERSE_EVIDENCE'))?.detail;
+       if (!gap) continue;
+       const format = { deliveryCapacity: '{orders,withinDays,ownerHoursPerOrder,recurringCostAfterWindowCents,recurringPayer: OWNER|CLIENT|NONE}', paymentFees: '{basisPoints,fixedCents}', executionFixedCosts: '{costCents,maxContacts,windowDays}', executionSuccess: '{successes,trials,unit: ORDER,definition: DELIVERED_ACCEPTED_SETTLED_NO_REFUND,withinDays,refundDays}', executionDelivery: '{successes,trials,unit: ORDER,definition: DELIVERED_ACCEPTED_ON_TIME,withinDays}', executionPayment: '{successes,trials,unit: ORDER,definition: SETTLED_ON_TIME,withinDays}', executionRefund: '{successes,trials,unit: ORDER,definition: NO_REFUND,refundDays}' }[field];
+-      await raiseNeed({ projectId, opportunityId: id, actorRef: 'brain:revision-forecast', blockedAction: 'qualify exact plan', whyItMatters: gap, recommendedPath: 'RESEARCH', setupEffort: 'published evidence or existing operational records; no spending or contact', nextStep: `Research ${field}: ${gap}. Accepted sourced fact value format: JSON ${format}. Retain source, exact passage, date and sample; never invent missing fields or zero costs. Comparable/component evidence is admissible when justified by the quantitative engine.`, completionCondition: `Independently verified evidence resolves ${field} for this execution schedule`, requestKey: questionKey(id, field) });
++      const legs = input.revision.execution!.legs.filter((l) => l.opportunityId === id);
++      const quantity = legs.length === 1 ? executionRequestedQuantity(field, legs[0], input.contract.terms) : null;
++      const { getOpportunity } = await import('../../repos/cashPortfolio.ts');
++      const opening = await getOpportunity(id);
++      const base = `Research ${field}: ${gap}. Accepted sourced fact value format: JSON ${format}. Retain source, exact passage, date and sample; never invent missing fields or zero costs. Comparable/component evidence is admissible when justified by the quantitative engine.`;
++      const ask = quantity && opening?.projectId === projectId ? await executionResearchQuestion(opening, field, `${base} ${quantity}`) : {
++        question: `${base} First clarify the single valid execution leg, currency and exact required quantity; no scoped execution research can be allocated yet.`, ready: false,
++      };
++      const raised = await raiseExecutionForecastNeed({ projectId, opportunityId: id, actorRef: 'brain:revision-forecast', blockedAction: 'qualify exact plan', whyItMatters: gap, recommendedPath: 'RESEARCH', setupEffort: 'published evidence or existing operational records; no spending or contact', nextStep: ask.question, completionCondition: `Independently verified evidence resolves ${field} for this execution schedule`, requestKey: questionKey(id, field),
++        executionForecast: { goalId: input.revision.goalId, revisionId: input.revisionId ?? '', revisionDigest: input.digest,
++          contractDigest: input.contract.digest, quantity } });
++      if (!raised.ok) {
++        const detail = `${id}: ${field} research held: ${raised.reason}`;
++        result.grounds = [...(result.grounds?.length === result.gaps.length ? result.grounds : result.gaps.map(g => grounded('MISSING_EVIDENCE', g))), grounded('MISSING_EVIDENCE', detail)];
++        result.gaps = [...result.gaps, detail];
++        result.financial = { ...result.financial, status: result.financial.status === 'ACCEPTED' ? 'CANDIDATE_ONLY' : result.financial.status, acceptedIds: null };
++      }
+     }
+     return result;
+   }

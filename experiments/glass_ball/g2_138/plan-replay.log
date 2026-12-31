@@ -1,0 +1,45 @@
+before FAIL held dry Expected values to be strictly equal:
+
+1 !== 0
+
+before FAIL held live Expected values to be strictly equal:
+
+1 !== 0
+
+before FAIL foreign dry Expected values to be strictly equal:
+
+1 !== 0
+
+before FAIL missing dry Expected values to be strictly equal:
+
+1 !== 0
+
+before FAIL invalid scope live Expected values to be strictly equal:
+
+1 !== 0
+
+before FAIL injected marker Expected values to be strictly equal:
+
+1 !== 0
+
+before FAIL ready live Expected values to be strictly equal:
++ actual - expected
+
++ 'INVALID'
+- 'SCOPED'
+
+before PASS ready dry
+before PASS ordinary live
+before PASS ordinary dry
+before { pass: 3, fail: 7 }
+after PASS held dry
+after PASS held live
+after PASS foreign dry
+after PASS missing dry
+after PASS invalid scope live
+after PASS injected marker
+after PASS ready live
+after PASS ready dry
+after PASS ordinary live
+after PASS ordinary dry
+after { pass: 10, fail: 0 }
