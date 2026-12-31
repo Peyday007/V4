@@ -1,0 +1,61 @@
+{
+  "classification": "native actual retained ledger replay with controlled in-memory/local test mutations, mocks and no external effects; no actual market outcome/qualified candidate/time-to-first-good inference",
+  "g1_head": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "g4_103_parent": "d515fa82e74c49a3f247ffe6e0bc6915545d9b4c",
+  "g4_101_replacement_sha256": "dfd2b8a6ba6bcefa786a36cabfb5832476293fb851463cfe2f5ff768cea818f7",
+  "inputs": [
+    {
+      "path": "experiments/glass_ball/public-research-state.json",
+      "git_blob": "a1f58010b97751f90114a7ad4436552d6de11d88",
+      "sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d"
+    },
+    {
+      "path": "experiments/glass_ball/research-tick.json",
+      "git_blob": "baff60a6d2140ecd9a23588df6802cb00f24a432",
+      "sha256": "a2b13e227720cdb0a1d18f3c4a21cd518e621d0fe17f70e6ae2565332a490c87"
+    }
+  ],
+  "source_blobs_verified_per_tree_before_and_after": 70,
+  "results": {
+    "base": {
+      "allowed": [],
+      "children": 0,
+      "denied": [],
+      "errors": [],
+      "failures": [],
+      "skipped": [],
+      "tests": 5,
+      "log_sha256": "836784fd5aa39edb12003a0d8afb7b664e8116aa9f56d310f1be50ff49da2f0a",
+      "audit_sha256": "44f7d09e85d22d3b8e6788e1307a99efa2acd5f5763240a7e0e498765d9f9de9",
+      "seconds": 3.831
+    },
+    "repaired": {
+      "allowed": [],
+      "children": 0,
+      "denied": [],
+      "errors": [],
+      "failures": [],
+      "skipped": [],
+      "tests": 5,
+      "log_sha256": "fb309772788821cd7f2544efa7d60a05752678b27882af38ca42f6f205217b7e",
+      "audit_sha256": "44f7d09e85d22d3b8e6788e1307a99efa2acd5f5763240a7e0e498765d9f9de9",
+      "seconds": 3.808
+    }
+  },
+  "selection": [
+    "test_legacy_reuse.LegacyReuse.test_actual_ledger_adopts_old_evidence_and_preserves_refinement",
+    "test_legacy_reuse.LegacyReuse.test_actual_unpriced_hypothesis_earns_one_transaction_specific_probe",
+    "test_legacy_reuse.LegacyReuse.test_actual_retained_general_search_strings_are_not_lost",
+    "test_unit_economics.Loop.test_the_decisive_unknown_becomes_the_search_and_a_loss_ends_the_candidate",
+    "test_batch_scope_guard.SharedBatchControl.test_actual_retained_shared_mailing_has_inconsistent_unit"
+  ],
+  "prior_excluded": "all five G4-103 pending actual-input methods, no previous method re-run",
+  "native_pr4_head": "a4e87b0d534d4a462bd6539270be6aa34cb2a6b7",
+  "native_pr4_focused_prior_tests": "22/22 unchanged head, no repeat",
+  "protected_v5": "63515aad14ac5a2fa40a9b55f3544b6167cf998d",
+  "latest_scoped_scheduled": "52993114039 reported success; incomplete output, missing SSH exit status, partial count warning, zero verified artifact; supervisor #8259710540",
+  "last_matching_actual_targeted": "52653920548 artifact 18200217166 retained1/admitted0",
+  "command": "from exact tree experiments/glass_ball: env -i PATH=/usr/local/bin:/usr/bin:/bin HOME=$S/home TMPDIR=$S/tmp PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=$W/guard G4_GUARD_SANDBOX=$S G4_GUARD_TREE=$T G4_GUARD_RUNNER=$W/guarded-actual-ledger.py python3 $W/guarded-actual-ledger.py",
+  "guard": "reuse exact G4-102 guard; no local child or socket permitted/invoked, all writable files isolated to fresh sandbox",
+  "next": "existing G1 owner adopts/reviews one unchanged six-file replacement, sole protected owner integrates after authentic review, then match exact targeted output and independently verify actual qualified throughput; no repeat unchanged tests"
+}

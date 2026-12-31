@@ -1,0 +1,11 @@
+test_actual_ledger_adopts_old_evidence_and_preserves_refinement (test_legacy_reuse.LegacyReuse.test_actual_ledger_adopts_old_evidence_and_preserves_refinement) ... ok
+test_actual_unpriced_hypothesis_earns_one_transaction_specific_probe (test_legacy_reuse.LegacyReuse.test_actual_unpriced_hypothesis_earns_one_transaction_specific_probe) ... ok
+test_actual_retained_general_search_strings_are_not_lost (test_legacy_reuse.LegacyReuse.test_actual_retained_general_search_strings_are_not_lost) ... ok
+test_the_decisive_unknown_becomes_the_search_and_a_loss_ends_the_candidate (test_unit_economics.Loop.test_the_decisive_unknown_becomes_the_search_and_a_loss_ends_the_candidate) ... ok
+test_actual_retained_shared_mailing_has_inconsistent_unit (test_batch_scope_guard.SharedBatchControl.test_actual_retained_shared_mailing_has_inconsistent_unit) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 3.831s
+
+OK
+G4_ACTUAL_LEDGER_RESULT {"allowed": [], "children": 0, "denied": [], "errors": [], "failures": [], "skipped": [], "tests": 5}
