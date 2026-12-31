@@ -421,9 +421,26 @@ function prFor(g, number) {
 
 /** A successful run of `workflow` on the canonical branch at a commit containing `target`. */
 function workflowPassed(g, workflow, target) {
-  const runs = g.slug && gh(`repos/${g.slug}/actions/workflows/${workflow}/runs?branch=${g.canonical}&per_page=30`);
+  // A registered capture stamps the checked-out revision. Neither an older
+  // PR nor a later covering deployment can supply that revision's proof.
+  const scope = evidenceScope.getStore();
+  const exact = scope?.registered;
+  if (exact && (target !== scope.head || g.head !== scope.head ||
+      !/^[A-Za-z0-9_-][A-Za-z0-9_.-]*\.ya?ml$/.test(workflow))) {
+    return { ok: false, detail: 'workflow evidence must name the assigned revision and workflow file' };
+  }
+  const filter = exact ? `&head_sha=${target}` : '';
+  const runs = g.slug && gh(`repos/${g.slug}/actions/workflows/${workflow}/runs?branch=${g.canonical}&per_page=30${filter}`);
   if (!runs?.workflow_runs) return { ok: false, detail: `could not read ${workflow} runs from GitHub` };
-  const covering = runs.workflow_runs.filter((r) => r.head_sha === target || contains(target, r.head_sha));
+  // GitHub returns newest first. A failed or skipped retry supersedes an
+  // older success even on the same SHA. Preserve ordinary coverage rules.
+  const covering = exact
+    ? runs.workflow_runs.filter((r) => r.head_sha === target).slice(0, 1)
+    : runs.workflow_runs.filter((r) => r.head_sha === target || contains(target, r.head_sha));
+  if (exact && covering.length && (covering[0].head_branch !== scope.branch ||
+      covering[0].path !== `.github/workflows/${workflow}`)) {
+    return { ok: false, detail: 'workflow run does not match the assigned branch and file' };
+  }
   // A Deploy superseded by a newer canonical tip ends `success` having released
   // nothing: its "Deploy to Fly" job is skipped. 2026-11-11 08:31–09:10, nine
   // such runs in a row while parallel sessions merged, and this check read each

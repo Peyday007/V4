@@ -204,8 +204,12 @@ test('workflow evidence requires a successful target release job even when the r
   const ledger=f.read();ledger.requirements[0].evidence=[{kind:'workflow',workflow:'deploy.yml',sha:f.head}];f.write(ledger);
   fs.writeFileSync(path.join(dir,'gh'),'#!'+process.execPath+'\n'+`
     const request=process.argv.at(-1);
-    if(request==='repos/fixture/V5/actions/workflows/deploy.yml/runs?branch=production&per_page=30')
-      console.log(JSON.stringify({workflow_runs:[{id:33,head_sha:'${f.head}',status:'completed',conclusion:'success'}]}));
+    if(request==='repos/fixture/V5/actions/workflows/deploy.yml/runs?branch=production&per_page=30&head_sha=${f.head}' ||
+       request==='repos/fixture/V5/actions/workflows/deploy.yml/runs?branch=production&per_page=30')
+      console.log(JSON.stringify({workflow_runs:[33,32].map(id=>({id,head_sha:'${f.head}',head_branch:'production',
+        path:'.github/workflows/deploy.yml',status:'completed',conclusion:'success'}))}));
+    else if(request==='repos/fixture/V5/actions/runs/32/jobs')
+      console.log(JSON.stringify({jobs:[{name:'Deploy to Fly',conclusion:'success'}]}));
     else if(request==='repos/fixture/V5/actions/runs/33/jobs')
       console.log(JSON.stringify({jobs:[{name:'Deploy to Fly',conclusion:process.env.RELEASE_RESULT||'skipped'}]}));
     else process.exit(1);`,{mode:0o700});
@@ -213,4 +217,30 @@ test('workflow evidence requires a successful target release job even when the r
   f.env.RELEASE_RESULT='success';
   const passed=f.run('check');assert.equal(passed.status,0,passed.stdout+passed.stderr);
   assert.equal(f.claims().length,1);
+});
+
+test('registered deployment proof cannot borrow a descendant release or select another SHA',t=>{
+  const f=fixture(t); f.env.ENGINEERING_TRIAL_TARGET_ROOT=f.target;
+  f.git('-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','--allow-empty','-m','later');
+  const later=f.git('rev-parse','HEAD');
+  f.git('reset','--hard',f.head);
+  const dir=f.env.HOME;
+  f.env.PATH=dir+path.delimiter+f.env.PATH;
+  fs.writeFileSync(path.join(dir,'gh'),'#!'+process.execPath+'\n'+`
+    const request=process.argv.at(-1);
+    if(request==='repos/fixture/V5/actions/workflows/deploy.yml/runs?branch=production&per_page=30&head_sha=${f.head}' ||
+       request==='repos/fixture/V5/actions/workflows/deploy.yml/runs?branch=production&per_page=30')
+      console.log(JSON.stringify({workflow_runs:[{id:44,head_sha:'${later}',head_branch:'production',
+        path:'.github/workflows/deploy.yml',status:'completed',conclusion:'success'}]}));
+    else if(request==='repos/fixture/V5/actions/runs/44/jobs')
+      console.log(JSON.stringify({jobs:[{name:'Deploy to Fly',conclusion:'success'}]}));
+    else process.exit(1);`,{mode:0o700});
+  for(const sha of [f.head,later]){
+    const ledger=f.read();
+    ledger.requirements[0].evidence=[{kind:'workflow',workflow:'deploy.yml',sha}];
+    f.write(ledger);
+    const check=f.run('check');
+    assert.equal(check.status,1,check.stdout+check.stderr);
+    assert.deepEqual(f.claims(),[]);
+  }
 });
