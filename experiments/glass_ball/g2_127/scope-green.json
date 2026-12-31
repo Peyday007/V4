@@ -1,0 +1,744 @@
+{
+  "classification": "Controlled native source-slice knowledge/consumer cases with project scope variants; alternate rows are diagnostic not acceptance criteria; no actual market evidence.",
+  "knowledgeBlob": "7e6cc1eebd4b7db87ec79f540e70449fa241e3c6",
+  "figuresBlob": "318024da4450372c4ce7fc28028730eae7411978",
+  "scenarioBlob": "b95c78e78453d7456b4a2aa5499dcc79aa1d3841",
+  "moduleHashes": {
+    "quant/reconstruct": "afd5d34cdb7a6944d345d7c51d3f8e7ea1b4ad5c",
+    "quant/pool": "3dec04eb7e9e4401750c9ea73714f61b45c77241",
+    "quant/export": "bd95c42d2202d9a9eca8916c5fc68fd6eec5a239",
+    "scenario/expr": "2e15b4c5c1ced23a0d03775bece5c291d38bd977",
+    "scenario/random": "53bd1c149c1bdfd53f36cd1550e2a235e7af5e6a"
+  },
+  "node": "v24.24.0",
+  "pass": 12,
+  "total": 12,
+  "fixtures": [
+    {
+      "label": "invalid own fact",
+      "own": "Payouts arrive in 7 business days.",
+      "observations": [],
+      "scoped": [],
+      "est": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "inferred": null
+      },
+      "deadline": {
+        "selling": 0.21929824561403508,
+        "inTime": 0.08771929824561403
+      },
+      "pass": true
+    },
+    {
+      "label": "invalid same mechanism comparable",
+      "own": null,
+      "observations": [],
+      "scoped": [],
+      "est": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "inferred": null
+      },
+      "deadline": {
+        "selling": 0.21929824561403508,
+        "inTime": 0.08771929824561403
+      },
+      "pass": true
+    },
+    {
+      "label": "invalid broad other mechanism",
+      "own": null,
+      "observations": [],
+      "scoped": [],
+      "est": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "inferred": null
+      },
+      "deadline": {
+        "selling": 0.21929824561403508,
+        "inTime": 0.08771929824561403
+      },
+      "pass": true
+    },
+    {
+      "label": "invalid two independent comparables",
+      "own": null,
+      "observations": [],
+      "scoped": [],
+      "est": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "inferred": null
+      },
+      "deadline": {
+        "selling": 0.21929824561403508,
+        "inTime": 0.08771929824561403
+      },
+      "pass": true
+    },
+    {
+      "label": "invalid sameBuyer constructed route",
+      "own": null,
+      "observations": [],
+      "scoped": [],
+      "est": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "inferred": null
+      },
+      "deadline": {
+        "selling": 0.21929824561403508,
+        "inTime": 0.08771929824561403
+      },
+      "pass": true
+    },
+    {
+      "label": "valid point + invalid alternate same mechanism",
+      "own": null,
+      "observations": [
+        {
+          "id": "fact:7",
+          "value": {
+            "kind": "POINT",
+            "value": 14
+          },
+          "source": {
+            "kind": "CLAIM",
+            "ref": "claim-7",
+            "note": "controlled 7"
+          },
+          "observedAt": "2026-12-30T00:00:00.000Z"
+        }
+      ],
+      "scoped": [
+        {
+          "id": "fact:7",
+          "context": {
+            "opportunity": "a",
+            "mechanism": "EXPLICIT_PAID_REQUEST",
+            "signal": "controlled",
+            "industry": "controlled",
+            "priceBand": "1e1"
+          },
+          "broad": false
+        }
+      ],
+      "est": {
+        "tier": "COMPARABLE",
+        "used": [
+          "fact:7"
+        ],
+        "p05": 6.780434425294924,
+        "p50": 13.999999999999996,
+        "p95": 28.906702388980722,
+        "distributionJustified": false,
+        "sources": [
+          {
+            "kind": "CLAIM",
+            "ref": "claim-7",
+            "note": "controlled 7"
+          }
+        ]
+      },
+      "model": {
+        "value": null,
+        "low": 6.780434425294924,
+        "high": 28.906702388980722,
+        "provenance": "UNKNOWN",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "claim-7",
+          "note": "controlled 7"
+        },
+        "inferred": {
+          "tier": "COMPARABLE",
+          "justified": false
+        }
+      },
+      "deadline": {
+        "selling": 0.033610281531589126,
+        "inTime": 0.05511844910794076
+      },
+      "pass": true
+    },
+    {
+      "label": "valid range raw and target adverse bound",
+      "own": "Payouts arrive in 7–14 days.",
+      "observations": [
+        {
+          "id": "fact:9",
+          "value": {
+            "kind": "RANGE",
+            "low": 7,
+            "high": 14
+          },
+          "source": {
+            "kind": "CLAIM",
+            "ref": "claim-9",
+            "note": "controlled 9"
+          },
+          "observedAt": "2026-12-30T00:00:00.000Z"
+        }
+      ],
+      "scoped": [
+        {
+          "id": "fact:9",
+          "context": {
+            "opportunity": "target",
+            "mechanism": "EXPLICIT_PAID_REQUEST",
+            "signal": "controlled",
+            "industry": "controlled",
+            "priceBand": "1e1"
+          },
+          "broad": false
+        }
+      ],
+      "est": {
+        "tier": "DIRECT",
+        "used": [
+          "fact:9"
+        ],
+        "p05": 6.999999999999998,
+        "p50": 9.899494936611664,
+        "p95": 13.999999999999996,
+        "distributionJustified": true,
+        "sources": [
+          {
+            "kind": "CLAIM",
+            "ref": "claim-9",
+            "note": "controlled 9"
+          }
+        ]
+      },
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "claim-9"
+        },
+        "inferred": null
+      },
+      "deadline": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "pass": true
+    },
+    {
+      "label": "valid zero inclusive raw observation direct upper",
+      "own": "Payouts arrive in 0–7 days.",
+      "observations": [
+        {
+          "id": "fact:10",
+          "value": {
+            "kind": "RANGE",
+            "low": 0,
+            "high": 7
+          },
+          "source": {
+            "kind": "CLAIM",
+            "ref": "claim-10",
+            "note": "controlled 10"
+          },
+          "observedAt": "2026-12-30T00:00:00.000Z"
+        }
+      ],
+      "scoped": [
+        {
+          "id": "fact:10",
+          "context": {
+            "opportunity": "target",
+            "mechanism": "EXPLICIT_PAID_REQUEST",
+            "signal": "controlled",
+            "industry": "controlled",
+            "priceBand": "1e1"
+          },
+          "broad": false
+        }
+      ],
+      "est": null,
+      "model": {
+        "value": 7,
+        "low": 7,
+        "high": 7,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "claim-10"
+        },
+        "inferred": null
+      },
+      "deadline": {
+        "selling": 1,
+        "inTime": 1
+      },
+      "pass": true
+    },
+    {
+      "label": "valid immediate raw observation direct zero",
+      "own": "Paid at checkout.",
+      "observations": [
+        {
+          "id": "fact:11",
+          "value": {
+            "kind": "POINT",
+            "value": 0
+          },
+          "source": {
+            "kind": "CLAIM",
+            "ref": "claim-11",
+            "note": "controlled 11"
+          },
+          "observedAt": "2026-12-30T00:00:00.000Z"
+        }
+      ],
+      "scoped": [
+        {
+          "id": "fact:11",
+          "context": {
+            "opportunity": "target",
+            "mechanism": "EXPLICIT_PAID_REQUEST",
+            "signal": "controlled",
+            "industry": "controlled",
+            "priceBand": "1e1"
+          },
+          "broad": false
+        }
+      ],
+      "est": null,
+      "model": {
+        "value": 0,
+        "low": 0,
+        "high": 0,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "claim-11"
+        },
+        "inferred": null
+      },
+      "deadline": {
+        "selling": 8,
+        "inTime": 1
+      },
+      "pass": true
+    },
+    {
+      "label": "historical exact negative Lugg",
+      "own": "Lugg pays out at the end of every workday, plus tips.",
+      "observations": [],
+      "scoped": [],
+      "est": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "inferred": null
+      },
+      "deadline": {
+        "selling": 0.21929824561403508,
+        "inTime": 0.08771929824561403
+      },
+      "pass": true
+    },
+    {
+      "label": "historical exact negative Lead Smart",
+      "own": "Lead Smart pays monthly, around the 10th, for the previous month.",
+      "observations": [],
+      "scoped": [],
+      "est": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "inferred": null
+      },
+      "deadline": {
+        "selling": 0.21929824561403508,
+        "inTime": 0.08771929824561403
+      },
+      "pass": true
+    },
+    {
+      "label": "historical invoice-only exact negative",
+      "own": "Dispatch fees are invoiced weekly.",
+      "observations": [],
+      "scoped": [],
+      "est": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "inferred": null
+      },
+      "deadline": {
+        "selling": 0.21929824561403508,
+        "inTime": 0.08771929824561403
+      },
+      "pass": true
+    }
+  ],
+  "alternate": [
+    {
+      "label": "target explicit incomplete with valid lone comparable",
+      "own": "Payouts arrive in 7 business days.",
+      "observations": [
+        {
+          "id": "fact:16",
+          "value": {
+            "kind": "POINT",
+            "value": 14
+          },
+          "source": {
+            "kind": "CLAIM",
+            "ref": "claim-16",
+            "note": "controlled 16"
+          },
+          "observedAt": "2026-12-30T00:00:00.000Z"
+        }
+      ],
+      "scoped": [
+        {
+          "id": "fact:16",
+          "context": {
+            "opportunity": "a",
+            "mechanism": "EXPLICIT_PAID_REQUEST",
+            "signal": "controlled",
+            "industry": "controlled",
+            "priceBand": "1e1"
+          },
+          "broad": false
+        }
+      ],
+      "est": {
+        "tier": "COMPARABLE",
+        "used": [
+          "fact:16"
+        ],
+        "p05": 6.780434425294924,
+        "p50": 13.999999999999996,
+        "p95": 28.906702388980722,
+        "distributionJustified": false,
+        "sources": [
+          {
+            "kind": "CLAIM",
+            "ref": "claim-16",
+            "note": "controlled 16"
+          }
+        ]
+      },
+      "model": {
+        "value": null,
+        "low": 6.780434425294924,
+        "high": 28.906702388980722,
+        "provenance": "UNKNOWN",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "claim-16",
+          "note": "controlled 16"
+        },
+        "inferred": {
+          "tier": "COMPARABLE",
+          "justified": false
+        }
+      },
+      "deadline": {
+        "selling": 0.033610281531589126,
+        "inTime": 0.05511844910794076
+      },
+      "pass": true
+    },
+    {
+      "label": "target explicit incomplete with two independent valid comparables",
+      "own": "Payouts arrive in 7 business days.",
+      "observations": [
+        {
+          "id": "fact:18",
+          "value": {
+            "kind": "POINT",
+            "value": 14
+          },
+          "source": {
+            "kind": "CLAIM",
+            "ref": "claim-18",
+            "note": "controlled 18"
+          },
+          "observedAt": "2026-12-30T00:00:00.000Z"
+        },
+        {
+          "id": "fact:19",
+          "value": {
+            "kind": "POINT",
+            "value": 10
+          },
+          "source": {
+            "kind": "CLAIM",
+            "ref": "claim-19",
+            "note": "controlled 19"
+          },
+          "observedAt": "2026-12-30T00:00:00.000Z"
+        }
+      ],
+      "scoped": [
+        {
+          "id": "fact:18",
+          "context": {
+            "opportunity": "a",
+            "mechanism": "EXPLICIT_PAID_REQUEST",
+            "signal": "controlled",
+            "industry": "controlled",
+            "priceBand": "1e1"
+          },
+          "broad": false
+        },
+        {
+          "id": "fact:19",
+          "context": {
+            "opportunity": "b",
+            "mechanism": "EXPLICIT_PAID_REQUEST",
+            "signal": "controlled",
+            "industry": "controlled",
+            "priceBand": "1e1"
+          },
+          "broad": false
+        }
+      ],
+      "est": {
+        "tier": "COMPARABLE",
+        "used": [
+          "fact:18",
+          "fact:19"
+        ],
+        "p05": 2.525917485416818,
+        "p50": 11.662413137668398,
+        "p95": 51.767434571790865,
+        "distributionJustified": true,
+        "sources": [
+          {
+            "kind": "CLAIM",
+            "ref": "claim-18",
+            "note": "controlled 18"
+          },
+          {
+            "kind": "CLAIM",
+            "ref": "claim-19",
+            "note": "controlled 19"
+          }
+        ]
+      },
+      "model": {
+        "value": null,
+        "low": 2.525917485416818,
+        "high": 51.767434571790865,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "claim-18",
+          "note": "controlled 18"
+        },
+        "inferred": {
+          "tier": "COMPARABLE",
+          "justified": true
+        }
+      },
+      "deadline": {
+        "selling": 0.3042714882636843,
+        "inTime": 0.1111680313378881
+      },
+      "pass": true
+    },
+    {
+      "label": "target explicit incomplete with sameBuyer valid term",
+      "own": "Payouts arrive in 7 business days.",
+      "observations": [
+        {
+          "id": "fact:20",
+          "value": {
+            "kind": "POINT",
+            "value": 14
+          },
+          "source": {
+            "kind": "CLAIM",
+            "ref": "claim-20",
+            "note": "controlled 20"
+          },
+          "observedAt": "2026-12-30T00:00:00.000Z"
+        }
+      ],
+      "scoped": [
+        {
+          "id": "fact:20",
+          "context": {
+            "opportunity": "constructed",
+            "mechanism": "EXPLICIT_PAID_REQUEST",
+            "signal": "controlled",
+            "industry": "controlled",
+            "priceBand": "1e1"
+          },
+          "broad": false
+        }
+      ],
+      "est": {
+        "tier": "DIRECT",
+        "used": [
+          "fact:20"
+        ],
+        "p05": 11.876622469700957,
+        "p50": 13.999999999999996,
+        "p95": 16.50300836791144,
+        "distributionJustified": true,
+        "sources": [
+          {
+            "kind": "CLAIM",
+            "ref": "claim-20",
+            "note": "controlled 20"
+          }
+        ]
+      },
+      "model": {
+        "value": null,
+        "low": 11.876622469700957,
+        "high": 16.50300836791144,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "claim-20",
+          "note": "controlled 20"
+        },
+        "inferred": {
+          "tier": "DIRECT",
+          "justified": true
+        }
+      },
+      "deadline": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "pass": true
+    },
+    {
+      "label": "zero interval valid comparable alone",
+      "own": null,
+      "observations": [
+        {
+          "id": "fact:22",
+          "value": {
+            "kind": "RANGE",
+            "low": 0,
+            "high": 7
+          },
+          "source": {
+            "kind": "CLAIM",
+            "ref": "claim-22",
+            "note": "controlled 22"
+          },
+          "observedAt": "2026-12-30T00:00:00.000Z"
+        }
+      ],
+      "scoped": [
+        {
+          "id": "fact:22",
+          "context": {
+            "opportunity": "a",
+            "mechanism": "EXPLICIT_PAID_REQUEST",
+            "signal": "controlled",
+            "industry": "controlled",
+            "priceBand": "1e1"
+          },
+          "broad": false
+        }
+      ],
+      "est": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "inferred": null
+      },
+      "deadline": {
+        "selling": 0.21929824561403508,
+        "inTime": 0.08771929824561403
+      },
+      "pass": true
+    },
+    {
+      "label": "zero immediate valid comparable alone",
+      "own": null,
+      "observations": [
+        {
+          "id": "fact:23",
+          "value": {
+            "kind": "POINT",
+            "value": 0
+          },
+          "source": {
+            "kind": "CLAIM",
+            "ref": "claim-23",
+            "note": "controlled 23"
+          },
+          "observedAt": "2026-12-30T00:00:00.000Z"
+        }
+      ],
+      "scoped": [
+        {
+          "id": "fact:23",
+          "context": {
+            "opportunity": "a",
+            "mechanism": "EXPLICIT_PAID_REQUEST",
+            "signal": "controlled",
+            "industry": "controlled",
+            "priceBand": "1e1"
+          },
+          "broad": false
+        }
+      ],
+      "est": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "inferred": null
+      },
+      "deadline": {
+        "selling": 0.21929824561403508,
+        "inTime": 0.08771929824561403
+      },
+      "pass": true
+    }
+  ]
+}
