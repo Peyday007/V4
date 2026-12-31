@@ -417,3 +417,32 @@ before-count/digest. This stop has no reopen operation and applies only to
 the exact synthetic blueprint journal, not real opt-out/eligibility data.
 Actual consent, suppression, review and execution permissions remain with
 the existing protected owners; neither PASS nor withdrawal is real authority.
+
+### Missing complementary bound research
+
+With the existing explicit `include_bound_priority: true` option, exact
+reviewed one-sided bounds may identify a missing decision-changing endpoint.
+For example, a known lower bound cannot prove an AT_MOST threshold if the
+upper endpoint is unknown. `RETRIEVE_REMAINING_DECISIVE_BOUND` carries
+`remaining_decisive_bounds` entries with the original constraint/basis,
+required inclusive endpoint, and already known endpoints. This is scoped
+retrieval work, not a new conditional conclusion.
+
+The existing `prepare_priority_round` and priority-round dispatch use the
+same exact criterion refinement identity. With
+`dispatch_scope: "EXACT_PRIORITY_CRITERIA"`, only its eligible missing-bound
+association (and other deliberately eligible retrievals) may consume the
+caller-set query/source budget. Original evidence and unknowns are retained;
+a source result still needs exact independent review and mapping before the
+conditional threshold can change. No scalar is imputed from a bound.
+
+A both-known straddling interval, contradiction, unmapped or pending
+source work, prerequisite, or another applicable necessary constraint
+breach does not trigger this new retrieval unless the remaining criterion was
+explicitly declared nondeferrable. A previously reviewed exact
+child with a still-missing endpoint is labeled
+`EXPLICIT_RECHECK_REQUIRED`; no automatic requery is performed. Use the
+existing explicit research/recheck workflow if the caller decides more
+evidence is needed. The legacy flag-off priority path is unchanged. No
+source relevance, real terms, eligibility or actual commercial authority
+is established by this conditional review route.

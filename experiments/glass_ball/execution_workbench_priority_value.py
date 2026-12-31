@@ -11,7 +11,7 @@ from execution_workbench import _fields
 from execution_workbench_numeric import compare, _amount, _basis
 
 OPERATORS = {"AT_MOST", "AT_LEAST"}
-ORDER = {"PREREQUISITE_FIRST": 0, "MAP_RETAINED_CRITERION_CONTEXT": 1, "MAP_RETAINED_PARENT_COUNTEREVIDENCE": 1, "REVIEW_COMPETING_PARENT_NUMERIC_CONTEXT": 1, "RECOVER_PENDING_SOURCE_CONTEXT": 1, "RETRIEVE_DECISIVE_CONTEXT": 1,
+ORDER = {"PREREQUISITE_FIRST": 0, "MAP_RETAINED_CRITERION_CONTEXT": 1, "MAP_RETAINED_PARENT_COUNTEREVIDENCE": 1, "REVIEW_COMPETING_PARENT_NUMERIC_CONTEXT": 1, "RECOVER_PENDING_SOURCE_CONTEXT": 1, "RETRIEVE_DECISIVE_CONTEXT": 1, "RETRIEVE_REMAINING_DECISIVE_BOUND": 1,
          "EXTRACT_DECISIVE_NUMERIC_CONTEXT": 2, "VERIFY_CONDITIONAL_BLOCKER": 3, "VERIFY_CONDITIONAL_BOUND_BREACH": 3,
          "RESOLVE_DECISIVE_EVIDENCE": 4, "RETRIEVE_UNSPECIFIED_CONTEXT": 5,
          "EXTRACT_UNSPECIFIED_NUMERIC_CONTEXT": 6, "REVIEW_UNSPECIFIED_CONTEXT": 7,
@@ -116,6 +116,24 @@ def _prioritize(packet,policy,*,bound_cells=None,_omit_fingerprint=False):
         if bound is not None:
             contradiction=contradiction or any(isinstance(h,str) and h in
                 ("UNMAPPED_COMPETING_PARENT_BOUND_CONTEXT","CONFLICTING_QUOTED_BOUNDS") for h in bound["holds"])
+        # Only an admitted one-sided bound can identify a missing
+        # decision-changing complementary endpoint. A known straddling
+        # interval is a scope/application question, not a missing endpoint.
+        remaining_bounds=[]
+        if (bound is not None and bound["quoted_bounds_admitted_for_conditional_triage"]
+                and bound["route"]=="ACQUIRE_REMAINING_DECISIVE_BOUND"):
+            for t in bound["constraint_tests"]:
+                if t["status"]!="UNKNOWN":continue
+                relation=("UPPER_INCLUSIVE" if t["constraint"]["operator"]=="AT_MOST" and t["upper_inclusive"] is None
+                          else "LOWER_INCLUSIVE" if t["constraint"]["operator"]=="AT_LEAST" and t["lower_inclusive"] is None
+                          else None)
+                if relation:
+                    remaining_bounds.append(dict(constraint=deepcopy(t["constraint"]),required_relation=relation,
+                        known_lower_inclusive=t["lower_inclusive"],known_upper_inclusive=t["upper_inclusive"]))
+        # The already active exact child is retained rather than silently
+        # used to authorize a repeated search; an explicit recheck is needed.
+        can_retrieve_bound=bool(remaining_bounds and not cell["available_child_review_ids"]
+                                and (not related or nondeferrable))
         defer=bool(tests and related and not decisive_breach and not decision["blocked_by"]
                    and not nondeferrable and not contradiction)
         if decision["blocked_by"]:
@@ -134,6 +152,8 @@ def _prioritize(packet,policy,*,bound_cells=None,_omit_fingerprint=False):
             route="REVIEW_COMPETING_PARENT_NUMERIC_CONTEXT"
         elif cid in bound_satisfactions:
             route="REVIEW_CONDITIONAL_BOUND_SATISFACTION"
+        elif can_retrieve_bound:
+            route="RETRIEVE_REMAINING_DECISIVE_BOUND"
         elif cell["status"]=="MISSING_ACTIVE_CONTEXT":
             route="RETRIEVE_DECISIVE_CONTEXT" if tests else "RETRIEVE_UNSPECIFIED_CONTEXT"
         elif cell["status"]!="CONTEXT_FOR_INDEPENDENT_REVIEW" or bool(set(reasons)&{"BASIS_MISMATCH","CONFLICTING_VALUES","AMBIGUOUS_NUMERIC_LITERAL"}):
@@ -153,6 +173,12 @@ def _prioritize(packet,policy,*,bound_cells=None,_omit_fingerprint=False):
                       "reopen_on":"Any change, expiry, contradiction or independent rejection of a blocking quote or objective constraint." if defer else None})
         if bound is not None:
             queue[-1]["quoted_bound_context"]=deepcopy(bound)
+        if remaining_bounds:
+            queue[-1]["remaining_decisive_bounds"]=remaining_bounds
+            queue[-1]["remaining_bound_retrieval_status"]=(
+                "SCOPED_RETRIEVAL_REQUIRED" if route=="RETRIEVE_REMAINING_DECISIVE_BOUND" else
+                "EXPLICIT_RECHECK_REQUIRED" if cell["available_child_review_ids"] else
+                "HELD_FOR_EXISTING_PRIORITY_OR_PREREQUISITE")
         if bound_cells is not None and defer:
             queue[-1]["conditional_bound_blocker_cell_ids"]=[i for i in related if i in bound_breaches]
         if local.get("ambiguous_literal_fragments"):

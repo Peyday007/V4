@@ -103,15 +103,36 @@ def run_native_priority(repeats=5):
                     if breach["route"]=="VERIFY_CONDITIONAL_BOUND_BREACH" and not target["nondeferrable"]:
                         assert target["route"]=="RETRIEVE_DECISIVE_CONTEXT"
                         allowed.remove((links["second"]["task_id"],"Owned"))
+                    # A competent manual comparator also acts on the
+                    # independently diagnosed missing endpoint. Preserve the
+                    # historical equality fixture and budget; use the exact
+                    # existing criterion refinement (not the new route).
+                    dispatch_request=prepared["request"]
+                    dispatch_work=prepared["workbench"]
+                    if (breach["route"]=="ACQUIRE_REMAINING_DECISIVE_BOUND" and any(
+                            t["status"]=="UNKNOWN" and
+                            (t["constraint"]["operator"]=="AT_MOST" and t["upper_inclusive"] is None
+                             or t["constraint"]["operator"]=="AT_LEAST" and t["lower_inclusive"] is None)
+                            for t in breach["constraint_tests"])):
+                        from execution_workbench import build
+                        from execution_workbench_decisions import criterion_task
+                        from execution_workbench_retention import merge_context
+                        parent=next(t for t in build(a[0])["tasks"] if t["task_id"]==a[2])
+                        spec=criterion_task(parent,a[3][0])
+                        expanded={**a[0],"supplemental":[spec]+prepared["request"]["supplemental"]}
+                        merged=merge_context(expanded,a[1])
+                        dispatch_request=merged["next_request"];dispatch_work=merged["workbench"]
+                        child=next(t for t in dispatch_work["tasks"] if t.get("key")==spec["key"])
+                        allowed.add((child["task_id"],"Owned"))
                     deferrals=list(prepared["query_deferrals"])
-                    for task in prepared["workbench"]["next_tasks"]+prepared["workbench"]["review_queue"]:
+                    for task in dispatch_work["next_tasks"]+dispatch_work["review_queue"]:
                         for alt in task["alternatives"] or [None]:
                             association=dict(task_id=task["task_id"],alternative=alt)
                             if (task["task_id"],alt) not in allowed and association not in deferrals:
                                 deferrals.append(association)
                     # Public original round supports explicit deferrals; no fabricated
                     # or edited priority fingerprint is consumed.
-                    round_=start_round(prepared["request"],a[1],[],defer_associations=deferrals,
+                    round_=start_round(dispatch_request,a[1],[],defer_associations=deferrals,
                          search_reader=search,source_reader=reader,**{k:v for k,v in opts.items() if k!="dispatch_scope"})
                     out={**prepared,"round":round_}
                 else:

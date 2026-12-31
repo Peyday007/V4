@@ -682,3 +682,96 @@ class RetainedCriterionRestorationTests(unittest.TestCase):
         self.assertEqual(len(result["pending_recovery"]["receipt"]["worksheet"]["batches"]),1)
         self.assertNotIn("actual_permission",{x["criterion"] for x in result["public_associations"]})
         self.assertFalse(result["execution_authorized"])
+
+class RemainingDecisiveBoundRetrieval(unittest.TestCase):
+    opts=dict(max_queries=1,max_urls_per_association=1,max_unique_urls=1,anchors=[],dispatch_scope="EXACT_PRIORITY_CRITERIA")
+    url="https://fixture.example/complement"
+
+    def test_single_missing_endpoint_dispatch_and_mapped_native_satisfaction(self):
+        from execution_workbench_priority_round import start_priority,prepare_priority
+        from execution_workbench_round import start,complete
+        from execution_workbench_decisions import criterion_task
+        from execution_workbench import build
+        from test_execution_workbench_round import notes
+        from test_execution_workbench_queries import Search
+        from test_execution_workbench import request
+        from test_execution_workbench_scope_adjudication import CASES
+        for basis,spec in zip((BASIS,BASIS_TIME,BASIS_DAYS),CASES,strict=False):
+            scope=request(*spec[:3])["scope"]
+            for op,left,complement,relation in (
+                ("AT_MOST","at least 5","at most 8","UPPER_INCLUSIVE"),
+                ("AT_LEAST","at most 12","at least 11","LOWER_INCLUSIVE")):
+                with self.subTest(basis=basis,operator=op):
+                    suffix=terms(basis);quote=complement+" "+suffix
+                    args=case(left+" "+suffix,quote,basis,op,"10",fixture_scope=scope)
+                    req,waves,tid,criteria,mappings,measures,_,policy=args
+                    old=prioritize(*args)
+                    self.assertEqual(next(r for r in old["queue"] if r["alternative"]=="Owned")["route"],"RESOLVE_DECISIVE_EVIDENCE")
+                    search=Search([dict(kind="web",url=self.url)]);reader=Reader({self.url:quote})
+                    result=start_priority(*args,directives=[],options=self.opts,search_reader=search,source_reader=reader,include_bound_priority=True)
+                    row=next(r for r in result["priority"]["queue"] if r["alternative"]=="Owned")
+                    self.assertEqual(row["route"],"RETRIEVE_REMAINING_DECISIVE_BOUND")
+                    self.assertEqual([r["required_relation"] for r in row["remaining_decisive_bounds"]],[relation])
+                    self.assertEqual(row["quoted_bound_context"]["constraint_tests"][0]["status"],"UNKNOWN")
+                    self.assertEqual((len(search.calls),len(reader.reads)),(1,1))
+                    child=result["criterion_links"]["term"]["task_id"]
+                    self.assertEqual(result["focused_dispatch"]["allowed_associations"],[dict(task_id=child,alternative="Owned")])
+                    auto=result["round"]
+                    self.assertEqual([(r["task_id"],r["alternative"]) for r in auto["collection"]["review_items"]],[(child,"Owned")])
+                    # Competent explicit native baseline: exact same child,
+                    # one bounded retrieval, all other associations deferred.
+                    parent=next(t for t in build(req)["tasks"] if t["task_id"]==tid)
+                    child_spec=criterion_task(parent,criteria[0])
+                    expanded=dict(req,supplemental=[child_spec])
+                    manual_work=build(expanded)
+                    manual_child=next(t["task_id"] for t in manual_work["tasks"] if t.get("key")==child_spec["key"])
+                    other=[dict(task_id=t["task_id"],alternative=a) for t in manual_work["tasks"] for a in t["alternatives"] or [None]
+                           if (t["task_id"],a)!=(manual_child,"Owned")]
+                    ms=Search([dict(kind="web",url=self.url)]);mr=Reader({self.url:quote})
+                    manual=start(expanded,waves,[],max_queries=1,max_urls_per_association=1,max_unique_urls=1,anchors=[],
+                        defer_associations=other,search_reader=ms,source_reader=mr)
+                    self.assertEqual((search.calls,reader.reads),(ms.calls,mr.reads))
+                    self.assertEqual(auto["collection"]["review_items"],manual["collection"]["review_items"])
+                    for capture in (auto,manual):
+                        ns=notes(capture)
+                        done=complete(capture,ns,recheck_by="2027-01-01T00:00:00Z")
+                        m=deepcopy(mappings)
+                        next_args=[done["next_request"],done["waves"],tid,criteria,m,measures,[],policy]
+                        # Unmapped new note is never admitted as a bound.
+                        unmap=prepare_priority(*next_args,include_bound_priority=True)
+                        self.assertEqual(next(r for r in unmap["priority"]["queue"] if r["alternative"]=="Owned")["route"],"MAP_RETAINED_CRITERION_CONTEXT")
+                        next(r for r in m if r["alternative"]=="Owned")["review_ids"].append(ns[0]["review_id"])
+                        checked=prepare_priority(*next_args,include_bound_priority=True)
+                        r=next(r for r in checked["priority"]["queue"] if r["alternative"]=="Owned")
+                        self.assertEqual(r["route"],"REVIEW_CONDITIONAL_BOUND_SATISFACTION")
+                        self.assertFalse(r["resolved"])
+                        self.assertFalse(checked["execution_authorized"])
+
+    def test_no_automatic_requery_after_mapped_child_or_straddling_or_held_bound(self):
+        from execution_workbench_priority_round import start_priority
+        from execution_workbench_round import complete
+        from test_execution_workbench_round import notes
+        from test_execution_workbench_queries import Search
+        suffix=terms(BASIS)
+        for left,body,classification in (
+            ("between 9 and 11 "+suffix,None,"SUPPORTS_CONTEXT"),
+            ("at least 5 "+suffix,"if approved:\n"+"at least 5 "+suffix,"SUPPORTS_CONTEXT"),
+            ("at least 5 "+suffix,None,"CONTRADICTS"),
+        ):
+            args=case(left,"at most 8 "+suffix,raw_bodies=None if body is None else {A:body,B:"at most 8 "+suffix},classification=classification)
+            search=Search([dict(kind="web",url=self.url)]);reader=Reader({self.url:"at most 8 "+suffix})
+            result=start_priority(*args,directives=[],options=self.opts,search_reader=search,source_reader=reader,include_bound_priority=True)
+            self.assertNotEqual(next(r for r in result["priority"]["queue"] if r["alternative"]=="Owned")["route"],"RETRIEVE_REMAINING_DECISIVE_BOUND")
+            self.assertEqual(search.calls,[])
+        args=case("at least 5 "+suffix,"at most 8 "+suffix)
+        out=start_priority(*args,directives=[],options=self.opts,search_reader=Search([dict(kind="web",url=self.url)]),
+                           source_reader=Reader({self.url:"at least 6 "+suffix}),include_bound_priority=True)
+        n=notes(out["round"]);done=complete(out["round"],n,recheck_by="2027-01-01T00:00:00Z")
+        m=deepcopy(args[4]);next(r for r in m if r["alternative"]=="Owned")["review_ids"].append(n[0]["review_id"])
+        search=Search([dict(kind="web",url=self.url)]);reader=Reader({self.url:"at most 8 "+suffix})
+        rerun=start_priority(done["next_request"],done["waves"],args[2],args[3],m,args[5],[],args[7],
+                            directives=[],options=self.opts,search_reader=search,source_reader=reader,include_bound_priority=True)
+        row=next(r for r in rerun["priority"]["queue"] if r["alternative"]=="Owned")
+        self.assertEqual(row["remaining_bound_retrieval_status"],"EXPLICIT_RECHECK_REQUIRED")
+        self.assertEqual(row["quoted_bound_context"]["constraint_tests"][0]["status"],"UNKNOWN")
+        self.assertEqual(search.calls,[]);self.assertEqual(reader.reads,[])

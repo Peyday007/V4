@@ -13,7 +13,8 @@ from execution_workbench_numeric import _compare, _extract_numeric_observations,
 from execution_workbench_retention import _validate_history, _project_history
 from execution_workbench_round import _start, _start_with_projection
 
-RETRIEVAL={"RETRIEVE_DECISIVE_CONTEXT","RETRIEVE_UNSPECIFIED_CONTEXT"}
+DECISIVE_RETRIEVAL={"RETRIEVE_DECISIVE_CONTEXT","RETRIEVE_REMAINING_DECISIVE_BOUND"}
+RETRIEVAL=DECISIVE_RETRIEVAL|{"RETRIEVE_UNSPECIFIED_CONTEXT"}
 
 
 def prepare_priority(request,waves,task_id,criteria,mappings,measures,observations,policy,*,parent_candidate_reviews=None,include_bound_priority=False):
@@ -55,7 +56,7 @@ def _materialize_priority(request,validated,task_id,priority,*,pending_recovery=
     links={};capacity=[]
     for key,rows in groups.items():
         retrieve=[r for r in rows if r["route"] in RETRIEVAL]
-        spec=criterion_task(parent,rows[0]["criterion"],"BLOCKING" if any(r["route"]=="RETRIEVE_DECISIVE_CONTEXT" for r in retrieve) else "MATERIAL")
+        spec=criterion_task(parent,rows[0]["criterion"],"BLOCKING" if any(r["route"] in DECISIVE_RETRIEVAL for r in retrieve) else "MATERIAL")
         if spec["key"] in known:
             specs[known[spec["key"]]]=spec
         elif retrieve:
