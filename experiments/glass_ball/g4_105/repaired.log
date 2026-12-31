@@ -1,0 +1,17 @@
+test_collections_are_not_net_cash (test_acceptance.RepresentativeWorkload.test_collections_are_not_net_cash) ... ok
+test_conditional_arithmetic_never_supplies_unverified_plan_proof (test_acceptance.RepresentativeWorkload.test_conditional_arithmetic_never_supplies_unverified_plan_proof) ... ok
+test_conditional_brokerage_cash_and_shortfall (test_acceptance.RepresentativeWorkload.test_conditional_brokerage_cash_and_shortfall) ... ok
+test_missing_invalid_and_unmodeled_terms_do_not_pass (test_acceptance.RepresentativeWorkload.test_missing_invalid_and_unmodeled_terms_do_not_pass) ... ok
+test_objective_only_real_target_shape (test_acceptance.RepresentativeWorkload.test_objective_only_real_target_shape) ... ok
+test_rapid_cash_capacity_authority_grid (test_acceptance.RepresentativeWorkload.test_rapid_cash_capacity_authority_grid)
+1,728 cheap representative combinations test the actual GB1 audit. ... ok
+test_timing_and_working_cash_gates (test_acceptance.RepresentativeWorkload.test_timing_and_working_cash_gates) ... ok
+test_unmodeled_objective_and_losses_cannot_be_hidden (test_acceptance.RepresentativeWorkload.test_unmodeled_objective_and_losses_cannot_be_hidden) ... ok
+test_matched_batch_or_allocated_cost_not_rejected (test_batch_scope_guard.SharedBatchControl.test_matched_batch_or_allocated_cost_not_rejected) ... ok
+test_unrelated_single_unit_untouched (test_batch_scope_guard.SharedBatchControl.test_unrelated_single_unit_untouched) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 2.150s
+
+OK
+G4_FINAL_PARITY_RESULT {"allowed": ["runtime.py gb1", "runtime.py gb1", "runtime.py gb1", "runtime.py gb1", "runtime.py gb1", "runtime.py gb1", "runtime.py gb1", "runtime.py gb1"], "children": 8, "cli_receipts": 8, "controlled_receipt_sha256": "5307a65b3e50c8c0579562e6ded0854d08b7c7e195a7921be9c8d557090b8b8a", "denied": [], "errors": [], "failures": [], "skipped": [], "tests": 10}

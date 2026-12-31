@@ -1,0 +1,77 @@
+{
+  "classification": "controlled quality/no false rejection parity for remaining native methods, no commercial outcome or throughput improvement claim",
+  "G1": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "own_start": "8c9686a0b43aff7bfa4ccd588a93ac68075304ae",
+  "G4_101_replacement_sha256": "dfd2b8a6ba6bcefa786a36cabfb5832476293fb851463cfe2f5ff768cea818f7",
+  "source_manifest_sha256": "d4910b48e13f447b97ec0d40f912901ea6771e26f8036da3e4fc2f922d977f71",
+  "verified_source_test_blobs_before_and_after_per_tree": 70,
+  "prior_selected_methods_and_controls": [
+    95,
+    210,
+    24,
+    5,
+    5
+  ],
+  "new_selected_methods": 10,
+  "cumulative_selected_methods_and_controls": 349,
+  "all_declared_test_modules_disjoint_coverage": true,
+  "selection": [
+    "test_acceptance.RepresentativeWorkload (8 methods, one has 1728 controlled subtests)",
+    "test_batch_scope_guard.SharedBatchControl.test_matched_batch_or_allocated_cost_not_rejected",
+    "test_batch_scope_guard.SharedBatchControl.test_unrelated_single_unit_untouched"
+  ],
+  "results": {
+    "base": {
+      "allowed": [
+        "runtime.py gb1",
+        "runtime.py gb1",
+        "runtime.py gb1",
+        "runtime.py gb1",
+        "runtime.py gb1",
+        "runtime.py gb1",
+        "runtime.py gb1",
+        "runtime.py gb1"
+      ],
+      "children": 8,
+      "cli_receipts": 8,
+      "controlled_receipt_sha256": "5307a65b3e50c8c0579562e6ded0854d08b7c7e195a7921be9c8d557090b8b8a",
+      "denied": [],
+      "errors": [],
+      "failures": [],
+      "skipped": [],
+      "tests": 10,
+      "log_sha256": "a8b0da3e2f2d158805020fc80c8281fcca7b62798e8314d5960df59fcf658f46",
+      "audit_sha256": "a530586768a4bd776e3e512c848db192d73be682ac1073af7dcd052865ac6405",
+      "seconds": 2.2
+    },
+    "repaired": {
+      "allowed": [
+        "runtime.py gb1",
+        "runtime.py gb1",
+        "runtime.py gb1",
+        "runtime.py gb1",
+        "runtime.py gb1",
+        "runtime.py gb1",
+        "runtime.py gb1",
+        "runtime.py gb1"
+      ],
+      "children": 8,
+      "cli_receipts": 8,
+      "controlled_receipt_sha256": "5307a65b3e50c8c0579562e6ded0854d08b7c7e195a7921be9c8d557090b8b8a",
+      "denied": [],
+      "errors": [],
+      "failures": [],
+      "skipped": [],
+      "tests": 10,
+      "log_sha256": "63e23039c0966f0b383f8cea00fed34504aebbdcbd3897d3c2f2c90714b7f9d5",
+      "audit_sha256": "a530586768a4bd776e3e512c848db192d73be682ac1073af7dcd052865ac6405",
+      "seconds": 2.15
+    }
+  },
+  "notes": [
+    "Eight actual deterministic runtime.py gb1 subprocess starts from fixed synthetic fixtures, no state or model flags, no private ledger access. No independent GB1 commercial plan acceptance.",
+    "Prior 95+210+24+5+5 selection retained; prior controls include one newly added fixture in G4-101. 349 cumulative methods/controls are separate runs, not single invocation or proof of all product behavior.",
+    "No reproduction of unchanged recovery tests: PR4 a4e87b0d534d4a462bd6539270be6aa34cb2a6b7, 22/22 exact-head proof from G4-98 retained; open unmerged ready mergeable, requested Peyton; no submitted reviews. Named review/startup binding dependency.",
+    "Latest related V5 scheduled Cheap lane 52993114039 unchanged; no verified matching source/route/checker item. No new independent qualification."
+  ]
+}
