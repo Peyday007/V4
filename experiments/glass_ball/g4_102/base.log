@@ -1,0 +1,30 @@
+test_operate_uses_cheap_probe_and_preserves_ledger (test_frontier.FrontierTest.test_operate_uses_cheap_probe_and_preserves_ledger) ... ok
+test_deepening_rejects_unrelated_exploration_claim (test_money.MoneyTest.test_deepening_rejects_unrelated_exploration_claim) ... ok
+test_directed_account_liability_review_keeps_literal_qualification_evidence (test_money.MoneyTest.test_directed_account_liability_review_keeps_literal_qualification_evidence) ... ok
+test_directed_discovery_skips_prior_rejected_source (test_money.MoneyTest.test_directed_discovery_skips_prior_rejected_source) ... ok
+test_directed_research_recovers_invalid_followup_without_repeating_extraction (test_money.MoneyTest.test_directed_research_recovers_invalid_followup_without_repeating_extraction) ... ok
+test_established_mechanism_is_refinement_only_never_requalified (test_money.MoneyTest.test_established_mechanism_is_refinement_only_never_requalified) ... ok
+test_exact_scoped_source_skips_extraction_but_requires_review (test_money.MoneyTest.test_exact_scoped_source_skips_extraction_but_requires_review) ... ok
+test_exploration_reviewer_receives_standing_remit_not_discovery_question (test_money.MoneyTest.test_exploration_reviewer_receives_standing_remit_not_discovery_question) ... ok
+test_explore_anchors_generic_fallback_and_preserves_access_failure (test_money.MoneyTest.test_explore_anchors_generic_fallback_and_preserves_access_failure) ... ok
+test_explore_tries_distinct_retained_seed_after_failed_source (test_money.MoneyTest.test_explore_tries_distinct_retained_seed_after_failed_source) ... ok
+test_extraction_failure_retains_selected_source_for_next_tick (test_money.MoneyTest.test_extraction_failure_retains_selected_source_for_next_tick) ... ok
+test_operating_bad_source_does_not_block_next_root_or_erase_state (test_money.MoneyTest.test_operating_bad_source_does_not_block_next_root_or_erase_state) ... ok
+test_operating_model_map_is_durable_and_preserves_evidence (test_money.MoneyTest.test_operating_model_map_is_durable_and_preserves_evidence) ... ok
+test_operating_no_growth_is_not_claimed_as_success (test_money.MoneyTest.test_operating_no_growth_is_not_claimed_as_success) ... ok
+test_rapid_fresh_sources_get_multiple_attempts_before_incumbent (test_money.MoneyTest.test_rapid_fresh_sources_get_multiple_attempts_before_incumbent) ... ok
+test_rapid_multiple_fresh_successes_share_operating_tick (test_money.MoneyTest.test_rapid_multiple_fresh_successes_share_operating_tick) ... ok
+test_reviewer_transport_failure_cannot_erase_successful_claims (test_money.MoneyTest.test_reviewer_transport_failure_cannot_erase_successful_claims) ... ok
+test_runtime_passes_unclassified_to_reviewer_not_rejecting_before_use (test_money.MoneyTest.test_runtime_passes_unclassified_to_reviewer_not_rejecting_before_use) ... ok
+test_runtime_review_seed_and_followup_fallback (test_money.MoneyTest.test_runtime_review_seed_and_followup_fallback) ... ok
+test_runtime_reviews_source_owned_numeric_statement (test_money.MoneyTest.test_runtime_reviews_source_owned_numeric_statement) ... ok
+test_source_batch_is_bounded_and_preserves_rejection_and_prior_claims (test_money.MoneyTest.test_source_batch_is_bounded_and_preserves_rejection_and_prior_claims) ... ok
+test_word_number_ambiguity_uses_source_not_model_quantity (test_money.MoneyTest.test_word_number_ambiguity_uses_source_not_model_quantity) ... ok
+test_public_search_leads_are_unverified_then_real_scope_admission (test_research_policy.ResearchPolicyTest.test_public_search_leads_are_unverified_then_real_scope_admission) ... ok
+test_real_cli_counts_verified_exact_candidates_and_refuses_changed_question (test_workload_cli_regression.WorkloadCLI.test_real_cli_counts_verified_exact_candidates_and_refuses_changed_question) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 2.235s
+
+OK
+G4_REMAINING_RESULT {"allowed": ["baseline.py", "baseline.py", "baseline.py", "baseline.py", "baseline.py", "baseline.py", "baseline.py", "baseline.py", "baseline.py", "baseline.py", "baseline.py", "baseline.py", "baseline.py", "baseline.py", "baseline.py", "baseline.py", "baseline.py", "baseline.py", "baseline.py", "baseline.py", "baseline.py", "baseline.py", "baseline.py", "baseline.py", "baseline.py", "baseline.py", "baseline.py", "baseline.py", "baseline.py", "baseline.py", "baseline.py", "baseline.py", "baseline.py", "baseline.py", "reviewed_source_priority", "reviewed_source_priority"], "children": 36, "denied": [], "errors": [], "failures": [], "skipped": [], "tests": 24}
