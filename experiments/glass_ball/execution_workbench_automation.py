@@ -6,6 +6,7 @@ authenticated by a fixture label. Reuse the existing effect reducer rather
 than another idempotency mechanism. All identities/effects are synthetic.
 """
 import re
+from copy import deepcopy
 from execution_intelligence import NOT_AUTHORIZED,_fingerprint,_text,_ids
 from execution_workbench import _fields
 from execution_workbench_decisions import challenge
@@ -160,10 +161,92 @@ def prepare_persisted_fixture_conflict_review(path,request,waves,task_id,criteri
     return _prepare_fixture_conflict_review(b,history,selections)
 
 
-def _persist_generic(path,b,scenario,*,initialize=False):
+ATTEMPT_PREPARATION_FIELDS=("protocol","blueprint_fingerprint","before_event_count","before_history_fingerprint",
+    "history_scenario_fingerprint","selections","attempt_scenario","preview_trace","fixture_attempts",
+    "external_effects","actual_receipts_authenticated","execution_authorized","authority","preparation_fingerprint")
+
+
+def prepare_fixture_attempts(request,waves,task_id,criteria,mappings,action,history,selections):
+    """Prepare explicit first/retry fixture attempts against exact current work.
+
+    No gate or effect is inferred. The pure preview does not write a journal,
+    authenticate receipts, or perform effects. Use the pinned append below
+    rather than turning a stale intended first attempt into a retry.
+    """
+    b=prepare(request,waves,task_id,criteria,mappings,action)
+    return _prepare_fixture_attempts(b,history,selections)
+
+
+def _prepare_fixture_attempts(b,history,selections):
+    previous=_replay_generic(b,history)
+    pending={row["request_id"]:row for row in previous["current_fixture_recovery_worklist"]
+             if row["fixture_attempt_possible_after_fresh_gates"]}
+    if not isinstance(selections,list) or not selections or len(selections)>len(pending):
+        raise ValueError("explicit bounded first/retry fixture selections required")
+    seen_events={e["event_id"] for e in history["events"]};seen_requests=set();events=[]
+    for choice in selections:
+        _fields(choice,("request_id","work_fingerprint","event_id","gates","fixture_effect"))
+        rid=_fixture_id(choice["request_id"]);eid=_fixture_id(choice["event_id"]);row=pending.get(rid)
+        if (row is None or rid in seen_requests or eid in seen_events
+                or choice["work_fingerprint"]!=row["work_fingerprint"]):
+            raise ValueError("unique exact current first/retry fixture work required")
+        seen_requests.add(rid);seen_events.add(eid)
+        events.append(dict(event_id=eid,request_id=rid,operator_id=row["operator_id"],unit_id=row["unit_id"],
+            alternative_id=row["alternative_id"],gates=deepcopy(choice["gates"]),fixture_effect=choice["fixture_effect"]))
+    # The shared native reducer validates all explicit gates/effects and the
+    # bounded preview; no newly invented attempt, idempotency or effect rules.
+    after=_replay_generic(b,{**history,"events":history["events"]+events})
+    trace=after["trace"][-len(events):]
+    for item in trace:
+        if item["status"]!="GATE_HOLD" and (not item["fixture_attempted"] or
+                item["fixture_attempt_number"]!=pending[item["request_id"]]["attempts"]+1):
+            raise ValueError("fixture preview did not preserve exact intended attempt")
+    scenario=dict(protocol=PROTOCOL,blueprint_fingerprint=b["blueprint_fingerprint"],events=events)
+    out=dict(protocol="goal5_fixture_attempt_preparation_v1",blueprint_fingerprint=b["blueprint_fingerprint"],
+        before_event_count=len(history["events"]),before_history_fingerprint=_fingerprint(history["events"]),
+        history_scenario_fingerprint=_fingerprint(history),selections=deepcopy(selections),attempt_scenario=scenario,
+        preview_trace=trace,fixture_attempts=0,external_effects=0,actual_receipts_authenticated=False,
+        execution_authorized=False,authority=NOT_AUTHORIZED)
+    return dict(out,preparation_fingerprint=_fingerprint(out))
+
+
+def prepare_persisted_fixture_attempts(path,request,waves,task_id,criteria,mappings,action,selections):
+    """Read one exact local journal snapshot without creating a reservation."""
+    from execution_dry_state import _read_fixture_scenario
+    b=prepare(request,waves,task_id,criteria,mappings,action)
+    history=_read_fixture_scenario(path,b,state_protocol=STATE_PROTOCOL,scenario_protocol=PROTOCOL)
+    return _prepare_fixture_attempts(b,history,selections)
+
+
+def append_prepared_fixture_attempts(path,request,waves,task_id,criteria,mappings,action,preparation,*,expected_preparation_fingerprint):
+    """Rebuild the exact prepared work and CAS-append under the journal lock.
+
+    The before-history digest catches even a concurrent insertion after the
+    read-only preparation is rebuilt. After lost output use retained
+    transition verification; never reinterpret the same choice against a
+    changed worklist. The unpinned raw synthetic append remains unchanged.
+    """
+    from execution_dry_state import _read_fixture_scenario
+    _fields(preparation,ATTEMPT_PREPARATION_FIELDS)
+    if (not isinstance(expected_preparation_fingerprint,str)
+            or expected_preparation_fingerprint!=preparation["preparation_fingerprint"]
+            or expected_preparation_fingerprint!=_fingerprint({k:v for k,v in preparation.items() if k!="preparation_fingerprint"})):
+        raise ValueError("exact fixture attempt preparation fingerprint required")
+    b=prepare(request,waves,task_id,criteria,mappings,action)
+    history=_read_fixture_scenario(path,b,state_protocol=STATE_PROTOCOL,scenario_protocol=PROTOCOL)
+    if (_fingerprint(history["events"])!=preparation["before_history_fingerprint"]
+            or len(history["events"])!=preparation["before_event_count"]):
+        raise ValueError("stale fixture history; inspect and explicitly reprepare current work")
+    rebuilt=_prepare_fixture_attempts(b,history,preparation["selections"])
+    if _fingerprint(rebuilt)!=_fingerprint(preparation):
+        raise ValueError("changed or inexact fixture attempt preparation")
+    return _persist_generic(path,b,rebuilt["attempt_scenario"],expected_history_fingerprint=rebuilt["before_history_fingerprint"])
+
+
+def _persist_generic(path,b,scenario,*,initialize=False,expected_history_fingerprint=None):
     from execution_dry_state import _persist_fixture
     return _persist_fixture(path,b,scenario,initialize=initialize,state_protocol=STATE_PROTOCOL,
-        scenario_protocol=PROTOCOL,result_protocol=RESULT_PROTOCOL,reducer=_replay_generic)
+        scenario_protocol=PROTOCOL,result_protocol=RESULT_PROTOCOL,reducer=_replay_generic,expected_history_fingerprint=expected_history_fingerprint)
 
 
 def rehearse_persisted(path,request,waves,task_id,criteria,mappings,action,scenario,*,initialize=False):

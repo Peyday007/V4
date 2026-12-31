@@ -288,3 +288,39 @@ route retain the original common-capture manifest case unchanged and put
 timestamp later than any consumer cutoff is refused. This is an asserted
 offline snapshot timestamp, not authenticated freshness, actual acquisition,
 qualification or execution authority.
+
+
+### Exact worklist-bound synthetic first attempts and retries
+
+When a generic fixture recovery worklist contains
+`FIXTURE_FIRST_ATTEMPT_GATE_REVIEW` or `FIXTURE_RETRY_GATE_REVIEW`, prepare a
+new explicit selection using its exact `request_id`, `work_fingerprint`,
+unique new `event_id`, complete fresh `gates` map and selected
+`fixture_effect`. No gate or outcome is inferred. Ambiguous or exhausted
+work is refused, and denied/unknown test gates preview a hold, not an effect.
+
+Use the normal pinned `execution_workbench_cli.py` command envelope with the
+six blueprint arguments (`request`, `waves`, `task_id`, `criteria`,
+`mappings`, `action`):
+
+- `prepare_automation_attempts`: include exact `history` scenario and
+  `selections` (pure preparation).
+- `prepare_persisted_automation_attempts`: include `journal_path` and
+  `selections` (existing private journal, read only).
+- `append_prepared_automation_attempts`: include `journal_path`, the
+  exact preparation `result` as `preparation`, and
+  `expected_preparation_fingerprint` from the preparation.
+
+The prepared scenario and preview retain the original intended attempt number.
+The append reconstructs the preparation and uses the existing transactional
+journal lock to compare the exact retained history digest before deriving any
+new event. A changed history (even an unrelated intervening event) refuses
+the prepared append. Inspect current work and explicitly prepare again;
+don't manually reinterpret a stale first attempt as a retry. The original
+raw synthetic append remains available for deliberately authored scenarios;
+it does not gain this opt-in stale-choice protection. If receipt publication
+is interrupted, use existing `verify_automation_journal_transition` with
+the preparation's `attempt_scenario`, `before_event_count` and
+`before_history_fingerprint` to recover the exact retained receipt; don't
+submit the same prepared attempt again. No real provider effects,
+authentication, authority or commercial performance is established.

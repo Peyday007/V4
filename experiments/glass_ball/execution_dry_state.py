@@ -49,9 +49,13 @@ def _validate_fixture_scenario(p,scenario,scenario_protocol):
         raise ValueError("exact bounded synthetic scenario required")
 
 
-def _persist_fixture(path,p,scenario,*,initialize,state_protocol,scenario_protocol,result_protocol,reducer):
+def _persist_fixture(path,p,scenario,*,initialize,state_protocol,scenario_protocol,result_protocol,reducer,expected_history_fingerprint=None):
     """Private shared transactional synthetic journal, never an actual action store."""
     _validate_fixture_scenario(p,scenario,scenario_protocol)
+    if expected_history_fingerprint is not None and (initialize or not scenario["events"]
+            or not isinstance(expected_history_fingerprint,str) or len(expected_history_fingerprint)!=64
+            or any(c not in "0123456789abcdef" for c in expected_history_fingerprint)):
+        raise ValueError("exact history pin requires a nonempty existing fixture append")
     path = Path(path)
     if path.is_symlink():
         raise ValueError("dedicated fixture journal cannot be a symlink")
@@ -59,7 +63,7 @@ def _persist_fixture(path,p,scenario,*,initialize,state_protocol,scenario_protoc
         if not path.is_file():
             raise FileNotFoundError("existing fixture journal required; no silent initialization")
         return _write_fixture(path,p,scenario,initialize=False,state_protocol=state_protocol,
-            result_protocol=result_protocol,reducer=reducer,initial_result=None)
+            result_protocol=result_protocol,reducer=reducer,initial_result=None,expected_history_fingerprint=expected_history_fingerprint)
 
     # Validate before creating any file; snapshot exact input just once.
     scenario=deepcopy(scenario)
@@ -113,7 +117,7 @@ def _persist_fixture(path,p,scenario,*,initialize,state_protocol,scenario_protoc
                 primary.add_note(detail)
 
 
-def _write_fixture(path,p,scenario,*,initialize,state_protocol,result_protocol,reducer,initial_result):
+def _write_fixture(path,p,scenario,*,initialize,state_protocol,result_protocol,reducer,initial_result,expected_history_fingerprint=None):
     # Explicit empty replay is a consistent snapshot, not a writer. Preserve
     # the exact empty batch while reading, and never create/reset missing state.
     read_only=not initialize and not scenario["events"]
@@ -145,6 +149,10 @@ def _write_fixture(path,p,scenario,*,initialize,state_protocol,result_protocol,r
             conn.execute("INSERT INTO fixture_meta VALUES (1,?,?,0,?)",
                          (state_protocol,p["blueprint_fingerprint"],_fingerprint([])))
         history = _load_fixture_history(conn,p,state_protocol)
+        # The optional compare-and-swap is inside the existing write lock,
+        # after exact journal validation and before any transition is derived.
+        if expected_history_fingerprint is not None and _fingerprint(history)!=expected_history_fingerprint:
+            raise ValueError("stale fixture history; inspect and explicitly reprepare current work")
         # A nonempty writer holds the write lock, so the pure transition
         # always derives from the exact retained snapshot at commit.
         if initialize and history:

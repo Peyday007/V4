@@ -36,7 +36,8 @@ from execution_workbench_archive import pack,unpack,append,recover_rounds,comple
 from execution_workbench_automation import (prepare as prepare_automation, rehearse as rehearse_automation,
     prepare_fixture_resolution, prepare_persisted_fixture_resolution, rehearse_persisted as rehearse_automation_persisted,
     inspect_persisted as inspect_automation_persisted, verify_persisted_transition,
-    prepare_fixture_conflict_review,prepare_persisted_fixture_conflict_review)
+    prepare_fixture_conflict_review,prepare_persisted_fixture_conflict_review,
+    prepare_fixture_attempts,prepare_persisted_fixture_attempts,append_prepared_fixture_attempts)
 from execution_workbench_tools import prepare_tool_choice, start_tool_choice, map_tool_choice_context, map_tool_choice_parent_counterevidence_context, compare_tool_terms, compare_tool_terms_compact, start_tool_choice_compact, expand_tool_receipt
 from execution_workbench_measurement import prepare_local_fixture, compare_local_fixture, review_local_fixture
 from execution_workbench_cache import plan_reuse, _collect_from_plan, collect_retained_version, plan_retained_reviews
@@ -111,6 +112,17 @@ def dispatch(envelope):
                 raise ValueError("explicit local synthetic journal path required")
             return prepare_persisted_fixture_conflict_review(path,*args,envelope["selections"])
         return prepare_fixture_conflict_review(*args,envelope["history"],envelope["selections"])
+    if op in ("prepare_automation_attempts","prepare_persisted_automation_attempts","append_prepared_automation_attempts"):
+        keys=("request","waves","task_id","criteria","mappings","action")
+        persisted=op!="prepare_automation_attempts"
+        fields=(("journal_path",) if persisted else ("history",))+(("preparation","expected_preparation_fingerprint") if op=="append_prepared_automation_attempts" else ("selections",))
+        _fields(envelope,("operation",)+keys+fields)
+        args=[envelope[k] for k in keys]
+        if not persisted:return prepare_fixture_attempts(*args,envelope["history"],envelope["selections"])
+        path=envelope["journal_path"]
+        if not isinstance(path,str) or not path.strip():raise ValueError("explicit local synthetic journal path required")
+        if op=="prepare_persisted_automation_attempts":return prepare_persisted_fixture_attempts(path,*args,envelope["selections"])
+        return append_prepared_fixture_attempts(path,*args,envelope["preparation"],expected_preparation_fingerprint=envelope["expected_preparation_fingerprint"])
     if op=="prepare_automation_resolution":
         keys=("request","waves","task_id","criteria","mappings","action","history","selections")
         _fields(envelope,("operation",)+keys)
@@ -1056,7 +1068,7 @@ def main():
         # preflight, including future read-only preparation operations.
         journal_command=("journal_path" in envelope or op in AUTOMATION_JOURNAL_COMMANDS
                          or op in ("prepare_persisted_automation_resolution","prepare_persisted_automation_conflict_review",
-                                   "verify_automation_journal_transition"))
+                                   "verify_automation_journal_transition","prepare_persisted_automation_attempts","append_prepared_automation_attempts"))
         if journal_command:
             # An already occupied or aliased receipt path is a known failure,
             # not a reason to mutate a fixture journal before refusing it.
@@ -1125,7 +1137,7 @@ def main():
             _publish_private_receipt(args.output,raw)
         except OSError as exc:
             if journal_command:
-                if op in ("initialize_automation_journal","append_automation_journal"):
+                if op in ("initialize_automation_journal","append_automation_journal","append_prepared_automation_attempts"):
                     raise OSError("fixture journal may already be committed; inspect exact journal and output, use a new receipt path, never reset") from exc
                 raise OSError("read-only fixture receipt publication uncertain; inspect output or repeat the exact inspection/preparation with a new receipt path") from exc
             raise
