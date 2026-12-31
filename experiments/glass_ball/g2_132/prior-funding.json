@@ -1,0 +1,815 @@
+{
+  "classification": "CONTROLLED_NATIVE_MODEL_CAPITAL_SLICE_NOT_REAL_COMMERCIAL_EVIDENCE",
+  "sourceBlobs": {
+    "scenario": "ec864555c8fc1a717634b7916beafebe146b1e79",
+    "plan": "5821e0356f8cccb81af58f8803e71ebae612d8ed",
+    "figures": "318024da4450372c4ce7fc28028730eae7411978",
+    "sourceFit": "c648ce9d17858301716cf7f5db7d9a374ed50109",
+    "knowledge": "7e6cc1eebd4b7db87ec79f540e70449fa241e3c6",
+    "pool": "3dec04eb7e9e4401750c9ea73714f61b45c77241"
+  },
+  "passed": 36,
+  "total": 36,
+  "rows": [
+    {
+      "label": "current binding own exposure",
+      "expected": {
+        "value": 1500,
+        "low": 1500,
+        "high": 1500,
+        "provenance": "EVIDENCE",
+        "floor": 1500
+      },
+      "actual": {
+        "capital": {
+          "value": 1500,
+          "low": 1500,
+          "high": 1500,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-source-0"
+          },
+          "note": "stated own money required before collection"
+        },
+        "inferred": 0,
+        "floor": 1500,
+        "budgetFit": 0
+      },
+      "pass": true
+    },
+    {
+      "label": "binding minimum",
+      "expected": {
+        "value": null,
+        "low": 1500,
+        "high": 2000,
+        "provenance": "ASSUMPTION",
+        "floor": 1500
+      },
+      "actual": {
+        "capital": {
+          "value": null,
+          "low": 1500,
+          "high": 2000,
+          "provenance": "ASSUMPTION",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-source-0"
+          },
+          "fundingMinimum": {
+            "amount": 1500,
+            "field": "exposure",
+            "sourceKind": "CLAIM",
+            "sourceRef": "controlled-source-0"
+          },
+          "note": "stated lower requirement only; upper funding unestablished and swept at the price, not proof of affordability"
+        },
+        "inferred": 0,
+        "floor": 1500,
+        "budgetFit": 0
+      },
+      "pass": true
+    },
+    {
+      "label": "own maximum not exact minimum",
+      "expected": {
+        "value": null,
+        "low": 0,
+        "high": 1500,
+        "provenance": "ASSUMPTION",
+        "floor": null
+      },
+      "actual": {
+        "capital": {
+          "value": null,
+          "low": 0,
+          "high": 1500,
+          "provenance": "ASSUMPTION",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-source-0"
+          },
+          "note": "stated maximum/proposal only; actual pre-collection requirement unestablished"
+        },
+        "inferred": 0,
+        "floor": null,
+        "budgetFit": 0.6666666666666666
+      },
+      "pass": true
+    },
+    {
+      "label": "native proposal range",
+      "expected": {
+        "value": null,
+        "low": 0,
+        "high": 1500,
+        "provenance": "ASSUMPTION",
+        "floor": null
+      },
+      "actual": {
+        "capital": {
+          "value": null,
+          "low": 0,
+          "high": 1500,
+          "provenance": "ASSUMPTION",
+          "source": {
+            "kind": "CARD_FACT",
+            "ref": "controlled-fact-0",
+            "note": "Brain's proposal"
+          },
+          "note": "stated maximum/proposal only; actual pre-collection requirement unestablished"
+        },
+        "inferred": 0,
+        "floor": null,
+        "budgetFit": 0.6666666666666666
+      },
+      "pass": true
+    },
+    {
+      "label": "historical Lugg no lead fee is not working capital",
+      "expected": {
+        "value": null,
+        "low": 0,
+        "high": 2000,
+        "provenance": "UNKNOWN",
+        "floor": null
+      },
+      "actual": {
+        "capital": {
+          "value": null,
+          "low": 0,
+          "high": 2000,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "the recorded funding does not establish current own pre-collection capital; swept pending validation"
+        },
+        "inferred": 0,
+        "floor": null,
+        "budgetFit": 0.5
+      },
+      "pass": true
+    },
+    {
+      "label": "wrong currency exposure",
+      "expected": {
+        "value": null,
+        "low": 0,
+        "high": 2000,
+        "provenance": "UNKNOWN",
+        "floor": null
+      },
+      "actual": {
+        "capital": {
+          "value": null,
+          "low": 0,
+          "high": 2000,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "the recorded funding does not establish current own pre-collection capital; swept pending validation"
+        },
+        "inferred": 0,
+        "floor": null,
+        "budgetFit": 0.5
+      },
+      "pass": true
+    },
+    {
+      "label": "buyer not seller funds",
+      "expected": {
+        "value": null,
+        "low": 0,
+        "high": 2000,
+        "provenance": "UNKNOWN",
+        "floor": null
+      },
+      "actual": {
+        "capital": {
+          "value": null,
+          "low": 0,
+          "high": 2000,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "the recorded funding does not establish current own pre-collection capital; swept pending validation"
+        },
+        "inferred": 0,
+        "floor": null,
+        "budgetFit": 0.5
+      },
+      "pass": true
+    },
+    {
+      "label": "mismatch raw amount",
+      "expected": {
+        "value": null,
+        "low": 0,
+        "high": 2000,
+        "provenance": "UNKNOWN",
+        "floor": null
+      },
+      "actual": {
+        "capital": {
+          "value": null,
+          "low": 0,
+          "high": 2000,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "the recorded funding does not establish current own pre-collection capital; swept pending validation"
+        },
+        "inferred": 0,
+        "floor": null,
+        "budgetFit": 0.5
+      },
+      "pass": true
+    },
+    {
+      "label": "negated requirement",
+      "expected": {
+        "value": null,
+        "low": 0,
+        "high": 2000,
+        "provenance": "UNKNOWN",
+        "floor": null
+      },
+      "actual": {
+        "capital": {
+          "value": null,
+          "low": 0,
+          "high": 2000,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "the recorded funding does not establish current own pre-collection capital; swept pending validation"
+        },
+        "inferred": 0,
+        "floor": null,
+        "budgetFit": 0.5
+      },
+      "pass": true
+    },
+    {
+      "label": "contingent amount",
+      "expected": {
+        "value": null,
+        "low": 0,
+        "high": 2000,
+        "provenance": "UNKNOWN",
+        "floor": null
+      },
+      "actual": {
+        "capital": {
+          "value": null,
+          "low": 0,
+          "high": 2000,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "the recorded funding does not establish current own pre-collection capital; swept pending validation"
+        },
+        "inferred": 0,
+        "floor": null,
+        "budgetFit": 0.5
+      },
+      "pass": true
+    },
+    {
+      "label": "per-hour rate",
+      "expected": {
+        "value": null,
+        "low": 0,
+        "high": 2000,
+        "provenance": "UNKNOWN",
+        "floor": null
+      },
+      "actual": {
+        "capital": {
+          "value": null,
+          "low": 0,
+          "high": 2000,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "the recorded funding does not establish current own pre-collection capital; swept pending validation"
+        },
+        "inferred": 0,
+        "floor": null,
+        "budgetFit": 0.5
+      },
+      "pass": true
+    },
+    {
+      "label": "historical role mismatch on own required",
+      "expected": {
+        "value": null,
+        "low": 0,
+        "high": 2000,
+        "provenance": "UNKNOWN",
+        "floor": null
+      },
+      "actual": {
+        "capital": {
+          "value": null,
+          "low": 0,
+          "high": 2000,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "the recorded funding does not establish current own pre-collection capital; swept pending validation"
+        },
+        "inferred": 0,
+        "floor": null,
+        "budgetFit": 0.5
+      },
+      "pass": true
+    },
+    {
+      "label": "explicit own required without column",
+      "expected": {
+        "value": 1500,
+        "low": 1500,
+        "high": 1500,
+        "provenance": "EVIDENCE",
+        "floor": 1500
+      },
+      "actual": {
+        "capital": {
+          "value": 1500,
+          "low": 1500,
+          "high": 1500,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-source-0"
+          },
+          "note": "stated own money required before collection"
+        },
+        "inferred": 0,
+        "floor": 1500,
+        "budgetFit": 0
+      },
+      "pass": true
+    },
+    {
+      "label": "own required zero supplants proposal",
+      "expected": {
+        "value": 0,
+        "low": 0,
+        "high": 0,
+        "provenance": "EVIDENCE",
+        "floor": 0
+      },
+      "actual": {
+        "capital": {
+          "value": 0,
+          "low": 0,
+          "high": 0,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-source-1"
+          },
+          "note": "stated own money required before collection"
+        },
+        "inferred": 0,
+        "floor": 0,
+        "budgetFit": 1
+      },
+      "pass": true
+    },
+    {
+      "label": "conflicting evidenced facts",
+      "expected": {
+        "value": null,
+        "low": 0,
+        "high": 2000,
+        "provenance": "UNKNOWN",
+        "floor": null
+      },
+      "actual": {
+        "capital": {
+          "value": null,
+          "low": 0,
+          "high": 2000,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "the recorded funding does not establish current own pre-collection capital; swept pending validation"
+        },
+        "inferred": 0,
+        "floor": null,
+        "budgetFit": 0.5
+      },
+      "pass": true
+    },
+    {
+      "label": "bare required EVIDENCE ambiguous",
+      "expected": {
+        "value": null,
+        "low": 0,
+        "high": 2000,
+        "provenance": "UNKNOWN",
+        "floor": null
+      },
+      "actual": {
+        "capital": {
+          "value": null,
+          "low": 0,
+          "high": 2000,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "the recorded funding does not establish current own pre-collection capital; swept pending validation"
+        },
+        "inferred": 0,
+        "floor": null,
+        "budgetFit": 0.5
+      },
+      "pass": true
+    },
+    {
+      "label": "whole card contradiction",
+      "expected": {
+        "value": null,
+        "low": 0,
+        "high": 2000,
+        "provenance": "UNKNOWN",
+        "floor": null
+      },
+      "actual": {
+        "capital": {
+          "value": null,
+          "low": 0,
+          "high": 2000,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "the recorded funding does not establish current own pre-collection capital; swept pending validation"
+        },
+        "inferred": 0,
+        "floor": null,
+        "budgetFit": 0.5
+      },
+      "pass": true
+    },
+    {
+      "label": "invalidated source",
+      "expected": {
+        "value": null,
+        "low": 0,
+        "high": 2000,
+        "provenance": "UNKNOWN",
+        "floor": null
+      },
+      "actual": {
+        "capital": {
+          "value": null,
+          "low": 0,
+          "high": 2000,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "the recorded funding does not establish current own pre-collection capital; swept pending validation"
+        },
+        "inferred": 0,
+        "floor": null,
+        "budgetFit": 0.5
+      },
+      "pass": true
+    },
+    {
+      "label": "future dated source",
+      "expected": {
+        "value": null,
+        "low": 0,
+        "high": 2000,
+        "provenance": "UNKNOWN",
+        "floor": null
+      },
+      "actual": {
+        "capital": {
+          "value": null,
+          "low": 0,
+          "high": 2000,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "the recorded funding does not establish current own pre-collection capital; swept pending validation"
+        },
+        "inferred": 0,
+        "floor": null,
+        "budgetFit": 0.5
+      },
+      "pass": true
+    },
+    {
+      "label": "expired source",
+      "expected": {
+        "value": null,
+        "low": 0,
+        "high": 2000,
+        "provenance": "UNKNOWN",
+        "floor": null
+      },
+      "actual": {
+        "capital": {
+          "value": null,
+          "low": 0,
+          "high": 2000,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "the recorded funding does not establish current own pre-collection capital; swept pending validation"
+        },
+        "inferred": 0,
+        "floor": null,
+        "budgetFit": 0.5
+      },
+      "pass": true
+    },
+    {
+      "label": "past freshness",
+      "expected": {
+        "value": null,
+        "low": 0,
+        "high": 2000,
+        "provenance": "UNKNOWN",
+        "floor": null
+      },
+      "actual": {
+        "capital": {
+          "value": null,
+          "low": 0,
+          "high": 2000,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "the recorded funding does not establish current own pre-collection capital; swept pending validation"
+        },
+        "inferred": 0,
+        "floor": null,
+        "budgetFit": 0.5
+      },
+      "pass": true
+    },
+    {
+      "label": "current source",
+      "expected": {
+        "value": 1500,
+        "low": 1500,
+        "high": 1500,
+        "provenance": "EVIDENCE",
+        "floor": 1500
+      },
+      "actual": {
+        "capital": {
+          "value": 1500,
+          "low": 1500,
+          "high": 1500,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-source-0"
+          },
+          "note": "stated own money required before collection"
+        },
+        "inferred": 0,
+        "floor": 1500,
+        "budgetFit": 0
+      },
+      "pass": true
+    },
+    {
+      "label": "no facts raw assumption",
+      "expected": {
+        "value": 1500,
+        "low": 1500,
+        "high": 1500,
+        "provenance": "ASSUMPTION",
+        "floor": null
+      },
+      "actual": {
+        "capital": {
+          "value": 1500,
+          "low": 1500,
+          "high": 1500,
+          "provenance": "ASSUMPTION",
+          "source": {
+            "kind": "CASH_OPPORTUNITY",
+            "ref": "controlled-opening"
+          },
+          "note": "unverified money tied up before it pays"
+        },
+        "inferred": 0,
+        "floor": null,
+        "budgetFit": 0
+      },
+      "pass": true
+    },
+    {
+      "label": "person assumption",
+      "expected": {
+        "value": 1500,
+        "low": 1500,
+        "high": 1500,
+        "provenance": "ASSUMPTION",
+        "floor": null
+      },
+      "actual": {
+        "capital": {
+          "value": 1500,
+          "low": 1500,
+          "high": 1500,
+          "provenance": "ASSUMPTION",
+          "source": {
+            "kind": "CARD_FACT",
+            "ref": "controlled-fact-0",
+            "note": "a person said so"
+          },
+          "note": "stated own money required before collection"
+        },
+        "inferred": 0,
+        "floor": null,
+        "budgetFit": 0
+      },
+      "pass": true
+    },
+    {
+      "label": "no facts no column",
+      "expected": {
+        "value": null,
+        "low": 0,
+        "high": 2000,
+        "provenance": "UNKNOWN",
+        "floor": null
+      },
+      "actual": {
+        "capital": {
+          "value": null,
+          "low": 0,
+          "high": 2000,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "nobody has established the money tied up; swept from nothing to the whole price"
+        },
+        "inferred": 1,
+        "floor": null,
+        "budgetFit": 0.5
+      },
+      "pass": true
+    },
+    {
+      "label": "own explicit range",
+      "expected": {
+        "value": null,
+        "low": 500,
+        "high": 1500,
+        "provenance": "ASSUMPTION",
+        "floor": null
+      },
+      "actual": {
+        "capital": {
+          "value": null,
+          "low": 500,
+          "high": 1500,
+          "provenance": "ASSUMPTION",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-source-0"
+          },
+          "note": "stated funding interval, not a measured complete requirement"
+        },
+        "inferred": 0,
+        "floor": null,
+        "budgetFit": 0.5
+      },
+      "pass": true
+    },
+    {
+      "label": "own explicit zero",
+      "expected": {
+        "value": 0,
+        "low": 0,
+        "high": 0,
+        "provenance": "EVIDENCE",
+        "floor": 0
+      },
+      "actual": {
+        "capital": {
+          "value": 0,
+          "low": 0,
+          "high": 0,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-source-0"
+          },
+          "note": "stated own money required before collection"
+        },
+        "inferred": 0,
+        "floor": 0,
+        "budgetFit": 1
+      },
+      "pass": true
+    },
+    {
+      "label": "exact cents",
+      "expected": {
+        "value": 100.01,
+        "low": 100.01,
+        "high": 100.01,
+        "provenance": "EVIDENCE",
+        "floor": 100.01
+      },
+      "actual": {
+        "capital": {
+          "value": 100.01,
+          "low": 100.01,
+          "high": 100.01,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-source-0"
+          },
+          "note": "stated own money required before collection"
+        },
+        "inferred": 0,
+        "floor": 100.01,
+        "budgetFit": 1
+      },
+      "pass": true
+    },
+    {
+      "label": "unmarked range no exact scope",
+      "expected": {
+        "value": null,
+        "low": 0,
+        "high": 2000,
+        "provenance": "UNKNOWN",
+        "floor": null
+      },
+      "actual": {
+        "capital": {
+          "value": null,
+          "low": 0,
+          "high": 2000,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "the recorded funding does not establish current own pre-collection capital; swept pending validation"
+        },
+        "inferred": 0,
+        "floor": null,
+        "budgetFit": 0.5
+      },
+      "pass": true
+    },
+    {
+      "label": "unmatched model currency",
+      "expected": {
+        "value": null,
+        "low": 0,
+        "high": 2000,
+        "provenance": "UNKNOWN",
+        "floor": null
+      },
+      "actual": {
+        "capital": {
+          "value": null,
+          "low": 0,
+          "high": 2000,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "the recorded funding does not establish current own pre-collection capital; swept pending validation"
+        },
+        "inferred": 0,
+        "floor": null,
+        "budgetFit": 0.5
+      },
+      "pass": true
+    },
+    {
+      "label": "minimum used only for funding",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "minimum detached source ref",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "minimum missing source",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "minimum detached low",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "minimum wrong field",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "minimum not fresh hypothetical producer",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    }
+  ]
+}

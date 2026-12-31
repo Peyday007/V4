@@ -1,0 +1,129 @@
+{
+  "classification": "Controlled native source-slice replay of real grouped SQLite ledger query, target metric and goal set builder; fixture receipt rows, not real market evidence",
+  "blobs": {
+    "plan": "5821e0356f8cccb81af58f8803e71ebae612d8ed",
+    "target": "6441d48af3e3864c24ae52ebdff5256c210cf562",
+    "planSet": "1c6e5458712b3672920c667617dd48443a901d49",
+    "cashLedger": "36aa17ed9f29e4427236f8ac9e4a37a94a5d5f58"
+  },
+  "total": 11,
+  "passed": 11,
+  "results": [
+    {
+      "label": "own payment and cost on different openings",
+      "observed": 100,
+      "unattributed": 0,
+      "goal": 100,
+      "observations": {
+        "a": 200,
+        "b": -100
+      },
+      "pass": true
+    },
+    {
+      "label": "negative adverse net only",
+      "observed": -70,
+      "unattributed": 0,
+      "goal": -70,
+      "observations": {
+        "a": -70
+      },
+      "pass": true
+    },
+    {
+      "label": "refund reverses previously paid receipts",
+      "observed": -30,
+      "unattributed": 0,
+      "goal": -30,
+      "observations": {
+        "a": 90,
+        "b": -120
+      },
+      "pass": true
+    },
+    {
+      "label": "same candidate shape does not hide two actual distinct own receipts",
+      "observed": 210,
+      "unattributed": 0,
+      "goal": 210,
+      "observations": {
+        "a": 90,
+        "b": 120
+      },
+      "pass": true
+    },
+    {
+      "label": "unrepresented project cost preserved signed residual",
+      "observed": 100,
+      "unattributed": -20,
+      "goal": 80,
+      "observations": {
+        "a": 100
+      },
+      "pass": true
+    },
+    {
+      "label": "unattributed signed cost / payment not silently credited",
+      "observed": 100,
+      "unattributed": -25,
+      "goal": 75,
+      "observations": {
+        "a": 100
+      },
+      "pass": true
+    },
+    {
+      "label": "booked pipeline not first cash",
+      "observed": 0,
+      "unattributed": 0,
+      "goal": 0,
+      "observations": {
+        "a": 0
+      },
+      "pass": true
+    },
+    {
+      "label": "paid not settled for settled-cash goal",
+      "observed": 120,
+      "unattributed": 0,
+      "goal": 120,
+      "observations": {
+        "a": 120
+      },
+      "pass": true
+    },
+    {
+      "label": "foreign currency, project and preceding period excluded",
+      "observed": 100,
+      "unattributed": 0,
+      "goal": 100,
+      "observations": {
+        "a": 100
+      },
+      "pass": true
+    },
+    {
+      "label": "overlapping modeled alternatives never multiply one receipt",
+      "observed": 170,
+      "unattributed": 0,
+      "goal": 170,
+      "observations": {
+        "a": 100,
+        "b": 50,
+        "c": 20
+      },
+      "pass": true
+    },
+    {
+      "label": "missing own ledger does not invent attribution",
+      "observed": 0,
+      "unattributed": -40,
+      "goal": -40,
+      "observations": {
+        "a": 0,
+        "b": 0
+      },
+      "pass": true
+    }
+  ]
+}

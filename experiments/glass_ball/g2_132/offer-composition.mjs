@@ -1,0 +1,31 @@
+import {readFileSync} from 'node:fs';
+import {stripTypeScriptTypes} from 'node:module';
+import {createHash} from 'node:crypto';
+const [sp,tp,pp]=process.argv.slice(2),s=readFileSync(sp,'utf8'),t=readFileSync(tp,'utf8'),p=readFileSync(pp,'utf8');
+function fn(src,n){const m=new RegExp('^(?:export )?function '+n+'\\(','m').exec(src);if(!m)throw Error(n);return src.slice(m.index,src.indexOf('\n}\n',m.index)+3).replace(/^export /,'')}
+const fns=['offerCeiling','volumeEstablished','buyersLeft','dealsForGoal','buyersToOffer','measuredClose','dealsFromOffers'];
+const start=s.indexOf('  const combine = (key:'),combine=s.slice(start,s.indexOf('  if (included.length > 1)',start));
+const native=[...['MAX_BUYERS_OFFERED','OUTREACH_MULTIPLE'].map(n=>s.match(new RegExp('^export const '+n+' = .*','m'))[0].replace('export ','')),...fns.map(n=>fn(s,n)),...['agreedCostUnits','costedDeals','costPerDeal','perDealToward','agreedToward'].map(n=>fn(t,n)),fn(p,'acquisitionOf'),'function combineFixture(order: any[],target: any,net: boolean){const out: any[]=[];const none=()=>Object.fromEntries(order.map(one=>["o"+one.index+"_n",0]));const add=x=>out.push(x);'+combine+'combine("fixture","Fixture",order);return out[0]?.set??null;}'].join('\n');
+const api=Function(stripTypeScriptTypes(native)+'\nreturn {buyersToOffer,dealsForGoal,offerCeiling,combineFixture}')();
+const inp=(v,prov='EVIDENCE',lo=v,hi=v)=>({value:v,low:lo,high:hi,provenance:prov,source:null,note:'CONTROLLED'});
+const base={index:0,opportunity:{id:'A',title:'A',reachableChannel:'published contact route'},price:inp(100),directCost:inp(0),volume:inp(1000),close:inp(.01,'HISTORICAL'),repeatable:true,prospects:null,agreedValue:0,agreedDeals:0};
+const rows=[];function test(name,actual,expected){rows.push({name,actual,expected,pass:JSON.stringify(actual)===JSON.stringify(expected)})}
+const market={...base,opportunity:{...base.opportunity,reachableChannel:'marketplace listing'},volume:inp(10000)};
+test('low measured cold rate respects 200 offers',api.buyersToOffer(base,10000),200);
+test('directory same hard cap',api.buyersToOffer({...base,opportunity:{...base.opportunity,reachableChannel:'directory'}},10000),200);
+test('measured conversion fits',api.buyersToOffer({...base,close:inp(.1,'HISTORICAL')},1000),100);
+test('unknown fixed four',api.buyersToOffer({...base,close:inp(null,'UNKNOWN',0,1)},1000),40);
+test('marketplace exceeds cold cap',api.buyersToOffer({...market,close:inp(.1,'HISTORICAL')},5000),500);
+test('marketplace model ceiling',api.buyersToOffer({...market,volume:inp(1000)},10000),1000);
+test('small volume existing fixed multiple',api.buyersToOffer({...base,volume:inp(10),close:inp(.1,'HISTORICAL')},10000),200);
+test('net cost sizes offers',api.buyersToOffer({...market,close:inp(.25,'HISTORICAL'),directCost:inp(75)},1000,true),160);
+test('sub-dollar gross size',api.buyersToOffer({...market,close:inp(.25,'HISTORICAL'),price:inp(.25)},100),1600);
+test('sub-dollar net size',api.buyersToOffer({...market,close:inp(.25,'HISTORICAL'),price:inp(10),directCost:inp(9.75)},100,true),1600);
+test('no gap',api.buyersToOffer(base,0),0);
+const follow={...base,index:1,opportunity:{...base.opportunity,id:'B',title:'B'},repeatable:false,price:inp(900)};
+test('capped repeatable leaves residual for separate one-off',api.combineFixture([base,follow],{remainingCents:100000},false),{o0_n:200,o1_n:1});
+test('sufficient first avoids extra route',api.combineFixture([{...base,close:inp(.25,'HISTORICAL')},follow],{remainingCents:100000},false),null);
+test('fractional capacity cannot hide alternative',api.combineFixture([{...base,close:inp(.001,'HISTORICAL')},follow],{remainingCents:100000},false),{o0_n:200,o1_n:1});
+test('net capped design considers second route',api.combineFixture([{...base,directCost:inp(75)},follow],{remainingCents:100000},true),{o0_n:200,o1_n:1});
+const blob=x=>createHash('sha1').update('blob '+Buffer.byteLength(x)+'\0').update(x).digest('hex');
+console.log(JSON.stringify({classification:'CONTROLLED_NATIVE_SOURCE_SLICES_NOT_COMMERCIAL_PROOF',sources:{scenario:blob(s),toward:blob(t),pathways:blob(p)},passed:rows.filter(x=>x.pass).length,total:rows.length,rows},null,2));if(rows.some(x=>!x.pass))process.exitCode=1;

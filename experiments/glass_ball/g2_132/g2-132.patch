@@ -1,0 +1,202 @@
+diff --git a/server/services/cash/goalScenario.ts b/server/services/cash/goalScenario.ts
+index 625ce4f..ec86455 100644
+--- a/server/services/cash/goalScenario.ts
++++ b/server/services/cash/goalScenario.ts
+@@ -1671,7 +1671,7 @@ export interface ArrangementScreen {
+   flag: string | null;
+   /** The share of its swept up-front money the goal's capital covers (1 when the goal states no limit). */
+   capitalFit: number;
+-  /** True when it ties money up before buyers commit and the goal's stated capital covers all of it. */
++  /** True when the screen models tied-up money and the whole modeled range fits the stated limit; not funding or action authority. */
+   usesCapital: boolean;
+ }
+ 
+@@ -1776,8 +1776,9 @@ export function screenArrangement(
+    * deals those hours cover at an unfavourable reading of hours per deal.
+    * Capital: the share of the swept up-front money the goal's stated capital
+    * covers scales the reading (P(capital ≤ allowed), as `sellingDays` reads
+-   * the deadline), and a design whose worst case the goal's capital covers
+-   * whole is not discounted for exposure — the owner allowed that money.
++   * the deadline), and a design whose modeled bounded range fits the stated
++   * limit is not discounted for exposure in this ranking. It is not verified
++   * coverage of actual funding, nor a grant to spend.
+    */
+   const hoursPerDeal = unfavourableHigh(one.hours);
+   const byHours = input.hours === null || input.hours === undefined ? Infinity : hoursPerDeal > 0 ? input.hours / hoursPerDeal : Infinity;
+@@ -1805,9 +1806,9 @@ export function screenArrangement(
+     daysLow !== null && daysLow > input.daysLeft
+       ? `its modeled cash timing is outside the remaining ${input.daysLeft} days (modeled delay ${Math.round(daysLow)} days); timely usable cash is not established`
+       : input.capital !== null && input.capital !== undefined && capitalFit <= 0
+-        ? `it ties up ${capitalLow !== null && capitalLow > 0 ? `at least ${money(capitalLow)}` : `money (swept ${money(capitalLow ?? 0)}–${money(one.capital.high ?? one.capital.value ?? 0)})`} before money comes in, and this goal allows ${money(input.capital)}`
++        ? `its modeled up-front funding (swept ${money(capitalLow ?? 0)}–${money(one.capital.high ?? one.capital.value ?? 0)}) is outside the goal's stated ${money(input.capital)} capital limit; actual funding requirement is not established by this screen`
+         : input.hours !== null && input.hours !== undefined && hoursLow !== null && hoursLow > input.hours
+-          ? `one deal needs at least ${Math.round(hoursLow)} owner hours, more than the ${Math.round(input.hours)} owner hours this goal has`
++          ? `the modeled owner hours per deal (lower reading ${Math.round(hoursLow)} h) exceed the goal's stated ${Math.round(input.hours)} h; actual capacity is not established by this screen`
+           : null;
+   // A deal losing money at the middle readings: cut when something established its cost; read at the
+   // margin when the cost is only the blind sweep anchored on the top price (production arr_0a5793917577).
+@@ -1817,8 +1818,9 @@ export function screenArrangement(
+   const flag = loss && blindCost ? `${loss} (the cost is a blind sweep nobody established), so it is read as keeping nothing at the middle and enters only on its upside` : null;
+   const costMid = middle(one.directCost) ?? 0;
+   const fitNote = [
+-    input.capital !== null && input.capital !== undefined ? `capital: ${Math.round(capitalFit * 100)}% of its swept up-front money within the ${money(input.capital)} allowed${covered ? ', worst case covered' : ''}` : null,
+-    Number.isFinite(byHours) ? `owner hours: at most ${byHours.toFixed(1)} deal(s) in ${Math.round(input.hours!)} h at ${hoursPerDeal.toFixed(1)} h/deal` : null,
++    input.capital !== null && input.capital !== undefined ? `capital: ${Math.round(capitalFit * 100)}% modeled up-front funding fit against the ${money(input.capital)} stated limit${covered ? ', full modeled range treated as fitting for ranking' : ''}` : 'capital: no stated capital limit',
++    'ranking only; actual funding coverage and spending authorization are not established',
++    Number.isFinite(byHours) ? `modeled owner hours: at most ${byHours.toFixed(1)} deal(s) in ${Math.round(input.hours!)} h at ${hoursPerDeal.toFixed(1)} h/deal` : null,
+   ].filter(Boolean);
+   return {
+     value: misfit || lossMisfit || flag ? 0 : read(price),
+@@ -3935,8 +3937,14 @@ export async function composeGoalModel(input: { goal: Workstream; target: Target
+         set[`o${one.index}_n`] = 1;
+         gap -= perDealToward(one, price, net);
+       } else {
+-        set[`o${one.index}_n`] = buyersToOffer(one, gap, net);
+-        gap = 0;
++        const offers = buyersToOffer(one, gap, net);
++        set[`o${one.index}_n`] = offers;
++        // Design sizing only, not a forecast. A capped route does not
++        // automatically fill the residual; retain room for a different route.
++        const sizingRate = Math.min(1 / OUTREACH_MULTIPLE, measuredClose(one) ?? 1 / OUTREACH_MULTIPLE);
++        const wholeDeals = Math.floor(offers * sizingRate + 1e-9);
++        const possibleDeals = Math.min(wholeDeals, buyersLeft(one) ?? wholeDeals);
++        gap -= Math.max(0, possibleDeals * perDealToward(one, price, net));
+       }
+       used.push(one);
+     }
+@@ -4024,7 +4032,9 @@ export function buyersToOffer(one: Pick<ModelledOpportunity, 'price' | 'close' |
+   const price = one.price.value ?? one.price.low ?? 1;
+   // On a net target a deal adds its price less its cost: the deals needed are the gap ÷ that, never ÷ the price.
+   const each = net && one.directCost ? perDealToward({ directCost: one.directCost }, price, true) : price;
+-  const needed = Math.ceil(gap / Math.max(1, each));
++  // A positive amount below one major currency unit still needs its
++  // actual number of sales. Retain the fallback only for no value.
++  const needed = Math.ceil(gap / (each > 0 ? each : 1));
+   const ceiling = offerCeiling(one);
+   const fixed = Math.min(ceiling, needed * OUTREACH_MULTIPLE);
+   const close = measuredClose(one);
+@@ -4034,7 +4044,8 @@ export function buyersToOffer(one: Pick<ModelledOpportunity, 'price' | 'close' |
+   const volume = volumeEstablished(one) && one.volume.value !== null ? Math.floor(one.volume.value) : null;
+   const cap = volume === null ? ceiling : Math.ceil(volume / Math.min(1, close) - 1e-9);
+   // Never fewer than the fixed multiple: the volume link reads the deals a strategy needs back from what it offers.
+-  return Math.max(fixed, Math.min(cap, want));
++  // The measured-rate path must respect the same strategy ceiling.
++  return Math.min(ceiling, Math.max(fixed, Math.min(cap, want)));
+ }
+ 
+ /**
+diff --git a/server/services/goals/plan.ts b/server/services/goals/plan.ts
+index 9940b13..5821e03 100644
+--- a/server/services/goals/plan.ts
++++ b/server/services/goals/plan.ts
+@@ -613,17 +613,17 @@ export interface GoalPlanSet extends PlanSet {
+   /** The change the rebuild answers, and why that one. Null when no candidate depends on anything that can fail. */
+   rebuild: (Rebuild & { why: string }) | null;
+   /**
+-   * Observed money the goal holds that no opening's ledger rows name, major
+-   * units: counted toward the target, never credited to a plan. With
+-   * `collections.observed` it adds up to the cash the objective reads as held,
+-   * so the two readings agree about observed money for one goal.
++   * Signed residual of the goal metric not attributed to the pathways in this
++   * plan set, major units (unrepresented openings, project-level rows or
++   * differences in grouped commitment netting). With collections.observed
++   * it reconciles exactly to the amount the objective reads as held.
+    */
+   unattributedObserved: number;
+ }
+ 
+ /** What one opening's own ledger rows show since the goal's target was set: observed money and whether a sale was executed. */
+ export interface OpeningLedger {
+-  /** The goal's own metric over this opening's rows, major units, never below zero. Observed, not modelled. */
++  /** The signed goal metric over this opening's rows, major units. Observed, not modelled; adverse cash is not zero. */
+   observed: number;
+   /** A buyer agreed, paid or settled on a row naming this opening: the attempt was carried out, not only researched. */
+   executed: boolean;
+@@ -643,7 +643,7 @@ export function openingLedgerFrom(metric: TargetReading['metric'], rows: readonl
+   const out = new Map<string, OpeningLedger>();
+   for (const [id, t] of totals) {
+     out.set(id, {
+-      observed: Math.max(0, achievedFrom(metric, t)) / 100,
++      observed: achievedFrom(metric, t) / 100,
+       executed: EXECUTED_KINDS.some((k) => (t[k] ?? 0) > 0),
+     });
+   }
+@@ -3006,12 +3006,24 @@ export function composeGoalReadings(input: {
+           : `the leading plan's own ${change.kind === 'CHANNEL_FAILED' ? 'channel' : 'supplier'} “${change.kind === 'CHANNEL_FAILED' ? change.channel : change.supplier}” is its single point of failure`,
+       }
+     : null;
+-  const unattributedObserved = Math.max(0, Math.round((held - set.collections.observed) * 100) / 100);
++  // Candidate groups collapse alternative models, not append-only ledger events.
++  // The same opening may occur in several modeled strategies, while several
++  // distinct openings folded into one plan may each hold real receipts. Count
++  // each represented opening once for the set, with signed costs and refunds.
++  const ownObserved = (ids: readonly string[]): number =>
++    [...new Set(ids)].reduce((sum, id) => sum + Math.round((input.ledger?.get(id)?.observed ?? 0) * 100), 0) / 100;
++  const candidateIds = new Map(candidates.map((candidate) => [candidate.id, candidate.opportunityIds]));
++  const plans = set.plans.map((plan) => ({
++    ...plan,
++    observedCollections: ownObserved(plan.members.flatMap((id) => candidateIds.get(id) ?? [])),
++  }));
++  const actualObserved = ownObserved(fromPathways.flatMap((candidate) => candidate.opportunityIds));
++  const unattributedObserved = Math.round((held - actualObserved) * 100) / 100;
+   // One reading, one modelled figure: the plan the acceptance adopted, when it has a median (P5).
+   const adopted = input.acceptance?.candidate ?? null;
+   const collections =
+-    adopted && adopted.settledP50 !== null ? { ...set.collections, modelledP50: adopted.settledP50, modelledOf: adopted.label.slice(0, 200) } : set.collections;
+-  return { timelines, objective: objectiveReading, planSet: { ...set, collections, rebuild, unattributedObserved } };
++    adopted && adopted.settledP50 !== null ? { ...set.collections, observed: actualObserved, modelledP50: adopted.settledP50, modelledOf: adopted.label.slice(0, 200) } : { ...set.collections, observed: actualObserved };
++  return { timelines, objective: objectiveReading, planSet: { ...set, plans, collections, rebuild, unattributedObserved } };
+ }
+ 
+ /** Compact readings stored on a persisted reading's forecast, so the production record shows them (GOAL-13-6, GOAL-18-4, GOAL-23). */
+@@ -3350,6 +3362,16 @@ async function readGoalPlanUnscoped(input: { goalId: string; now?: Date; persist
+       if (check) { check.ok = false; check.basis += `; ${reason}`; }
+     };
+     for (const { one, deals } of members) {
++      // An independently bound funding minimum can exceed the owner's limit
++      // even while its unknown upper requirement leaves the modeled value null.
++      // The lower bound refutes only a selected lot, never proves affordability.
++      if (one.capital.value === null && target.capitalCeilingCents !== null) {
++        const floor = measuredHeldFloor(one.capital, true);
++        const lots = dealsTaken(one, deals) - one.agreedDeals + agreedLots(one);
++        if (floor !== null && lots > 0 && floor > target.capitalCeilingCents / 100) {
++          constraintsFailed.push(`"${one.opportunity.title.slice(0, 60)}" ties up at least ${floor} ${target.currency}, more than the ${target.capitalCeilingCents / 100} the owner said this goal may commit`);
++        }
++      }
+       if (one.capital.value !== null && one.capital.provenance !== 'UNKNOWN') {
+         const ceiling = target.capitalCeilingCents;
+         // Lots run one after another as their cash settles: the money held at once, never the sum of every lot.
+@@ -3457,10 +3479,12 @@ async function readGoalPlanUnscoped(input: { goalId: string; now?: Date; persist
+     if (target.capitalBeforeProofCents !== null && !target.proven) {
+       const test = target.capitalBeforeProofCents / 100;
+       const starters = members.filter(({ one }) => !one.competitiveAward && !(one.capital.value !== null && one.capital.provenance !== 'UNKNOWN' && one.capital.value > test));
+-      if (members.length > 0 && starters.length === 0 && !members.some(({ one }) => one.competitiveAward)) {
++      if (members.length > 0 && !members.some(({ one }) => one.competitiveAward)) {
++        // Unknown upper funding is not a possible starter when its admitted
++        // lower requirement alone exceeds the owner's before-proof limit.
+         const minimumStarters = members.filter(({ one }) => !one.competitiveAward && !((measuredHeldFloor(one.capital, true) ?? 0) > test));
+         if (minimumStarters.length === 0) constraintsFailed.push(`no step can start with ${test} ${target.currency} or less tied up, which is all the owner allows before money comes in`);
+-        else holdConstraint('ECONOMICS', `no modeled step fits the ${test} ${target.currency} before-proof limit; establish actual money tied up`);
++        else if (starters.length === 0) holdConstraint('ECONOMICS', `no modeled step fits the ${test} ${target.currency} before-proof limit; establish actual money tied up`);
+       }
+     }
+     const cons = conservative(members, target);
+@@ -3514,9 +3538,16 @@ async function readGoalPlanUnscoped(input: { goalId: string; now?: Date; persist
+       }
+     }
+     // Spread over the goal's life: the owner's weekly pace, over the weeks left.
+-    if (target.capitalPerWeekCents !== null && cons.exposure !== null && target.daysLeft !== null) {
++    if (target.capitalPerWeekCents !== null && target.daysLeft !== null) {
+       const room = (target.capitalPerWeekCents / 100) * Math.max(1, Math.ceil(target.daysLeft / 7));
+-      if (cons.exposure > room) {
++      const lowerOnlyMinimum = Math.max(0, ...members.filter(({ one, deals }) =>
++        one.capital.value === null && dealsTaken(one, deals) - one.agreedDeals + agreedLots(one) > 0)
++        .map(({ one }) => measuredHeldFloor(one.capital, true) ?? 0));
++      // The cautious run may have no exposure reading at all when the upper
++      // funding remains unknown. A valid lot minimum can still refute the cap.
++      if (lowerOnlyMinimum > room) {
++        constraintsFailed.push(`ties up at least ${lowerOnlyMinimum} ${target.currency}, more than ${room} at the owner's weekly pace before the deadline`);
++      } else if (cons.exposure !== null && cons.exposure > room) {
+         const minimum = Math.max(0, ...members.map(({ one }) => measuredHeldFloor(one.capital, true) ?? 0));
+         if (minimum > room) constraintsFailed.push(`ties up at least ${Math.round(minimum)} ${target.currency}, more than ${Math.round(room)} at the owner's weekly pace before the deadline`);
+         else holdConstraint('ECONOMICS', `the modeled money tied up exceeds ${Math.round(room)} ${target.currency} at the owner's weekly pace; establish actual funding`);

@@ -1,0 +1,474 @@
+{
+  "classification": "CONTROLLED_NATIVE_SCREEN_PROJECTION_NOT_REAL_OUTCOME",
+  "candidateBlob": "625ce4fd29df93197ee18bdd4090f6cc46783551",
+  "precedingBlob": "625ce4fd29df93197ee18bdd4090f6cc46783551",
+  "passed": 0,
+  "total": 15,
+  "rows": [
+    {
+      "label": "historical Lugg no-lead-fee negative: projected UNKNOWN sweep",
+      "prior": {
+        "value": 1000,
+        "upside": 1000,
+        "basis": "0.50 deal(s) in 30 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for bounded exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 2,000 allowed, worst case covered; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal",
+        "misfit": null,
+        "flag": null,
+        "capitalFit": 1,
+        "usesCapital": true
+      },
+      "actual": {
+        "value": 1000,
+        "upside": 1000,
+        "basis": "0.50 deal(s) in 30 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for bounded exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 2,000 allowed, worst case covered; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal",
+        "misfit": null,
+        "flag": null,
+        "capitalFit": 1,
+        "usesCapital": true
+      },
+      "checks": {
+        "numerical": true,
+        "expected": true,
+        "scope": false,
+        "capital": false,
+        "hours": false,
+        "cut": true,
+        "hourCut": true
+      },
+      "pass": false
+    },
+    {
+      "label": "assumed bounded",
+      "prior": {
+        "value": 1000,
+        "upside": 1000,
+        "basis": "0.50 deal(s) in 30 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for bounded exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 500 allowed, worst case covered; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal",
+        "misfit": null,
+        "flag": null,
+        "capitalFit": 1,
+        "usesCapital": true
+      },
+      "actual": {
+        "value": 1000,
+        "upside": 1000,
+        "basis": "0.50 deal(s) in 30 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for bounded exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 500 allowed, worst case covered; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal",
+        "misfit": null,
+        "flag": null,
+        "capitalFit": 1,
+        "usesCapital": true
+      },
+      "checks": {
+        "numerical": true,
+        "expected": true,
+        "scope": false,
+        "capital": false,
+        "hours": false,
+        "cut": true,
+        "hourCut": true
+      },
+      "pass": false
+    },
+    {
+      "label": "partial",
+      "prior": {
+        "value": 225,
+        "upside": 225,
+        "basis": "0.50 deal(s) in 30 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 0.23 for bounded exposure; unknown links at their 25th percentile; capital: 25% of its swept up-front money within the 500 allowed; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal",
+        "misfit": null,
+        "flag": null,
+        "capitalFit": 0.25,
+        "usesCapital": false
+      },
+      "actual": {
+        "value": 225,
+        "upside": 225,
+        "basis": "0.50 deal(s) in 30 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 0.23 for bounded exposure; unknown links at their 25th percentile; capital: 25% of its swept up-front money within the 500 allowed; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal",
+        "misfit": null,
+        "flag": null,
+        "capitalFit": 0.25,
+        "usesCapital": false
+      },
+      "checks": {
+        "numerical": true,
+        "expected": true,
+        "scope": false,
+        "capital": false,
+        "hours": false,
+        "cut": true,
+        "hourCut": true
+      },
+      "pass": false
+    },
+    {
+      "label": "unknown exposure full fit",
+      "prior": {
+        "value": 800,
+        "upside": 800,
+        "basis": "0.50 deal(s) in 30 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 0.80 for unknown exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 500 allowed; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal",
+        "misfit": null,
+        "flag": null,
+        "capitalFit": 1,
+        "usesCapital": true
+      },
+      "actual": {
+        "value": 800,
+        "upside": 800,
+        "basis": "0.50 deal(s) in 30 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 0.80 for unknown exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 500 allowed; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal",
+        "misfit": null,
+        "flag": null,
+        "capitalFit": 1,
+        "usesCapital": true
+      },
+      "checks": {
+        "numerical": true,
+        "expected": true,
+        "scope": false,
+        "capital": false,
+        "hours": false,
+        "cut": true,
+        "hourCut": true
+      },
+      "pass": false
+    },
+    {
+      "label": "zero limit",
+      "prior": {
+        "value": 0,
+        "upside": 0,
+        "basis": "0.50 deal(s) in 30 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 0.00 for bounded exposure; unknown links at their 25th percentile; capital: 0% of its swept up-front money within the 0 allowed; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal",
+        "misfit": "it ties up at least 100 before money comes in, and this goal allows 0",
+        "flag": null,
+        "capitalFit": 0,
+        "usesCapital": false
+      },
+      "actual": {
+        "value": 0,
+        "upside": 0,
+        "basis": "0.50 deal(s) in 30 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 0.00 for bounded exposure; unknown links at their 25th percentile; capital: 0% of its swept up-front money within the 0 allowed; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal",
+        "misfit": "it ties up at least 100 before money comes in, and this goal allows 0",
+        "flag": null,
+        "capitalFit": 0,
+        "usesCapital": false
+      },
+      "checks": {
+        "numerical": true,
+        "expected": true,
+        "scope": false,
+        "capital": false,
+        "hours": false,
+        "cut": false,
+        "hourCut": true
+      },
+      "pass": false
+    },
+    {
+      "label": "missing bound",
+      "prior": {
+        "value": 900,
+        "upside": 900,
+        "basis": "0.50 deal(s) in 30 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 0.90 for bounded exposure; unknown links at their 25th percentile; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal",
+        "misfit": null,
+        "flag": null,
+        "capitalFit": 1,
+        "usesCapital": false
+      },
+      "actual": {
+        "value": 900,
+        "upside": 900,
+        "basis": "0.50 deal(s) in 30 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 0.90 for bounded exposure; unknown links at their 25th percentile; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal",
+        "misfit": null,
+        "flag": null,
+        "capitalFit": 1,
+        "usesCapital": false
+      },
+      "checks": {
+        "numerical": true,
+        "expected": true,
+        "scope": false,
+        "capital": false,
+        "hours": false,
+        "cut": true,
+        "hourCut": true
+      },
+      "pass": false
+    },
+    {
+      "label": "source-bound minimum only",
+      "prior": {
+        "value": 1000,
+        "upside": 1000,
+        "basis": "0.50 deal(s) in 30 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for bounded exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 2,000 allowed, worst case covered; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal",
+        "misfit": null,
+        "flag": null,
+        "capitalFit": 1,
+        "usesCapital": true
+      },
+      "actual": {
+        "value": 1000,
+        "upside": 1000,
+        "basis": "0.50 deal(s) in 30 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for bounded exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 2,000 allowed, worst case covered; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal",
+        "misfit": null,
+        "flag": null,
+        "capitalFit": 1,
+        "usesCapital": true
+      },
+      "checks": {
+        "numerical": true,
+        "expected": true,
+        "scope": false,
+        "capital": false,
+        "hours": false,
+        "cut": true,
+        "hourCut": true
+      },
+      "pass": false
+    },
+    {
+      "label": "exact evidence no permission",
+      "prior": {
+        "value": 1000,
+        "upside": 1000,
+        "basis": "0.50 deal(s) in 30 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for bounded exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 1,500 allowed, worst case covered; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal",
+        "misfit": null,
+        "flag": null,
+        "capitalFit": 1,
+        "usesCapital": true
+      },
+      "actual": {
+        "value": 1000,
+        "upside": 1000,
+        "basis": "0.50 deal(s) in 30 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for bounded exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 1,500 allowed, worst case covered; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal",
+        "misfit": null,
+        "flag": null,
+        "capitalFit": 1,
+        "usesCapital": true
+      },
+      "checks": {
+        "numerical": true,
+        "expected": true,
+        "scope": false,
+        "capital": false,
+        "hours": false,
+        "cut": true,
+        "hourCut": true
+      },
+      "pass": false
+    },
+    {
+      "label": "modeled capital cut",
+      "prior": {
+        "value": 0,
+        "upside": 0,
+        "basis": "0.50 deal(s) in 30 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 0.00 for bounded exposure; unknown links at their 25th percentile; capital: 0% of its swept up-front money within the 10 allowed; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal",
+        "misfit": "it ties up at least 20 before money comes in, and this goal allows 10",
+        "flag": null,
+        "capitalFit": 0,
+        "usesCapital": false
+      },
+      "actual": {
+        "value": 0,
+        "upside": 0,
+        "basis": "0.50 deal(s) in 30 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 0.00 for bounded exposure; unknown links at their 25th percentile; capital: 0% of its swept up-front money within the 10 allowed; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal",
+        "misfit": "it ties up at least 20 before money comes in, and this goal allows 10",
+        "flag": null,
+        "capitalFit": 0,
+        "usesCapital": false
+      },
+      "checks": {
+        "numerical": true,
+        "expected": true,
+        "scope": false,
+        "capital": false,
+        "hours": false,
+        "cut": false,
+        "hourCut": true
+      },
+      "pass": false
+    },
+    {
+      "label": "modeled hours cut",
+      "prior": {
+        "value": 0,
+        "upside": 0,
+        "basis": "0.24 deal(s) in 30 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for safe exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 2,000 allowed; owner hours: at most 0.2 deal(s) in 1 h at 4.3 h/deal",
+        "misfit": "one deal needs at least 2 owner hours, more than the 1 owner hours this goal has",
+        "flag": null,
+        "capitalFit": 1,
+        "usesCapital": false
+      },
+      "actual": {
+        "value": 0,
+        "upside": 0,
+        "basis": "0.24 deal(s) in 30 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for safe exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 2,000 allowed; owner hours: at most 0.2 deal(s) in 1 h at 4.3 h/deal",
+        "misfit": "one deal needs at least 2 owner hours, more than the 1 owner hours this goal has",
+        "flag": null,
+        "capitalFit": 1,
+        "usesCapital": false
+      },
+      "checks": {
+        "numerical": true,
+        "expected": true,
+        "scope": false,
+        "capital": false,
+        "hours": false,
+        "cut": true,
+        "hourCut": false
+      },
+      "pass": false
+    },
+    {
+      "label": "modeled hours fit",
+      "prior": {
+        "value": 1000,
+        "upside": 1000,
+        "basis": "0.50 deal(s) in 30 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for safe exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 2,000 allowed; owner hours: at most 9.4 deal(s) in 40 h at 4.3 h/deal",
+        "misfit": null,
+        "flag": null,
+        "capitalFit": 1,
+        "usesCapital": false
+      },
+      "actual": {
+        "value": 1000,
+        "upside": 1000,
+        "basis": "0.50 deal(s) in 30 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for safe exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 2,000 allowed; owner hours: at most 9.4 deal(s) in 40 h at 4.3 h/deal",
+        "misfit": null,
+        "flag": null,
+        "capitalFit": 1,
+        "usesCapital": false
+      },
+      "checks": {
+        "numerical": true,
+        "expected": true,
+        "scope": false,
+        "capital": false,
+        "hours": false,
+        "cut": true,
+        "hourCut": true
+      },
+      "pass": false
+    },
+    {
+      "label": "safe no permission",
+      "prior": {
+        "value": 1000,
+        "upside": 1000,
+        "basis": "0.50 deal(s) in 30 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for safe exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 0 allowed; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal",
+        "misfit": null,
+        "flag": null,
+        "capitalFit": 1,
+        "usesCapital": false
+      },
+      "actual": {
+        "value": 1000,
+        "upside": 1000,
+        "basis": "0.50 deal(s) in 30 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for safe exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 0 allowed; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal",
+        "misfit": null,
+        "flag": null,
+        "capitalFit": 1,
+        "usesCapital": false
+      },
+      "checks": {
+        "numerical": true,
+        "expected": true,
+        "scope": false,
+        "capital": false,
+        "hours": false,
+        "cut": true,
+        "hourCut": true
+      },
+      "pass": false
+    },
+    {
+      "label": "adverse economics",
+      "prior": {
+        "value": 0,
+        "upside": 0,
+        "basis": "0.50 deal(s) in 30 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for bounded exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 2,000 allowed, worst case covered; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal",
+        "misfit": "every deal loses money at the middle readings: direct cost p50 3000 against price p50 2000",
+        "flag": null,
+        "capitalFit": 1,
+        "usesCapital": true
+      },
+      "actual": {
+        "value": 0,
+        "upside": 0,
+        "basis": "0.50 deal(s) in 30 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for bounded exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 2,000 allowed, worst case covered; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal",
+        "misfit": "every deal loses money at the middle readings: direct cost p50 3000 against price p50 2000",
+        "flag": null,
+        "capitalFit": 1,
+        "usesCapital": true
+      },
+      "checks": {
+        "numerical": true,
+        "expected": true,
+        "scope": false,
+        "capital": false,
+        "hours": false,
+        "cut": true,
+        "hourCut": true
+      },
+      "pass": false
+    },
+    {
+      "label": "adverse timing",
+      "prior": {
+        "value": 0,
+        "upside": 0,
+        "basis": "0.00 deal(s) in 1 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for bounded exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 2,000 allowed, worst case covered; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal",
+        "misfit": "its modeled cash timing is outside the remaining 1 days (modeled delay 3 days); timely usable cash is not established",
+        "flag": null,
+        "capitalFit": 1,
+        "usesCapital": true
+      },
+      "actual": {
+        "value": 0,
+        "upside": 0,
+        "basis": "0.00 deal(s) in 1 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for bounded exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 2,000 allowed, worst case covered; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal",
+        "misfit": "its modeled cash timing is outside the remaining 1 days (modeled delay 3 days); timely usable cash is not established",
+        "flag": null,
+        "capitalFit": 1,
+        "usesCapital": true
+      },
+      "checks": {
+        "numerical": true,
+        "expected": true,
+        "scope": false,
+        "capital": false,
+        "hours": false,
+        "cut": true,
+        "hourCut": true
+      },
+      "pass": false
+    },
+    {
+      "label": "cent tolerance",
+      "prior": {
+        "value": 1000,
+        "upside": 1000,
+        "basis": "0.50 deal(s) in 30 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for bounded exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 100 allowed, worst case covered; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal",
+        "misfit": null,
+        "flag": null,
+        "capitalFit": 1,
+        "usesCapital": true
+      },
+      "actual": {
+        "value": 1000,
+        "upside": 1000,
+        "basis": "0.50 deal(s) in 30 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for bounded exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 100 allowed, worst case covered; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal",
+        "misfit": null,
+        "flag": null,
+        "capitalFit": 1,
+        "usesCapital": true
+      },
+      "checks": {
+        "numerical": true,
+        "expected": true,
+        "scope": false,
+        "capital": false,
+        "hours": false,
+        "cut": true,
+        "hourCut": true
+      },
+      "pass": false
+    }
+  ]
+}
