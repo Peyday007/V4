@@ -1,0 +1,768 @@
+--- a/server/services/planning/sessionPlanning.ts
++++ b/server/services/planning/sessionPlanning.ts
+@@ -21,7 +21,7 @@
+  * contacts a buyer, resumes a goal or writes a verified fact.
+  */
+ import { createHash, randomBytes } from 'node:crypto';
+-import { getWorkstream, linkWorkstream, listLinks, recordWorkstreamEvent, workstreamEventsOfKind } from '../../repos/register.ts';
++import { allWorkstreamEventsOfKind, getWorkstream, linkWorkstream, listLinks, recordWorkstreamEvent, workstreamEventsOfKind } from '../../repos/register.ts';
+ import { readTarget } from '../goals/target.ts';
+ import { PUBLISHED_PLAN_EVENT, weighedBy } from './contactAdmission.ts';
+ import { goalFundingBasis } from '../goals/spending.ts';
+@@ -391,7 +391,6 @@
+   const silent = prior && prior.words.trim() === input.words.trim() ? changes.filter((c) => !c.why) : [];
+   if (silent.length) throw new PlanningRefusal(`the owner's words are unchanged, so a changed meaning needs its explanation: ${silent.map((c) => `${c.term} ${JSON.stringify(c.from)} → ${JSON.stringify(c.to)}`).join('; ')}`, 'planning:contract');
+   const contract: GoalContract = { goalId: input.goalId, words: input.words, source: input.source, terms: input.terms, explanations, version: (prior?.version ?? 0) + 1, digest, ...(prior ? { changes } : {}) };
+-  await recordWorkstreamEvent({ workstreamId: input.goalId, kind: PLANNING_EVENTS.contract, summary: `Planning contract v${contract.version} (${digest})${changes.length ? `: ${changes.map((c) => c.term).join(', ')} changed` : ''}`, detail: { contract, previous: prior?.digest ?? null }, actorRef: actorOf(input.actor) });
+   const invalidated: string[] = [];
+   if (prior) {
+     for (const rev of await revisions(input.goalId)) {
+@@ -401,6 +400,9 @@
+       await recordWorkstreamEvent({ workstreamId: input.goalId, kind: PLANNING_EVENTS.invalidated, summary: `${invalidated.length} revision(s) built on contract v${prior.version} invalidated by v${contract.version}`, detail: { revisions: invalidated, from: prior.digest, to: digest }, actorRef: actorOf(input.actor) });
+     }
+   }
++  // Publish new authority only after its superseded revisions are durably withdrawn.
++  // If the process stops between the writes, the old terms remain, but the old approval cannot revive.
++  await recordWorkstreamEvent({ workstreamId: input.goalId, kind: PLANNING_EVENTS.contract, summary: `Planning contract v${contract.version} (${digest})${changes.length ? `: ${changes.map((c) => c.term).join(', ')} changed` : ''}`, detail: { contract, previous: prior?.digest ?? null }, actorRef: actorOf(input.actor) });
+   // Instruction fidelity, ASSIGNMENT: the contract is the goal's statement of the owner's words; a stand-in or a term
+   // from another goal never becomes an owner requirement, and the decision is recorded against the governing intent.
+   const intentDecision = await (await fidelity()).intentGate({ cycle: 'PLANNING', entryPoint: 'ASSIGNMENT', operation: 'establish_contract', goalId: input.goalId }, { kind: 'DISPATCH', subject: 'PLAN_CONSTRUCTION', evidence: [{ kind: 'SOURCED_FACT', ref: `owner words (${input.source.kind} ${input.source.ref})` }], producer: `establishContract (${input.actor.kind} ${input.actor.id})` }).catch(() => null);
+@@ -1774,7 +1776,7 @@
+   // review, its reason is on the record, and the author's next step is the named correction, not a retry.
+   const instruction = await revisionInstructionHold(goalId, revision, contract, problems.length, input.actor, intentStamp);
+   if (instruction.problem) problems.push(instruction.problem);
+-  await recordWorkstreamEvent({ workstreamId: goalId, kind: PLANNING_EVENTS.revision, summary: `Revision ${revision.revisionId} (${r.stance})`, detail: { revision, intent: intentStamp }, actorRef: actorOf(input.actor) });
++  await recordWorkstreamEvent({ workstreamId: goalId, kind: PLANNING_EVENTS.revision, summary: `Revision ${revision.revisionId} (${r.stance})`, detail: { revision, intent: intentStamp, contractVersion: contract.version }, actorRef: actorOf(input.actor) });
+   const trace = cashTrace(r, contract.terms);
+   const pending: BrainRunSummary = { ...brainRun, goalFinancial: brainRun.financial, financial: { status: 'EVALUATION_PENDING', required: brainRun.financial?.required ?? null, probability: null, acceptedIds: null } };
+   await recordWorkstreamEvent({ workstreamId: goalId, kind: PLANNING_EVENTS.check, summary: `Revision ${revision.revisionId} saved; forecast pending`, detail: { revisionId: revision.revisionId, digest, contractDigest: contract.digest, problems, trace, brain: pending, basis }, actorRef: 'brain:session-planning' });
+@@ -2182,6 +2184,61 @@
+ 
+ // ------------------------------------------------------------------------------------- state
+ 
++/** A digest can recur when owner terms go A → B → A. The revision's contract generation,
++ * not the restored digest or the order of equal-clock event IDs, controls its eligibility.
++ * Before generation was recorded, a digest occurring in just one generation is unambiguous;
++ * a repeated legacy digest cannot establish when the author's work was actually based on it. */
++async function revisionContractEpochProblem(goalId: string, revision: PlanRevision, current: GoalContract | null): Promise<string | null> {
++  const unreadable = 'the revision contract generation history is missing, conflicting or unreadable; resubmit against current authority';
++  if (!current || revision.contractDigest !== current.digest) return 'the revision was built on a superseded contract';
++  try {
++    const recorded = (await allWorkstreamEventsOfKind(goalId, PLANNING_EVENTS.revision)).filter(({ detail }) =>
++      (detail['revision'] as PlanRevision | undefined)?.revisionId === revision.revisionId);
++    if (recorded.length !== 1) return unreadable;
++    const detail = recorded[0]!.detail;
++    const saved = detail['revision'] as PlanRevision;
++    if (saved.digest !== revision.digest || saved.contractDigest !== revision.contractDigest) return unreadable;
++    // Read the generation chain after the revision binding, so finalization's last eligibility read is authority.
++    const history = await allWorkstreamEventsOfKind(goalId, PLANNING_EVENTS.contract);
++    const epochs = new Map<number, { contract: GoalContract; previous?: unknown; introduced: boolean }>();
++    for (const { detail } of history) {
++      const contract = detail['contract'] as GoalContract | undefined;
++      if (!contract || contract.goalId !== goalId || !Number.isSafeInteger(contract.version) || contract.version < 1 ||
++          typeof contract.words !== 'string' || !contract.terms || contractDigest(contract) !== contract.digest) return unreadable;
++      const old = epochs.get(contract.version);
++      if (old && canonicalJson(old.contract) !== canonicalJson(contract)) return unreadable;
++      const entry = old ?? { contract, introduced: false };
++      if (detail['restated'] != null) {
++        if (detail['previous'] !== contract.digest) return unreadable;
++      } else {
++        if (entry.introduced) return unreadable;
++        entry.introduced = true;
++        entry.previous = detail['previous'];
++      }
++      epochs.set(contract.version, entry);
++    }
++    if (epochs.size !== current.version) return unreadable;
++    let previous: string | null = null;
++    for (let version = 1; version <= current.version; version++) {
++      const entry = epochs.get(version);
++      if (!entry?.introduced || entry.previous !== previous || entry.contract.digest === previous) return unreadable;
++      previous = entry.contract.digest;
++    }
++    if (previous !== current.digest || canonicalJson(epochs.get(current.version)?.contract) !== canonicalJson(current)) return unreadable;
++    if (Object.prototype.hasOwnProperty.call(detail, 'contractVersion')) {
++      const version = detail['contractVersion'];
++      if (typeof version !== 'number' || !Number.isSafeInteger(version) || epochs.get(version)?.contract.digest !== revision.contractDigest) return unreadable;
++      return version === current.version ? null : 'the revision was built on a superseded contract generation; resubmit it';
++    }
++    if ([...epochs.values()].filter((entry) => entry.contract.digest === revision.contractDigest).length !== 1) {
++      return 'the legacy revision does not bind the restored contract generation; resubmit it';
++    }
++    return null;
++  } catch {
++    return unreadable;
++  }
++}
++
+ export async function planningState(goalId: string, options: { resumePending?: boolean } = {}) {
+   const contract = await currentContract(goalId);
+   const revs = await revisions(goalId);
+@@ -2193,7 +2250,8 @@
+   const final = finals[finals.length - 1] ?? null;
+   // The current check can become stale before a plan is published. Keep the historical check and reviews,
+   // but neither a pending forecast nor a completed independent PASS should stop replanning on a changed basis.
+-  const staleCheckBecause: string[] = [];
++  const contractEpochProblem = current ? await revisionContractEpochProblem(goalId, current, contract) : null;
++  const staleCheckBecause: string[] = contractEpochProblem && currentCheck ? [contractEpochProblem] : [];
+   const checkedBasisRead: { digest?: string } = {};
+   if (current && currentCheck && (!final || final.revisionId !== current.revisionId || final.digest !== current.digest)) {
+     if (currentCheck.digest !== current.digest || !contract || currentCheck.contractDigest !== contract.digest || current.contractDigest !== contract.digest) {
+@@ -2211,6 +2269,13 @@
+   let publishedIntentIdentity: string | null = null;
+   const changed = final?.basis ? await basisChanges(goalId, final.basis, final.plan, !!finalCheck?.brain?.financial?.revisionForecast, publishedBasisRead) : final ? ['the published revision has no recorded evidence basis; recheck it'] : [];
+   if (final) {
++    if (current?.revisionId === final.revisionId && contractEpochProblem) changed.push(contractEpochProblem);
++    // A restored contract digest must not revive a revision explicitly invalidated in between.
++    const invalidations = await allWorkstreamEventsOfKind(goalId, PLANNING_EVENTS.invalidated);
++    if (invalidations.some(({ detail }) => {
++      const ids = detail['revisions'];
++      return !Array.isArray(ids) || ids.includes(final.revisionId);
++    })) changed.push('the published revision was invalidated or its invalidation history is unreadable');
+     if (final.qualification?.qualifies && final.plan.execution?.legs.length) {
+       const live = await withExecutors(final.plan.steps, final.plan.strategy.opportunityIds, await fulfilmentOf(final.plan.strategy.opportunityIds), final.plan.execution);
+       if (fingerprint(live.map((s) => s.executor)) !== fingerprint(final.plan.steps.map((s) => s.executor))) changed.push('execution capability changed since publication');
+@@ -2264,7 +2329,7 @@
+         const publishedReviewExists = freshReviews.some((r) => r.revisionId === final.revisionId &&
+           r.reviewer.id === final.review.reviewer.id && r.at === final.review.at && r.checkId === final.review.checkId &&
+           !reviewCheckProblem(r, current, freshCheck) && !freshRefused.has(`${r.revisionId}|${r.at}`));
+-        latePlanningStateUnverified = freshContract?.digest !== contract.digest || freshRevision?.revisionId !== current.revisionId ||
++        latePlanningStateUnverified = freshContract?.digest !== contract.digest || freshContract.version !== contract.version || freshRevision?.revisionId !== current.revisionId ||
+           freshRevision?.digest !== current.digest || reviewCheckProblem(final.review, current, freshCheck) !== null ||
+           !publishedReviewExists || !active.some((r) => r.verdict === 'PASS') || active.some((r) => r.verdict === 'REVISE');
+       }
+@@ -2282,9 +2347,10 @@
+     revisions: revs,
+     current,
+     currentCheck: latePlanningStateUnverified ? null : currentCheck,
++    contractEpochProblem,
+     staleCheckBecause,
+     // Use the basis observed by the staleness assessment, not a second read or a clock-based retry.
+-    staleCheckBasisDigest: staleCheckBecause.length ? sha256(canonicalJson({ revision: current?.digest, contract: contract?.digest, basis: checkedBasisRead.digest })) : null,
++    staleCheckBasisDigest: staleCheckBecause.length ? sha256(canonicalJson({ revision: current?.digest, contract: contract?.digest, contractVersion: contract?.version, basis: checkedBasisRead.digest })) : null,
+     reviews,
+     // A final built on a superseded revision, an old contract or a basis that has since changed is history, not the plan.
+     final: current_ ? final : null,
+@@ -2302,7 +2368,7 @@
+         : 'EXPERIMENT_NOT_QUALIFYING',
+     qualificationReasons: current_ && final ? (final.qualification?.reasons ?? ['published before the financial requirement was recorded; not judged']) : [],
+     staleFinal: final && !current_ ? final : null,
+-    staleFinalBasisDigest: final && !current_ ? sha256(canonicalJson({ revision: final.digest, contract: contract?.digest, basis: publishedBasisRead.digest })) : null,
++    staleFinalBasisDigest: final && !current_ ? sha256(canonicalJson({ revision: final.digest, contract: contract?.digest, contractVersion: contract?.version, basis: publishedBasisRead.digest })) : null,
+     staleBecause: final && !current_ ? (changed.length ? changed : ['the published revision is no longer the current revision or its contract was superseded']) : [],
+   };
+ }
+@@ -2443,7 +2509,7 @@
+   if (!state.contract) blockers.push('no goal contract');
+   if (!state.current || state.current.revisionId !== input.revisionId) blockers.push(`revision ${input.revisionId} is not the current revision (${state.current?.revisionId ?? 'none'})`);
+   const rev = state.current;
+-  if (rev && state.contract && rev.contractDigest !== state.contract.digest) blockers.push('the revision was built on a superseded contract');
++  if (state.contractEpochProblem) blockers.push(state.contractEpochProblem);
+   if (!state.currentCheck) blockers.push('the revision has no recorded check');
+   else if (state.currentCheck.problems.length) blockers.push(`the revision still has ${state.currentCheck.problems.length} check problem(s): ${state.currentCheck.problems.map((p) => p.code).join(', ')}`);
+   if (state.currentCheck) {
+@@ -2539,6 +2605,11 @@
+       .catch(() => ['the saved evidence basis could not be reread during finalization']);
+     if (lateDrift.length) return { published: false as const, blockers: lateDrift, intent: intentDecision ? { ...intentDecision.intent, verdict: intentDecision.verdict, structural: intentDecision.structural } : null };
+   }
++  // Completion/referee/qualification reads can outlive the generation they evaluated. Recheck the captured
++  // generation against the complete scoped contract chain after those awaits, for experiments and qualifying plans.
++  // This is a last pre-append read, not transactional serialization with a concurrent contract writer.
++  const lateEpochProblem = await revisionContractEpochProblem(input.goalId, rev, state.contract);
++  if (lateEpochProblem) return { published: false as const, blockers: [`contract authority changed or could not be verified before publication: ${lateEpochProblem}`], intent: intentDecision ? { ...intentDecision.intent, verdict: intentDecision.verdict, structural: intentDecision.structural } : null };
+   await recordWorkstreamEvent({ workstreamId: input.goalId, kind: PLANNING_EVENTS.final, summary: `${summary} (${authored})`, detail, actorRef: actorOf(input.actor) });
+   // Completion is announced only from the exact persisted qualifying revision, not a generic goal reading.
+   if (qualification.qualifies) await import('../goals/planReady.ts').then((m) => m.notifyPublishedPlanReady(input.goalId)).catch((error: unknown) => console.warn(`plan-ready notice: ${String((error as Error)?.message ?? error)}`));
+--- a/server/services/cash/effects.ts
++++ b/server/services/cash/effects.ts
+@@ -521,17 +521,25 @@
+   correlationId: string,
+   contactProjectId?: string,
+   contactOccurrence?: string,
++  scopedAction: PerformableAction = 'CONTACT_BUYER',
+ ): Promise<EffectIntent | null> {
+-  // The scoped form is used for confirmed native contact attribution. Keep
++  // The scoped form is used for confirmed native contact/payment attribution. Keep
+   // the original generic reader for noncontact effects and old callers.
+   const expected = contactProjectId === undefined ? null : parseCorrelation(correlationId);
+-  if (contactProjectId !== undefined && (!expected || expected.action !== 'CONTACT_BUYER' || expected.opportunityId !== opportunityId || expected.occurrence !== contactOccurrence)) {
++  if (contactProjectId !== undefined && (!expected || expected.action !== scopedAction || expected.opportunityId !== opportunityId || expected.occurrence !== contactOccurrence)) {
+     throw new Error('Unattributable contact intent.');
+   }
+   let found: EffectIntent | null = null;
+   let witness: string | null = null;
++  let foreignWitness = false;
+   for (const event of await cashEventsOfKind(opportunityId, EFFECT_INTENT_KIND)) {
+-    if (contactProjectId !== undefined && (event.projectId !== contactProjectId || event.opportunityId !== opportunityId)) continue;
++    if (expected && (event.projectId !== contactProjectId || event.opportunityId !== opportunityId)) {
++      const detail = event.detail;
++      if (detail && typeof detail === 'object' && !Array.isArray(detail) &&
++          (detail.correlationId === correlationId ||
++            (detail.action === expected.action && detail.occurrence === expected.occurrence && detail.retry === expected.retry))) foreignWitness = true;
++      continue;
++    }
+     if (!event.detail || typeof event.detail !== 'object' || Array.isArray(event.detail)) {
+       if (expected) throw new Error('Unattributable contact intent.');
+       continue;
+@@ -568,6 +576,9 @@
+     witness = key;
+     if (!found) found = next;
+   }
++  // A foreign row cannot establish local attribution or turn a known but
++  // mis-scoped intent into the legacy 'no intent was written' case.
++  if (expected && !found && foreignWitness) throw new Error('Unattributable contact intent.');
+   return found;
+ }
+ 
+--- a/server/services/cash/perform.ts
++++ b/server/services/cash/perform.ts
+@@ -85,7 +85,7 @@
+   type PaymentTerms,
+   type PerformableAction,
+ } from './effects.ts';
+-import type { CashOpportunity, IdempotencyOperation } from '../../domain/types.ts';
++import type { CashAction, CashMoneyEntry, CashOpportunity, IdempotencyOperation } from '../../domain/types.ts';
+ import { createHash } from 'node:crypto';
+ import { composeBuyerMessage } from './outreach.ts';
+ import { dealPosition } from './journey/position.ts';
+@@ -292,6 +292,163 @@
+ 
+ const IN_FLIGHT = new Set<CashOpportunity['state']>(['EXECUTING', 'DELIVERING']);
+ 
++/** The exact recorded contact, not another attempt at the same logical key. */
++function contactIdentityMatches(
++  one: CashAction, projectId: string, opportunityId: string, occurrence: string,
++  receiptRef: string, grant?: string,
++): boolean {
++  return one.projectId === projectId && one.opportunityId === opportunityId &&
++    one.requestKey === actionKey(opportunityId, 'CONTACT_BUYER', occurrence) &&
++    one.action === 'CONTACT_BUYER' && one.performedBy === 'BRAIN' &&
++    one.reference === receiptRef && !!one.authorityId.trim() &&
++    (grant === undefined || one.authorityId === grant);
++}
++
++/**
++ * The provider reference can identify a reusable lead, not a unique send.
++ * Bind an extant action to its exact operation where the native audit exists.
++ * For a pre-audit or interrupted legacy write, refuse ambiguous competing
++ * successful retries of this occurrence rather than guessing which it was.
++ */
++async function contactOperationWitness(
++  row: CashAction | undefined, projectId: string, opportunityId: string, occurrence: string,
++  operation: IdempotencyOperation, receiptRef: string, grant?: string,
++  attempts?: CommercialOperation[],
++): Promise<boolean> {
++  if (!row || operation.projectId !== projectId || operation.state !== 'SUCCEEDED' ||
++      operation.resultRef !== receiptRef || !receiptRef ||
++      !contactIdentityMatches(row, projectId, opportunityId, occurrence, receiptRef, grant)) return false;
++  const events = (await cashEventsOfKind(opportunityId, 'CASH_ACTION_RECORDED')).filter(event =>
++    event.projectId === projectId && event.opportunityId === opportunityId && event.detail?.actionId === row.id);
++  if (events.some(event => event.detail.reference !== receiptRef || event.detail.authorityId !== row.authorityId)) return false;
++  const bound = events.filter(event => Object.prototype.hasOwnProperty.call(event.detail, 'operationId'));
++  if (bound.length) return bound.every(event => event.detail.operationId === operation.id);
++  const seen = attempts ?? await commercialOperationsFor(projectId, opportunityId);
++  return !seen.some(one => one.action === 'CONTACT_BUYER' && one.occurrence === occurrence &&
++    one.operation.id !== operation.id && one.operation.state === 'SUCCEEDED' && one.operation.resultRef === receiptRef);
++}
++
++async function confirmedContactOnRecord(
++  projectId: string, opportunityId: string, one: CommercialOperation,
++  actions: CashAction[], attempts: CommercialOperation[],
++): Promise<boolean> {
++  const { operation, occurrence } = one;
++  if (operation.state !== 'SUCCEEDED' || !operation.resultRef || operation.projectId !== projectId) return false;
++  const row = actions.find(action => action.projectId === projectId &&
++    action.requestKey === actionKey(opportunityId, 'CONTACT_BUYER', occurrence));
++  let grant: string | undefined;
++  if (operation.correlationId) {
++    try { grant = (await intentFor(opportunityId, operation.correlationId, projectId, occurrence))?.authorityId; }
++    catch { return false; }
++  }
++  return contactOperationWitness(row, projectId, opportunityId, occurrence, operation, operation.resultRef, grant, attempts);
++}
++
++
++
++function paymentActionMatches(
++  row: CashAction | undefined, projectId: string, opportunityId: string, occurrence: string,
++  receiptRef: string, grant?: string,
++): row is CashAction {
++  return !!row && row.projectId === projectId && row.opportunityId === opportunityId &&
++    row.requestKey === actionKey(opportunityId, 'ACCEPT_PAYMENT', occurrence) &&
++    row.action === 'ACCEPT_PAYMENT' && row.performedBy === 'BRAIN' && row.reference === receiptRef &&
++    !!row.authorityId.trim() && (grant === undefined || row.authorityId === grant);
++}
++
++async function paymentActionWitness(
++  row: CashAction | undefined, projectId: string, opportunityId: string, occurrence: string,
++  operation: IdempotencyOperation, receiptRef: string, grant?: string,
++): Promise<boolean> {
++  if (!paymentActionMatches(row, projectId, opportunityId, occurrence, receiptRef, grant) ||
++      operation.projectId !== projectId || operation.state !== 'SUCCEEDED' || operation.resultRef !== receiptRef) return false;
++  const events = (await cashEventsOfKind(opportunityId, 'CASH_ACTION_RECORDED')).filter(event =>
++    event.projectId === projectId && event.opportunityId === opportunityId && event.detail.actionId === row.id);
++  return events.every(event => event.detail.reference === receiptRef && event.detail.authorityId === row.authorityId &&
++    (!Object.prototype.hasOwnProperty.call(event.detail, 'operationId') || event.detail.operationId === operation.id));
++}
++
++async function confirmedPaymentOnRecord(projectId: string, opportunityId: string, one: CommercialOperation): Promise<boolean> {
++  const { operation, occurrence } = one;
++  if (!operation.resultRef) return false;
++  const row = (await actionsFor(opportunityId)).find(action => action.projectId === projectId &&
++    action.requestKey === actionKey(opportunityId, 'ACCEPT_PAYMENT', occurrence));
++  let grant: string | undefined;
++  try {
++    grant = operation.correlationId
++      ? (await intentFor(opportunityId, operation.correlationId, projectId, occurrence, 'ACCEPT_PAYMENT'))?.authorityId
++      : undefined;
++  } catch { return false; }
++  return await paymentActionWitness(row, projectId, opportunityId, occurrence, operation, operation.resultRef, grant) &&
++    await confirmedPaymentOnLedger(projectId, opportunityId, one);
++}
++
++async function paymentAttributionConflict(
++  opportunity: CashOpportunity, operation: IdempotencyOperation, receiptRef: string,
++): Promise<{ result: EffectResult; created: boolean }> {
++  await raiseNeed({
++    projectId: opportunity.projectId,
++    opportunityId: opportunity.id,
++    actorRef: BRAIN,
++    blockedAction: `Reconcile the confirmed payment for "${opportunity.title}"`,
++    whyItMatters: 'The confirmed provider receipt conflicts with its recorded action, grant or ledger attribution. It is not a second payment and cannot certify this opening.',
++    recommendedPath: 'Check the original provider receipt and ledger attribution without rewriting history.',
++    setupEffort: 'A few minutes of checking.',
++    nextStep: 'Reconcile the exact payment attribution and amount.',
++    completionCondition: 'The conflicting payment attribution has been independently reconciled.',
++    requestKey: `effect-payment-attribution-conflict:${opportunity.id}:${operation.id}`,
++  });
++  return { result: { kind: 'PERFORMED_NOT_RECORDED', receiptRef, reason: 'The confirmed payment attribution conflicts with the record.' }, created: false };
++}
++
++/** A reference is unique in the project's ledger, not interchangeable across openings. */
++function paymentReceiptMatches(
++  row: CashMoneyEntry | null, projectId: string, opportunityId: string,
++  currency: string, receiptRef: string, amount: number | null,
++): boolean {
++  return row !== null && row.projectId === projectId && row.opportunityId === opportunityId &&
++    row.kind === 'CUSTOMER_PAYMENT' && row.currency === currency &&
++    row.verifiedReference?.trim() === receiptRef.trim() &&
++    Number.isSafeInteger(row.amountCents) && row.amountCents > 0 &&
++    (amount === null || row.amountCents === amount);
++}
++
++/** A verified manual amount may differ from the send intent. Preserve an exact
++ * new action audit's amount rather than reverting it to the old requested one. */
++async function recordedPaymentAmount(
++  projectId: string, opportunityId: string, operation: IdempotencyOperation, occurrence: string,
++  receiptRef: string,
++): Promise<number | null> {
++  const row = (await actionsFor(opportunityId)).find(action => action.projectId === projectId &&
++    action.opportunityId === opportunityId && action.requestKey === actionKey(opportunityId, 'ACCEPT_PAYMENT', occurrence) &&
++    action.action === 'ACCEPT_PAYMENT' && action.performedBy === 'BRAIN' && action.reference === receiptRef);
++  if (row) {
++    const events = (await cashEventsOfKind(opportunityId, 'CASH_ACTION_RECORDED')).filter(event =>
++      event.projectId === projectId && event.opportunityId === opportunityId && event.detail.actionId === row.id &&
++      event.detail.operationId === operation.id && event.detail.reference === receiptRef && event.detail.authorityId === row.authorityId &&
++      Object.prototype.hasOwnProperty.call(event.detail, 'paymentAmountCents'));
++    const amounts = events.map(event => event.detail.paymentAmountCents);
++    if (amounts.length && amounts.some(amount => amount !== amounts[0] || typeof amount !== 'number' ||
++        !Number.isSafeInteger(amount) || amount <= 0)) throw new Error('Conflicting recorded payment amount.');
++    if (amounts.length) return amounts[0] as number;
++  }
++  return operation.correlationId ? (await intentFor(opportunityId, operation.correlationId, projectId, occurrence, 'ACCEPT_PAYMENT'))?.amountCents ?? null : null;
++}
++
++async function confirmedPaymentOnLedger(
++  projectId: string, opportunityId: string, one: CommercialOperation,
++): Promise<boolean> {
++  const { operation, occurrence } = one;
++  if (operation.projectId !== projectId || operation.state !== 'SUCCEEDED' || !operation.resultRef) return false;
++  const opportunity = await getOpportunity(opportunityId);
++  if (!opportunity || opportunity.projectId !== projectId) return false;
++  let amount: number | null;
++  try { amount = await recordedPaymentAmount(projectId, opportunityId, operation, occurrence, operation.resultRef); }
++  catch { return false; }
++  return paymentReceiptMatches(await customerPaymentByReference(projectId, operation.resultRef),
++    projectId, opportunityId, opportunity.currency, operation.resultRef, amount);
++}
++
+ /**
+  * Record what a provider confirmed, exactly once, from whatever is true now.
+  *
+@@ -336,15 +493,20 @@
+       created: false,
+     };
+   }
++  // A receipt belonging to another project must remain on its own operation,
++  // never in this opportunity's actions or reconciliation needs.
++  if ((action === 'CONTACT_BUYER' || action === 'ACCEPT_PAYMENT') && operation.projectId !== opportunity.projectId) {
++    return { result: { kind: 'PERFORMED_NOT_RECORDED', receiptRef, reason: action === 'CONTACT_BUYER'
++      ? 'the confirmed contact belongs to another project.' : 'the confirmed payment belongs to another project.' }, created: false };
++  }
+   let intent: Awaited<ReturnType<typeof intentFor>> = null;
+   let conflictingIntent = false;
+   if (operation.correlationId) {
+-    if (action === 'CONTACT_BUYER') {
++    if (action === 'CONTACT_BUYER' || action === 'ACCEPT_PAYMENT') {
+       // A confirmed provider fact is not authority to assign an ambiguous
+       // historical send to today's grant. Preserve its reference on a need.
+       try {
+-        if (operation.projectId !== opportunity.projectId) throw new Error('Unattributable contact operation.');
+-        intent = await intentFor(opportunity.id, operation.correlationId, opportunity.projectId, occurrence);
++        intent = await intentFor(opportunity.id, operation.correlationId, opportunity.projectId, occurrence, action);
+       } catch {
+         conflictingIntent = true;
+       }
+@@ -357,40 +519,65 @@
+    * covers the action now; with neither, the fact stays visible on a need
+    * rather than being written against an authority nobody can name.
+    */
+-  let authorityId = intent?.authorityId ?? null;
+-  if (!authorityId && !conflictingIntent) {
++  const requestKey = actionKey(opportunity.id, action, occurrence);
++  // The repository's key is project-scoped; an unrelated project's row is
++  // not an idempotent replay. An existing local receipt also preserves its
++  // already-recorded grant when the original intent was genuinely absent.
++  const priorContact = action === 'CONTACT_BUYER'
++    ? (await actionsFor(opportunity.id)).find(one => one.projectId === opportunity.projectId && one.requestKey === requestKey)
++    : undefined;
++  const conflictingAction = !!priorContact && !await contactOperationWitness(
++    priorContact, opportunity.projectId, opportunity.id, occurrence, operation, receiptRef, intent?.authorityId,
++  );
++  const priorPayment = action === 'ACCEPT_PAYMENT'
++    ? (await actionsFor(opportunity.id)).find(one => one.projectId === opportunity.projectId && one.requestKey === requestKey)
++    : undefined;
++  if (action === 'ACCEPT_PAYMENT' && (conflictingIntent || (priorPayment && !await paymentActionWitness(
++    priorPayment, opportunity.projectId, opportunity.id, occurrence, operation, receiptRef, intent?.authorityId,
++  )))) return paymentAttributionConflict(opportunity, operation, receiptRef);
++  let authorityId = intent?.authorityId ?? (!conflictingAction ? priorContact?.authorityId : null) ?? priorPayment?.authorityId ?? null;
++  if (!authorityId && !conflictingIntent && !conflictingAction) {
+     const decision = await checkCommercialAuthority({ projectId: opportunity.projectId, action, ...actionContext({ principal: BRAIN }) });
+     authorityId = decision.ok && decision.authority ? decision.authority.id : null;
+   }
+-  if (!authorityId) {
++  const unattributed = async (conflict: boolean): Promise<{ result: EffectResult; created: boolean }> => {
+     await raiseNeed({
+       projectId: opportunity.projectId,
+       opportunityId: opportunity.id,
+       actorRef: BRAIN,
+       blockedAction: `Record ${effect.doing} for "${opportunity.title}"`,
+-      whyItMatters:
+-        `The provider confirmed it (reference ${receiptRef}), and Brain holds no record of which ` +
+-        'standing grant it was sent under, so it cannot be attributed to one.',
+-      recommendedPath: "Record it on this piece yourself with the provider's reference.",
++      whyItMatters: conflict
++        ? `The provider confirmed it (reference ${receiptRef}), but its contact attribution conflicts with the record. Brain cannot claim it has been recorded.`
++        : `The provider confirmed it (reference ${receiptRef}), and Brain holds no record of which ` +
++          'standing grant it was sent under, so it cannot be attributed to one.',
++      recommendedPath: conflict
++        ? 'Reconcile the conflicting contact against its original operation and grant before deciding what to record.'
++        : "Record it on this piece yourself with the provider's reference.",
+       setupEffort: 'A minute.',
+-      nextStep: `Record ${action} with reference ${receiptRef}.`,
+-      completionCondition: `A ${action} carrying reference ${receiptRef} is on the record for this piece.`,
+-      requestKey: unattributedEffectKey(opportunity.id, operation.id),
++      nextStep: conflict ? 'Resolve the conflicting attribution without rewriting the original record.' : `Record ${action} with reference ${receiptRef}.`,
++      completionCondition: conflict ? 'The conflicting contact attribution has been independently reconciled.'
++        : `A ${action} carrying reference ${receiptRef} is on the record for this piece.`,
++      // A conflict is not resolved by any row carrying this receipt; retain
++      // an explicit reconciliation need instead of auto-closing on that.
++      requestKey: conflict ? `effect-attribution-conflict:${opportunity.id}:${operation.id}`
++        : unattributedEffectKey(opportunity.id, operation.id),
+     });
+     return {
+       result: {
+         kind: 'PERFORMED_NOT_RECORDED',
+         receiptRef,
+-        reason: 'no grant can be named for it, so it waits on an open need instead.',
++        reason: conflict ? 'the contact attribution conflicts with the record; the receipt waits on an open need instead.'
++          : 'no grant can be named for it, so it waits on an open need instead.',
+       },
+       created: false,
+     };
+-  }
++  };
++  if (conflictingIntent || conflictingAction || !authorityId) return unattributed(conflictingIntent || conflictingAction);
+ 
+-  const requestKey = actionKey(opportunity.id, action, occurrence);
+   const detail = detailFor(action, opportunity);
+   let created = false;
+   let unapplied: string | null = null;
++  let confirmedPaymentAmount: number | null = null;
+ 
+   /*
+    * The money first, then the action. A payment whose action landed and whose
+@@ -402,11 +589,18 @@
+    */
+   if (action === 'ACCEPT_PAYMENT') {
+     const mode = await getCashMode(opportunity.projectId);
+-    const amount = input.amountCents ?? intent?.amountCents ?? null;
++    const paymentConflict = () => paymentAttributionConflict(opportunity, operation, receiptRef);
++    if (operation.state !== 'SUCCEEDED' || operation.resultRef !== receiptRef || !receiptRef ||
++        (mode && mode.currency !== opportunity.currency)) return paymentConflict();
++    let amount: number | null;
++    try {
++      amount = input.amountCents ?? await recordedPaymentAmount(opportunity.projectId, opportunity.id, operation, occurrence, receiptRef);
++    } catch { return paymentConflict(); }
+     const onLedger = await customerPaymentByReference(opportunity.projectId, receiptRef);
+     if (onLedger) {
+-      // Already recorded — by hand, or by an earlier pass — and one provider
+-      // payment is one entry. Nothing to write.
++      // A provider receipt can be unique and still be assigned to a different opening.
++      if (!paymentReceiptMatches(onLedger, opportunity.projectId, opportunity.id, opportunity.currency, receiptRef, amount)) return paymentConflict();
++      confirmedPaymentAmount = onLedger.amountCents;
+     } else if (mode && amount !== null && amount > 0) {
+       const key = paymentKey(opportunity.id, receiptRef);
+       const before = await moneyEntryByKey(opportunity.projectId, key);
+@@ -432,6 +626,8 @@
+           created,
+         };
+       }
++      if (!paymentReceiptMatches(money.value, opportunity.projectId, opportunity.id, opportunity.currency, receiptRef, amount)) return paymentConflict();
++      confirmedPaymentAmount = money.value.amountCents;
+       if (!before) created = true;
+     } else if (mode) {
+       await raiseNeed({
+@@ -461,7 +657,8 @@
+     }
+   }
+ 
+-  const already = (await actionsFor(opportunity.id)).some((one) => one.requestKey === requestKey);
++  const already = action === 'CONTACT_BUYER' ? !!priorContact : action === 'ACCEPT_PAYMENT' ? !!priorPayment
++    : (await actionsFor(opportunity.id)).some((one) => one.requestKey === requestKey);
+   if (!already) {
+     // A confirmed external contact already happened. Persist that fact with
+     // the original grant first; beginning execution is a separate current
+@@ -486,6 +683,18 @@
+         confirmedBy: input.actorRef,
+         requestKey,
+       });
++      // ON CONFLICT returns the winner, not proof the winner was this
++      // receipt. Check that row before audit, transition or closing a need.
++      if (action === 'CONTACT_BUYER' && (!contactIdentityMatches(
++        written.action, opportunity.projectId, opportunity.id, occurrence, receiptRef, authorityId,
++      ) || (!written.created && !await contactOperationWitness(
++        written.action, opportunity.projectId, opportunity.id, occurrence, operation, receiptRef, authorityId,
++      )))) return unattributed(true);
++      if (action === 'ACCEPT_PAYMENT' && (!paymentActionMatches(
++        written.action, opportunity.projectId, opportunity.id, occurrence, receiptRef, authorityId,
++      ) || (!written.created && !await paymentActionWitness(
++        written.action, opportunity.projectId, opportunity.id, occurrence, operation, receiptRef, authorityId,
++      )))) return paymentAttributionConflict(opportunity, operation, receiptRef);
+       if (written.created) {
+         created = true;
+         await recordCashEvent({
+@@ -500,6 +709,7 @@
+             authorityId,
+             operationId: operation.id,
+             authorizedAt: intent ? 'SEND' : 'RECORD',
++            ...(action === 'ACCEPT_PAYMENT' && confirmedPaymentAmount !== null ? { paymentAmountCents: confirmedPaymentAmount } : {}),
+           },
+         });
+       }
+@@ -783,15 +993,20 @@
+     const { operation } = one;
+     if (operation.state !== 'SUCCEEDED' || !operation.resultRef) continue;
+     const receiptRef = operation.resultRef;
+-    const recorded = (await actionsFor(one.opportunityId)).some(
+-      (action) => action.requestKey === actionKey(one.opportunityId, one.action, one.occurrence),
+-    );
++    const recorded = one.action === 'ACCEPT_PAYMENT'
++      ? await confirmedPaymentOnRecord(projectId, one.opportunityId, one)
++      : (await actionsFor(one.opportunityId)).some(
++        (action) => action.requestKey === actionKey(one.opportunityId, one.action, one.occurrence),
++      );
+     // A payment is on the ledger once its provider reference is, under
+     // whichever key a person or Brain wrote it — one reference is one entry.
+     const paid =
+       one.action !== 'ACCEPT_PAYMENT' ||
+-      (await customerPaymentByReference(projectId, receiptRef)) !== null;
+-    if (recorded && paid) continue;
++      await confirmedPaymentOnLedger(projectId, one.opportunityId, one);
++    // A contact's same-key row alone does not certify its receipt or grant.
++    // Reconcile it through the exact witness and resume READY only under the
++    // separate current authority gate; non-contact replay is unchanged.
++    if (one.action !== 'CONTACT_BUYER' && recorded && paid) continue;
+ 
+     let done: { result: EffectResult; created: boolean };
+     try {
+@@ -824,6 +1039,7 @@
+         },
+       });
+     }
++    if (one.action === 'CONTACT_BUYER' && recorded && !done.created && done.result.kind === 'RECORDED') continue;
+     out.push({
+       operationId: operation.id,
+       opportunityId: one.opportunityId,
+@@ -1076,7 +1292,7 @@
+ ): Promise<Outcome<SendSlot>> {
+   const effect = COMMERCIAL_EFFECTS[action];
+   const doing = `${effect.doing[0]!.toUpperCase()}${effect.doing.slice(1)}`;
+-  const actions = await actionsFor(opportunity.id);
++  const actions = (await actionsFor(opportunity.id)).filter(one => one.projectId === opportunity.projectId);
+   // Counted, not de-duplicated: an action a person recorded by hand may carry
+   // no request key, and it is still an occurrence.
+   const occurrence = String(actions.length + 1);
+@@ -1111,11 +1327,10 @@
+       );
+     }
+     if (operation.state === 'SUCCEEDED') {
+-      const onRecord =
+-        recorded.has(actionKey(opportunity.id, action, one.occurrence)) &&
+-        (action !== 'ACCEPT_PAYMENT' ||
+-          (operation.resultRef !== null &&
+-            (await customerPaymentByReference(opportunity.projectId, operation.resultRef)) !== null));
++      const onRecord = action === 'CONTACT_BUYER'
++        ? await confirmedContactOnRecord(opportunity.projectId, opportunity.id, one, actions, attempts)
++        : action === 'ACCEPT_PAYMENT' ? await confirmedPaymentOnRecord(opportunity.projectId, opportunity.id, one)
++        : recorded.has(actionKey(opportunity.id, action, one.occurrence));
+       if (!onRecord && !sameKey) {
+         return refuse(
+           `${doing} already happened (reference ${operation.resultRef ?? 'none'}) and Brain is ` +
+@@ -1750,16 +1965,16 @@
+ ): Promise<EffectAttemptView[]> {
+   const attempts = await commercialOperationsFor(projectId, opportunityId);
+   if (attempts.length === 0) return [];
+-  const keys = new Set((await actionsFor(opportunityId)).map((one) => one.requestKey));
++  const actions = (await actionsFor(opportunityId)).filter(one => one.projectId === projectId);
++  const keys = new Set(actions.map((one) => one.requestKey));
+   // A payment is on the record only once its ledger entry is too: the action
+   // alone would read PERFORMED over money that still reads outstanding.
+   const views: EffectAttemptView[] = [];
+   for (const one of attempts) {
+-    const ref = one.operation.resultRef;
+-    const recorded =
+-      keys.has(actionKey(opportunityId, one.action, one.occurrence)) &&
+-      (one.action !== 'ACCEPT_PAYMENT' ||
+-        (ref !== null && (await customerPaymentByReference(projectId, ref)) !== null));
++    const recorded = one.action === 'CONTACT_BUYER'
++      ? await confirmedContactOnRecord(projectId, opportunityId, one, actions, attempts)
++      : one.action === 'ACCEPT_PAYMENT' ? await confirmedPaymentOnRecord(projectId, opportunityId, one)
++      : keys.has(actionKey(opportunityId, one.action, one.occurrence));
+     views.push(toView(one, recorded));
+   }
+   return views;
+--- a/server/services/cash/conditions.ts
++++ b/server/services/cash/conditions.ts
+@@ -297,8 +297,18 @@
+     const operationId = need.requestKey.slice(need.requestKey.lastIndexOf(':') + 1);
+     const operation = await getOperation(operationId);
+     if (!operation?.resultRef) return null;
++    if (operation.projectId !== need.projectId || operation.state !== 'SUCCEEDED') {
++      return { holds: false, reading: 'The confirmed operation is not established for this project.' };
++    }
++    const correlation = operation.correlationId?.split(':');
++    const commercial = correlation?.[0] === 'cash' ? correlation : null;
++    if (commercial && commercial[1] !== need.opportunityId) {
++      return { holds: false, reading: 'The confirmed operation is not established for this opportunity.' };
++    }
+     const receipt = operation.resultRef;
+-    const recorded = (await actionsFor(need.opportunityId)).some((one) => one.reference === receipt);
++    const recorded = (await actionsFor(need.opportunityId)).some((one) =>
++      one.projectId === need.projectId && one.opportunityId === need.opportunityId &&
++      one.reference === receipt && (!commercial || one.action === commercial[2]));
+     return {
+       holds: recorded,
+       reading: recorded
+--- a/server/services/quant/forecast.ts
++++ b/server/services/quant/forecast.ts
+@@ -253,6 +253,16 @@
+   return [...byKey.values()];
+ }
+ 
++/** Same actual exposure instant and risk witness. A legacy omitted risk is
++ * unknown, not zero; malformed risk or clock cannot certify an exposure. */
++export function sameExposure(a: ExposureRow, b: ExposureRow): boolean {
++  const at = forecastInstant(a.exposedAt);
++  return at !== null && at === forecastInstant(b.exposedAt) &&
++    a.predictionId === b.predictionId &&
++    (a.atRiskCents == null || (Number.isSafeInteger(a.atRiskCents) && a.atRiskCents >= 0)) &&
++    a.atRiskCents === b.atRiskCents;
++}
++
+ /**
+  * Joins the three ledgers by the version exposed; an outcome with no such version is dropped, not guessed.
+  * One entry per observation: a version resolved by several measured rows (every deal that ended while it was
+@@ -264,12 +274,27 @@
+   exposures: readonly ExposureRow[],
+   outcomes: readonly OutcomeRow[],
+ ): LedgerEntry[] {
+-  const exposureOf = new Map(exposures.map((e) => [e.predictionId, e]));
++  // Present-but-unusable exposure evidence is distinct from a legacy outcome
++  // with no exposure row. Once disputed, a third retry cannot revive it.
++  const exposureOf = new Map<string, ExposureRow | null>();
++  for (const witness of exposures) {
++    const held = exposureOf.get(witness.predictionId);
++    if (held === null) continue;
++    exposureOf.set(witness.predictionId,
++      !sameExposure(witness, witness) || (held && !sameExposure(held, witness)) ? null : (held ?? witness));
++  }
+   const outcomesOf = new Map<string, OutcomeRow[]>();
+   for (const o of unambiguousOutcomes(outcomes)) outcomesOf.set(o.predictionId, [...(outcomesOf.get(o.predictionId) ?? []), o]);
+   return [...unambiguousPredictions(predictions).values()].flatMap((prediction): LedgerEntry[] => {
+     const exposure = exposureOf.get(prediction.id) ?? null;
+-    const resolved = [...(outcomesOf.get(prediction.id) ?? [])].sort((a, b) => a.observedAt.localeCompare(b.observedAt));
++    const made = forecastInstant(prediction.madeAt);
++    const exposed = exposure ? forecastInstant(exposure.exposedAt) : made;
++    const usable = made !== null && exposed !== null && made <= exposed &&
++      !(exposureOf.has(prediction.id) && exposure === null);
++    const resolved = usable ? (outcomesOf.get(prediction.id) ?? []).filter(outcome => {
++      const seen = forecastInstant(outcome.observedAt);
++      return seen !== null && exposed <= seen;
++    }).sort((a, b) => a.observedAt.localeCompare(b.observedAt)) : [];
+     return resolved.length === 0 ? [{ prediction, exposure, outcome: null }] : resolved.map((outcome) => ({ prediction, exposure, outcome }));
+   });
+ }
+--- a/server/services/quant/ledger.ts
++++ b/server/services/quant/ledger.ts
+@@ -29,7 +29,7 @@
+ import { getCashMode } from '../../repos/cashMode.ts';
+ import type { CashOutcome } from '../../domain/cashJourney.ts';
+ import { asReason, type OutcomeReason } from '../../domain/cashOutcomeReasons.ts';
+-import { forecastInstant, outcomeKey, sameOutcome, unambiguousOutcomes, samePrediction, unambiguousPredictions, versionAt, type ExposureRow, type MissCause, type OutcomeRow, type PredictionRow } from './forecast.ts';
++import { forecastInstant, outcomeKey, sameExposure, sameOutcome, unambiguousOutcomes, samePrediction, unambiguousPredictions, versionAt, type ExposureRow, type MissCause, type OutcomeRow, type PredictionRow } from './forecast.ts';
+ 
+ export const LEDGER_EVENTS = {
+   PREDICTION: 'FORECAST_PREDICTION',
+@@ -99,8 +99,7 @@
+   for (const e of rows) {
+     if (typeof e.predictionId !== 'string' || ambiguous.has(e.predictionId)) continue;
+     const held = exposures.get(e.predictionId);
+-    const at = forecastInstant(e.exposedAt);
+-    if (at === null || (held && (forecastInstant(held.exposedAt) !== at || held.atRiskCents !== e.atRiskCents))) {
++    if (!sameExposure(e, e) || (held && !sameExposure(held, e))) {
+       exposures.delete(e.predictionId);
+       ambiguous.add(e.predictionId);
+     } else if (!held) exposures.set(e.predictionId, e);
+@@ -115,7 +114,7 @@
+   outcomes: OutcomeRow[];
+ } {
+   const predictions = new Map<string, PredictionRow[]>();
+-  const exposures: ExposureRow[] = [];
++  const exposures = new Map<string, ExposureRow[]>();
+   const outcomes = new Map<string, OutcomeRow[]>();
+   for (const r of rows) {
+     let parsed: { ledger?: string; row?: unknown };
+@@ -135,7 +134,12 @@
+       predictions.set(p.id, witnesses);
+     } else if (parsed.ledger === 'EXPOSURE') {
+       const e = parsed.row as ExposureRow;
+-      if (typeof e.predictionId === 'string') exposures.push(e);
++      if (typeof e.predictionId !== 'string') continue;
++      // Keep distinct competing witnesses available to generic learning. Erasing
++      // them would look like a legacy exposure-less observation and revive it.
++      const witnesses = exposures.get(e.predictionId) ?? [];
++      if (!witnesses.some(witness => sameExposure(witness, e))) witnesses.push(e);
++      exposures.set(e.predictionId, witnesses);
+     } else if (parsed.ledger === 'OUTCOME') {
+       const o = parsed.row as OutcomeRow;
+       // The same immutable outcome is one receipt. Do not erase competing
+@@ -151,7 +155,7 @@
+   // Rows written in the same millisecond tie on `at` and the row id is random, so the order is the claim's own:
+   // when it was made, then which claim, then which version.
+   const ordered = [...predictions.values()].flat().sort((a, b) => String(a.madeAt).localeCompare(String(b.madeAt)) || a.claimId.localeCompare(b.claimId) || a.version - b.version);
+-  return { predictions: ordered, exposures: [...uniqueExposures(exposures).values()], outcomes: [...outcomes.values()].flat() };
++  return { predictions: ordered, exposures: [...exposures.values()].flat(), outcomes: [...outcomes.values()].flat() };
+ }
+ 
+ /** Rows fetched per round trip. A page size, never a cap: the read continues until the ledger is exhausted. */
