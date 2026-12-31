@@ -1,0 +1,503 @@
+{
+  "classification": "CONTROLLED_NATIVE_SCREEN_SELECTION, converted model fixture adapter; not market evidence or commercial approval",
+  "blob": "ec864555c8fc1a717634b7916beafebe146b1e79",
+  "passed": 6,
+  "total": 17,
+  "rows": [
+    {
+      "name": "modeled-late",
+      "expectedRetained": true,
+      "actual": {
+        "picked": [
+          "arr:positive"
+        ],
+        "reserve": [],
+        "cut": {
+          "arrangementKey": "modeled-late",
+          "label": "Controlled modeled-late",
+          "population": "modeled-late",
+          "screen": 0,
+          "upside": 0,
+          "reason": "it does not fit this goal: its modeled cash timing is outside the remaining 10 days (modeled delay 14 days); timely usable cash is not established"
+        },
+        "conversions": 2,
+        "screen": {
+          "value": 0,
+          "upside": 0,
+          "basis": "0.00 deal(s) in 10 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for bounded exposure; unknown links at their 25th percentile; capital: 100% modeled up-front funding fit against the 100 stated limit, full modeled range treated as fitting for ranking; ranking only; actual funding coverage and spending authorization are not established",
+          "misfit": "its modeled cash timing is outside the remaining 10 days (modeled delay 14 days); timely usable cash is not established",
+          "flag": null,
+          "capitalFit": 1,
+          "usesCapital": true
+        }
+      },
+      "checks": {
+        "retained": false,
+        "picked": true,
+        "noNumericalPromotion": true,
+        "reason": false,
+        "count": true
+      },
+      "pass": false
+    },
+    {
+      "name": "direct-interval",
+      "expectedRetained": true,
+      "actual": {
+        "picked": [
+          "arr:positive"
+        ],
+        "reserve": [],
+        "cut": {
+          "arrangementKey": "direct-interval",
+          "label": "Controlled direct-interval",
+          "population": "direct-interval",
+          "screen": 0,
+          "upside": 0,
+          "reason": "it does not fit this goal: its modeled cash timing is outside the remaining 10 days (modeled delay 14 days); timely usable cash is not established"
+        },
+        "conversions": 2,
+        "screen": {
+          "value": 0,
+          "upside": 0,
+          "basis": "0.00 deal(s) in 10 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for bounded exposure; unknown links at their 25th percentile; capital: 100% modeled up-front funding fit against the 100 stated limit, full modeled range treated as fitting for ranking; ranking only; actual funding coverage and spending authorization are not established",
+          "misfit": "its modeled cash timing is outside the remaining 10 days (modeled delay 14 days); timely usable cash is not established",
+          "flag": null,
+          "capitalFit": 1,
+          "usesCapital": true
+        }
+      },
+      "checks": {
+        "retained": false,
+        "picked": true,
+        "noNumericalPromotion": true,
+        "reason": false,
+        "count": true
+      },
+      "pass": false
+    },
+    {
+      "name": "unbound-timing",
+      "expectedRetained": true,
+      "actual": {
+        "picked": [
+          "arr:positive"
+        ],
+        "reserve": [],
+        "cut": {
+          "arrangementKey": "unbound-timing",
+          "label": "Controlled unbound-timing",
+          "population": "unbound-timing",
+          "screen": 0,
+          "upside": 0,
+          "reason": "it does not fit this goal: its modeled cash timing is outside the remaining 10 days (modeled delay 14 days); timely usable cash is not established"
+        },
+        "conversions": 2,
+        "screen": {
+          "value": 0,
+          "upside": 0,
+          "basis": "0.00 deal(s) in 10 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for bounded exposure; unknown links at their 25th percentile; capital: 100% modeled up-front funding fit against the 100 stated limit, full modeled range treated as fitting for ranking; ranking only; actual funding coverage and spending authorization are not established",
+          "misfit": "its modeled cash timing is outside the remaining 10 days (modeled delay 14 days); timely usable cash is not established",
+          "flag": null,
+          "capitalFit": 1,
+          "usesCapital": true
+        }
+      },
+      "checks": {
+        "retained": false,
+        "picked": true,
+        "noNumericalPromotion": true,
+        "reason": false,
+        "count": true
+      },
+      "pass": false
+    },
+    {
+      "name": "modeled-hours",
+      "expectedRetained": true,
+      "actual": {
+        "picked": [
+          "arr:positive"
+        ],
+        "reserve": [],
+        "cut": {
+          "arrangementKey": "modeled-hours",
+          "label": "Controlled modeled-hours",
+          "population": "modeled-hours",
+          "screen": 0,
+          "upside": 0,
+          "reason": "it does not fit this goal: the modeled owner hours per deal (lower reading 2 h) exceed the goal's stated 1 h; actual capacity is not established by this screen"
+        },
+        "conversions": 2,
+        "screen": {
+          "value": 0,
+          "upside": 0,
+          "basis": "0.03 deal(s) in 10 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for bounded exposure; unknown links at their 25th percentile; capital: 100% modeled up-front funding fit against the 100 stated limit, full modeled range treated as fitting for ranking; ranking only; actual funding coverage and spending authorization are not established; modeled owner hours: at most 0.0 deal(s) in 1 h at 30.5 h/deal",
+          "misfit": "the modeled owner hours per deal (lower reading 2 h) exceed the goal's stated 1 h; actual capacity is not established by this screen",
+          "flag": null,
+          "capitalFit": 1,
+          "usesCapital": true
+        }
+      },
+      "checks": {
+        "retained": false,
+        "picked": true,
+        "noNumericalPromotion": true,
+        "reason": false,
+        "count": true
+      },
+      "pass": false
+    },
+    {
+      "name": "modeled-funding",
+      "expectedRetained": true,
+      "actual": {
+        "picked": [
+          "arr:positive"
+        ],
+        "reserve": [],
+        "cut": {
+          "arrangementKey": "modeled-funding",
+          "label": "Controlled modeled-funding",
+          "population": "modeled-funding",
+          "screen": 0,
+          "upside": 0,
+          "reason": "it does not fit this goal: its modeled up-front funding (swept 110–250) is outside the goal's stated 100 capital limit; actual funding requirement is not established by this screen"
+        },
+        "conversions": 2,
+        "screen": {
+          "value": 0,
+          "upside": 0,
+          "basis": "0.50 deal(s) in 10 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 0.00 for bounded exposure; unknown links at their 25th percentile; capital: 0% modeled up-front funding fit against the 100 stated limit; ranking only; actual funding coverage and spending authorization are not established",
+          "misfit": "its modeled up-front funding (swept 110–250) is outside the goal's stated 100 capital limit; actual funding requirement is not established by this screen",
+          "flag": null,
+          "capitalFit": 0,
+          "usesCapital": false
+        }
+      },
+      "checks": {
+        "retained": false,
+        "picked": true,
+        "noNumericalPromotion": true,
+        "reason": false,
+        "count": true
+      },
+      "pass": false
+    },
+    {
+      "name": "detached-minimum",
+      "expectedRetained": true,
+      "actual": {
+        "picked": [
+          "arr:positive"
+        ],
+        "reserve": [],
+        "cut": {
+          "arrangementKey": "detached-minimum",
+          "label": "Controlled detached-minimum",
+          "population": "detached-minimum",
+          "screen": 0,
+          "upside": 0,
+          "reason": "it does not fit this goal: its modeled up-front funding (swept 110–250) is outside the goal's stated 100 capital limit; actual funding requirement is not established by this screen"
+        },
+        "conversions": 2,
+        "screen": {
+          "value": 0,
+          "upside": 0,
+          "basis": "0.50 deal(s) in 10 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 0.00 for bounded exposure; unknown links at their 25th percentile; capital: 0% modeled up-front funding fit against the 100 stated limit; ranking only; actual funding coverage and spending authorization are not established",
+          "misfit": "its modeled up-front funding (swept 110–250) is outside the goal's stated 100 capital limit; actual funding requirement is not established by this screen",
+          "flag": null,
+          "capitalFit": 0,
+          "usesCapital": false
+        }
+      },
+      "checks": {
+        "retained": false,
+        "picked": true,
+        "noNumericalPromotion": true,
+        "reason": false,
+        "count": true
+      },
+      "pass": false
+    },
+    {
+      "name": "modeled-loss",
+      "expectedRetained": true,
+      "actual": {
+        "picked": [
+          "arr:positive"
+        ],
+        "reserve": [],
+        "cut": {
+          "arrangementKey": "modeled-loss",
+          "label": "Controlled modeled-loss",
+          "population": "modeled-loss",
+          "screen": 0,
+          "upside": 0,
+          "reason": "it does not fit this goal: every deal loses money at the middle readings: direct cost p50 4000 against price p50 2000"
+        },
+        "conversions": 2,
+        "screen": {
+          "value": 0,
+          "upside": 0,
+          "basis": "0.50 deal(s) in 10 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for bounded exposure; unknown links at their 25th percentile; capital: 100% modeled up-front funding fit against the 100 stated limit, full modeled range treated as fitting for ranking; ranking only; actual funding coverage and spending authorization are not established",
+          "misfit": "every deal loses money at the middle readings: direct cost p50 4000 against price p50 2000",
+          "flag": null,
+          "capitalFit": 1,
+          "usesCapital": true
+        }
+      },
+      "checks": {
+        "retained": false,
+        "picked": true,
+        "noNumericalPromotion": true,
+        "reason": false,
+        "count": true
+      },
+      "pass": false
+    },
+    {
+      "name": "interval-margin",
+      "expectedRetained": true,
+      "actual": {
+        "picked": [
+          "arr:positive"
+        ],
+        "reserve": [],
+        "cut": {
+          "arrangementKey": "interval-margin",
+          "label": "Controlled interval-margin",
+          "population": "interval-margin",
+          "screen": 0,
+          "upside": 0,
+          "reason": "it does not fit this goal: every deal loses money at the middle readings: direct cost p50 3500 against price p50 2000"
+        },
+        "conversions": 2,
+        "screen": {
+          "value": 0,
+          "upside": 0,
+          "basis": "0.50 deal(s) in 10 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for bounded exposure; unknown links at their 25th percentile; capital: 100% modeled up-front funding fit against the 100 stated limit, full modeled range treated as fitting for ranking; ranking only; actual funding coverage and spending authorization are not established",
+          "misfit": "every deal loses money at the middle readings: direct cost p50 3500 against price p50 2000",
+          "flag": null,
+          "capitalFit": 1,
+          "usesCapital": true
+        }
+      },
+      "checks": {
+        "retained": false,
+        "picked": true,
+        "noNumericalPromotion": true,
+        "reason": false,
+        "count": true
+      },
+      "pass": false
+    },
+    {
+      "name": "contested",
+      "expectedRetained": true,
+      "actual": {
+        "picked": [
+          "arr:positive"
+        ],
+        "reserve": [],
+        "cut": {
+          "arrangementKey": "contested",
+          "label": "Controlled contested",
+          "population": "contested",
+          "screen": 0,
+          "upside": 0,
+          "reason": "it does not fit this goal: the modeled owner hours per deal (lower reading 2 h) exceed the goal's stated 1 h; actual capacity is not established by this screen"
+        },
+        "conversions": 2,
+        "screen": {
+          "value": 0,
+          "upside": 0,
+          "basis": "0.29 deal(s) in 10 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for bounded exposure; unknown links at their 25th percentile; capital: 100% modeled up-front funding fit against the 100 stated limit, full modeled range treated as fitting for ranking; ranking only; actual funding coverage and spending authorization are not established; modeled owner hours: at most 0.3 deal(s) in 1 h at 3.5 h/deal",
+          "misfit": "the modeled owner hours per deal (lower reading 2 h) exceed the goal's stated 1 h; actual capacity is not established by this screen",
+          "flag": null,
+          "capitalFit": 1,
+          "usesCapital": true
+        }
+      },
+      "checks": {
+        "retained": false,
+        "picked": true,
+        "noNumericalPromotion": true,
+        "reason": false,
+        "count": true
+      },
+      "pass": false
+    },
+    {
+      "name": "proved-late",
+      "expectedRetained": false,
+      "actual": {
+        "picked": [
+          "arr:positive"
+        ],
+        "reserve": [],
+        "cut": {
+          "arrangementKey": "proved-late",
+          "label": "Controlled proved-late",
+          "population": "proved-late",
+          "screen": 0,
+          "upside": 0,
+          "reason": "it does not fit this goal: its modeled cash timing is outside the remaining 10 days (modeled delay 14 days); timely usable cash is not established"
+        },
+        "conversions": 2,
+        "screen": {
+          "value": 0,
+          "upside": 0,
+          "basis": "0.00 deal(s) in 10 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for bounded exposure; unknown links at their 25th percentile; capital: 100% modeled up-front funding fit against the 100 stated limit, full modeled range treated as fitting for ranking; ranking only; actual funding coverage and spending authorization are not established",
+          "misfit": "its modeled cash timing is outside the remaining 10 days (modeled delay 14 days); timely usable cash is not established",
+          "flag": null,
+          "capitalFit": 1,
+          "usesCapital": true
+        }
+      },
+      "checks": {
+        "retained": true,
+        "picked": true,
+        "noNumericalPromotion": true,
+        "reason": true,
+        "count": true
+      },
+      "pass": true
+    },
+    {
+      "name": "proved-hours",
+      "expectedRetained": false,
+      "actual": {
+        "picked": [
+          "arr:positive"
+        ],
+        "reserve": [],
+        "cut": {
+          "arrangementKey": "proved-hours",
+          "label": "Controlled proved-hours",
+          "population": "proved-hours",
+          "screen": 0,
+          "upside": 0,
+          "reason": "it does not fit this goal: the modeled owner hours per deal (lower reading 2 h) exceed the goal's stated 1 h; actual capacity is not established by this screen"
+        },
+        "conversions": 2,
+        "screen": {
+          "value": 0,
+          "upside": 0,
+          "basis": "0.29 deal(s) in 10 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for bounded exposure; unknown links at their 25th percentile; capital: 100% modeled up-front funding fit against the 100 stated limit, full modeled range treated as fitting for ranking; ranking only; actual funding coverage and spending authorization are not established; modeled owner hours: at most 0.3 deal(s) in 1 h at 3.5 h/deal",
+          "misfit": "the modeled owner hours per deal (lower reading 2 h) exceed the goal's stated 1 h; actual capacity is not established by this screen",
+          "flag": null,
+          "capitalFit": 1,
+          "usesCapital": true
+        }
+      },
+      "checks": {
+        "retained": true,
+        "picked": true,
+        "noNumericalPromotion": true,
+        "reason": true,
+        "count": true
+      },
+      "pass": true
+    },
+    {
+      "name": "proved-minimum",
+      "expectedRetained": false,
+      "actual": {
+        "picked": [
+          "arr:positive"
+        ],
+        "reserve": [],
+        "cut": {
+          "arrangementKey": "proved-minimum",
+          "label": "Controlled proved-minimum",
+          "population": "proved-minimum",
+          "screen": 0,
+          "upside": 0,
+          "reason": "it does not fit this goal: its modeled up-front funding (swept 110–250) is outside the goal's stated 100 capital limit; actual funding requirement is not established by this screen"
+        },
+        "conversions": 2,
+        "screen": {
+          "value": 0,
+          "upside": 0,
+          "basis": "0.50 deal(s) in 10 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 0.00 for bounded exposure; unknown links at their 25th percentile; capital: 0% modeled up-front funding fit against the 100 stated limit; ranking only; actual funding coverage and spending authorization are not established",
+          "misfit": "its modeled up-front funding (swept 110–250) is outside the goal's stated 100 capital limit; actual funding requirement is not established by this screen",
+          "flag": null,
+          "capitalFit": 0,
+          "usesCapital": false
+        }
+      },
+      "checks": {
+        "retained": true,
+        "picked": true,
+        "noNumericalPromotion": true,
+        "reason": true,
+        "count": true
+      },
+      "pass": true
+    },
+    {
+      "name": "proved-loss",
+      "expectedRetained": false,
+      "actual": {
+        "picked": [
+          "arr:positive"
+        ],
+        "reserve": [],
+        "cut": {
+          "arrangementKey": "proved-loss",
+          "label": "Controlled proved-loss",
+          "population": "proved-loss",
+          "screen": 0,
+          "upside": 0,
+          "reason": "it does not fit this goal: every deal loses money at the middle readings: direct cost p50 4750 against price p50 2000"
+        },
+        "conversions": 2,
+        "screen": {
+          "value": 0,
+          "upside": 0,
+          "basis": "0.50 deal(s) in 10 days × 2000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for bounded exposure; unknown links at their 25th percentile; capital: 100% modeled up-front funding fit against the 100 stated limit, full modeled range treated as fitting for ranking; ranking only; actual funding coverage and spending authorization are not established",
+          "misfit": "every deal loses money at the middle readings: direct cost p50 4750 against price p50 2000",
+          "flag": null,
+          "capitalFit": 1,
+          "usesCapital": true
+        }
+      },
+      "checks": {
+        "retained": true,
+        "picked": true,
+        "noNumericalPromotion": true,
+        "reason": true,
+        "count": true
+      },
+      "pass": true
+    },
+    {
+      "name": "positive reserve kept first, fixed limit",
+      "reserve": [
+        "arr:peer-0",
+        "arr:peer-1",
+        "arr:peer-2",
+        "arr:peer-3",
+        "arr:peer-4",
+        "arr:peer-5"
+      ],
+      "pass": true
+    },
+    {
+      "name": "conditional reserve bounded",
+      "reserve": [],
+      "pass": false
+    },
+    {
+      "name": "same population/design held once",
+      "reserve": [],
+      "pass": false
+    },
+    {
+      "name": "known stress exceeds remains hard",
+      "reserve": [],
+      "pass": true
+    }
+  ]
+}

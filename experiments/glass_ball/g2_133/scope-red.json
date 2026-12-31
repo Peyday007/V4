@@ -1,0 +1,256 @@
+{
+  "classification": "Controlled exact native planSteps and openingSteps transaction scope with operation adapter; no marketed sale, actual outcome or accepted plan",
+  "blobs": {
+    "plan": "1c55dc04917b54f7a8ad9ee40ca849bf4cbdc39d",
+    "arrangement": "68fd3f478463f26985dac5ef78e0328264cd53ef"
+  },
+  "total": 15,
+  "passed": 7,
+  "results": [
+    {
+      "name": "complete B cannot mask A without delivery and collection",
+      "actual": {
+        "gaps": [],
+        "warn": [],
+        "scoped": [
+          "B"
+        ]
+      },
+      "expected": {
+        "gaps": [
+          "deliver",
+          "collect payment"
+        ],
+        "warn": [
+          "A"
+        ],
+        "scoped": [
+          "A",
+          "B"
+        ]
+      },
+      "steps": [
+        {
+          "label": "Sell \"Opening B\"",
+          "detail": "controlled offer B",
+          "openings": [
+            "B"
+          ]
+        },
+        {
+          "label": "Sell \"Opening A\"",
+          "detail": "controlled offer A",
+          "openings": null
+        }
+      ],
+      "pass": false
+    },
+    {
+      "name": "same outcome independent of sale order",
+      "actual": {
+        "gaps": [],
+        "warn": [],
+        "scoped": [
+          "B"
+        ]
+      },
+      "expected": {
+        "gaps": [
+          "deliver",
+          "collect payment"
+        ],
+        "warn": [
+          "A"
+        ],
+        "scoped": [
+          "A",
+          "B"
+        ]
+      },
+      "steps": [
+        {
+          "label": "Sell \"Opening A\"",
+          "detail": "controlled offer A",
+          "openings": null
+        },
+        {
+          "label": "Sell \"Opening B\"",
+          "detail": "controlled offer B",
+          "openings": [
+            "B"
+          ]
+        }
+      ],
+      "pass": false
+    },
+    {
+      "name": "single incomplete sale reports both stages",
+      "actual": {
+        "gaps": [
+          "deliver",
+          "collect payment"
+        ],
+        "warn": [
+          "A"
+        ],
+        "scoped": []
+      },
+      "expected": {
+        "gaps": [
+          "deliver",
+          "collect payment"
+        ],
+        "warn": [
+          "A"
+        ],
+        "scoped": [
+          "A"
+        ]
+      },
+      "steps": [
+        {
+          "label": "Sell \"Opening A\"",
+          "detail": "controlled offer A Not yet a whole transaction: the plan holds no step to deliver or collect payment for what it sells; they are established before a buyer is asked to pay.",
+          "openings": null
+        }
+      ],
+      "pass": false
+    },
+    {
+      "name": "both complete chains preserved",
+      "actual": {
+        "gaps": [],
+        "warn": [],
+        "scoped": [
+          "A",
+          "B"
+        ]
+      },
+      "expected": {
+        "gaps": [],
+        "warn": [],
+        "scoped": [
+          "A",
+          "B"
+        ]
+      },
+      "steps": [
+        {
+          "label": "Sell \"Opening A\"",
+          "detail": "controlled offer A",
+          "openings": [
+            "A"
+          ]
+        },
+        {
+          "label": "Sell \"Opening B\"",
+          "detail": "controlled offer B",
+          "openings": [
+            "B"
+          ]
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "single complete preserved",
+      "actual": {
+        "gaps": [],
+        "warn": [],
+        "scoped": [
+          "B"
+        ]
+      },
+      "expected": {
+        "gaps": [],
+        "warn": [],
+        "scoped": [
+          "B"
+        ]
+      },
+      "steps": [
+        {
+          "label": "Sell \"Opening B\"",
+          "detail": "controlled offer B",
+          "openings": [
+            "B"
+          ]
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "cross-opening deliver and collect do not complete A",
+      "actual": [],
+      "expected": [
+        "deliver",
+        "collect payment"
+      ],
+      "pass": false
+    },
+    {
+      "name": "cross-opening collection does not complete A",
+      "actual": [],
+      "expected": [
+        "collect payment"
+      ],
+      "pass": false
+    },
+    {
+      "name": "cross-opening delivery does not complete A",
+      "actual": [],
+      "expected": [
+        "deliver"
+      ],
+      "pass": false
+    },
+    {
+      "name": "two complete scopes",
+      "actual": [],
+      "expected": [],
+      "pass": true
+    },
+    {
+      "name": "arrangement cannot complete unrelated card sale",
+      "actual": [],
+      "expected": [
+        "deliver",
+        "collect payment"
+      ],
+      "pass": false
+    },
+    {
+      "name": "complete arrangement retained",
+      "actual": [],
+      "expected": [],
+      "pass": true
+    },
+    {
+      "name": "separate arrangements cannot complete each other",
+      "actual": [],
+      "expected": [
+        "deliver",
+        "collect payment"
+      ],
+      "pass": false
+    },
+    {
+      "name": "setup on different scope cannot fabricate second missing transaction",
+      "actual": [],
+      "expected": [],
+      "pass": true
+    },
+    {
+      "name": "research-only no transaction",
+      "actual": [],
+      "expected": [],
+      "pass": true
+    },
+    {
+      "name": "legacy unscoped full transaction reporting preserved",
+      "actual": [],
+      "expected": [],
+      "pass": true
+    }
+  ]
+}

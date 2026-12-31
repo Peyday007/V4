@@ -1,0 +1,120 @@
+{
+  "classification": "CONTROLLED_NATIVE_SOURCE_SLICES_NOT_COMMERCIAL_PROOF",
+  "sources": {
+    "scenario": "5185eb56c00d1f616107528d586f6a57702f38db",
+    "toward": "ec9ecf8a5bf8e243bbaf9341dc053e0b921c3e0c",
+    "pathways": "2ee788db029cfd148de4dece357404b6f40ad7eb"
+  },
+  "passed": 15,
+  "total": 15,
+  "rows": [
+    {
+      "name": "low measured cold rate respects 200 offers",
+      "actual": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "name": "directory same hard cap",
+      "actual": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "name": "measured conversion fits",
+      "actual": 100,
+      "expected": 100,
+      "pass": true
+    },
+    {
+      "name": "unknown fixed four",
+      "actual": 40,
+      "expected": 40,
+      "pass": true
+    },
+    {
+      "name": "marketplace exceeds cold cap",
+      "actual": 500,
+      "expected": 500,
+      "pass": true
+    },
+    {
+      "name": "marketplace model ceiling",
+      "actual": 1000,
+      "expected": 1000,
+      "pass": true
+    },
+    {
+      "name": "small volume existing fixed multiple",
+      "actual": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "name": "net cost sizes offers",
+      "actual": 160,
+      "expected": 160,
+      "pass": true
+    },
+    {
+      "name": "sub-dollar gross size",
+      "actual": 1600,
+      "expected": 1600,
+      "pass": true
+    },
+    {
+      "name": "sub-dollar net size",
+      "actual": 1600,
+      "expected": 1600,
+      "pass": true
+    },
+    {
+      "name": "no gap",
+      "actual": 0,
+      "expected": 0,
+      "pass": true
+    },
+    {
+      "name": "capped repeatable leaves residual for separate one-off",
+      "actual": {
+        "o0_n": 200,
+        "o1_n": 1
+      },
+      "expected": {
+        "o0_n": 200,
+        "o1_n": 1
+      },
+      "pass": true
+    },
+    {
+      "name": "sufficient first avoids extra route",
+      "actual": null,
+      "expected": null,
+      "pass": true
+    },
+    {
+      "name": "fractional capacity cannot hide alternative",
+      "actual": {
+        "o0_n": 200,
+        "o1_n": 1
+      },
+      "expected": {
+        "o0_n": 200,
+        "o1_n": 1
+      },
+      "pass": true
+    },
+    {
+      "name": "net capped design considers second route",
+      "actual": {
+        "o0_n": 200,
+        "o1_n": 1
+      },
+      "expected": {
+        "o0_n": 200,
+        "o1_n": 1
+      },
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+// Controlled native screen + selection replay: exact source functions; arrangement conversion and population validation adapters use deterministic fixture rows (no market receipt).
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {stripTypeScriptTypes} from 'node:module';
+const path=process.argv[2], s=readFileSync(path,'utf8');
+const hash=p=>{const b=readFileSync(p);return createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex')};
+const fn=n=>{const m=new RegExp('^(?:export )?function '+n+'\\(','m').exec(s);if(!m)throw Error('missing fn '+n);const j=s.indexOf('\n}\n',m.index);return s.slice(m.index,j+3).replace(/^export /,'')};
+const con=n=>s.match(new RegExp('^(?:export )?const '+n+'[^\\n]+','m'))[0].replace('export ','');
+const names=['shareWithin','middle','losesMoneyPerDeal','unfavourableHigh','conservative','sellingDays','measuredReachTimingBounds','screenArrangement','cutReasonClass','samePopulationOfferKey','modelledTwinKey','designDifference','selectEstimatedArrangements'];
+if(s.includes('function hardScreenMisfit('))names.splice(names.indexOf('screenArrangement'),0,'hardScreenMisfit');
+const body=stripTypeScriptTypes([...['SCREEN_QUANTILE','TIER_PRICE_POSITION','EXPOSURE_WEIGHT','TIER_RANK','EXPOSURE_RANK','UPSIDE_SLOTS','LEADER_SLOTS','DESIGNS_PER_POPULATION','RESERVE_ARRANGEMENTS','CUT_RECORDED','designKey','paidKey','populationMarket'].map(con),...names.map(fn)].join('\n'));
+const adapters={MAX_ESTIMATED_ARRANGEMENTS:12, CONTACTS_PER_DAY_BOUNDS:{low:20}, ARRANGEMENT_ID_PREFIX:'arr:', namesABuyerPopulation:n=>!!n,excludedBy:()=>false,breaksOperatingModel:()=>false,operatingFit:()=>({}),estimatedFromArrangement:a=>a.model, STRUCTURES:{PRODUCE:{needsSupply:false,label:'produce'},BROKER:{needsSupply:true,label:'broker'}}};
+const {selectEstimatedArrangements,screenArrangement}=Function(...Object.keys(adapters),body+'\nreturn {selectEstimatedArrangements,screenArrangement}')(...Object.values(adapters));
+const ref={kind:'CLAIM',ref:'controlled-source'};
+const fixed=(v,provenance='ASSUMPTION',source=null,patch={})=>({value:v,low:v,high:v,provenance,source,note:'controlled',...patch});
+const range=(low,high,provenance='UNKNOWN',source=null,patch={})=>({value:null,low,high,provenance,source,note:'controlled',...patch});
+function arr(key, patch={}, options={}) {
+ const value={tier:'DIRECT',p10:1000,p50:2000,p90:3000,observations:4};
+ const {population=key,leader=false,design={},...rest}=options;
+ const model={opportunity:{id:'arr:'+key,mechanism:'OTHER',industry:'fixture',currency:'USD',projectId:'controlled'},tier:'ESTIMATE',repeatable:false,price:range(1000,3000,'ASSUMPTION'),capital:fixed(0),hours:fixed(0),daysToCash:fixed(3),close:fixed(.5),respond:fixed(1),directCost:fixed(100),volume:fixed(1),agreed:false,agreedValue:0,agreedDeals:0,commission:null,competitiveAward:false,estimated:{arrangementKey:key,tier:'DIRECT',observations:4},...patch};
+ return {key,label:'Controlled '+key,demand:{ref:population,name:'controlled buyers '+population},sector:'fixture',design:{base:'PRODUCE',funding:'ON_DELIVERY',aggregation:'INDIVIDUAL',repeat:'ONE_OFF',...design},leader,value,stress:{exposure:'BOUNDED'},model,...rest};
+}
+const goal={projectId:'controlled',currency:'USD',beforeProofCents:10000,remaining:10000,daysLeft:10,hoursAvailable:1,capitalAvailable:100,contactsPerDay:20,exclusions:[],limit:1};
+const positive=arr('positive');
+const modelTiming=arr('modeled-late',{daysToCash:fixed(14,'ASSUMPTION')},{leader:true});
+const interval=arr('direct-interval',{daysToCash:fixed(14,'EVIDENCE',ref,{settlementBounds:{low:7,high:14}})});
+const provedLate=arr('proved-late',{daysToCash:fixed(14,'EVIDENCE',ref,{settlementBounds:{low:11,high:14}})});
+const missingSource=arr('unbound-timing',{daysToCash:fixed(14,'EVIDENCE')});
+const modelHours=arr('modeled-hours',{hours:range(2,40)});
+const provedHours=arr('proved-hours',{hours:range(2,4,'EVIDENCE',ref)});
+const modelFund=arr('modeled-funding',{capital:range(110,250,'ASSUMPTION')});
+const hardFund=arr('proved-minimum',{capital:range(110,250,'ASSUMPTION',ref,{fundingMinimum:{amount:110,field:'requiredCapital',sourceKind:'CLAIM',sourceRef:'controlled-source'}})});
+const detached=arr('detached-minimum',{capital:range(110,250,'ASSUMPTION',ref,{fundingMinimum:{amount:110,field:'requiredCapital',sourceKind:'CLAIM',sourceRef:'wrong'}})});
+const modelLoss=arr('modeled-loss',{directCost:fixed(4000,'ASSUMPTION')});
+const intervalMargin=arr('interval-margin',{directCost:range(1000,6000,'EVIDENCE',ref),price:range(1000,3000,'EVIDENCE',ref)});
+const hardLoss=arr('proved-loss',{directCost:range(3500,6000,'EVIDENCE',ref),price:range(1000,3000,'EVIDENCE',ref)});
+const contested=arr('contested',{hours:range(2,4,'EVIDENCE',ref,{contested:{card:2,stated:0}})});
+const rows=[];
+function single(a,expected) {
+ const result=selectEstimatedArrangements([positive,a],goal);
+ const actual={picked:result.openings.map(r=>r.opportunity.id),reserve:result.reserve.map(r=>r.opportunity.id),cut:result.selection.cut.find(r=>r.arrangementKey===a.key),conversions:result.conversions.size,screen:screenArrangement(a.model,a,{remaining:goal.remaining,daysLeft:goal.daysLeft,contactsPerDay:goal.contactsPerDay,capital:goal.capitalAvailable,hours:goal.hoursAvailable})};
+ const check={retained:actual.reserve.includes('arr:'+a.key)===expected,picked:actual.picked.join()==='arr:positive',noNumericalPromotion:actual.cut?.screen===0&&actual.cut?.upside===0&&actual.screen.value===0&&actual.screen.upside===0,reason:expected?/conditional fit/i.test(actual.cut?.reason):!/conditional fit/i.test(actual.cut?.reason),count:result.selection.cutCount===1&&actual.conversions===2};
+ rows.push({name:a.key,expectedRetained:expected,actual,checks:check,pass:Object.values(check).every(Boolean)});
+}
+for(const a of [modelTiming,interval,missingSource,modelHours,modelFund,detached,modelLoss,intervalMargin,contested])single(a,true);
+for(const a of [provedLate,provedHours,hardFund,hardLoss])single(a,false);
+const peers=Array.from({length:9},(_,i)=>arr('peer-'+i));
+let result=selectEstimatedArrangements([positive,...peers,modelTiming],goal);
+rows.push({name:'positive reserve kept first, fixed limit',reserve:result.reserve.map(x=>x.opportunity.id),pass:result.reserve.length===6&&result.reserve.every(x=>x.opportunity.id.startsWith('arr:peer-'))});
+const uncertain=Array.from({length:9},(_,i)=>arr('held-'+i,{daysToCash:fixed(14)}));
+result=selectEstimatedArrangements([positive,...uncertain],goal);
+rows.push({name:'conditional reserve bounded',reserve:result.reserve.map(x=>x.opportunity.id),pass:result.reserve.length===6&&result.openings.length===1&&result.selection.cutCount===9});
+const duplicate=arr('duplicate',{daysToCash:fixed(14)},{population:'modeled-late'});
+result=selectEstimatedArrangements([positive,modelTiming,duplicate],goal);
+rows.push({name:'same population/design held once',reserve:result.reserve.map(x=>x.opportunity.id),pass:result.reserve.length===1&&result.openings.length===1&&result.selection.cutCount===2});
+const reject=arr('excluded-stress',{}, {stress:{exposure:'EXCEEDS'}});
+result=selectEstimatedArrangements([positive,reject],goal);
+rows.push({name:'known stress exceeds remains hard',reserve:result.reserve.map(x=>x.opportunity.id),pass:result.reserve.length===0&&result.openings.length===1&&result.selection.cutCount===1});
+console.log(JSON.stringify({classification:'CONTROLLED_NATIVE_SCREEN_SELECTION, converted model fixture adapter; not market evidence or commercial approval',blob:hash(path),passed:rows.filter(x=>x.pass).length,total:rows.length,rows},null,2));
+if(rows.some(r=>!r.pass))process.exitCode=1;

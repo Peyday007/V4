@@ -1,0 +1,262 @@
+{
+  "classification": "Controlled native planSteps reconstruction-fallback and late-cash consumer source slice; fixture opening IDs / timings only, no actual market evidence or permission",
+  "sourceBlob": "c167c63d6dfa9550ba23dcfacbd285aea25ee05a",
+  "total": 10,
+  "passed": 10,
+  "results": [
+    {
+      "name": "known late clock does not prove unknown member late",
+      "expected": {
+        "cut": false,
+        "stage": "NO_MODEL_DAYS",
+        "basis": "ASSUMPTION",
+        "start": null,
+        "limit": null,
+        "partial": true
+      },
+      "actual": {
+        "cut": false,
+        "stage": "NO_MODEL_DAYS",
+        "basis": "ASSUMPTION",
+        "start": null,
+        "limit": null,
+        "partial": true
+      },
+      "detail": "Collect each buyer's payment or deposit and record it against the goal. Cash timing is held for only 1 of 2 openings (about 15–20 days after a sale; proven); the remaining members' timing is not established, so the aggregate collection cannot be scheduled. controlled fixture: collection cost note",
+      "when": "not yet scheduled: set by days to usable cash, which the first sale measures",
+      "reason": null,
+      "pass": true
+    },
+    {
+      "name": "known early clock does not prove unknown member fits",
+      "expected": {
+        "cut": false,
+        "stage": "NO_MODEL_DAYS",
+        "basis": "ASSUMPTION",
+        "start": null,
+        "limit": null,
+        "partial": true
+      },
+      "actual": {
+        "cut": false,
+        "stage": "NO_MODEL_DAYS",
+        "basis": "ASSUMPTION",
+        "start": null,
+        "limit": null,
+        "partial": true
+      },
+      "detail": "Collect each buyer's payment or deposit and record it against the goal. Cash timing is held for only 1 of 2 openings (about 2–4 days after a sale; proven); the remaining members' timing is not established, so the aggregate collection cannot be scheduled. controlled fixture: collection cost note",
+      "when": "not yet scheduled: set by days to usable cash, which the first sale measures",
+      "reason": null,
+      "pass": true
+    },
+    {
+      "name": "partial estimated late clock remains unresolved",
+      "expected": {
+        "cut": false,
+        "stage": "NO_MODEL_DAYS",
+        "basis": "ASSUMPTION",
+        "start": null,
+        "limit": null,
+        "partial": true
+      },
+      "actual": {
+        "cut": false,
+        "stage": "NO_MODEL_DAYS",
+        "basis": "ASSUMPTION",
+        "start": null,
+        "limit": null,
+        "partial": true
+      },
+      "detail": "Collect each buyer's payment or deposit and record it against the goal. Cash timing is held for only 1 of 2 openings (about 14–18 days after a sale; estimated); the remaining members' timing is not established, so the aggregate collection cannot be scheduled. controlled fixture: collection cost note",
+      "when": "not yet scheduled: set by days to usable cash, which the first sale measures",
+      "reason": null,
+      "pass": true
+    },
+    {
+      "name": "partial known clock no deadline remains unresolved",
+      "expected": {
+        "cut": false,
+        "stage": "NO_MODEL_DAYS",
+        "basis": "ASSUMPTION",
+        "start": null,
+        "limit": null,
+        "partial": true
+      },
+      "actual": {
+        "cut": false,
+        "stage": "NO_MODEL_DAYS",
+        "basis": "ASSUMPTION",
+        "start": null,
+        "limit": null,
+        "partial": true
+      },
+      "detail": "Collect each buyer's payment or deposit and record it against the goal. Cash timing is held for only 1 of 2 openings (about 2–4 days after a sale; proven); the remaining members' timing is not established, so the aggregate collection cannot be scheduled. controlled fixture: collection cost note",
+      "when": "not yet scheduled: set by days to usable cash, which the first sale measures",
+      "reason": null,
+      "pass": true
+    },
+    {
+      "name": "all proven members after deadline still excluded",
+      "expected": {
+        "cut": true,
+        "stage": "AFTER_DEADLINE",
+        "basis": "EVIDENCE",
+        "start": null,
+        "limit": false,
+        "partial": false
+      },
+      "actual": {
+        "cut": true,
+        "stage": "AFTER_DEADLINE",
+        "basis": "EVIDENCE",
+        "start": null,
+        "limit": false,
+        "partial": false
+      },
+      "detail": "Collect each buyer's payment or deposit and record it against the goal. Cash is usable about 15–23 days after a sale (proven), OUTSIDE the 10 days left. controlled fixture: collection cost note",
+      "when": "not scheduled: cash would be usable on day 15–23 (proven), after the 10 days left",
+      "reason": "its collection (\"Collect payment\") is cash would be usable on day 15–23 (proven), after the 10 days left, so it brings no cash inside the goal's window",
+      "pass": true
+    },
+    {
+      "name": "all proven timely members remain scheduled",
+      "expected": {
+        "cut": false,
+        "stage": null,
+        "basis": "EVIDENCE",
+        "start": {
+          "low": 2,
+          "high": 6
+        },
+        "limit": true,
+        "partial": false
+      },
+      "actual": {
+        "cut": false,
+        "stage": null,
+        "basis": "EVIDENCE",
+        "start": {
+          "low": 2,
+          "high": 6
+        },
+        "limit": true,
+        "partial": false
+      },
+      "detail": "Collect each buyer's payment or deposit and record it against the goal. Cash is usable about 2–6 days after a sale (proven), inside the 10 days left. controlled fixture: collection cost note",
+      "when": "day 2–6: the sale's day plus 2–6 days to usable cash (proven)",
+      "reason": null,
+      "pass": true
+    },
+    {
+      "name": "known mixed timing keeps candidate and reports limit",
+      "expected": {
+        "cut": false,
+        "stage": null,
+        "basis": "EVIDENCE",
+        "start": {
+          "low": 2,
+          "high": 17
+        },
+        "limit": false,
+        "partial": false
+      },
+      "actual": {
+        "cut": false,
+        "stage": null,
+        "basis": "EVIDENCE",
+        "start": {
+          "low": 2,
+          "high": 17
+        },
+        "limit": false,
+        "partial": false
+      },
+      "detail": "Collect each buyer's payment or deposit and record it against the goal. Cash is usable about 2–17 days after a sale (proven), partly outside the 10 days left. controlled fixture: collection cost note",
+      "when": "day 2–17: the sale's day plus 2–17 days to usable cash (proven)",
+      "reason": null,
+      "pass": true
+    },
+    {
+      "name": "complete modeled clock is not EVIDENCE",
+      "expected": {
+        "cut": false,
+        "stage": null,
+        "basis": "ASSUMPTION",
+        "start": {
+          "low": 2,
+          "high": 6
+        },
+        "limit": true,
+        "partial": false
+      },
+      "actual": {
+        "cut": false,
+        "stage": null,
+        "basis": "ASSUMPTION",
+        "start": {
+          "low": 2,
+          "high": 6
+        },
+        "limit": true,
+        "partial": false
+      },
+      "detail": "Collect each buyer's payment or deposit and record it against the goal. Cash is usable about 2–6 days after a sale (proven; estimated), inside the 10 days left. controlled fixture: collection cost note",
+      "when": "day 2–6: the sale's day plus 2–6 days to usable cash (proven; estimated)",
+      "reason": null,
+      "pass": true
+    },
+    {
+      "name": "fully missing clocks remain unknown",
+      "expected": {
+        "cut": false,
+        "stage": "NO_MODEL_DAYS",
+        "basis": "ASSUMPTION",
+        "start": null,
+        "limit": null,
+        "partial": false
+      },
+      "actual": {
+        "cut": false,
+        "stage": "NO_MODEL_DAYS",
+        "basis": "ASSUMPTION",
+        "start": null,
+        "limit": null,
+        "partial": false
+      },
+      "detail": "Collect each buyer's payment or deposit and record it against the goal. When cash is usable is not yet established: the first sale measures it. controlled fixture: collection cost note",
+      "when": "not yet scheduled: set by days to usable cash, which the first sale measures",
+      "reason": null,
+      "pass": true
+    },
+    {
+      "name": "exact deadline included",
+      "expected": {
+        "cut": false,
+        "stage": null,
+        "basis": "EVIDENCE",
+        "start": {
+          "low": 10,
+          "high": 10
+        },
+        "limit": true,
+        "partial": false
+      },
+      "actual": {
+        "cut": false,
+        "stage": null,
+        "basis": "EVIDENCE",
+        "start": {
+          "low": 10,
+          "high": 10
+        },
+        "limit": true,
+        "partial": false
+      },
+      "detail": "Collect each buyer's payment or deposit and record it against the goal. Cash is usable about 10–10 days after a sale (proven), inside the 10 days left. controlled fixture: collection cost note",
+      "when": "day 10: the sale's day plus 10–10 days to usable cash (proven)",
+      "reason": null,
+      "pass": true
+    }
+  ]
+}

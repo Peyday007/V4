@@ -1,0 +1,258 @@
+{
+  "classification": "Controlled exact native reconstruction object producer + plan-set consumer; no market evidence",
+  "blobs": {
+    "planSet": "62f4d866cd40343f1e978117fe1ea12dfa0ed76d",
+    "reconstruction": "1c5207e984c167dc244288e2e460dd729aa6961d"
+  },
+  "total": 10,
+  "passed": 10,
+  "rows": [
+    {
+      "name": "native title collision exact IDs",
+      "members": [
+        "Shared display title",
+        "Shared display title"
+      ],
+      "memberIds": [
+        "id-A",
+        "id-B"
+      ],
+      "actual": {
+        "ids": [
+          "id-A",
+          "id-B"
+        ],
+        "observed": 20,
+        "accepted": 1,
+        "confidence": 0.9
+      },
+      "expected": {
+        "ids": [
+          "id-A",
+          "id-B"
+        ],
+        "observed": 20,
+        "accepted": 1,
+        "confidence": 0.9
+      },
+      "pass": true
+    },
+    {
+      "name": "display text may change",
+      "members": [
+        "id-B",
+        "edited title"
+      ],
+      "memberIds": [
+        "id-A",
+        "id-B"
+      ],
+      "actual": {
+        "ids": [
+          "id-A",
+          "id-B"
+        ],
+        "observed": 20,
+        "accepted": 1,
+        "confidence": 0.9
+      },
+      "expected": {
+        "ids": [
+          "id-A",
+          "id-B"
+        ],
+        "observed": 20,
+        "accepted": 1,
+        "confidence": 0.9
+      },
+      "pass": true
+    },
+    {
+      "name": "unknown exact ID with matching title",
+      "members": [
+        "id-A",
+        "id-B"
+      ],
+      "memberIds": [
+        "id-A",
+        "unknown-id"
+      ],
+      "actual": {
+        "ids": null,
+        "observed": null,
+        "accepted": 0,
+        "confidence": null
+      },
+      "expected": {
+        "ids": null,
+        "observed": null,
+        "accepted": 0,
+        "confidence": null
+      },
+      "pass": true
+    },
+    {
+      "name": "known partial member cannot attach full distribution",
+      "members": [
+        "id-A",
+        "unknown display"
+      ],
+      "memberIds": [
+        "id-A",
+        "absent"
+      ],
+      "actual": {
+        "ids": null,
+        "observed": null,
+        "accepted": 0,
+        "confidence": null
+      },
+      "expected": {
+        "ids": null,
+        "observed": null,
+        "accepted": 0,
+        "confidence": null
+      },
+      "pass": true
+    },
+    {
+      "name": "length mismatch",
+      "members": [
+        "id-A",
+        "id-B"
+      ],
+      "memberIds": [
+        "id-A"
+      ],
+      "actual": {
+        "ids": null,
+        "observed": null,
+        "accepted": 0,
+        "confidence": null
+      },
+      "expected": {
+        "ids": null,
+        "observed": null,
+        "accepted": 0,
+        "confidence": null
+      },
+      "pass": true
+    },
+    {
+      "name": "duplicate exact member",
+      "members": [
+        "id-A",
+        "id-A"
+      ],
+      "memberIds": [
+        "id-A",
+        "id-A"
+      ],
+      "actual": {
+        "ids": null,
+        "observed": null,
+        "accepted": 0,
+        "confidence": null
+      },
+      "expected": {
+        "ids": null,
+        "observed": null,
+        "accepted": 0,
+        "confidence": null
+      },
+      "pass": true
+    },
+    {
+      "name": "legacy title-only membership cannot authenticate",
+      "members": [
+        "id-A",
+        "id-B"
+      ],
+      "actual": {
+        "ids": null,
+        "observed": null,
+        "accepted": 0,
+        "confidence": null
+      },
+      "expected": {
+        "ids": null,
+        "observed": null,
+        "accepted": 0,
+        "confidence": null
+      },
+      "pass": true
+    },
+    {
+      "name": "clone without exact modeled route",
+      "members": [
+        "id-A",
+        "id-B"
+      ],
+      "memberIds": [
+        "id-A",
+        "id-B~channel"
+      ],
+      "actual": {
+        "ids": null,
+        "observed": null,
+        "accepted": 0,
+        "confidence": null
+      },
+      "expected": {
+        "ids": null,
+        "observed": null,
+        "accepted": 0,
+        "confidence": null
+      },
+      "pass": true
+    },
+    {
+      "name": "infeasible reading",
+      "members": [
+        "id-A",
+        "id-B"
+      ],
+      "memberIds": [
+        "id-A",
+        "id-B"
+      ],
+      "actual": {
+        "ids": null,
+        "observed": null,
+        "accepted": 0,
+        "confidence": null
+      },
+      "expected": {
+        "ids": null,
+        "observed": null,
+        "accepted": 0,
+        "confidence": null
+      },
+      "pass": true
+    },
+    {
+      "name": "unresolved plausibility critique",
+      "members": [
+        "id-A",
+        "id-B"
+      ],
+      "memberIds": [
+        "id-A",
+        "id-B"
+      ],
+      "actual": {
+        "ids": null,
+        "observed": null,
+        "accepted": 0,
+        "confidence": null
+      },
+      "expected": {
+        "ids": null,
+        "observed": null,
+        "accepted": 0,
+        "confidence": null
+      },
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,333 @@
+--- a/server/services/cash/goalScenario.ts
++++ b/server/services/cash/goalScenario.ts
+@@ -1833,6 +1833,34 @@
+   };
+ }
+ 
++/**
++ * The screen's modeled zero is not itself proof that the proposal violates a
++ * binding constraint. Only an admitted, uncontested source bound that fails
++ * even at its favourable end can exclude a misfit from conditional review.
++ * Keep this distinct from the numerical screen (including its adverse timing
++ * endpoint). No proof here establishes feasibility, funding or authority.
++ */
++function hardScreenMisfit(one: ModelledOpportunity, input: GoalFit): string | null {
++  const measured = (x: ModelInput) => x.source?.ref ? measuredReachTimingBounds(x) : null;
++  const days = measured(one.daysToCash);
++  if (days && days.low > input.daysLeft) return `the sourced earliest settlement (${days.low} days) exceeds the ${input.daysLeft} days left`;
++  const x = one.capital;
++  const minimum = x.fundingMinimum;
++  const sourceMinimum = minimum && !x.inferred && !x.contested && x.provenance === 'ASSUMPTION' && x.value === null &&
++    Number.isFinite(minimum.amount) && minimum.amount >= 0 && x.low === minimum.amount &&
++    (minimum.field === 'exposure' || minimum.field === 'requiredCapital') &&
++    (minimum.sourceKind === 'CLAIM' || minimum.sourceKind === 'CARD_FACT') &&
++    !!minimum.sourceRef && x.source?.kind === minimum.sourceKind && x.source.ref === minimum.sourceRef ? minimum.amount : null;
++  const capital = minimum === undefined ? measured(x)?.low ?? null : sourceMinimum;
++  if (input.capital != null && capital !== null && capital > input.capital) return `the sourced minimum up-front funding (${capital}) exceeds the stated ${input.capital} limit`;
++  const hours = measured(one.hours);
++  if (input.hours != null && hours && hours.low > input.hours) return `the sourced minimum owner hours (${hours.low}) exceed the stated ${input.hours} limit`;
++  const price = measured(one.price);
++  const cost = measured(one.directCost);
++  if (one.agreedValue === 0 && price && cost && cost.low > 0 && cost.low >= price.high) return `even the sourced lowest direct cost (${cost.low}) leaves no positive margin at the sourced highest price (${price.high})`;
++  return null;
++}
++
+ /** A constructed arrangement that did not take one of the model's slots, and why (S-17). */
+ export interface ArrangementCut {
+   arrangementKey: string;
+@@ -2007,8 +2035,9 @@
+  *      the goal's own terms — its days, what it still needs, and the capital
+  *      and hours it states — and one that cannot fit them (money settling
+  *      only after the deadline, capital beyond what it allows, a deal needing
+- *      more hours than it has, or every deal losing money) is cut with that
+- *      reason, leader or not; the rest are ordered by that reading, then
++ *      more hours than it has, or middle loss) is held out of the initial
++ *      model, leader or not. Only sourced impossibility cuts it from the
++ *      conditional reserve too; the rest are ordered by that reading, then
+  *      evidence tier, observations, exposure and the constructor's own order
+  *      — never by id; when the goal states capital, the strongest design that
+  *      puts it to work takes a `CAPITAL` slot;
+@@ -2055,6 +2084,7 @@
+   type Value = ConstructedArrangement['value'];
+   type Row = { arrangement: ConstructedArrangement; one: PlannedOpening; screen: ArrangementScreen; order: number; population: string; value: Value };
+   const rows: Row[] = [];
++  const conditional: Row[] = [];
+   /*
+    * Production 2026-11-19 (release e1daa132): once comparable pools were held
+    * to one order of magnitude (#1136), ~304 of 307 designs per goal were cut
+@@ -2135,10 +2165,20 @@
+     }
+     // One buyer population is one market however many designs reach it: the engine caps their deals together.
+     const planned: PlannedOpening = { ...one, marketKey: populationMarket(population) };
+-    const screen = screenArrangement(one, { value: screenValue ?? value, stress: arrangement.stress }, { remaining: input.remaining, daysLeft, contactsPerDay, capital: input.capitalAvailable ?? null, hours: input.hoursAvailable ?? null });
+-    // The goal's own terms leave it out, whatever it led with before: recorded with the reason, never a slot.
+-    if (screen.misfit) return void cut.push({ arrangementKey: arrangement.key, label: arrangement.label, population, screen: 0, upside: 0, reason: `it does not fit this goal: ${screen.misfit}` });
+-    rows.push({ arrangement, one: planned, screen, order, population, value });
++    const fit = { remaining: input.remaining, daysLeft, contactsPerDay, capital: input.capitalAvailable ?? null, hours: input.hoursAvailable ?? null };
++    const screen = screenArrangement(one, { value: screenValue ?? value, stress: arrangement.stress }, fit);
++    const row = { arrangement, one: planned, screen, order, population, value };
++    if (screen.misfit) {
++      const hard = hardScreenMisfit(one, fit);
++      cut.push({ arrangementKey: arrangement.key, label: arrangement.label, population, screen: 0, upside: 0, reason: hard
++        ? `it does not fit this goal: ${hard}`
++        : `conditional fit held out of initial model: ${screen.misfit}; modeled zero is not a proven impossibility` });
++      // Never take a ranked/leader/model slot on the unresolved fit, but do
++      // not destroy the design's existing path to an INCLUDE reasoning move.
++      if (!hard) conditional.push(row);
++      return;
++    }
++    rows.push(row);
+   });
+   const byScreen = (a: Row, b: Row) =>
+     b.screen.value - a.screen.value ||
+@@ -2296,9 +2336,28 @@
+     const reason = cutReasonClass(c.reason);
+     reasons.set(reason, (reasons.get(reason) ?? 0) + 1);
+   }
++  // Preserve the existing positive-ranked reserve first. Conditional zero
++  // screens may fill only unused reserve slots; no duplicate design/offer or
++  // twin, and no reordering of the ranked model. These are inputs a later
++  // reasoning move must re-evaluate, not a positive cash forecast.
++  const reserve = left.filter((r) => r.screen.value > 0).slice(0, RESERVE_ARRANGEMENTS);
++  const seenDesign = new Set([...picked, ...reserve].map(r => `${r.population}|${designKey(r.arrangement)}`));
++  const seenOffer = new Set([...picked, ...reserve].map(r => samePopulationOfferKey(r.arrangement, r.one)));
++  const seenTwin = new Set([...picked, ...reserve].map(r => modelledTwinKey(r.one)));
++  for (const r of conditional.sort(byScreen)) {
++    if (reserve.length >= RESERVE_ARRANGEMENTS) break;
++    const design = `${r.population}|${designKey(r.arrangement)}`;
++    const offer = samePopulationOfferKey(r.arrangement, r.one);
++    const twin = modelledTwinKey(r.one);
++    if (seenDesign.has(design) || seenOffer.has(offer) || seenTwin.has(twin)) continue;
++    reserve.push(r);
++    seenDesign.add(design);
++    seenOffer.add(offer);
++    seenTwin.add(twin);
++  }
+   return {
+     openings: picked.map((r) => r.one),
+-    reserve: left.filter((r) => r.screen.value > 0).slice(0, RESERVE_ARRANGEMENTS).map((r) => r.one),
++    reserve: reserve.map((r) => r.one),
+     conversions,
+     selection: {
+       considered: arrangements.length,
+--- a/server/services/goals/plan.ts
++++ b/server/services/goals/plan.ts
+@@ -98,7 +98,6 @@
+ import { exclusionSentence, goalExclusions } from '../cash/exclusions.ts';
+ import { OPENING_SENTENCE } from '../cash/construct.ts';
+ import { listRounds } from '../../repos/cashDiscovery.ts';
+-import { listMoneyEntries } from '../../repos/cashLedger.ts';
+ import { exemptSales, recordMateriality } from './materiality.ts';
+ import { inReadScope, scopedRead, withReadScope } from '../../repos/readScope.ts';
+ import { cashSpareSurfaces } from '../cash/researchRoom.ts';
+@@ -627,6 +626,8 @@
+   observed: number;
+   /** A buyer agreed, paid or settled on a row naming this opening: the attempt was carried out, not only researched. */
+   executed: boolean;
++  /** A positive customer payment or settlement is recorded in scope. Historical arrival, not the signed current balance. */
++  collected: boolean;
+ }
+ 
+ /** Ledger kinds that show a sale was carried out on an opening, whatever the goal's metric counts. */
+@@ -645,6 +646,7 @@
+     out.set(id, {
+       observed: achievedFrom(metric, t) / 100,
+       executed: EXECUTED_KINDS.some((k) => (t[k] ?? 0) > 0),
++      collected: (t['CUSTOMER_PAYMENT'] ?? 0) > 0 || (t['SETTLEMENT'] ?? 0) > 0,
+     });
+   }
+   return out;
+@@ -2955,12 +2957,13 @@
+   // Observed money and executed sales come from the opening's own ledger rows, never from its model (GOAL-23 clause 5).
+   const fromPathways = (input.pathways?.pathways ?? []).map((p) => {
+     const own = input.ledger?.get(p.opportunityId) ?? null;
+-    return candidateFromPathway(p, {
++    const candidate = candidateFromPathway(p, {
+       enforceableCommitments: committedTo([p.opportunityId]),
+       observedCollections: own?.observed ?? 0,
+-      // A sale a buyer agreed, paid or settled was carried out, so it was authorized; otherwise the pathway's own permissions decide.
+-      ...(own?.executed ? { attempts: { researched: true, authorized: true, executed: true } } : {}),
+     });
++    // A ledger event records execution, not the authority under which it occurred
++    // or whether that authority is still valid. Keep the pathway's own permission decision.
++    return own?.executed ? { ...candidate, attempts: { ...candidate.attempts, executed: true } } : candidate;
+   });
+   const byId = new Map(fromPathways.map((c) => [c.id, c]));
+   const variants = input.reconstruction ? [input.reconstruction.baseline, input.reconstruction.best, ...input.reconstruction.rounds.flatMap((r) => r.tried)] : [];
+@@ -3299,11 +3302,16 @@
+   trace('scenario run');
+   const capabilities = new Map((await readCapabilities([...new Set(model.considered.flatMap((one) => one.opportunity.requiredCapabilities)), 'SEND_A_MESSAGE'])).map((one) => [one.id, one.state]));
+   const modelledIds = new Set(model.included.map((one) => one.opportunity.id));
+-  const collected = new Set(
+-    (await listMoneyEntries({ projectId: target.projectId, limit: 2000 }))
+-      .filter((entry) => entry.opportunityId && (entry.kind === 'CUSTOMER_PAYMENT' || entry.kind === 'SETTLEMENT'))
+-      .map((entry) => entry.opportunityId!),
+-  );
++  // Stage and plan reporting share the goal's one grouped ledger read. A
++  // capped project-wide history can both miss a scoped receipt and mistake
++  // a different currency, older goal window, or zero amount for collected cash.
++  let ledger: Map<string, OpeningLedger> | null = null;
++  try {
++    ledger = await readOpeningLedger(target);
++  } catch (error) {
++    degraded.push(`opening ledger: ${errorText(error)} (the plan set reads no observed collections or executed sales)`);
++  }
++  const collected = new Set([...(ledger ?? [])].filter(([, own]) => own.collected).map(([id]) => id));
+   // A net target is read net everywhere the plan compares progress with it (`countsNet`).
+   const net = countsNet(target.metric);
+   const checksOf = new Map(model.considered.map((one) => [one.opportunity.id, linkChecks(one, dealsForGoal(one, target.remainingCents / 100, net), target, capabilities, now)]));
+@@ -3878,17 +3886,8 @@
+         });
+   const pool = poolConclusion(bestReach, target, considered.filter((one) => !isArrangementId(one.opportunityId)).length);
+   // The held plan over its supported legs alone, when some are supported and some are not: the figure the reading may
+-  // present as the plan's. Started before the ledger read so the evaluator's threads and the database wait overlap.
+-  const supportedRead = supportedDistribution(model, acceptance, pathways, degraded);
+-  // Observed until it is awaited below, so a rejection during the ledger read is not an unhandled one.
+-  supportedRead.catch(() => undefined);
+-  let ledger: Map<string, OpeningLedger> | null = null;
+-  try {
+-    ledger = await readOpeningLedger(target);
+-  } catch (error) {
+-    degraded.push(`opening ledger: ${errorText(error)} (the plan set reads no observed collections or executed sales)`);
+-  }
+-  const supported = await supportedRead;
++  // present as the plan's. The same scoped ledger snapshot used for stage reporting is reused below.
++  const supported = await supportedDistribution(model, acceptance, pathways, degraded);
+   const readings = composeGoalReadings({ objective, target, portfolio: model.portfolio, pathways, arrangements, reconstruction, acceptance, ledger, arrangementModels: models, supported });
+   const continuation = continuationOf({
+     achieved: target.achieved,
+@@ -5564,24 +5563,28 @@
+         stage: { stage: 'OFFER', costSource: 'NONE_HELD' },
+       });
+       const held = memberIds.map((id) => input.cashDays?.get(id) ?? null).filter((d): d is { span: Span; standing: string } => d !== null);
+-      const cash: Span | null = held.length > 0 ? { low: Math.min(...held.map((d) => d.span.low)), high: Math.max(...held.map((d) => d.span.high)) } : null;
++      // A clock held for only some members does not bound the aggregate
++      // collection. In particular, every known member being late cannot prove
++      // that the unmeasured members pay late as well.
++      const knownCash: Span | null = held.length > 0 ? { low: Math.min(...held.map((d) => d.span.low)), high: Math.max(...held.map((d) => d.span.high)) } : null;
++      const cash = held.length === memberIds.length ? knownCash : null;
+       const lands: Span | null = cash ? { low: Math.round(sellDay.low + cash.low), high: Math.round(sellDay.high + cash.high) } : null;
+       const daysLeft = input.daysLeft ?? null;
+       const late = lands !== null && daysLeft !== null && lands.low > daysLeft;
+       const standing = [...new Set(held.map((d) => d.standing))].join('; ');
+-      const partial = held.length > 0 && held.length < memberIds.length ? ` for the ${held.length} of ${memberIds.length} openings whose days the model holds` : '';
++      const partialClock = knownCash && !cash ? ` Cash timing is held for only ${held.length} of ${memberIds.length} openings (about ${Math.round(knownCash.low)}–${Math.round(knownCash.high)} days after a sale; ${standing}); the remaining members' timing is not established, so the aggregate collection cannot be scheduled.` : '';
+       steps.push({
+         order: steps.length + 1,
+         label: 'Collect payment',
+-        detail: `Collect each buyer's payment or deposit and record it against the goal.${cash ? ` Cash is usable about ${Math.round(cash.low)}–${Math.round(cash.high)} days after a sale${partial} (${standing})${daysLeft !== null && lands ? `, ${lands.high <= daysLeft ? 'inside' : late ? 'OUTSIDE' : 'partly outside'} the ${daysLeft} days left` : ''}.` : ' When cash is usable is not yet established: the first sale measures it.'} ${COLLECTION_COST}`,
++        detail: `Collect each buyer's payment or deposit and record it against the goal.${cash ? ` Cash is usable about ${Math.round(cash.low)}–${Math.round(cash.high)} days after a sale (${standing})${daysLeft !== null && lands ? `, ${lands.high <= daysLeft ? 'inside' : late ? 'OUTSIDE' : 'partly outside'} the ${daysLeft} days left` : ''}.` : partialClock || ' When cash is usable is not yet established: the first sale measures it.'} ${COLLECTION_COST}`,
+         startDay: late ? null : lands,
+         when: late
+           ? `not scheduled: cash would be usable on ${spanText(lands!)} (${standing}), after the ${daysLeft} days left`
+           : lands
+-            ? `${spanText(lands)}: the sale's day plus ${Math.round(cash!.low)}–${Math.round(cash!.high)} days to usable cash${partial} (${standing})`
++            ? `${spanText(lands)}: the sale's day plus ${Math.round(cash!.low)}–${Math.round(cash!.high)} days to usable cash (${standing})`
+             : 'not yet scheduled: set by days to usable cash, which the first sale measures',
+         cost: 0,
+-        basis: held.length > 0 && held.every((d) => d.standing === 'proven') ? 'EVIDENCE' : 'ASSUMPTION',
++        basis: cash && held.every((d) => d.standing === 'proven') ? 'EVIDENCE' : 'ASSUMPTION',
+         owner: 'BRAIN',
+         ownerReason: null,
+         dependsOn: sellOrder,
+@@ -5726,9 +5729,22 @@
+     step.dependsOn = before.length > 0 ? before[before.length - 1]!.order : null;
+   }
+   // A plan that sells without delivering or collecting says so on its selling step, never silently (2026-11-24 investigation).
+-  const lacking = missingTransactionStages(steps);
+-  const seller = lacking.length > 0 ? steps.find((one) => one.stage?.stage === 'OFFER' || one.stage?.stage === 'REACH') : undefined;
+-  if (seller) seller.detail = `${seller.detail} Not yet a whole transaction: the plan holds no step to ${lacking.join(' or ')} for what it sells; ${lacking.length > 1 ? 'they are' : 'it is'} established before a buyer is asked to pay.`;
++  const sayMissing = (seller: PlanStep, lacking: TransactionStage[]) => {
++    seller.detail = `${seller.detail} Not yet a whole transaction: the plan holds no step to ${lacking.join(' or ')} for what it sells; ${lacking.length > 1 ? 'they are' : 'it is'} established before a buyer is asked to pay.`;
++  };
++  let scopedWarning = false;
++  for (const seller of steps) {
++    const lacking = missingScopedTransactionStages(seller, steps);
++    if (lacking.length > 0) {
++      sayMissing(seller, lacking);
++      scopedWarning = true;
++    }
++  }
++  if (!scopedWarning) {
++    const lacking = missingTransactionStages(steps);
++    const seller = lacking.length > 0 ? steps.find((one) => one.stage?.stage === 'OFFER' || one.stage?.stage === 'REACH') : undefined;
++    if (seller) sayMissing(seller, lacking);
++  }
+   return steps;
+ }
+ 
+@@ -5792,16 +5808,40 @@
+  * or say that it does not. Steps that sell nothing (research, a decision) are a
+  * search, not a transaction, and lack nothing here. Pure.
+  */
+-export function missingTransactionStages(steps: readonly Pick<PlanStep, 'stage' | 'executor'>[]): TransactionStage[] {
+-  const op = (s: Pick<PlanStep, 'executor'>) => s.executor?.operation ?? null;
+-  const sells = steps.some((s) => s.stage?.stage === 'OFFER' || s.stage?.stage === 'REACH' || op(s) === 'SEND_OFFER' || op(s) === 'REACH_BUYERS');
++type TransactionStepScope = Pick<PlanStep, 'stage' | 'executor' | 'openings' | 'arrangement'>;
++
++function transactionStageGaps(steps: readonly TransactionStepScope[]): TransactionStage[] {
++  const op = (s: TransactionStepScope) => s.executor?.operation ?? null;
++  const stage = (s: TransactionStepScope) => s.stage?.stage ?? s.arrangement?.stage;
++  const sells = steps.some((s) => stage(s) === 'OFFER' || stage(s) === 'REACH' || op(s) === 'SEND_OFFER' || op(s) === 'REACH_BUYERS');
+   if (!sells) return [];
+   const out: TransactionStage[] = [];
+-  if (!steps.some((s) => s.stage?.stage === 'DELIVER' || op(s) === 'BRAIN_PRODUCES' || op(s) === 'SUPPLIER_DELIVERS')) out.push('deliver');
+-  if (!steps.some((s) => s.stage?.stage === 'COLLECT' || op(s) === 'COLLECT_PAYMENT')) out.push('collect payment');
++  if (!steps.some((s) => stage(s) === 'DELIVER' || op(s) === 'BRAIN_PRODUCES' || op(s) === 'SUPPLIER_DELIVERS')) out.push('deliver');
++  if (!steps.some((s) => stage(s) === 'COLLECT' || op(s) === 'COLLECT_PAYMENT')) out.push('collect payment');
+   return out;
+ }
+ 
++function transactionScopes(step: TransactionStepScope): string[] {
++  if (step.arrangement) return [`arrangement:${step.arrangement.key}`];
++  return (step.openings ?? []).map((id) => `opening:${id}`);
++}
++
++/** An identified sale's stages may not be borrowed from a different opening or arrangement.
++ * A scoped setup/acquisition is not itself a sale; legacy unscoped steps retain the aggregate check. */
++function missingScopedTransactionStages(seller: TransactionStepScope, steps: readonly TransactionStepScope[]): TransactionStage[] {
++  const op = seller.executor?.operation;
++  const stage = seller.stage?.stage ?? seller.arrangement?.stage;
++  if (op ? op !== 'SEND_OFFER' && op !== 'REACH_BUYERS' : stage !== 'OFFER' && stage !== 'REACH') return [];
++  const gaps = new Set(transactionScopes(seller).flatMap((scope) =>
++    transactionStageGaps(steps.filter((step) => transactionScopes(step).includes(scope)))));
++  return (['deliver', 'collect payment'] as const).filter((one) => gaps.has(one));
++}
++
++export function missingTransactionStages(steps: readonly TransactionStepScope[]): TransactionStage[] {
++  const gaps = new Set([...transactionStageGaps(steps), ...steps.flatMap((seller) => missingScopedTransactionStages(seller, steps))]);
++  return (['deliver', 'collect payment'] as const).filter((one) => gaps.has(one));
++}
++
+ /** How many times what remains a figure may stand (`IMPLAUSIBLE_MULTIPLE`, reconstruction.ts, which owns the critic's bounds). */
+ export { IMPLAUSIBLE_MULTIPLE };
+ 
+@@ -5881,6 +5921,7 @@
+     kill,
+     execution,
+     executor: stepExecutor({ operation: 'SEND_OFFER', execution }, inventory),
++    openings: [sale.opportunityId],
+     stage: { stage: 'OFFER', costSource: 'NONE_HELD' },
+   };
+ }
+--- a/server/services/goals/planSet.ts
++++ b/server/services/goals/planSet.ts
+@@ -468,8 +468,16 @@
+  * whose members are one pathway is that pathway's plan, and collapses into it.
+  */
+ export function candidateFromStrategy(r: VariantReading, pathways: ReadonlyMap<string, PlanCandidate>): PlanCandidate | null {
+-  const members = r.members.map((m) => pathways.get(m)).filter((c): c is PlanCandidate => c !== undefined);
+-  if (members.length === 0) return null;
++  // The native reconstruction stores display titles in members and exact
++  // model identities in memberIds. Do not attach a whole strategy's economics
++  // to a partial, duplicate, or guessed title match. The raw variant remains
++  // in reconstruction for research; a clone needs its own modeled route.
++  const ids = r.memberIds;
++  if (!r.feasible || r.implausible?.length || !ids || ids.length === 0 ||
++      ids.length !== r.members.length || new Set(ids).size !== ids.length) return null;
++  const mapped = ids.map((id) => pathways.get(id));
++  if (mapped.some((c) => !c)) return null;
++  const members = mapped as PlanCandidate[];
+   const union = (pick: (c: PlanCandidate) => string[]): string[] => [...new Set(members.flatMap(pick))];
+   const dims = {} as Record<DistinctnessDimension, string>;
+   for (const d of DISTINCTNESS_DIMENSIONS) dims[d] = [...new Set(members.map((m) => m.dimensions[d]))].sort().join(' + ');
