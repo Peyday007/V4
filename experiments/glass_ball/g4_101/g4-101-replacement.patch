@@ -1,0 +1,984 @@
+diff --git a/experiments/glass_ball/gpu_session.py b/experiments/glass_ball/gpu_session.py
+index 8ae9eb48169e2bedcf286882619a8f14eac384b8..f4474458ef7efa8ead4fd8cae5298c2a8377d4a1 100644
+--- a/experiments/glass_ball/gpu_session.py
++++ b/experiments/glass_ball/gpu_session.py
+@@ -286,6 +286,8 @@ def investigations(state, endpoint, model, out, *, count=None, reserve=150, widt
+             focus_stop = ('ALL_DISPATCHED' if ready_count == len(focus_names) else 'NEEDS_SOURCE_REVIEW') if done == ready_count else 'QUEUE_STOPPED'
+         publish_focus()
+     (out / 'source-errors.json').write_text(json.dumps(sources.errors, indent=2))
++    (out / 'wage-source-metrics.json').write_text(json.dumps(sources.wage_snapshot_metrics(), indent=2) + '\n')
++    (out / 'web-read-metrics.json').write_text(json.dumps(sources.web_read_metrics(), indent=2) + '\n')
+     return rows
+ 
+ 
+diff --git a/experiments/glass_ball/investigation.py b/experiments/glass_ball/investigation.py
+index feea29fa9504e6998e8e78430554617ad76832f7..f8504b2f79627db86b07d28bedb8e618c43f21b7 100644
+--- a/experiments/glass_ball/investigation.py
++++ b/experiments/glass_ball/investigation.py
+@@ -801,16 +801,37 @@ def number(v):
+ def admit(findings, page, text):
+     """Only what the page carries. Returns (kept, refused); a refusal says why, and is retained."""
+     kept, refused, body = [], [], flat(text)
++    # A grouped BLS transport page is a collection of alternative
++    # occupations, not a continuous joint economic assertion. Keep a
++    # literal quote within exactly one row, even when URLs are equal.
++    wage_rows = (text.splitlines() if page.get('kind') == 'wage' and
++                 page.get('url') == 'https://www.bls.gov/news.release/ocwage.t01.htm'
++                 and '\n' in text else None)
+     for f in findings if isinstance(findings, list) else []:
+         if not isinstance(f, dict):
+             continue
+         quote = flat(str(f.get('quote', ''))).strip(' "')
+         low, high = f.get('low'), f.get('high')
+-        why, passage = None, locate(quote, body)
++        if wage_rows is not None:
++            # An exact row-local match prevents both cross-row spans and
++            # ambiguous quotes shared by distinct occupations. A refused
++            # extraction can use the existing bounded quote correction.
++            matches = []
++            if quote:
++                for row in wage_rows:
++                    row = flat(row)
++                    at = row.lower().find(quote.lower())
++                    if at >= 0:
++                        matches.append(row[at:at + len(quote)])
++            passage = matches[0] if len(matches) == 1 else None
++        else:
++            passage = locate(quote, body)
++        why = None
+         if not 5 <= len(quote.split()) <= 90:
+             why = 'the quote is not one short passage'
+         elif passage is None:
+-            why = 'the page does not contain the quote'
++            why = ('a grouped wage quote must occur literally within one unique occupation row'
++                   if wage_rows is not None else 'the page does not contain the quote')
+         elif (low is None) != (high is None):
+             why = 'only one bound was given'
+         elif low is not None and not (number(low) and number(high) and low <= high):
+@@ -1541,6 +1562,81 @@ def completed_search_keys(dossiers):
+     return completed
+ 
+ 
++def inline_lead_duplicate(page, seen_inline):
++    """Deduplicate only the same complete inline lead within this round.
++    A prior quote is not a read receipt for a new source body or question:
++    keep changed text, source identity, scope and metadata available.
++    No semantic acceptance or cross-round negative-cache authority.
++    """
++    if not page.get('text'):
++        return False
++    if page in seen_inline:
++        return True
++    seen_inline.append(page)
++    return False
++
++
++def combine_wage_leads(pool):
++    """Keep distinct BLS occupation rows from one published table in one
++    source page; URL dedup must not silently discard the second occupation.
++    Each literal row retains its own occupation/pay/date. One table is still
++    one source, not independent corroboration or a verified job match.
++    """
++    out, groups = [], {}
++    for page in pool:
++        body = page.get('text')
++        title = page.get('title', '')
++        edition = re.search(r'U\.S\. Bureau of Labor Statistics, May (20\d{2})\.', body or '') if isinstance(body, str) else None
++        if (page.get('kind') != 'wage' or page.get('url') != 'https://www.bls.gov/news.release/ocwage.t01.htm'
++                or not isinstance(title, str) or not title.startswith('BLS hourly wage: ') or not edition):
++            out.append(page)
++            continue
++        key = (page['url'], edition.group(1))
++        if key not in groups:
++            merged = dict(page)
++            groups[key] = (merged, {body})
++            out.append(merged)
++            continue
++        merged, bodies = groups[key]
++        if body not in bodies:
++            bodies.add(body)
++            merged['title'] += ' | ' + title.removeprefix('BLS hourly wage: ')
++            merged['text'] += '\n' + body
++            merged['snippet'] = merged['text']
++    return out
++
++
++def read_attempt_key(page):
++    """Same URL is not the same inline source input. Within one question,
++    exact rendered inline identity is redundant, but changes to text, kind
++    or title must reach the existing review boundary. Non-inline URL fetch
++    dedup and the source-selection budget remain unchanged.
++    """
++    body = page.get('text')
++    if isinstance(body, str) and body:
++        return ('inline', page['url'], page.get('kind'), page.get('title'), body)
++    return ('url', page['url'])
++
++
++def distinct_read_pages(pages, attempted, limit=None):
++    """Deduplicate before consuming the fallback limit. No cross-question
++    cache, model verdict reuse, or expansion of the caller's read budget.
++    """
++    if limit is not None and limit <= 0:
++        return []
++    seen = set(attempted)
++    out = []
++    for page in pages:
++        key = read_attempt_key(page)
++        if key in seen:
++            continue
++        seen.add(key)
++        out.append(page)
++        if limit is not None and len(out) >= limit:
++            break
++    return out
++
++
+ def ranked_pages(pool, searches, sources):
+     """Code handles cheap retrieval allocation. A relevance score is only a
+     lead prioritizer: neither ranking nor a prepared text proves a claim."""
+@@ -1895,14 +1991,20 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
+         row = {'searches': searches, 'pages': [], 'refused': []}
+         focused_recheck=bool(focus_question and n==0 and any(q['phrase']==focus_question['phrase'] for q in searches))
+         pool, seen = [], set() if focused_recheck else set(opened)
++        seen_inline = []
+         for hits in workers(sources.search, searches):
+             for h in hits:
+                 if h['url'] in seen and not h.get('text') or h['url'] == candidate.get('price_page') and not focused_recheck:
+                     continue
+-                if h.get('text') and any(f['quote'] in flat(h['text']) for f in findings.values()):
++                if inline_lead_duplicate(h, seen_inline):
++                    row['duplicate_inline_leads'] = row.get('duplicate_inline_leads', 0) + 1
+                     continue
+                 seen.add(h['url'])
+                 pool.append(dict(h, id=f'p{len(pool) + 1}'))
++        before_wage_grouping = len(pool)
++        pool = combine_wage_leads(pool)
++        if before_wage_grouping != len(pool):
++            row['same_table_wage_rows_combined'] = before_wage_grouping - len(pool)
+         row['pool'] = len(pool)
+         focused = any(s.get('decision_target') for s in searches)
+         needs = [s['to_learn'] or s['phrase'] for s in searches] + ([model.get('decisive_gap')] if not focused and model and model.get('decisive_gap') else [])
+@@ -1940,10 +2042,8 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
+         target_before={t:decision_target_resolved(t,model,result,list(findings.values()),dossier['frame'],standing) for t in targets}
+         before_read=set(findings)
+         def examine(pages):
+-            batch=[]
+-            for p in pages:
+-                if p['url'] not in attempted:
+-                    attempted.add(p['url']);batch.append(p)
++            batch=distinct_read_pages(pages, attempted)
++            attempted.update(read_attempt_key(p) for p in batch)
+             for note, kept, refused in workers(lambda page: read_page(ask, sources, parse, page, dossier['frame'], needs), batch):
+                 row['pages'].append(note)
+                 row['refused'] += refused
+@@ -1961,7 +2061,7 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
+         # A bad recommendation, failed download, or empty extraction cannot
+         # consume the question without trying available alternative sources.
+         if not (set(findings)-before_read) and time_left()>240:
+-            alternatives=[p for p in ranked if p['url'] not in attempted][:max(0,6-len(attempted))]
++            alternatives=distinct_read_pages(ranked, attempted, max(0,6-len(attempted)))
+             receipt['fallback_count']=len(alternatives)
+             examine(alternatives)
+         receipt['new_findings']=len(set(findings)-before_read)
+@@ -1969,7 +2069,8 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
+                            'NO_RELEVANT_EVIDENCE' if receipt['read_count']>receipt['extraction_failures'] else
+                            'EXTRACTION_FAILED' if receipt['read_count'] else
+                            'RETRIEVAL_FAILED' if attempted else 'NO_SOURCE_RESULTS')
+-        receipt['attempted_urls']=len(attempted)
++        receipt['attempted_urls']=len({page['url'] for page in row['pages']})
++        receipt['source_attempts']=len(attempted)
+         dossier['rounds'].append(row)
+         if findings and time_left() > 120:
+             if model and result and not (set(findings) - modeled_ids):
+diff --git a/experiments/glass_ball/market_sources.py b/experiments/glass_ball/market_sources.py
+index 1567d5dc8a0f201f81a7f7c12d219123acfd38ce..6ebaedbc1a3c24f4c623d610dc0927b07da9c3f6 100644
+--- a/experiments/glass_ball/market_sources.py
++++ b/experiments/glass_ball/market_sources.py
+@@ -22,7 +22,7 @@ import threading
+ import time
+ import urllib.robotparser
+ import xml.etree.ElementTree as ET
+-from concurrent.futures import ThreadPoolExecutor
++from concurrent.futures import Future, ThreadPoolExecutor, Future
+ from pathlib import Path
+ from urllib.parse import urlencode, urlsplit
+ from urllib.request import Request, build_opener
+@@ -85,23 +85,46 @@ class Index:
+ 
+     def __init__(self, fetch=web.fetch, sitemaps=SITEMAPS):
+         self.pages, self.errors, seen = [], [], set()
++        sitemaps = tuple(sitemaps)
+ 
+         def read(url):
+             try:
+                 raw = fetch(url, timeout=60, source=True)
+                 raw = gzip.decompress(raw) if raw[:2] == b'\x1f\x8b' else raw
+-                return re.findall(r'<loc>\s*(?:<!\[CDATA\[)?\s*(.*?)\s*(?:\]\]>)?\s*</loc>', raw.decode('utf8', 'replace'))
+-            except (OSError, ValueError) as exc:
+-                self.errors.append({'sitemap': url, 'error': str(exc)[:160]})
+-                return []
++                locs = re.findall(r'<loc>\s*(?:<!\[CDATA\[)?\s*(.*?)\s*(?:\]\]>)?\s*</loc>', raw.decode('utf8', 'replace'))
++                if not locs:
++                    # A valid empty sitemap is different from an HTML gateway
++                    # or truncated/malformed response masquerading as no hits.
++                    root = ET.fromstring(raw)
++                    if root.tag.rsplit('}', 1)[-1] not in ('urlset', 'sitemapindex'):
++                        raise ValueError('not a sitemap document')
++                return locs, None, False
++            except (OSError, ValueError, EOFError, ET.ParseError) as exc:
++                # Retry the exact failed transport once. Do not hammer a
++                # rate-limited/denied/absent host or a malformed body. A
++                # timeout/temporary network error may recover without
++                # discarding the pages from successful publishers.
++                retryable = (isinstance(exc, (OSError, EOFError)) and
++                             (not isinstance(exc, web.HTTPError) or exc.code in (500, 502, 504)))
++                return [], {'sitemap': url, 'error': str(exc)[:160]}, retryable
+         with ThreadPoolExecutor(6) as pool:
+-            for urls in pool.map(read, sitemaps):
+-                for url in urls:
+-                    path = urlsplit(url).path.rstrip('/')
+-                    if url in seen or not path or re.search(r'(?:names|slogans|quotes|app)$', path) or not web.public_url(url):
+-                        continue
+-                    seen.add(url)
+-                    self.pages.append((url, frozenset(words(path))))
++            results = list(pool.map(read, sitemaps))
++            retries = [i for i, (_, error, retryable) in enumerate(results) if error and retryable]
++            self.retry_errors = [results[i][1] for i in retries]
++            for i, result in zip(retries, pool.map(read, (sitemaps[i] for i in retries))):
++                results[i] = result
++        self.retry_attempts = len(retries)
++        self.recovered_sitemaps = sum(results[i][1] is None for i in retries)
++        for urls, error, _ in results:
++            if error is not None:
++                self.errors.append(error)
++            for url in urls:
++                path = urlsplit(url).path.rstrip('/')
++                if url in seen or not path or re.search(r'(?:names|slogans|quotes|app)$', path) or not web.public_url(url):
++                    continue
++                seen.add(url)
++                self.pages.append((url, frozenset(words(path))))
++        self.attempted_sitemaps = len(sitemaps) + self.retry_attempts
+         self.count = {}
+         for _, terms in self.pages:
+             for w in terms:
+@@ -206,7 +229,7 @@ def answers(phrase, row):
+ def web_search(phrase, fetch=web.fetch, limit=8):
+     raw = fetch('https://www.bing.com/search?' + urlencode({'q': phrase, 'cc': 'US', 'setlang': 'en'}) + '&format=rss')
+     rows = []
+-    for item in ET.fromstring(raw).findall('.//item'):
++    for item in web.rss_document(raw).findall('.//item'):
+         url = item.findtext('link', '')
+         if web.public_url(url) and not web.reference_trivia(url) and 'wikipedia.org' not in url and 'yelp.com' not in url:
+             rows.append({'kind': 'web', 'url': url, 'title': item.findtext('title', '')[:140], 'snippet': (item.findtext('description') or '')[:300]})
+@@ -224,7 +247,12 @@ def filings(phrase, fetch=web.fetch, limit=5):
+             if exc.code != 500 or attempt == 2:
+                 raise
+             time.sleep(1.5)
+-    return [dict(r, kind='filing', snippet=f'annual report or registration containing {query}') for r in web.parse_filings(raw)[:limit]]
++    def leads(rows):
++        return [dict(r, kind='filing', snippet=f'annual report or registration containing {query}') for r in rows[:limit]]
++    try:
++        return leads(web.parse_filings(raw))
++    except web.IncompleteSearchResponse as exc:
++        raise web.IncompleteSearchResponse(str(exc), leads(exc.leads)) from exc
+ 
+ 
+ def post_json(url, body, timeout=30):
+@@ -262,8 +290,10 @@ def contracts(phrase, post=post_json, today=None):
+     got = post('https://api.usaspending.gov/api/v2/search/spending_by_award/', {
+         'filters': {'keywords': [phrase], 'award_type_codes': ['A', 'B', 'C', 'D'], 'time_period': [{'start_date': start, 'end_date': end}]},
+         'fields': ['Award ID', 'Recipient Name', 'Award Amount', 'Description', 'Start Date', 'Awarding Agency'], 'limit': 10})
++    if not isinstance(got, dict) or not isinstance(got.get('results'), list) or any(not isinstance(r, dict) for r in got['results']):
++        raise ValueError('USAspending response missing a valid results list')
+     out, seen = [], set()
+-    for r in got.get('results', []):
++    for r in got['results']:
+         identifier = r.get('generated_internal_id')
+         amount = r.get('Award Amount')
+         if not isinstance(identifier,str) or not re.fullmatch(r'[A-Za-z0-9_-]+',identifier) or identifier in seen:
+@@ -282,32 +312,290 @@ class Sources:
+     def __init__(self, index=None, fetch=web.fetch, post=post_json, prepared=None, reviewed=None):
+         self.reviewed = reviewed
+         self.fetch, self.post = fetch, post
+-        self.index = index if index is not None else Index(fetch)
++        # Native decisive direct/source-search and prepared-cache paths do
++        # not consult the generic price-guide index. Building it eagerly
++        # schedules the entire sitemap catalogue even for two exact URLs.
++        # Keep the same full index when ordinary web work (or an explicit
++        # consumer) needs it, once per session, without blocking other reads.
++        self._index, self._index_lock = index, threading.Lock()
++        self._index_builds, self._index_build_seconds = 0, 0.0
++        self._index_sitemap_requests = 0
+         self.lock, self.robots, self.cache, self.errors = threading.Lock(), {}, {}, []
++        # One confirmed robots policy per host/session, not one HTTP request
++        # per simultaneously scheduled URL. Waiters still test their own path.
++        self._robots_inflight = {}
++        self._robots_metrics = {'rule_fetches':0,'cache_hits':0,'coalesced_waits':0,
++                                'failed_rule_fetches':0,'rule_fetch_seconds':0.0,
++                                'coalesced_wait_seconds':0.0}
+         self.prepared_pages = {}
++        # Ordinary web pages must remain fresh across sequential reads. Share
++        # only an identical URL and parser while the same GET is in progress.
++        self._web_read_inflight = {}
++        self._web_read_metrics = {'retrieval_attempts':0, 'coalesced_waits':0,
++                                  'failed_fetches':0, 'retrieval_elapsed_seconds':0.0,
++                                  'coalesced_wait_seconds':0.0}
++        self._web_status, self._web_hits, self._web_attempts = {}, {}, {}
++        self._web_prepared_leads, self._web_pending, self._web_seconds = {}, {}, {}
++
++        # Share only the exact dated official table bytes, within this one
++        # Sources session and a bounded refresh window. Every query still
++        # runs its own occupation matching and semantic/quote admission.
++        self._wage_snapshot, self._wage_inflight = None, None
++        self._wage_metrics = {'fetches': 0, 'snapshot_hits': 0, 'coalesced_waits': 0,
++                              'unusable_bodies': 0, 'failed_fetches': 0,
++                              'transport_seconds': 0.0, 'coalesced_wait_seconds': 0.0}
+         if isinstance(prepared, dict):
+             for row in prepared.get('search_cache',[]):
+-                if isinstance(row,dict) and isinstance(row.get('hits'),list) and row['hits']:
+-                    self.cache[(row.get('kind'),str(row.get('phrase','')).lower())]=row['hits']
++                if isinstance(row,dict) and isinstance(row.get('hits'),list) and (row['hits'] or isinstance(row.get('web_search_receipt'),dict) or isinstance(row.get('record_search_receipt'),dict)):
++                    key = (row.get('kind'),str(row.get('phrase','')).lower())
++                    receipt = row.get('web_search_receipt') if key[0]=='web' else row.get('record_search_receipt')
++                    if key[0] in ('web','filing','contracts') and isinstance(receipt,dict):
++                        key=(key[0],' '.join(str(row.get('phrase','')).split())[:80].lower())
++                        names=('publisher_index','public_web') if key[0]=='web' else (key[0],)
++                        providers=receipt.get('providers')
++                        valid=(receipt.get('query_key')==key[1] and (key[0]=='web' or receipt.get('kind')==key[0]) and isinstance(providers,dict) and set(providers)==set(names)
++                               and all(v in ('RETURNED','FAILED','NOT_RUN') for v in providers.values()))
++                        if (valid and receipt.get('status')=='COMPLETE'
++                                and all(v=='RETURNED' for v in providers.values())):
++                            self.cache[key]=row['hits']
++                            self._web_status[key]=dict(providers)
++                        else:
++                            # Incomplete/malformed transport observations cannot
++                            # turn partial leads into a completed cache hit.
++                            partial=(valid and receipt.get('status')=='INCOMPLETE'
++                                     and any(v!='RETURNED' for v in providers.values()))
++                            self._web_status[key]={n:'RETURNED' if partial and providers[n]=='RETURNED' else 'NOT_RUN'
++                                                   for n in names}
++                            self._web_prepared_leads[key]=row['hits']
++                    elif row['hits']:
++                        self.cache[key]=row['hits']
+             for row in prepared.get('pages',[]):
+                 body=row.get('text') if isinstance(row,dict) else None
+-                if isinstance(body,str) and hashlib.sha256(body.encode()).hexdigest()==row.get('text_sha256'):
++                if isinstance(body,str) and row.get('kind')!='wage' and hashlib.sha256(body.encode()).hexdigest()==row.get('text_sha256'):
+                     self.prepared_pages[(row.get('kind'),row.get('url'))]=body
+ 
++    @property
++    def index(self):
++        # One construction for concurrent independent ordinary queries.
++        # An injected index retains its exact identity. A construction
++        # exception is never cached as a successful empty catalogue.
++        # Fast path: the fully built reference is published once; do not
++        # serialize all subsequent independent queries behind its build lock.
++        if self._index is not None:
++            return self._index
++        with self._index_lock:
++            if self._index is None:
++                self._index_builds += 1
++                started = time.monotonic()
++                try:
++                    built = Index(self.fetch)
++                    self._index_sitemap_requests += built.attempted_sitemaps
++                    self._index = built
++                finally:
++                    self._index_build_seconds += time.monotonic()-started
++            return self._index
++
++    def index_snapshot_metrics(self):
++        with self._index_lock:
++            return {'catalogue_available':self._index is not None,
++                    'build_attempts':self._index_builds,
++                    'completed_build_sitemap_requests':self._index_sitemap_requests,
++                    'sitemap_retry_attempts':getattr(self._index,'retry_attempts',0),
++                    'recovered_sitemaps':getattr(self._index,'recovered_sitemaps',0),
++                    'unresolved_sitemaps':len(getattr(self._index,'errors',())),
++                    'build_wall_seconds':round(self._index_build_seconds,6),
++                    'authority':'SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS'}
++
+     def prepared_page(self,item):
+         return self.prepared_pages.get((item.get('kind'),item.get('url')))
+ 
+ 
++
++    def wage_snapshot_metrics(self):
++        with self.lock:
++            return dict(self._wage_metrics, authority='SESSION_OFFICIAL_TABLE_BYTES_ONLY_NOT_WAGE_ADMISSION')
++
++    def _fetch_wage_table(self, url, *, timeout, source):
++        if url != WAGE_TABLE or not source:
++            return self.fetch(url, timeout=timeout, source=source)
++        with self.lock:
++            snapshot = self._wage_snapshot
++            # Bound the freshness of new occupation queries even in a long
++            # research session; do not persist provider data across sessions.
++            if snapshot is not None and time.monotonic() - snapshot[0] < 600:
++                self._wage_metrics['snapshot_hits'] += 1
++                return snapshot[1]
++            self._wage_snapshot = None
++            pending = self._wage_inflight
++            owner = pending is None
++            if owner:
++                pending = self._wage_inflight = Future()
++                self._wage_metrics['fetches'] += 1
++            else:
++                self._wage_metrics['coalesced_waits'] += 1
++        started = time.monotonic()
++        if not owner:
++            try:
++                return pending.result()
++            finally:
++                with self.lock:
++                    self._wage_metrics['coalesced_wait_seconds'] += time.monotonic() - started
++        try:
++            try:
++                raw = self.fetch(url, timeout=timeout, source=source)
++            finally:
++                with self.lock:
++                    self._wage_metrics['transport_seconds'] += time.monotonic() - started
++            text = html.unescape(raw.decode('utf8', 'replace'))
++            # Reuse only a dated table-shaped response, never an HTTP error,
++            # access page or undated/empty response. This is transport
++            # identity, not proof that any occupation is the right one.
++            dated = bool(re.search(r'May (20\d\d)', text))
++            row = bool(re.search(r'^\s*[A-Z][^\n]*?\.{2,}\s+[\d,]+\s+[\d.]+\s+[\d,]+\s+[\d.]+\s*$', text, re.M))
++            with self.lock:
++                if dated and row:
++                    self._wage_snapshot = (time.monotonic(), raw)
++                else:
++                    self._wage_metrics['unusable_bodies'] += 1
++            pending.set_result(raw)
++            return raw
++        except BaseException as exc:
++            with self.lock:
++                self._wage_metrics['failed_fetches'] += 1
++            pending.set_exception(exc)
++            raise
++        finally:
++            with self.lock:
++                self._wage_inflight = None
++
++
++    def web_search_observation(self, request):
++        """Transport only. A successful empty adapter is not market proof."""
++        if request.get('kind') != 'web':
++            return None
++        return self._adapter_search_observation(request)
++
++    def record_search_observation(self, request):
++        if request.get('kind') not in ('filing','contracts'):
++            return None
++        observed = self._adapter_search_observation(request)
++        return dict(observed, kind=request['kind']) if observed is not None else None
++
++    def _adapter_search_observation(self, request):
++        key = (request.get('kind'), ' '.join(str(request.get('phrase', '')).split())[:80].lower())
++        with self.lock:
++            state = self._web_status.get(key)
++            if state is None:
++                return None
++            return {'query_key': key[1], 'status': 'COMPLETE' if all(x == 'RETURNED' for x in state.values()) else 'INCOMPLETE',
++                    'providers': dict(state), 'attempts_this_session': dict(self._web_attempts.get(key, {})),
++                    'adapter_seconds_this_session': dict(self._web_seconds.get(key, {})), 'authority': 'ADAPTER_RETURN_ONLY_NOT_EVIDENCE'}
++
++    def search_preflight(self, request):
++        """One CPU-only repair pass for a known adapter failure, never for
++        successful empty results. Other adapters are not rerun."""
++        rows = self.search(request)
++        observed = self.web_search_observation(request) or self.record_search_observation(request)
++        if observed and observed['status'] == 'INCOMPLETE':
++            rows = self.search(request)
++        return rows
++
++    def _search_publisher(self, phrase):
++        index = self.index
++        leads = index.search(phrase)
++        if getattr(index, 'errors', ()):
++            # The immutable session catalogue exhausted its bounded source
++            # attempts. Preserve ranked partial leads, not a completed search.
++            raise web.IncompleteSearchResponse('publisher catalogue has unresolved sitemap failures', leads)
++        return leads
++
++    def _search_web(self, key, phrase):
++        providers = {'publisher_index': lambda: self._search_publisher(phrase),
++                     'public_web': lambda: web_search(phrase, self.fetch)}
++        return self._search_adapters(key, phrase, providers)
++
++    def _search_adapters(self, key, phrase, providers):
++        # State is keyed by (kind, normalized phrase), including single public
++        # record adapters. Failed transport is never a completed empty cache.
++        with self.lock:
++            if key in self.cache:
++                return self.cache[key]
++            pending = self._web_pending.get(key)
++            owner = pending is None
++            if owner:
++                pending = self._web_pending[key] = Future()
++                status = dict(self._web_status.get(key, {p:'NOT_RUN' for p in providers}))
++                hits = dict(self._web_hits.get(key, {}))
++                attempts = dict(self._web_attempts.get(key, {}))
++                seed = self._web_prepared_leads.get(key, [])
++                seconds = dict(self._web_seconds.get(key, {}))
++        if not owner:
++            return pending.result()
++        try:
++            for name, job in providers.items():
++                if status[name] == 'RETURNED' or attempts.get(name, 0) >= 2:
++                    continue
++                # A failed immutable publisher catalogue already exhausted its
++                # per-sitemap retries. The second per-query preflight pass
++                # can repair another provider, not rescore the same index.
++                if name == 'publisher_index' and status[name] == 'FAILED' and getattr(self._index, 'errors', ()):
++                    continue
++                attempts[name] = attempts.get(name, 0) + 1
++                began = time.monotonic()
++                try:
++                    got = job()
++                    if not isinstance(got, list):
++                        raise ValueError('source adapter did not return a list')
++                    retained = hits.get(name, [])
++                    hits[name] = retained + [r for r in got if r not in retained]
++                    status[name] = 'RETURNED'
++                except web.IncompleteSearchResponse as exc:
++                    retained = hits.get(name, [])
++                    hits[name] = retained + [r for r in exc.leads if r not in retained]
++                    status[name] = 'FAILED'
++                    with self.lock:
++                        self.errors.append({'kind':key[0],'phrase':phrase,'provider':name,'error':str(exc)[:200]})
++                except (OSError, ValueError, KeyError, TypeError, ET.ParseError) as exc:
++                    status[name] = 'FAILED'
++                    with self.lock:
++                        self.errors.append({'kind':key[0],'phrase':phrase,'provider':name,'error':str(exc)[:200]})
++                finally:
++                    seconds[name] = seconds.get(name, 0.0) + time.monotonic() - began
++            rows = [r for name in providers for r in hits.get(name, [])]
++            if seed:
++                # Keep the exact already-prepared leads (including curated
++                # direct URLs). Only append new distinct rows on recovery.
++                rows = seed + [r for r in rows if r not in seed]
++            with self.lock:
++                self._web_status[key] = status
++                self._web_hits[key] = hits
++                self._web_attempts[key] = attempts
++                self._web_seconds[key] = seconds
++                if all(x == 'RETURNED' for x in status.values()):
++                    self.cache[key] = rows
++            pending.set_result(rows)
++            return rows
++        except BaseException as exc:
++            pending.set_exception(exc)
++            raise
++        finally:
++            with self.lock:
++                self._web_pending.pop(key, None)
++
+     def search(self, request):
+         """`request` is {"kind": web|filing|wage|contracts, "phrase"}. "web" asks the publishers' lists as well."""
+         kind, phrase = request.get('kind'), ' '.join(str(request.get('phrase', '')).split())[:80]
+         key = (kind, phrase.lower())
++        if kind == 'web':
++            return self._search_web(key, phrase)
++        if kind in ('filing','contracts'):
++            job = (lambda: filings(phrase, self.fetch)) if kind=='filing' else (lambda: contracts(phrase, self.post))
++            return self._search_adapters(key, phrase, {kind: job})
+         with self.lock:
+             if key in self.cache:
+                 return self.cache[key]
+         rows = []
+-        jobs = {'web': (lambda: self.index.search(phrase), lambda: web_search(phrase, self.fetch)), 'filing': (lambda: filings(phrase, self.fetch),),
+-                'wage': (lambda: wage(phrase, self.fetch),), 'contracts': (lambda: contracts(phrase, self.post),)}.get(kind, ())
++        jobs = {'wage': (lambda: wage(phrase, self._fetch_wage_table),)}.get(kind, ())
+         for job in jobs:
+             try:
+                 rows += job()
+@@ -315,24 +603,104 @@ class Sources:
+                 with self.lock:
+                     self.errors.append({'kind': kind, 'phrase': phrase, 'error': str(exc)[:200]})
+         with self.lock:
+-            self.cache[key] = rows
++            # Transport failure (or a temporarily empty wage answer) is not
++            # an exhausted occupation. Permit a later source attempt. All
++            # other existing query-cache behavior stays unchanged.
++            if kind != 'wage' or rows and all(re.search(r'U\.S\. Bureau of Labor Statistics, May 20\d\d\.', row.get('text', '')) for row in rows):
++                self.cache[key] = rows
+         return rows
+ 
++    def robots_snapshot_metrics(self):
++        with self.lock:
++            return dict(self._robots_metrics, cached_hosts=len(self.robots),
++                        authority='SESSION_HOST_RULE_TRANSPORT_ONLY_AGGREGATE_NOT_WALL_TIME')
++
+     def allowed(self, url):
+         host = urlsplit(url).hostname
+         with self.lock:
+             rules = self.robots.get(host)
+-        if rules is None:
++            if rules is not None:
++                self._robots_metrics['cache_hits'] += 1
++                return rules.can_fetch(web.CLIENT, url)
++            pending = self._robots_inflight.get(host)
++            owner = pending is None
++            if owner:
++                pending = self._robots_inflight[host] = Future()
++                self._robots_metrics['rule_fetches'] += 1
++            else:
++                self._robots_metrics['coalesced_waits'] += 1
++        started = time.monotonic()
++        if not owner:
++            try:
++                return pending.result().can_fetch(web.CLIENT, url)
++            finally:
++                with self.lock:
++                    self._robots_metrics['coalesced_wait_seconds'] += time.monotonic()-started
++        try:
+             rules = urllib.robotparser.RobotFileParser()
+             try:
+                 rules.parse(self.fetch(f'https://{host}/robots.txt').decode('utf8', 'replace').splitlines())
+             except web.HTTPError as exc:
++                # Preserve the existing explicit absent/denied HTTP policy.
+                 rules.parse([] if exc.code in (404, 410) else ['User-agent: *', 'Disallow: /'])
+-            except (OSError, ValueError):
+-                rules.parse([])
++            # An unobserved policy (timeout, invalid/blocked URL, etc.) is
++            # not an empty allow-all file. Let the existing transport error
++            # path hold each caller, without caching a permissive guess.
+             with self.lock:
+                 self.robots[host] = rules
+-        return rules.can_fetch(web.CLIENT, url)
++            pending.set_result(rules)
++            return rules.can_fetch(web.CLIENT, url)
++        except BaseException as exc:
++            with self.lock:
++                self._robots_metrics['failed_rule_fetches'] += 1
++            pending.set_exception(exc)
++            raise
++        finally:
++            with self.lock:
++                self._robots_metrics['rule_fetch_seconds'] += time.monotonic()-started
++                self._robots_inflight.pop(host,None)
++
++    def web_read_metrics(self):
++        with self.lock:
++            return dict(self._web_read_metrics, inflight=len(self._web_read_inflight),
++                        authority='OVERLAPPING_WEB_RETRIEVAL_ONLY_NOT_ADMISSION_OR_WALL_TIME')
++
++    def _read_overlapping_web(self, item, parse):
++        # Parser identity, not equality (custom callable equality is not proof
++        # that two parsers behave identically). Owner retains parse while open.
++        key = (item['url'], id(parse))
++        with self.lock:
++            pending = self._web_read_inflight.get(key)
++            owner = pending is None
++            if owner:
++                pending = self._web_read_inflight[key] = Future()
++                self._web_read_metrics['retrieval_attempts'] += 1
++            else:
++                self._web_read_metrics['coalesced_waits'] += 1
++        started = time.monotonic()
++        if not owner:
++            try:
++                return pending.result()
++            finally:
++                with self.lock:
++                    self._web_read_metrics['coalesced_wait_seconds'] += time.monotonic()-started
++        try:
++            text = self._retrieve(item, parse)
++        except BaseException as exc:
++            with self.lock:
++                self._web_read_metrics['failed_fetches'] += 1
++                self._web_read_metrics['retrieval_elapsed_seconds'] += time.monotonic()-started
++                self._web_read_inflight.pop(key)
++            pending.set_exception(exc)
++            raise
++        else:
++            # Remove before publishing the result: a subsequent caller must
++            # do a fresh GET; only already-attached waiters share these bytes.
++            with self.lock:
++                self._web_read_metrics['retrieval_elapsed_seconds'] += time.monotonic()-started
++                self._web_read_inflight.pop(key)
++            pending.set_result(text)
++            return text
+ 
+     def read(self, item, parse):
+         """The page's text, or a stated reason it could not be read. API answers carry their own text."""
+@@ -340,6 +708,11 @@ class Sources:
+             return item['text']
+         if prepared := self.prepared_page(item):
+             return prepared
++        if item.get('kind') == 'web':
++            return self._read_overlapping_web(item, parse)
++        return self._retrieve(item, parse)
++
++    def _retrieve(self, item, parse):
+         if not self.allowed(item['url']):
+             raise ValueError('the site asks automated readers not to read this page')
+         text = parse(self.fetch(item['url'], timeout=45, source=True).decode('utf8', 'replace'))
+diff --git a/experiments/glass_ball/research_preflight.py b/experiments/glass_ball/research_preflight.py
+index 4ebea1182b8b05c25d6a375f0e16fd5c866e2a1b..8a7526af951d960ba3092c6bacd8f0461ec71b94 100644
+--- a/experiments/glass_ball/research_preflight.py
++++ b/experiments/glass_ball/research_preflight.py
+@@ -241,8 +241,30 @@ def collect(plan,sources,parse,max_queries=36,pages_per_query=3,max_anchors=12):
+     selected=plan['queries'][:max_queries]
+     rows=[];pages={};candidate_pages={};failures=[];screen_receipts=[]
+     by_candidate={c['name']:c for c in plan['candidates']}
++    query_attempts=[];outcomes={};recovery_receipts=[]
++    def key(h):
++        k=(h.get('kind'),h.get('url'))
++        # Inline wage occupations share a URL, not a body or a question.
++        if h.get('kind')=='wage' and h.get('url')==market_sources.WAGE_TABLE and isinstance(h.get('text'),str) and h['text']:
++            k+=(hashlib.sha256(h['text'].encode()).hexdigest(),)
++        return k
++    def associate(container,h,q):
++        k=key(h)
++        row=container.setdefault(k,{'page':h,'candidates':set(),'questions':{}})
++        row['candidates'].update(q['candidates'])
++        for name in q['candidates']:
++            own=next((x for x in by_candidate.get(name,{}).get('queries',[])
++                      if (x.get('kind'),str(x.get('phrase','')).lower()) ==
++                         (q['kind'],q['phrase'].lower())),None)
++            selected_question=own or q
++            row['questions'][(name,q['kind'],q['phrase'].lower())]=dict(
++                candidate=name,kind=q['kind'],phrase=q['phrase'],
++                to_learn=selected_question.get('to_learn'),
++                decision_target=selected_question.get('decision_target'),
++                own_question=own is not None)
++        return k
+     def find(q):
+-        try:return q,sources.search(q),None
++        try:return q,getattr(sources,'search_preflight',sources.search)(q),None
+         except (OSError,ValueError,TypeError,KeyError) as e:return q,[],str(e)[:180]
+     with ThreadPoolExecutor(6) as pool:
+         for q,hits,error in pool.map(find,selected):
+@@ -258,24 +280,16 @@ def collect(plan,sources,parse,max_queries=36,pages_per_query=3,max_anchors=12):
+             direct=list({h['url']:h for h in direct}.values())
+             hits=direct+[h for h in hits if h.get('url') not in {p['url'] for p in direct}]
+             rows.append({'kind':q['kind'],'phrase':q['phrase'],'hits':hits})
+-            selected_pages=direct+inv.ranked_pages([h for h in hits if h.get('url') not in {p['url'] for p in direct}],[q],sources)[:max(0,pages_per_query-len(direct))]
+-            for h in selected_pages:
+-                url=h.get('url')
+-                if not url:continue
+-                p=pages.setdefault((h.get('kind'),url),{'page':h,'candidates':set(),'questions':{}})
+-                p['candidates'].update(q['candidates'])
+-                for name in q['candidates']:
+-                    # Search deduplication must not replace a candidate's own
+-                    # question with the first candidate's decision target.
+-                    own=next((x for x in by_candidate.get(name,{}).get('queries',[])
+-                              if (x.get('kind'),str(x.get('phrase','')).lower()) ==
+-                                 (q['kind'],q['phrase'].lower())),None)
+-                    selected_question=own or q
+-                    p['questions'][(name,q['kind'],q['phrase'].lower())]=dict(
+-                        candidate=name,kind=q['kind'],phrase=q['phrase'],
+-                        to_learn=selected_question.get('to_learn'),
+-                        decision_target=selected_question.get('decision_target'),
+-                        own_question=own is not None)
++            observation=getattr(sources,'web_search_observation',lambda request:None)(q)
++            if observation is not None:
++                rows[-1]['web_search_receipt']=observation
++            record_observation=getattr(sources,'record_search_observation',lambda request:None)(q)
++            if record_observation is not None:
++                rows[-1]['record_search_receipt']=record_observation
++            ranked=inv.ranked_pages([h for h in hits if h.get('url') not in {p['url'] for p in direct}],[q],sources)
++            selected_pages=direct+ranked[:max(0,pages_per_query-len(direct))]
++            initial=[associate(pages,h,q) for h in selected_pages if h.get('url')]
++            query_attempts.append((q,initial,ranked))
+ 
+         for c in [c for c in plan['candidates'] if c.get('price_page')][:max_anchors]:
+             h={'kind':'guide','url':c['price_page'],'title':c.get('price_page_title') or ''}
+@@ -287,28 +301,66 @@ def collect(plan,sources,parse,max_queries=36,pages_per_query=3,max_anchors=12):
+                 if not isinstance(body,str) or not body.strip():raise ValueError('empty source body')
+                 return row,body,None
+             except (OSError,ValueError,TypeError,KeyError) as e:return row,None,str(e)[:180]
+-        saved=[]
+-        for row,body,error in pool.map(read,pages.values()):
+-            h=row['page']
+-            if error:
+-                failures.append({'url':h.get('url'),'error':error});continue
++        saved={}
++        def record(row,body,error,phase):
++            h=row['page'];k=key(h)
++            outcomes[k]=body
++            if error is not None:
++                failures.append({'url':h.get('url'),'kind':h.get('kind'),'error':error,
++                                 'phase':phase,'candidates':sorted(row['candidates']),
++                                 'questions':list(row['questions'].values())})
++                return
+             digest=hashlib.sha256(body.encode()).hexdigest()
+-            saved.append({'kind':h['kind'],'url':h['url'],'text':body,'text_sha256':digest,'retrieved_at':inv.now()})
++            if k not in saved:
++                saved[k]={'kind':h['kind'],'url':h['url'],'text':body,'text_sha256':digest,'retrieved_at':inv.now()}
+             for name in row['candidates']:candidate_pages.setdefault(name,set()).add(h['url'])
+             for q in row['questions'].values():
+                 receipt=dict(q,url=h['url'],text_sha256=digest)
+                 receipt.update(screen_question(q['candidate'],q,body))
+                 screen_receipts.append(receipt)
++        for row,body,error in pool.map(read,pages.values()):
++            record(row,body,error,'initial')
++
++        # Restore the bounded unused-lead recovery: one per attempted
++        # question with no readable initial body, never another search.
++        # Use the full source/body key so a distinct BLS row is not lost.
++        recovery={};reused={};pending_receipts=[]
++        for q,initial,ranked in query_attempts:
++            if not initial or any(outcomes.get(k) is not None for k in initial):continue
++            receipt={'kind':q['kind'],'phrase':q['phrase'],'candidates':q['candidates'],
++                     'initial_attempted_count':len(set(initial)),'status':'NO_UNUSED_SEARCH_LEAD'}
++            for h in ranked:
++                k=key(h)
++                if not h.get('url') or k in initial or (k in outcomes and outcomes[k] is None):continue
++                receipt.update(url=h['url'],source_kind=h.get('kind'))
++                if len(k)==3:receipt['source_body_sha256']=k[2]
++                if k in outcomes:
++                    associate(reused,h,q);receipt['status']='REUSE_READABLE_BODY'
++                else:
++                    associate(recovery,h,q);receipt['status']='RECOVERY_READ_SELECTED'
++                    pending_receipts.append((receipt,k))
++                break
++            recovery_receipts.append(receipt)
++        for k,row in reused.items():record(row,outcomes[k],None,'reuse')
++        for row,body,error in pool.map(read,recovery.values()):
++            record(row,body,error,'recovery')
++        for receipt,k in pending_receipts:
++            receipt['status']='RECOVERY_READABLE' if outcomes[k] is not None else 'RECOVERY_FAILED'
+     screened={r['candidate'] for r in screen_receipts if r['status']=='LEXICAL_MATCH_ONLY' and r['own_question']}
+     packets={(r['candidate'],r['kind'],r['phrase'].lower()) for r in screen_receipts
+              if r['status']=='LEXICAL_MATCH_ONLY' and r['own_question']}
+-    return dict(plan,search_cache=rows,pages=saved,
++    return dict(plan,search_cache=rows,pages=list(saved.values()),
++                recovery_read_count=len(recovery),recovery_receipts=recovery_receipts,
+                 candidate_pages={name:sorted(urls) for name,urls in candidate_pages.items()},
+                 prepared_candidate_count=len(candidate_pages),transport_ready_candidate_count=len(candidate_pages),
+                 question_screen_receipts=screen_receipts,question_screened_candidate_count=len(screened),
+                 question_screened_packet_count=len(packets),question_screen_authority=SCREEN_AUTHORITY,
+                 decision_evidence_ready_candidate_count=None,decision_evidence_readiness='NOT_VERIFIED',
+                 attempted_queries=len(rows),
++                wage_source_metrics=(sources.wage_snapshot_metrics()
++                                     if callable(getattr(sources,'wage_snapshot_metrics',None)) else None),
++                web_read_metrics=(sources.web_read_metrics()
++                                  if callable(getattr(sources,'web_read_metrics',None)) else None),
+                 retrieval_errors=failures+list(getattr(sources,'errors',[])),
+                 authority='UNTRUSTED_PREPARED_SOURCE_TEXT_REQUIRES_EXACT_QUOTE_AND_SCOPE_ADMISSION')
+ 
+diff --git a/experiments/glass_ball/public_discovery.py b/experiments/glass_ball/public_discovery.py
+index 6e8deea6b359d34910f4c54534a42ba75d18fb1b..b4fc5f4f18c22ed86fbb528a25ac97a4e2fc27be 100644
+--- a/experiments/glass_ball/public_discovery.py
++++ b/experiments/glass_ball/public_discovery.py
+@@ -51,8 +51,16 @@ def fetch(url,timeout=12,source=False):
+     if len(raw)>MAX_BYTES:raise ValueError('search page exceeds bounded bytes')
+     return raw
+ 
+-def parse_rss(raw):
++def rss_document(raw):
+     doc=ET.fromstring(raw)
++    # A syntactically valid challenge/error page is not a successful empty
++    # RSS response. The adapters here request Bing's RSS 2.0 channel.
++    if doc.tag != 'rss' or doc.find('channel') is None:
++        raise ValueError('public search response missing RSS channel')
++    return doc
++
++def parse_rss(raw):
++    doc=rss_document(raw)
+     return [{'url':i.findtext('link',''),'title':i.findtext('title','')} for i in doc.findall('.//item')][:MAX_RESULTS]
+ 
+ # Domain anchors describe the real transaction, not an internal category label.
+@@ -184,14 +192,40 @@ def filing_query(topic,extra=''):
+     phrase='"'+' '.join(found[:size])+'"'
+     return (phrase+' '+extra,phrase) if extra else (phrase,)
+ 
++class IncompleteSearchResponse(ValueError):
++    """Provider returned an incomplete response; its leads retain no evidence authority."""
++    def __init__(self, message, leads):
++        super().__init__(message)
++        self.leads = leads
++
+ def parse_filings(raw):
+     doc=json.loads(raw);rows=[];companies=set()
+-    for hit in (doc.get('hits') or {}).get('hits',[]):
+-        src=hit.get('_source') or {};adsh,_,name=str(hit.get('_id','')).partition(':');cik=str((src.get('ciks') or [''])[0]).lstrip('0')
++    if not isinstance(doc,dict) or not isinstance(doc.get('hits'),dict):
++        raise ValueError('SEC response missing hits envelope')
++    envelope=doc['hits']; hits=envelope.get('hits')
++    if not isinstance(hits,list):
++        raise ValueError('SEC response missing valid hits list')
++    total=envelope.get('total')
++    if isinstance(total,dict):total=total.get('value')
++    shards=doc.get('_shards')
++    partial=bool(doc.get('error') or doc.get('timed_out') or
++                 (isinstance(shards,dict) and shards.get('failed')) or
++                 (not hits and isinstance(total,int) and total>0))
++    for hit in hits:
++        if not isinstance(hit,dict):
++            partial=True
++            continue
++        src=hit.get('_source') or {}
++        if not isinstance(src,dict) or any(k in src and not isinstance(src[k],list) for k in ('ciks','display_names')):
++            partial=True
++            continue
++        adsh,_,name=str(hit.get('_id','')).partition(':');cik=str((src.get('ciks') or [''])[0]).lstrip('0')
+         if not re.fullmatch(r'\d{10}-\d{2}-\d{6}',adsh) or not re.fullmatch(r'[\w.-]+\.html?',name) or not cik.isdigit() or cik in companies:continue
+         companies.add(cik) # one filing per company: another year's copy of the same report is not another source
+         who=re.sub(r'\s*\(CIK.*','',str((src.get('display_names') or [''])[0]))
+         rows.append({'url':f'https://www.sec.gov/Archives/edgar/data/{cik}/{adsh.replace("-","")}/{name}','title':f'{who} {src.get("form","")} {src.get("file_date","")}'})
++    if partial:
++        raise IncompleteSearchResponse('SEC search response incomplete',rows[:MAX_RESULTS])
+     return rows[:MAX_RESULTS]
+ 
+ def lead_eligible(provider,url,title,groups):
+@@ -205,9 +239,9 @@ def find_leads(query,known,*,fetcher=fetch,limit=2,topic_groups=None,filings=Non
+     q=urlencode({'q':query})
+     providers=[('bing_rss','https://www.bing.com/search?'+q+'&format=rss',parse_rss)]
+     for f in filings or ():providers.append(('sec_full_text','https://efts.sec.gov/LATEST/search-index?'+urlencode({'q':f,'forms':'10-K,S-1'}),parse_filings))
+-    errors=[];found={};seen=set(known);target=words(query)
++    errors=[];found={};seen=set(known);target=words(query);sec_complete=False
+     for provider,url,parse in providers:
+-        if provider=='sec_full_text' and found.get(provider):continue # the narrower query already answered
++        if provider=='sec_full_text' and sec_complete and found.get(provider):continue # the narrower query already answered
+         try:
+             # SEC full-text search answers a share of good requests with a 500 and the next one normally.
+             for attempt in range(3 if provider=='sec_full_text' else 1):
+@@ -216,6 +250,12 @@ def find_leads(query,known,*,fetcher=fetch,limit=2,topic_groups=None,filings=Non
+                     if exc.code!=500 or attempt==2:raise
+                     time.sleep(1.5)
+             rows=parse(raw)
++            if provider=='sec_full_text':sec_complete=True
++        except IncompleteSearchResponse as exc:
++            # Preserve actual untrusted lead rows from an incomplete provider,
++            # while keeping the failed search visible to the caller.
++            errors.append({'provider':provider,'error':str(exc)[:160]})
++            rows=exc.leads
+         except (OSError,ValueError,ET.ParseError) as exc:
+             errors.append({'provider':provider,'error':str(exc)[:160]});continue
+         candidates=found.setdefault(provider,[])
+diff --git a/experiments/glass_ball/test_research_policy.py b/experiments/glass_ball/test_research_policy.py
+index 276e0d126e0f2d079eb844be2918a47fca487f5a..bf903baf6b2f8390c0dcf24b055c1bc78fac3632 100644
+--- a/experiments/glass_ball/test_research_policy.py
++++ b/experiments/glass_ball/test_research_policy.py
+@@ -121,7 +121,7 @@ class ResearchPolicyTest(unittest.TestCase):
+             self.assertNotIn('cash_timing',runtime.commercial_model_maps(after,rows)[name]['facets'])
+ 
+     def test_public_result_parser_filters_private_and_known(self):
+-        raw=b'<rss><item><title>Rental operator prices and costs</title><link>https://operator.example.org/prices</link></item><item><title>Rental operator costs</title><link>https://127.0.0.1/</link></item></rss>'
++        raw=b'<rss version="2.0"><channel><item><title>Rental operator prices and costs</title><link>https://operator.example.org/prices</link></item><item><title>Rental operator costs</title><link>https://127.0.0.1/</link></item></channel></rss>'
+         result=discovery.find_leads('rental operator prices costs',set(),fetcher=lambda u:raw)
+         self.assertEqual([x['url'] for x in result['leads']],['https://operator.example.org/prices'])
+         self.assertFalse(discovery.public_url('https://localhost/'))
+@@ -132,6 +132,17 @@ class ResearchPolicyTest(unittest.TestCase):
+         res=discovery.find_leads('rental operator prices costs',set(),fetcher=unavailable,filings=('rental',))
+         self.assertEqual(len(res['provider_errors']),2);self.assertEqual(res['leads'],[])
+ 
++    def test_missing_rss_channel_is_provider_error_not_empty_success(self):
++        raw=b'<rss><item><title>Rental operator prices and costs</title><link>https://operator.example.org/prices</link></item></rss>'
++        result=discovery.find_leads('rental operator prices costs',set(),fetcher=lambda u:raw)
++        self.assertEqual(result['leads'],[])
++        self.assertEqual(len(result['provider_errors']),1)
++        self.assertEqual(result['provider_errors'][0]['provider'],'bing_rss')
++        self.assertIn('RSS channel',result['provider_errors'][0]['error'])
++        valid=discovery.find_leads('rental operator prices costs',set(),fetcher=lambda u:b'<rss version="2.0"><channel/></rss>')
++        self.assertEqual(valid['leads'],[])
++        self.assertEqual(valid['provider_errors'],[])
++
+     @staticmethod
+     def proposal():
+         return {'name':'specialty_tool_repair','payer':'contractor','value':'repair of failed construction tools','collector':'repair operator','anchor':'service_unit_economics','cash_capture':'customer repair fee less technician labor','direct_cost':'technician labor and parts','cash_sequence':'deposit versus purchase of parts','falsifier':'Do contractors pay a repair fee above technician and parts costs?','advantage':'avoided work interruption compared with buying replacement equipment','access':'contact contractors through existing repair intake channels','test_terms':'tool downtime repair fees','basis':[]}
