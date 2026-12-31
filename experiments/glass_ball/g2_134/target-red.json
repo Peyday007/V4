@@ -1,0 +1,659 @@
+{
+  "classification": "Controlled native readTarget -> totalsByKind and opening grouped ledger, SQLite fixtures; occurred_at only, not historic knowledge or real market outcome. Exact as-of, scoped currency/project/lower and upper, reported versus paid/settled separately.",
+  "blobs": {
+    "plan": "c167c63d6dfa9550ba23dcfacbd285aea25ee05a",
+    "target": "6441d48af3e3864c24ae52ebdff5256c210cf562",
+    "cashLedger": "36aa17ed9f29e4427236f8ac9e4a37a94a5d5f58"
+  },
+  "total": 20,
+  "passed": 8,
+  "results": [
+    {
+      "name": "future payment cannot reach target or prove first cash",
+      "expected": {
+        "achievedCents": 0,
+        "remainingCents": 10000,
+        "achieved": false,
+        "proven": false,
+        "observed": 0,
+        "collected": false,
+        "executed": false
+      },
+      "actual": {
+        "achievedCents": 15000,
+        "remainingCents": 0,
+        "achieved": true,
+        "proven": true,
+        "observed": 150,
+        "executed": true,
+        "collected": true,
+        "notCounted": 0
+      },
+      "queries": [
+        [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z"
+        ],
+        [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z"
+        ]
+      ],
+      "pass": false
+    },
+    {
+      "name": "payment exactly at as-of boundary is included",
+      "expected": {
+        "achievedCents": 15000,
+        "remainingCents": 0,
+        "achieved": true,
+        "proven": true,
+        "observed": 150,
+        "collected": true,
+        "executed": true
+      },
+      "actual": {
+        "achievedCents": 15000,
+        "remainingCents": 0,
+        "achieved": true,
+        "proven": true,
+        "observed": 150,
+        "executed": true,
+        "collected": true,
+        "notCounted": 0
+      },
+      "queries": [
+        [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z"
+        ],
+        [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "name": "payment exactly at goal start is included",
+      "expected": {
+        "achievedCents": 9000,
+        "remainingCents": 1000,
+        "achieved": false,
+        "proven": true,
+        "observed": 90,
+        "collected": true
+      },
+      "actual": {
+        "achievedCents": 9000,
+        "remainingCents": 1000,
+        "achieved": false,
+        "proven": true,
+        "observed": 90,
+        "executed": true,
+        "collected": true,
+        "notCounted": 0
+      },
+      "queries": [
+        [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z"
+        ],
+        [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "name": "pre-start and post-as-of receipt excluded; other currency and project excluded",
+      "expected": {
+        "achievedCents": 4000,
+        "remainingCents": 6000,
+        "achieved": false,
+        "proven": true,
+        "observed": 40,
+        "collected": true
+      },
+      "actual": {
+        "achievedCents": 26222,
+        "remainingCents": 0,
+        "achieved": true,
+        "proven": true,
+        "observed": 262.22,
+        "executed": true,
+        "collected": true,
+        "notCounted": 0
+      },
+      "queries": [
+        [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z"
+        ],
+        [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z"
+        ]
+      ],
+      "pass": false
+    },
+    {
+      "name": "future refund not applied early",
+      "expected": {
+        "achievedCents": 15000,
+        "remainingCents": 0,
+        "achieved": true,
+        "proven": true,
+        "observed": 150,
+        "collected": true
+      },
+      "actual": {
+        "achievedCents": 0,
+        "remainingCents": 10000,
+        "achieved": false,
+        "proven": false,
+        "observed": 0,
+        "executed": true,
+        "collected": true,
+        "notCounted": 0
+      },
+      "queries": [
+        [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z"
+        ],
+        [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z"
+        ]
+      ],
+      "pass": false
+    },
+    {
+      "name": "refund at boundary fully reverses balance but not prior arrival",
+      "expected": {
+        "achievedCents": 0,
+        "remainingCents": 10000,
+        "achieved": false,
+        "proven": false,
+        "observed": 0,
+        "collected": true
+      },
+      "actual": {
+        "achievedCents": 0,
+        "remainingCents": 10000,
+        "achieved": false,
+        "proven": false,
+        "observed": 0,
+        "executed": true,
+        "collected": true,
+        "notCounted": 0
+      },
+      "queries": [
+        [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z"
+        ],
+        [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "name": "future settlement does not make funds available now",
+      "expected": {
+        "achievedCents": 0,
+        "remainingCents": 10000,
+        "achieved": false,
+        "proven": true,
+        "observed": 0,
+        "collected": true,
+        "notCounted": 15000
+      },
+      "actual": {
+        "achievedCents": 15000,
+        "remainingCents": 0,
+        "achieved": true,
+        "proven": true,
+        "observed": 150,
+        "executed": true,
+        "collected": true,
+        "notCounted": 0
+      },
+      "queries": [
+        [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z"
+        ],
+        [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z"
+        ]
+      ],
+      "pass": false
+    },
+    {
+      "name": "settlement at boundary counts against settled target",
+      "expected": {
+        "achievedCents": 15000,
+        "remainingCents": 0,
+        "achieved": true,
+        "proven": true,
+        "observed": 150,
+        "collected": true,
+        "notCounted": 0
+      },
+      "actual": {
+        "achievedCents": 15000,
+        "remainingCents": 0,
+        "achieved": true,
+        "proven": true,
+        "observed": 150,
+        "executed": true,
+        "collected": true,
+        "notCounted": 0
+      },
+      "queries": [
+        [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z"
+        ],
+        [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "name": "future cost does not reduce historical contribution",
+      "expected": {
+        "achievedCents": 15000,
+        "remainingCents": 0,
+        "achieved": true,
+        "proven": true,
+        "observed": 150
+      },
+      "actual": {
+        "achievedCents": 13000,
+        "remainingCents": 0,
+        "achieved": true,
+        "proven": true,
+        "observed": 130,
+        "executed": true,
+        "collected": true,
+        "notCounted": 0
+      },
+      "queries": [
+        [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z"
+        ],
+        [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z"
+        ]
+      ],
+      "pass": false
+    },
+    {
+      "name": "future commitment release cannot release existing commitment early",
+      "expected": {
+        "achievedCents": 7000,
+        "remainingCents": 3000,
+        "achieved": false,
+        "proven": true,
+        "observed": 70
+      },
+      "actual": {
+        "achievedCents": 15000,
+        "remainingCents": 0,
+        "achieved": true,
+        "proven": true,
+        "observed": 150,
+        "executed": true,
+        "collected": true,
+        "notCounted": 0
+      },
+      "queries": [
+        [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z"
+        ],
+        [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z"
+        ]
+      ],
+      "pass": false
+    },
+    {
+      "name": "commitment released exactly at boundary",
+      "expected": {
+        "achievedCents": 15000,
+        "remainingCents": 0,
+        "achieved": true,
+        "proven": true,
+        "observed": 150
+      },
+      "actual": {
+        "achievedCents": 15000,
+        "remainingCents": 0,
+        "achieved": true,
+        "proven": true,
+        "observed": 150,
+        "executed": true,
+        "collected": true,
+        "notCounted": 0
+      },
+      "queries": [
+        [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z"
+        ],
+        [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "name": "future pipeline agreement not executed or shown in historical pipeline",
+      "expected": {
+        "achievedCents": 0,
+        "remainingCents": 10000,
+        "achieved": false,
+        "proven": false,
+        "observed": 0,
+        "collected": false,
+        "executed": false,
+        "notCounted": 0
+      },
+      "actual": {
+        "achievedCents": 0,
+        "remainingCents": 10000,
+        "achieved": false,
+        "proven": false,
+        "observed": 0,
+        "executed": true,
+        "collected": false,
+        "notCounted": 10000
+      },
+      "queries": [
+        [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z"
+        ],
+        [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z"
+        ]
+      ],
+      "pass": false
+    },
+    {
+      "name": "pipeline agreement at boundary executed but not actual first cash",
+      "expected": {
+        "achievedCents": 0,
+        "remainingCents": 10000,
+        "achieved": false,
+        "proven": false,
+        "observed": 0,
+        "collected": false,
+        "executed": true,
+        "notCounted": 10000
+      },
+      "actual": {
+        "achievedCents": 0,
+        "remainingCents": 10000,
+        "achieved": false,
+        "proven": false,
+        "observed": 0,
+        "executed": true,
+        "collected": false,
+        "notCounted": 10000
+      },
+      "queries": [
+        [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z"
+        ],
+        [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "name": "trailing month excludes old cash and after-as-of cash",
+      "expected": {
+        "achievedCents": 5000,
+        "remainingCents": 5000,
+        "achieved": false,
+        "proven": true,
+        "observed": 50
+      },
+      "actual": {
+        "achievedCents": 14000,
+        "remainingCents": 0,
+        "achieved": true,
+        "proven": true,
+        "observed": 140,
+        "executed": true,
+        "collected": true,
+        "notCounted": 0
+      },
+      "queries": [
+        [
+          "p",
+          "USD",
+          "2026-11-18T15:00:00.000Z"
+        ],
+        [
+          "p",
+          "USD",
+          "2026-11-18T15:00:00.000Z"
+        ]
+      ],
+      "pass": false
+    },
+    {
+      "name": "project-level receipt included in target but not opening",
+      "expected": {
+        "achievedCents": 11000,
+        "remainingCents": 0,
+        "achieved": true,
+        "proven": true,
+        "observed": 60
+      },
+      "actual": {
+        "achievedCents": 11000,
+        "remainingCents": 0,
+        "achieved": true,
+        "proven": true,
+        "observed": 60,
+        "executed": true,
+        "collected": true,
+        "notCounted": 0
+      },
+      "queries": [
+        [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z"
+        ],
+        [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "name": "as-of preceding future target start leaves empty interval",
+      "expected": {
+        "achievedCents": 0,
+        "remainingCents": 10000,
+        "achieved": false,
+        "proven": false,
+        "observed": 0,
+        "collected": false
+      },
+      "actual": {
+        "achievedCents": 15000,
+        "remainingCents": 0,
+        "achieved": true,
+        "proven": true,
+        "observed": 150,
+        "executed": true,
+        "collected": true,
+        "notCounted": 0
+      },
+      "queries": [
+        [
+          "p",
+          "USD",
+          "2026-12-18T15:00:00.001Z"
+        ],
+        [
+          "p",
+          "USD",
+          "2026-12-18T15:00:00.001Z"
+        ]
+      ],
+      "pass": false
+    },
+    {
+      "name": "after-cutoff rows deliberately appear before wall-clock now yet unavailable historically",
+      "expected": {
+        "achievedCents": 0,
+        "remainingCents": 10000,
+        "achieved": false,
+        "proven": false,
+        "observed": 0,
+        "collected": false
+      },
+      "actual": {
+        "achievedCents": 15000,
+        "remainingCents": 0,
+        "achieved": true,
+        "proven": true,
+        "observed": 150,
+        "executed": true,
+        "collected": true,
+        "notCounted": 0
+      },
+      "queries": [
+        [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z"
+        ],
+        [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z"
+        ]
+      ],
+      "pass": false
+    },
+    {
+      "name": "future signed reversal cannot prematurely invalidate achieved target",
+      "expected": {
+        "achievedCents": 15000,
+        "remainingCents": 0,
+        "achieved": true,
+        "proven": true,
+        "observed": 150
+      },
+      "actual": {
+        "achievedCents": -10000,
+        "remainingCents": 20000,
+        "achieved": false,
+        "proven": false,
+        "observed": -100,
+        "executed": true,
+        "collected": true,
+        "notCounted": 0
+      },
+      "queries": [
+        [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z"
+        ],
+        [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z"
+        ]
+      ],
+      "pass": false
+    },
+    {
+      "name": "both native grouped queries carry same inclusive snapshot instant",
+      "actual": {
+        "params": [
+          [
+            "p",
+            "USD",
+            "2026-12-01T00:00:00.000Z"
+          ],
+          [
+            "p",
+            "USD",
+            "2026-12-01T00:00:00.000Z"
+          ]
+        ]
+      },
+      "expected": {
+        "asOf": "2026-12-18T15:00:00.000Z",
+        "params": [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z",
+          "2026-12-18T15:00:00.000Z"
+        ]
+      },
+      "pass": false
+    },
+    {
+      "name": "generic ledger callers with no upper constraint retain previous semantics",
+      "actual": 15000,
+      "expected": 15000,
+      "pass": true
+    }
+  ]
+}

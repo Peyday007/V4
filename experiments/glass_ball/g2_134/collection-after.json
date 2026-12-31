@@ -1,0 +1,342 @@
+{
+  "classification": "Controlled native source slices replay with real SQLite grouped ledger, receipt rows explicitly controlled, no market observation/live action/reviewer acceptance. F_COLLECTED indicates historical positive cash arrival in scope, not permission or retained balance.",
+  "blobs": {
+    "plan": "731ecf2fb1c5a827f2a535145c37d74e7f1dab02",
+    "target": "2c35d48e42647f2dc807c04b57ff151dc33ae5f7",
+    "planSet": "62f4d866cd40343f1e978117fe1ea12dfa0ed76d",
+    "cashLedger": "3ec785ad26d567d7361bde40d19e4d7f9eba2969"
+  },
+  "total": 26,
+  "passed": 26,
+  "results": [
+    {
+      "type": "collection-stage",
+      "label": "same-project wrong currency receipt",
+      "expected": false,
+      "actual": false,
+      "stage": "A_THEORETICAL",
+      "observed": 0,
+      "queries": 1,
+      "degraded": 0,
+      "pass": true
+    },
+    {
+      "type": "collection-stage",
+      "label": "same currency before target scope",
+      "expected": false,
+      "actual": false,
+      "stage": "A_THEORETICAL",
+      "observed": 0,
+      "queries": 1,
+      "degraded": 0,
+      "pass": true
+    },
+    {
+      "type": "collection-stage",
+      "label": "boundary instant is included",
+      "expected": true,
+      "actual": true,
+      "stage": "F_COLLECTED",
+      "observed": 100,
+      "queries": 1,
+      "degraded": 0,
+      "pass": true
+    },
+    {
+      "type": "collection-stage",
+      "label": "zero receipt cannot establish cash arrival",
+      "expected": false,
+      "actual": false,
+      "stage": "A_THEORETICAL",
+      "observed": 0,
+      "queries": 1,
+      "degraded": 0,
+      "pass": true
+    },
+    {
+      "type": "collection-stage",
+      "label": "zero settlement cannot establish cash arrival",
+      "expected": false,
+      "actual": false,
+      "stage": "A_THEORETICAL",
+      "observed": 0,
+      "queries": 1,
+      "degraded": 0,
+      "pass": true
+    },
+    {
+      "type": "collection-stage",
+      "label": "different project does not collect",
+      "expected": false,
+      "actual": false,
+      "stage": "A_THEORETICAL",
+      "observed": 0,
+      "queries": 1,
+      "degraded": 0,
+      "pass": true
+    },
+    {
+      "type": "collection-stage",
+      "label": "booking not first cash",
+      "expected": false,
+      "actual": false,
+      "stage": "A_THEORETICAL",
+      "observed": 0,
+      "queries": 1,
+      "degraded": 0,
+      "pass": true
+    },
+    {
+      "type": "collection-stage",
+      "label": "refund only not first cash",
+      "expected": false,
+      "actual": false,
+      "stage": "A_THEORETICAL",
+      "observed": -50,
+      "queries": 1,
+      "degraded": 0,
+      "pass": true
+    },
+    {
+      "type": "collection-stage",
+      "label": "cost only not first cash",
+      "expected": false,
+      "actual": false,
+      "stage": "A_THEORETICAL",
+      "observed": 0,
+      "queries": 1,
+      "degraded": 0,
+      "pass": true
+    },
+    {
+      "type": "collection-stage",
+      "label": "paid receipt within target scope",
+      "expected": true,
+      "actual": true,
+      "stage": "F_COLLECTED",
+      "observed": 150,
+      "queries": 1,
+      "degraded": 0,
+      "pass": true
+    },
+    {
+      "type": "collection-stage",
+      "label": "settlement distinct from collected metric",
+      "expected": true,
+      "actual": true,
+      "stage": "F_COLLECTED",
+      "observed": 0,
+      "queries": 1,
+      "degraded": 0,
+      "pass": true
+    },
+    {
+      "type": "collection-stage",
+      "label": "paid receipt for settled metric: historical arrival but not counted",
+      "expected": true,
+      "actual": true,
+      "stage": "F_COLLECTED",
+      "observed": 0,
+      "queries": 1,
+      "degraded": 0,
+      "pass": true
+    },
+    {
+      "type": "collection-stage",
+      "label": "fully refunded after cash arrived: history true, current signed balance zero",
+      "expected": true,
+      "actual": true,
+      "stage": "F_COLLECTED",
+      "observed": 0,
+      "queries": 1,
+      "degraded": 0,
+      "pass": true
+    },
+    {
+      "type": "collection-stage",
+      "label": "refund exceeding receipt: historic arrival true, signed negative net",
+      "expected": true,
+      "actual": true,
+      "stage": "F_COLLECTED",
+      "observed": -50,
+      "queries": 1,
+      "degraded": 0,
+      "pass": true
+    },
+    {
+      "type": "collection-stage",
+      "label": "old valid scoped receipt survives 2001 later nonpayment rows",
+      "expected": true,
+      "actual": true,
+      "stage": "F_COLLECTED",
+      "observed": 100,
+      "queries": 1,
+      "degraded": 0,
+      "pass": true
+    },
+    {
+      "type": "collection-stage",
+      "label": "monthly trailing since excludes older target cash",
+      "expected": false,
+      "actual": false,
+      "stage": "A_THEORETICAL",
+      "observed": 0,
+      "queries": 1,
+      "degraded": 0,
+      "pass": true
+    },
+    {
+      "type": "collection-stage",
+      "label": "unavailable ledger fails closed",
+      "expected": false,
+      "actual": false,
+      "stage": "A_THEORETICAL",
+      "observed": 0,
+      "queries": 1,
+      "degraded": 1,
+      "pass": true
+    },
+    {
+      "type": "scope-query",
+      "label": "same one grouped per-project/currency/window ledger snapshot for stage and reporting; no row-limit or second query",
+      "queries": 1,
+      "params": [
+        [
+          "p",
+          "USD",
+          "2026-12-01T00:00:00.000Z",
+          "2026-12-31T00:00:00.000Z"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "type": "authorization-report",
+      "label": "previous payment cannot create current permission",
+      "expected": {
+        "executed": true,
+        "authorized": false,
+        "observed": 100
+      },
+      "actual": {
+        "researched": true,
+        "authorized": false,
+        "executed": true,
+        "observed": 100
+      },
+      "pass": true
+    },
+    {
+      "type": "authorization-report",
+      "label": "booking preserves execution record without active permission",
+      "expected": {
+        "executed": true,
+        "authorized": false,
+        "observed": 0
+      },
+      "actual": {
+        "researched": true,
+        "authorized": false,
+        "executed": true,
+        "observed": 0
+      },
+      "pass": true
+    },
+    {
+      "type": "authorization-report",
+      "label": "prior paid receipt cannot make nonexecutable pathway executable",
+      "expected": {
+        "executed": true,
+        "authorized": false,
+        "observed": 100
+      },
+      "actual": {
+        "researched": true,
+        "authorized": false,
+        "executed": true,
+        "observed": 100
+      },
+      "pass": true
+    },
+    {
+      "type": "authorization-report",
+      "label": "approved executable payment remains executed and authorized",
+      "expected": {
+        "executed": true,
+        "authorized": true,
+        "observed": 100
+      },
+      "actual": {
+        "researched": true,
+        "authorized": true,
+        "executed": true,
+        "observed": 100
+      },
+      "pass": true
+    },
+    {
+      "type": "authorization-report",
+      "label": "no receipt but current pathway authorized",
+      "expected": {
+        "executed": false,
+        "authorized": true,
+        "observed": 0
+      },
+      "actual": {
+        "researched": true,
+        "authorized": true,
+        "executed": false,
+        "observed": 0
+      },
+      "pass": true
+    },
+    {
+      "type": "authorization-report",
+      "label": "no receipt nor authority does not invent either",
+      "expected": {
+        "executed": false,
+        "authorized": false,
+        "observed": 0
+      },
+      "actual": {
+        "researched": true,
+        "authorized": false,
+        "executed": false,
+        "observed": 0
+      },
+      "pass": true
+    },
+    {
+      "type": "authorization-report",
+      "label": "wrong currency receipt neither executes nor authorizes",
+      "expected": {
+        "executed": false,
+        "authorized": false,
+        "observed": 0
+      },
+      "actual": {
+        "researched": true,
+        "authorized": false,
+        "executed": false,
+        "observed": 0
+      },
+      "pass": true
+    },
+    {
+      "type": "authorization-report",
+      "label": "reversed receipt retains executed history but no current permission",
+      "expected": {
+        "executed": true,
+        "authorized": false,
+        "observed": 0
+      },
+      "actual": {
+        "researched": true,
+        "authorized": false,
+        "executed": true,
+        "observed": 0
+      },
+      "pass": true
+    }
+  ]
+}

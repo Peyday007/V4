@@ -1,0 +1,80 @@
+diff --git a/server/repos/cashLedger.ts b/server/repos/cashLedger.ts
+index 36aa17e..3ec785a 100644
+--- a/server/repos/cashLedger.ts
++++ b/server/repos/cashLedger.ts
+@@ -361,6 +361,8 @@ export async function totalsByKind(input: {
+   currency?: string;
+   /** Count only entries that occurred at or after this instant (a goal's start). */
+   since?: string;
++  /** Count only entries that occurred at or before this instant (an as-of reading). */
++  until?: string;
+ }): Promise<Record<CashMoneyKind, number>> {
+   const where = ['project_id = ?'];
+   const params: SqlParam[] = [input.projectId];
+@@ -376,6 +378,10 @@ export async function totalsByKind(input: {
+     where.push('occurred_at >= ?');
+     params.push(input.since);
+   }
++  if (input.until) {
++    where.push('occurred_at <= ?');
++    params.push(input.until);
++  }
+   const rows = await getDb().all<{ kind: string; total: number }>(
+     `SELECT kind, COALESCE(SUM(amount_cents), 0) AS total
+        FROM cash_money_entries
+diff --git a/server/services/goals/plan.ts b/server/services/goals/plan.ts
+index c167c63..506b02d 100644
+--- a/server/services/goals/plan.ts
++++ b/server/services/goals/plan.ts
+@@ -658,14 +658,16 @@ export function openingLedgerFrom(metric: TargetReading['metric'], rows: readonl
+  * got #758 reverted). Counted exactly as the target counts its figure, so a
+  * plan's observed collections are the same money the target reads as held.
+  */
+-export async function readOpeningLedger(target: Pick<TargetReading, 'projectId' | 'currency' | 'since' | 'metric'>): Promise<Map<string, OpeningLedger>> {
++export async function readOpeningLedger(target: Pick<TargetReading, 'projectId' | 'currency' | 'since' | 'metric' | 'asOf'>): Promise<Map<string, OpeningLedger>> {
++  // A native TargetReading carries the exact same occurrence cutoff as its goal-level aggregate.
++  const asOf = target.asOf ?? new Date().toISOString();
+   const rows = await getDb().all<{ opportunity_id: string; kind: string; total: number | string }>(
+     `SELECT opportunity_id, kind, COALESCE(SUM(amount_cents), 0) AS total
+        FROM cash_money_entries
+-      WHERE project_id = ? AND currency = ? AND occurred_at >= ? AND opportunity_id IS NOT NULL
++      WHERE project_id = ? AND currency = ? AND occurred_at >= ? AND occurred_at <= ? AND opportunity_id IS NOT NULL
+       GROUP BY opportunity_id, kind
+       ORDER BY opportunity_id ASC, kind ASC`,
+-    [target.projectId, target.currency, target.since],
++    [target.projectId, target.currency, target.since, asOf],
+   );
+   return openingLedgerFrom(target.metric, rows.map((r) => ({ opportunityId: r.opportunity_id, kind: r.kind, cents: Number(r.total ?? 0) })));
+ }
+diff --git a/server/services/goals/target.ts b/server/services/goals/target.ts
+index 6441d48..2c35d48 100644
+--- a/server/services/goals/target.ts
++++ b/server/services/goals/target.ts
+@@ -51,6 +51,8 @@ export interface TargetReading {
+   /** Real money facts that are deliberately NOT counted toward the target. */
+   notCounted: { label: string; cents: number }[];
+   since: string;
++  /** Inclusive occurrence cutoff used by the reading and its grouped opening ledger. Optional for legacy hand-built readings. */
++  asOf?: string;
+   capitalCeilingCents: number | null;
+   hoursCeiling: number | null;
+   /** What the owner said they have to work with, in their words; null when nobody has said. */
+@@ -199,7 +201,9 @@ export async function readTarget(goal: Workstream, now: Date = new Date()): Prom
+   // A monthly run-rate is what the ledger settled over the trailing month, never everything since the target was set.
+   const trailing = new Date(now.getTime() - RUN_RATE_DAYS * DAY).toISOString();
+   const since = scope.recurring === 'MONTHLY' && trailing > target.setAt ? trailing : target.setAt;
+-  const totals = await totalsByKind({ projectId: target.projectId, currency: target.currency, since });
++  // This is an occurrence-time reading, not a count of future-dated entries or a history of what was known then.
++  const asOf = now.toISOString();
++  const totals = await totalsByKind({ projectId: target.projectId, currency: target.currency, since, until: asOf });
+   const t = (kind: string) => Number((totals as Record<string, number>)[kind] ?? 0);
+   const refunds = t('REFUND');
+   const payments = t('CUSTOMER_PAYMENT');
+@@ -231,6 +235,7 @@ export async function readTarget(goal: Workstream, now: Date = new Date()): Prom
+     counted,
+     notCounted,
+     since,
++    asOf,
+     capitalCeilingCents: target.capitalCeilingCents,
+     hoursCeiling: target.hoursCeiling,
+     resources: target.resources,

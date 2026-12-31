@@ -1,0 +1,159 @@
+--- a/server/services/goals/plan.ts
++++ b/server/services/goals/plan.ts
+@@ -83,7 +83,7 @@
+ import { evidenceCard } from '../cash/card.ts';
+ import { agreedToward, costedDeals, costPerDeal, countsNet, perDealToward } from '../cash/towardTarget.ts';
+ import { sameBuyers, sameOffering } from '../cash/duplicates.ts';
+-import { ARRANGEMENT_ID_PREFIX, isArrangementId, bestCaseReach, measuredReachTimingBounds, buyersLeft, composeGoalModel, estimatedFromArrangement, inventedDesigner, planTrace, dealsForGoal, dealsFromOffers, measuredClose, priceSupported, volumeEstablished, wilson, type ModelInput, type ModelledOpportunity, type PriceVariable } from '../cash/goalScenario.ts';
++import { ARRANGEMENT_ID_PREFIX, isArrangementId, bestCaseReach, measuredReachTimingBounds, buyersLeft, composeGoalModel, estimatedFromArrangement, inventedDesigner, planTrace, dealsForGoal, dealsFromOffers, measuredClose, priceSupported, volumeEstablished, wilson, type ArrangementSelection, type ModelInput, type ModelledOpportunity, type PriceVariable } from '../cash/goalScenario.ts';
+ import { contactsWithin } from '../cash/volume.ts';
+ import { grounded, requiredProbabilityOf, type ContractTerms, type FinancialAcceptance, type PlanRevisionInput, type QuantitativeInference } from '../../domain/sessionPlanning.ts';
+ import { cachedCashKnowledge } from '../quant/knowledge.ts';
+@@ -3175,9 +3175,12 @@
+       construction: refusedAcceptance.candidate?.source === 'RECONSTRUCTED' ? constructionOf(refusedAcceptance.candidate, null, []) : (refusedAcceptance.construction ?? constructionOf(refusedAcceptance.candidate, null, [])),
+     };
+     const permissions = target.achieved ? [] : await missingPermissions(target.projectId);
+-    const qualify = qualifyTest(model.liveOpenings, model.excluded);
++    const heldFit = !model.portfolio ? conditionalFitTest(model.arrangementSelection) : null;
++    const qualify = heldFit ?? qualifyTest(model.liveOpenings, model.excluded);
+     const refusedModels = arrangementModels(arrangements, model.estimates ?? [], target, undefined, model.arrangementConversions ?? null);
+-    const refusedLead = leadingArrangement(inGoalScope(arrangements, model), { portfolio: model.portfolio, candidateIds: refusedAcceptance.candidate?.opportunityIds ?? [] });
++    // With no evaluated baseline, a retained zero-fit design needs scoped validation,
++    // not the constructor's top-ranked transaction steps (which may be a hard cut).
++    const refusedLead = heldFit ? null : leadingArrangement(inGoalScope(arrangements, model), { portfolio: model.portfolio, candidateIds: refusedAcceptance.candidate?.opportunityIds ?? [] });
+     const refusedSteps = target.achieved || refusedInfeasible
+       ? []
+       : planSteps({ adoption: refusedPlan.adoption, reconstruction: refusedReconstruction, sales: [], nextTest: qualify, permissionsMissing: permissions, arrangement: refusedLead ? { arrangement: refusedLead, context: { ...arrangementStepContext(target, refusedModels.get(refusedLead.key) ?? null, { key: refusedLead.key, portfolio: model.portfolio }), unestimated: unestimatedLead(refusedLead, arrangements.length, refusedModels) } } : null, capital: capitalOf(target), measuredReply: measuredReplyOf(model.portfolio), titles: titlesOf(model), cashDays: cashDaysOf(model), daysLeft: target.daysLeft, capabilities: await readCapabilityInventory() });
+@@ -4678,6 +4681,22 @@
+ }
+ 
+ /**
++ * A zero-fit reserve without an evaluated baseline cannot enter the portfolio.
++ * Carry its existing evidence-ranked validation question instead, with no
++ * proposed sale, spending, or contribution. Hard cuts never reach this list.
++ */
++export function conditionalFitTest(selection: ArrangementSelection | null | undefined): NextTest | null {
++  const fit = selection?.conditionalFits?.[0];
++  if (!fit) return null;
++  return {
++    link: fit.link,
++    test: `Validate the exact unresolved constraint for "${fit.label}" (buyers: ${fit.buyer}): ${fit.reason}. Find sourced terms for this arrangement that establish whether it fits the stated limit; no sale or spend is authorized. If the source confirms a binding violation, hold the design out and re-plan.`,
++    by: 'BRAIN',
++    blocker: null,
++  };
++}
++
++/**
+  * The next test when nothing could be modelled. With live openings, one must
+  * be qualified — who pays, an offer and a price. With none (every buyer gone,
+  * or none ever found), nobody who pays is known at all, so the decisive
+@@ -4737,6 +4756,18 @@
+   return (target.capitalBeforeProofCents !== null && !target.scope?.capitalAssumed) || target.capitalPerWeekCents !== null;
+ }
+ 
++/** Exact model identities required for adoption: the transaction readers currently
++ * hold the direct opening model only. A synthetic channel/partner clone changes
++ * the route, rate, exposure and sometimes price; the base opening is not that
++ * clone's model. Legacy display titles and partial matches cannot attach the
++ * full reconstruction distribution to a different or incomplete plan.
++ */
++function exactReconstructionRouteIds(reading: Pick<VariantReading, 'members' | 'memberIds'>, titles: ReadonlyMap<string, string>): string[] | null {
++  const ids = reading.memberIds;
++  if (!Array.isArray(ids) || !Array.isArray(reading.members) || ids.length === 0 || ids.length !== reading.members.length || new Set(ids).size !== ids.length) return null;
++  return ids.every((id) => typeof id === 'string' && id.length > 0 && openingOfMember(id) === id && titles.has(id)) ? ids : null;
++}
++
+ /**
+  * Whether the reconstruction's strongest plan becomes THE plan (C-6). Pure.
+  *
+@@ -4766,6 +4797,8 @@
+   if (!r) return { adoption: { source: 'BASELINE', hypothetical: false, reason: 'no reconstruction ran: the plan is accepted, or nothing could be reconstructed' }, candidate: null };
+   const flagged = implausibility(r);
+   const titled = new Map(input.openings.map((o) => [o.opportunity.id, o.opportunity.title]));
++  const exactRoutes = exactReconstructionRouteIds(r.best, titled);
++  if (!exactRoutes) return { adoption: { source: 'BASELINE', hypothetical: true, reason: 'the reconstruction has no complete exact held route model for every selected member; establish its own channel, economics and transaction chain before adoption' }, candidate: null };
+   const members = membersOf(r.best, titled);
+   // Only a change on the strongest combination's members is part of the plan (`changeBelongs`).
+   const real = r.best.changes.filter((c) => !c.label.startsWith('test:') && changeBelongs(c, members));
+@@ -4807,6 +4840,10 @@
+   const held = upside ? (r.established ?? null) : r.best;
+   if (!held) return hypothetical(`no reading of the reconstruction without its assumed moves was made, so it is not the plan: ${upside!.sentence}`);
+   if (!held.feasible) return hypothetical(`without its assumed moves the reconstruction does not run inside the limits${held.why ? ` (${held.why})` : ''}; ${upside!.sentence}`);
++  const heldRoutes = exactReconstructionRouteIds(held, titled);
++  if (!heldRoutes || heldRoutes.length !== exactRoutes.length || !heldRoutes.every((id) => exactRoutes.includes(id)) || held.implausible?.length) {
++    return { adoption: { source: 'BASELINE', hypothetical: true, reason: 'the no-assumptions reconstruction does not establish the same complete exact route membership as the proposed plan, or is flagged implausible; its figures cannot be assigned to that plan' }, candidate: null };
++  }
+   // A plan the investment committee finds sounder — fewer critical defects, or more evidenced money — beats the plan as held whatever its reach (§117).
+   const sounder = held === r.best && held.reach > 0 && defectOrder(held, r.baseline) < 0;
+   const beats = sounder || held.reach >= baseReach + MATERIAL_REACH || (held.reach >= baseReach - 1e-9 && held.settledP50 > baseP50 * (1 + MATERIAL_P50) + 1e-9);
+@@ -4817,7 +4854,7 @@
+         : `the reconstruction (${pctOf(r.best.reach)}, p50 ${moneyOf(r.best.settledP50)}) does not beat the plan as held (${pctOf(baseReach)}, p50 ${moneyOf(baseP50)}) materially`,
+     );
+   }
+-  const ids = members.resolved;
++  const ids = exactRoutes;
+   const names = ids.map((id) => (titled.get(id) ?? '').slice(0, 60));
+   if (ids.length === 0) return hypothetical('the reconstruction\'s strongest plan names no opening Brain holds');
+   /*
+--- a/server/services/cash/goalScenario.ts
++++ b/server/services/cash/goalScenario.ts
+@@ -1662,6 +1662,8 @@
+    * is never a reason to cut, only a reason to read lower.
+    */
+   misfit: string | null;
++  /** The unresolved constraint a modeled misfit names, never evidence of infeasibility. */
++  fitLink?: 'SETTLES_IN_TIME' | 'ECONOMICS' | 'FULFILMENT';
+   /**
+    * Set when a deal loses money at the middle readings only because its direct
+    * cost is the blind sweep (nothing to 60% of the top price, nobody having
+@@ -1802,6 +1804,9 @@
+   const daysLow = one.daysToCash.low ?? one.daysToCash.value;
+   const capitalLow = one.capital.low ?? one.capital.value;
+   const hoursLow = one.hours.low ?? one.hours.value;
++  const late = daysLow !== null && daysLow > input.daysLeft;
++  const funding = input.capital !== null && input.capital !== undefined && capitalFit <= 0;
++  const labour = input.hours !== null && input.hours !== undefined && hoursLow !== null && hoursLow > input.hours;
+   const misfit =
+     daysLow !== null && daysLow > input.daysLeft
+       ? `its modeled cash timing is outside the remaining ${input.daysLeft} days (modeled delay ${Math.round(daysLow)} days); timely usable cash is not established`
+@@ -1827,6 +1832,7 @@
+     upside: misfit || lossMisfit ? 0 : read(flag ? Math.max(0, Math.max(price, top) - costMid) : Math.max(price, top)),
+     basis: `${deals.toFixed(2)} deal(s) in ${input.daysLeft} days × ${Math.round(price)} (${arrangement.value.tier}: ${Math.round(position * 100)}% of the way from p10 to p50${c ? `, × a ${Math.round(share * 1000) / 10}% commission (${c.basis.toLowerCase()})` : ''}) × ${weight.toFixed(2)} for ${arrangement.stress.exposure.toLowerCase()} exposure; unknown links at their ${Math.round(SCREEN_QUANTILE * 100)}th percentile${fitNote.length ? `; ${fitNote.join('; ')}` : ''}`,
+     misfit: misfit ?? lossMisfit,
++    ...(misfit || lossMisfit ? { fitLink: late ? 'SETTLES_IN_TIME' : funding ? 'ECONOMICS' : labour ? 'FULFILMENT' : 'ECONOMICS' } : {}),
+     flag,
+     capitalFit,
+     usesCapital,
+@@ -1912,6 +1918,8 @@
+   reasons: Array<{ reason: string; count: number }>;
+   /** The buyer populations of the designs refused for want of a price, most designs first (`UnpricedPopulation`). */
+   unpriced: UnpricedPopulation[];
++  /** The retained reserve's modeled zero-fit designs, in existing reserve order. No estimated reach. */
++  conditionalFits?: Array<{ arrangementKey: string; label: string; buyer: string; link: NonNullable<ArrangementScreen['fitLink']>; reason: string }>;
+ }
+ 
+ /**
+@@ -2344,6 +2352,7 @@
+   const seenDesign = new Set([...picked, ...reserve].map(r => `${r.population}|${designKey(r.arrangement)}`));
+   const seenOffer = new Set([...picked, ...reserve].map(r => samePopulationOfferKey(r.arrangement, r.one)));
+   const seenTwin = new Set([...picked, ...reserve].map(r => modelledTwinKey(r.one)));
++  const conditionalFits: NonNullable<ArrangementSelection['conditionalFits']> = [];
+   for (const r of conditional.sort(byScreen)) {
+     if (reserve.length >= RESERVE_ARRANGEMENTS) break;
+     const design = `${r.population}|${designKey(r.arrangement)}`;
+@@ -2351,6 +2360,7 @@
+     const twin = modelledTwinKey(r.one);
+     if (seenDesign.has(design) || seenOffer.has(offer) || seenTwin.has(twin)) continue;
+     reserve.push(r);
++    if (r.screen.fitLink && r.screen.misfit) conditionalFits.push({ arrangementKey: r.arrangement.key, label: r.arrangement.label, buyer: r.arrangement.demand.name, link: r.screen.fitLink, reason: r.screen.misfit });
+     seenDesign.add(design);
+     seenOffer.add(offer);
+     seenTwin.add(twin);
+@@ -2368,6 +2378,7 @@
+       reasons: [...reasons].map(([reason, count]) => ({ reason, count })).sort((a, b) => b.count - a.count),
+       // Stable: most designs first, then the constructor's order (a Map keeps insertion order and sort is stable).
+       unpriced: [...unpriced.values()].sort((a, b) => b.designs - a.designs).slice(0, CUT_RECORDED),
++      ...(conditionalFits.length ? { conditionalFits } : {}),
+     },
+   };
+ }
