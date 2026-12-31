@@ -1,0 +1,716 @@
+diff --git a/server/domain/planReady.ts b/server/domain/planReady.ts
+index d4c18fe..621ee5c 100644
+--- a/server/domain/planReady.ts
++++ b/server/domain/planReady.ts
+@@ -102,6 +102,8 @@ export interface PlanExecutor {
+ export interface PlanReview {
+   revisionId: string;
+   revisionDigest: string;
++  /** Immutable PLANNING_CHECK event the reviewer actually read; absent on historical/diagnostic reviews. */
++  checkId?: string | null;
+   author: PlanExecutor;
+   reviewer: PlanExecutor;
+   verdict: 'PASS' | 'REVISE' | 'UNAVAILABLE';
+@@ -126,11 +128,12 @@ export function sameExecutor(a: PlanExecutor, b: PlanExecutor): boolean {
+ 
+ /** Why a review does not certify the plan revision it is read against; null when it does. */
+ export function reviewProblem(review: PlanReview, planDigest: string | null | undefined, acceptedSince: string | null): string | null {
+-  if (review.verdict === 'UNAVAILABLE') return `the reviewer (${review.reviewer.kind} ${review.reviewer.id}) was unavailable: nothing certifies this plan`;
++  if (review.verdict !== 'PASS') return `the reviewer did not PASS the exact plan (${review.verdict}): ${review.reasons.slice(0, 160)}`;
++  if (!review.author.id.trim() || !review.reviewer.id.trim()) return 'the review lacks identified author or reviewer';
+   if (sameExecutor(review.author, review.reviewer)) return 'the review is the author reviewing itself: not independent';
+   if (!planDigest || review.revisionDigest !== planDigest) return 'the review was of a different plan revision than the one reported';
+-  if (review.verdict === 'REVISE' && !(review.resolution ?? '').trim()) return `the reviewer said REVISE and it was not answered: ${review.reasons.slice(0, 160)}`;
+-  if (acceptedSince && review.at < acceptedSince) return 'the review predates the plan being accepted';
++  const at = Date.parse(review.at), since = acceptedSince === null ? null : Date.parse(acceptedSince);
++  if (!Number.isFinite(at) || (since !== null && (!Number.isFinite(since) || at < since))) return 'the review time is invalid or predates its check';
+   return null;
+ }
+ 
+@@ -218,19 +221,18 @@ export function planReady(f: PlanReadyFacts): { ready: boolean; conditions: Reco
+         : p.sample <= 0
+           ? 'no sample behind the probability'
+           : null,
++    // A generic portfolio read is not the session revision that was independently reviewed.
++    // Neither a caller-stamped digest nor goal-level ADOPT_PLAN proves the same economic plan.
++    // The qualifying path is the exact current published revision/check in goals/planReady.ts.
+     INDEPENDENTLY_REVIEWED: f.review
+-      ? reviewProblem(f.review, f.planDigest, f.acceptedSince)
++      ? reviewProblem(f.review, f.planDigest, f.acceptedSince) ?? 'review of a session revision does not bind this generic portfolio'
+       : !f.hermes
+-        ? 'no independent review of this plan: neither a bound session review nor the operator ADOPT_PLAN decision'
+-        : !f.hermes.challenge
+-          ? 'no challenger model answered on the adoption'
+-          : f.hermes.challenge.verdict === 'REVISE' && !(f.hermes.answeredChallenge ?? '').trim()
+-            ? 'the challenger said REVISE and it was not answered'
+-            : !f.hermes.adopted
+-              ? `the operator chose "${f.hermes.chosenAction.slice(0, 120)}", not to adopt the plan`
+-              : f.acceptedSince && f.hermes.committedAt < f.acceptedSince
+-                ? 'the adoption predates the plan being accepted'
+-                : null,
++        ? 'no independent review of this exact plan'
++        : !f.hermes.adopted
++          ? 'the operator chose not to adopt the plan'
++          : f.hermes.challenge?.verdict !== 'PROCEED'
++            ? 'the challenger did not explicitly proceed; an author answer is not independent clearance'
++            : 'the operator decision has no authenticated review of this exact portfolio; use the published revision',
+     PASSED_PLANNING_AND_EVIDENCE_REQUIREMENTS:
+       f.acceptance.status !== 'ACCEPTED' || f.verdict !== 'RECOMMENDABLE'
+         ? `the plan is ${f.acceptance.status} (${f.verdict}), not ACCEPTED`
+@@ -263,14 +265,14 @@ export function planReadyNotice(f: PlanReadyFacts): { subject: string; text: str
+   const c = f.currency;
+   const p = f.acceptance.probability!;
+   const pf = f.portfolio!;
+-  const h = f.hermes!;
++  const h = f.hermes;
+   const limit = capitalLimit(f);
+   const committed = capitalCommitted(f);
+-  const subject = completionHeader(f);
++  const subject = 'GENERIC PLAN READING — NOT INDEPENDENTLY VERIFIED';
+   const text = [
+     subject,
+     '',
+-    `Goal: ${f.goalTitle} — ${money(f.remainingAmount, c)} to collect${f.daysLeft !== null ? `, ${f.daysLeft} days left` : ''}. Nothing has been collected by this announcement; Brain and Hermes keep executing and improving the plan.`,
++    `Goal: ${f.goalTitle} — ${money(f.remainingAmount, c)} to collect${f.daysLeft !== null ? `, ${f.daysLeft} days left` : ''}. Diagnostic only; nothing is authorized or certified by this reading.`,
+     '',
+     'THE ACTUAL PLAN',
+     f.acceptance.accepted!.label,
+@@ -288,18 +290,18 @@ export function planReadyNotice(f: PlanReadyFacts): { subject: string; text: str
+     '',
+     'SUPPORTING EVIDENCE AND CONFIDENCE',
+     `Probability of collecting the target before the deadline: ${pct(p.value)}, defensible lower bound ${pct(p.lowerBound)} (Brain requires ${pct(f.acceptance.required)}), over ${p.sample} worlds; shared-outreach correlation assumed ${pf.correlation}.`,
+-    `Basis: ${p.basis} — ${p.note.slice(0, 400)} Every input of every member rests on evidence or Brain's own measurements.`,
++    `Basis: ${p.basis} — ${p.note.slice(0, 400)} (basis reported by the reading; not independent certification).`,
+     ...(pf.missing.length ? [`Stated limits: ${pf.missing.slice(0, 4).join('; ').slice(0, 400)}`] : []),
+-    `Hermes challenged and adopted it (decision ${h.decisionId}): "${h.chosenAction.slice(0, 160)}", predicting ${pct(h.prediction.probability)} that ${h.prediction.outcome.slice(0, 160)} within ${h.prediction.horizonDays} days.`,
+-    h.challenge
++    h ? `Hermes decision ${h.decisionId}: "${h.chosenAction.slice(0, 160)}", predicting ${pct(h.prediction.probability)} that ${h.prediction.outcome.slice(0, 160)} within ${h.prediction.horizonDays} days.` : "No operator decision.",
++    h?.challenge
+       ? `Challenger (${h.challenge.model}): ${h.challenge.verdict}. ${h.challenge.reasons.slice(0, 400)}${h.challenge.hiddenAssumptions.length ? ` Hidden assumptions named: ${h.challenge.hiddenAssumptions.slice(0, 4).join('; ')}.` : ''}${h.challenge.strongerAlternative ? ` Alternative raised: ${h.challenge.strongerAlternative.slice(0, 200)}.` : ''}`
+       : '',
+-    h.answeredChallenge ? `Hermes' answer to the challenge: ${h.answeredChallenge.slice(0, 400)}` : '',
++    h?.answeredChallenge ? `Hermes' answer to the challenge: ${h.answeredChallenge.slice(0, 400)}` : '',
+     '',
+-    'WHAT BRAIN IS EXECUTING NEXT',
++    'PROPOSED NEXT STEPS',
+     ...f.steps.slice(0, 8).map((s) => `- ${s.title}: ${s.step}${s.by === 'PERSON' ? ` — needs you: ${s.blocker ?? 'see Brain'}` : ''}`),
+     '',
+-    `Goal ${f.goalId}. Announced once for this plan; a different plan that qualifies later is announced on its own.`,
++    `Goal ${f.goalId}. The exact independently reviewed published revision is required for a completion notice.`,
+   ]
+     .filter((line, i, all) => !(line === '' && all[i - 1] === ''))
+     .join('\n');
+diff --git a/server/mcp/ownerNoticeTools.ts b/server/mcp/ownerNoticeTools.ts
+index bd18f3b..dc3f8d0 100644
+--- a/server/mcp/ownerNoticeTools.ts
++++ b/server/mcp/ownerNoticeTools.ts
+@@ -3,7 +3,7 @@
+  * IN THIS ORIGINAL CLAUDE CODE CONVERSATION").
+  *
+  * A scheduled task bound to the owner's Claude Code conversation calls `brain_owner_notices`
+- * with the goal's project, announces each undelivered notice verbatim, and records it with
++ * with the goal's project. For a plan pointer, PREPARE revalidates the exact notice before announcing its dated snapshot. It records delivery with
+  * `brain_owner_notice_delivered`, so a notice is announced once however often the check runs.
+  * Both are ordinary authorized operations on the project's own event log (invariant 28): read
+  * needs `project:read`; recording delivery appends a receipt and needs `checkpoints:write`.
+@@ -18,7 +18,7 @@ const noticesTool: McpTool = {
+   description:
+     "Notices Brain recorded for the owner and not yet announced in the owner's conversation: a cash goal's plan that " +
+     'passed every evidence and feasibility requirement (kind PLAN_READY, text beginning with its completion header), and ' +
+-    'a verified self-improvement (kind IMPROVEMENT). Each carries the exact text to announce. Empty when nothing qualified.',
++    'a verified self-improvement (kind IMPROVEMENT). PLAN_READY is only a pointer: use brain_owner_notice_delivered status PREPARE immediately before announcing. Other kinds carry the exact text. Empty when none is waiting.',
+   inputSchema: {
+     type: 'object',
+     properties: { project_id: { type: 'string', description: "The goal's project id." } },
+@@ -29,7 +29,7 @@ const noticesTool: McpTool = {
+   run: async (args, { principal }) => {
+     const projectId = requiredString(args, 'project_id');
+     await authorize(principal, projectId, 'READ', 'project:read');
+-    const { undeliveredOwnerNotices } = await import('../services/ownerNotices.ts');
++    const { undeliveredOwnerNotices, ownerNoticeListing } = await import('../services/ownerNotices.ts');
+     const notices = await withProjectExistence(projectId, () => undeliveredOwnerNotices([projectId]));
+     // The coordinator's notices record that the owner's delivery task read them (SUBMITTED): a receipt of the read,
+     // so a read with no delivery receipt afterwards is UNKNOWN rather than assumed delivered (§129, invariant 26).
+@@ -37,44 +37,56 @@ const noticesTool: McpTool = {
+     await markOwnerNoticesOffered(notices, `${principal.type}:${principal.id}`).catch(() => undefined);
+     return {
+       projectId,
+-      value: { notices: notices.map((n) => ({ noticeId: n.noticeId, kind: n.kind, readyAt: n.readyAt, subject: n.subject, text: n.text })) },
++      value: { notices: notices.map(ownerNoticeListing) },
+     };
+   },
+ };
+ 
+ const deliveredTool: McpTool = {
+   name: 'brain_owner_notice_delivered',
+-  title: 'Record that a notice was announced',
++  title: 'Prepare or record an owner notice',
+   description:
+-    "Record that an owner notice was announced in the owner's conversation, so it is never announced twice. Idempotent.",
++    "For PLAN_READY, first PREPARE with the exact notice and conversation; announce only the returned dated PREPARED snapshot. After actual announcement, DELIVERED with preparation_id records the assertion and checks current qualification again. If stale or unverified, correct the owner immediately. For other kinds, record delivery as before.",
+   inputSchema: {
+     type: 'object',
+     properties: {
+       project_id: { type: 'string' },
+       notice_id: { type: 'string', description: 'The noticeId from brain_owner_notices.' },
+-      where: { type: 'string', description: 'Where it was announced, e.g. the Claude Code session id.' },
+-      status: { type: 'string', enum: ['DELIVERED', 'FAILED'], description: 'DELIVERED (default) once announced; FAILED when it could not be announced.' },
++      where: { type: 'string', description: 'The conversation id: where the notice will be or was announced; PREPARE and DELIVERED must match.' },
++      status: { type: 'string', enum: ['PREPARE', 'DELIVERED', 'FAILED'], description: 'PLAN_READY PREPARE immediately before announcing; DELIVERED (default) after actual announcement; FAILED when it could not be announced.' },
++      preparation_id: { type: 'string', description: 'PLAN_READY: exact preparationId returned by PREPARE, same authenticated actor and conversation.' },
+       reason: { type: 'string', description: 'FAILED: why it could not be announced.' },
+     },
+     required: ['project_id', 'notice_id', 'where'],
+     additionalProperties: false,
+   },
+-  annotations: { title: 'Record a notice announced', ...MUTATING },
++  annotations: { title: 'Prepare or record an owner notice', ...MUTATING },
+   run: async (args, { principal }) => {
+     const projectId = requiredString(args, 'project_id');
+     await authorize(principal, projectId, 'WRITE', 'checkpoints:write');
+     const noticeId = requiredString(args, 'notice_id');
+     if (!/^(plan-ready|owner-improvement|ops-report|coord-report|coord-escalation)\.[A-Za-z0-9_.:-]{1,140}$/.test(noticeId)) throw invalidInput('notice_id is not an owner notice id.');
+-    const { readOwnerNotice, markOwnerNoticeDelivered, markOwnerNoticeFailed } = await import('../services/ownerNotices.ts');
++    const { readOwnerNotice, markOwnerNoticeDelivered, markOwnerNoticeFailed, prepareOwnerPlanNotice } = await import('../services/ownerNotices.ts');
+     const notice = await readOwnerNotice(noticeId);
+     // A notice in another project is answered exactly as one that does not exist (invariant 30).
+     if (!notice || notice.projectId !== projectId) throw notFoundError();
++    if (args['status'] === 'PREPARE') {
++      await authorize(principal, projectId, 'READ', 'project:read');
++      if (notice.kind !== 'PLAN_READY') throw invalidInput('PREPARE applies only to a PLAN_READY notice.');
++      const prepared = await prepareOwnerPlanNotice({ projectId, noticeId, by: `${principal.type}:${principal.id}`, where: requiredString(args, 'where') });
++      return { projectId, value: { noticeId, ...prepared } };
++    }
+     if (args['status'] === 'FAILED') {
+       const failed = await markOwnerNoticeFailed({ noticeId, reportedBy: `${principal.type}:${principal.id}`, reason: String(args['reason'] ?? 'no reason given') });
+       return { projectId, value: { noticeId, deliveredAt: failed?.deliveredAt ?? null, failedAt: failed?.failedAt ?? null } };
+     }
+-    const done = await markOwnerNoticeDelivered({ noticeId, deliveredBy: `${principal.type}:${principal.id}`, where: requiredString(args, 'where') });
+-    return { projectId, value: { noticeId, deliveredAt: done?.deliveredAt ?? null } };
++    const preparationId = args['preparation_id'];
++    if (preparationId !== undefined && (typeof preparationId !== 'string' || !/^[0-9a-f-]{36}$/i.test(preparationId))) throw invalidInput('preparation_id must be the exact PREPARE receipt identifier.');
++    const done = await markOwnerNoticeDelivered({ noticeId, deliveredBy: `${principal.type}:${principal.id}`, where: requiredString(args, 'where'), ...(typeof preparationId === 'string' ? { preparationId } : {}) });
++    const planDelivery = done?.planDelivery;
++    const correction = done?.kind === 'PLAN_READY' && (!planDelivery || planDelivery.preparation !== 'MATCHED' || planDelivery.qualification !== 'CURRENT_AT_RECEIPT_CHECK')
++      ? 'Delivery assertion saved, but current independently checked completion was not verified at receipt. Correct the owner announcement; do not present it as current qualification.' : undefined;
++    return { projectId, value: { noticeId, deliveredAt: done?.deliveredAt ?? null, ...(planDelivery ? { planDelivery } : {}), ...(done?.unverifiedDeliveryAt ? { unverifiedDeliveryAt: done.unverifiedDeliveryAt } : {}), ...(correction ? { correction } : {}) } };
+   },
+ };
+ 
+diff --git a/server/mcp/planningTools.ts b/server/mcp/planningTools.ts
+index cf06f81..c67780d 100644
+--- a/server/mcp/planningTools.ts
++++ b/server/mcp/planningTools.ts
+@@ -401,6 +401,7 @@ const reviewTool: McpTool = {
+     type: 'object',
+     properties: {
+       goal_id: { type: 'string' }, revision_id: { type: 'string' },
++      check_id: { type: 'string', description: 'For PASS, the exact currentCheck.checkId read from brain_planning_state and reviewed; do not substitute a newer check.' },
+       reviewer_kind: { type: 'string', enum: ['APP_SESSION', 'OPERATOR', 'MODEL', 'PERSON'] }, reviewer_id: { type: 'string' }, reviewer_model: { type: 'string' },
+       verdict: { type: 'string', enum: ['PASS', 'REVISE', 'UNAVAILABLE'] }, reasons: { type: 'string' }, findings: { type: 'array', items: { type: 'string' } }, resolution: { type: 'string' },
+       stop_key: { type: 'string', description: 'A stop-review item only: the proposed stop (brain_planning_state continuation.stopKey) this verdict judges. PASS: nothing useful is left; REVISE: name what is.' },
+@@ -449,10 +450,13 @@ const reviewTool: McpTool = {
+       await authorize(principal, projectId, 'WRITE', 'queue:complete');
+       if (!(await leasedReviewFor(principal.id, requiredString(args, 'revision_id')))) throw notFoundError();
+     }
++    const checkId = optionalString(args, 'check_id');
++    if (requiredString(args, 'verdict') === 'PASS' && !checkId?.trim()) throw invalidInput('PASS requires check_id from the saved currentCheck you reviewed. Read planning state again.');
+     return {
+       projectId,
+       value: await guarded(() => recordReview({
+         goalId,
++        checkId,
+         revisionId: requiredString(args, 'revision_id'),
+         // The reviewer is the authenticated caller: its id is bound to the principal that presented the credential,
+         // so a review cannot be recorded in another executor's name, and the author's own credential and session is
+diff --git a/server/mcp/tools.ts b/server/mcp/tools.ts
+index 17e1e9d..21e88b8 100644
+--- a/server/mcp/tools.ts
++++ b/server/mcp/tools.ts
+@@ -150,7 +150,7 @@ const listProjectsTool: McpTool = {
+     // principal may read with project:read, the same decision brain_owner_notices makes.
+     const { decideProjectAccess } = await import('../services/identity/policy.ts');
+     const readable = mine.filter((project) => decideProjectAccess(principal, project.id, 'READ', 'project:read').allowed).map((p) => p.id);
+-    const { undeliveredOwnerNotices } = await import('../services/ownerNotices.ts');
++    const { undeliveredOwnerNotices, ownerNoticeListing } = await import('../services/ownerNotices.ts');
+     const notices = await undeliveredOwnerNotices(readable);
+     return {
+       projectId: null,
+@@ -160,7 +160,7 @@ const listProjectsTool: McpTool = {
+           name: project.name,
+           slug: project.slug,
+         })),
+-        ownerNotices: notices.map((n) => ({ projectId: n.projectId, noticeId: n.noticeId, kind: n.kind, readyAt: n.readyAt, subject: n.subject, text: n.text })),
++        ownerNotices: notices.map((n) => ({ projectId: n.projectId, ...ownerNoticeListing(n) })),
+       },
+     };
+   },
+@@ -240,13 +240,7 @@ const getPlanTool: McpTool = {
+         // What waits to be announced in the owner's conversation (owner, 2026-11-13). Carried here
+         // too because a client lists its tools once when it connects: a conversation connected
+         // before `brain_owner_notices` existed reads the same rows through this tool.
+-        ownerNotices: (await (await import('../services/ownerNotices.ts')).undeliveredOwnerNotices([projectId])).map((n) => ({
+-          noticeId: n.noticeId,
+-          kind: n.kind,
+-          readyAt: n.readyAt,
+-          subject: n.subject,
+-          text: n.text,
+-        })),
++        ownerNotices: await import('../services/ownerNotices.ts').then(async ({ undeliveredOwnerNotices, ownerNoticeListing }) => (await undeliveredOwnerNotices([projectId])).map(ownerNoticeListing)),
+       },
+     };
+   },
+diff --git a/server/services/goals/planReady.ts b/server/services/goals/planReady.ts
+index c3a90e6..a827cbb 100644
+--- a/server/services/goals/planReady.ts
++++ b/server/services/goals/planReady.ts
+@@ -16,7 +16,8 @@
+ import { createHash } from 'node:crypto';
+ import { getDb } from '../../db/database.ts';
+ import { getWorkstream, recordWorkstreamEvent } from '../../repos/register.ts';
+-import { planReady, planReadyNotice, type PlanReadyFacts, type PlanReadyCondition } from '../../domain/planReady.ts';
++import { planReady, reviewProblem, sameExecutor, type PlanReadyFacts, type PlanReadyCondition } from '../../domain/planReady.ts';
++import type { planningState } from '../planning/sessionPlanning.ts';
+ import type { PlanReading } from './plan.ts';
+ import { executorLine } from './stepExecutor.ts';
+ 
+@@ -99,7 +100,8 @@ export async function planReadyFacts(goalId: string, reading: PlanReading): Prom
+   const goal = await getWorkstream(goalId);
+   const accepted = reading.acceptance.accepted;
+   const pf = reading.portfolio;
+-  const best = pf?.best ?? null;
++  // A combined forecast for a different set of openings is not this accepted plan's economics.
++  const best = pf?.best && accepted && setKey(pf.best.members.map((m) => m.opportunityId)) === setKey(accepted.opportunityIds) ? pf.best : null;
+   const demand = new Map((pf?.demand ?? []).map((d) => [d.opportunityId, d]));
+   /*
+    * The members judged are the accepted plan's openings, never whichever combination the portfolio
+@@ -162,85 +164,146 @@ export async function planReadyFacts(goalId: string, reading: PlanReading): Prom
+     members,
+     steps,
+     hermes: await adoption(goalId),
+-    // An app-session plan's independent review, bound to the revision digest (sessionPlanning.ts).
+-    ...(await (await import('../planning/sessionPlanning.ts')).sessionReviewFor(goalId)),
++    // Never transplant a session revision's review/digest onto a separate generic portfolio.
++    review: null,
++    planDigest: null,
+     acceptedSince: accepted ? await acceptedSince(goalId, accepted.opportunityIds, reading.acceptance.probability?.basis === 'MEASURED_RECORD' ? reading.acceptance.probability.evidenceId : undefined) : null,
+     capitalCeiling: reading.target.capitalCeilingCents !== null ? reading.target.capitalCeilingCents / 100 : null,
+     integrity: reading.integrity ?? [],
+   };
+ }
+ 
+-/**
+- * Tell the owner once a goal's plan qualifies. Called with the reading just taken by the goal
+- * tick, and — without one — the moment the operator commits its ADOPT_PLAN decision, when the
+- * reading the tick holds (or a fresh, unpersisted one) is judged.
+- */
+-export async function notifyPlanReady(goalId: string, given?: PlanReading | null): Promise<PlanReadyResult> {
+-  let reading = given ?? null;
+-  if (!reading) {
+-    const { currentHeldReading, readGoalPlan } = await import('./plan.ts');
+-    reading = await currentHeldReading(goalId);
+-    if (!reading) {
+-      try {
+-        reading = await readGoalPlan({ goalId, persist: false });
+-      } catch (error) {
+-        return { goalId, status: 'BUSY', detail: String((error as Error)?.message ?? error).slice(0, 200) };
+-      }
+-    }
+-  }
+-  if (!reading) return { goalId, status: 'NO_READING', detail: 'no plan reading for this goal' };
+-  // The cheap refusal first: nothing short of §95's acceptance is a plan to tell anyone about.
+-  if (reading.acceptance.status !== 'ACCEPTED' || !reading.acceptance.accepted) {
+-    return { goalId, status: 'NOT_READY', detail: `the plan is ${reading.acceptance.status}: ${reading.acceptance.sentence.slice(0, 200)}` };
+-  }
+-  const { currentMeasuredAcceptance } = await import('./plan.ts');
+-  if (!(await currentMeasuredAcceptance(reading.acceptance))) return { goalId, status: 'NOT_READY', detail: 'the measured outcome cohort changed; recalculate the plan' };
+-  const evidenceId = reading.acceptance.probability?.basis === 'MEASURED_RECORD' ? reading.acceptance.probability.evidenceId : undefined;
+-  const key = planReadyKey(goalId, reading.acceptance.accepted.opportunityIds, evidenceId);
++
++/** Immutable identity of the exact independently checked published revision, not a goal or opening-set key. */
++export interface PublishedPlanNoticeBinding {
++  goalId: string;
++  revisionId: string;
++  revisionDigest: string;
++  contractDigest: string;
++  checkId: string;
++  reviewerId: string;
++  reviewedAt: string;
++}
++type PlanningState = Awaited<ReturnType<typeof planningState>>;
++
++function noticeKey(b: PublishedPlanNoticeBinding): string {
++  return `plan-ready.${b.goalId}.${createHash('sha256').update(JSON.stringify([b.goalId, b.revisionId, b.revisionDigest, b.contractDigest, b.checkId, b.reviewerId, b.reviewedAt])).digest('hex').slice(0, 32)}`;
++}
++
++/** Build only from the existing authoritative planning state, whose final is removed when its basis or review is stale. */
++export function publishedPlanNotice(goalId: string, projectId: string, state: PlanningState): {
++  binding: PublishedPlanNoticeBinding; noticeId: string; projectId: string; subject: string; text: string;
++} | null {
++  const { current: rev, currentCheck: check, contract, final } = state;
++  if (!state.satisfiesGoal || !rev || !check || !contract || !final || !final.qualification?.qualifies) return null;
++  if (contract.goalId !== goalId || rev.goalId !== goalId || rev.stance !== 'EXECUTABLE' ||
++      final.revisionId !== rev.revisionId || final.digest !== rev.digest || final.contractDigest !== contract.digest ||
++      rev.contractDigest !== contract.digest || check.revisionId !== rev.revisionId || check.digest !== rev.digest ||
++      check.contractDigest !== contract.digest || !check.checkId || !check.basis || check.problems.length || !check.brain?.completed || check.brain.error || !check.trace) return null;
++  const review = final.review;
++  if (!review || review.revisionId !== rev.revisionId || review.checkId !== check.checkId ||
++      review.author.id !== rev.author.id || review.author.kind !== rev.author.kind || sameExecutor(review.author, review.reviewer) ||
++      reviewProblem(review, rev.digest, check.checkedAt) ||
++      !state.reviews.some((r) => r.verdict === 'PASS' && r.revisionId === rev.revisionId && r.revisionDigest === rev.digest &&
++        r.checkId === check.checkId && r.author.id === review.author.id && r.reviewer.id === review.reviewer.id && r.at === review.at)) return null;
++  // A starter plan or already-met target has its own publication; this notice is a financial-plan completion.
++  const terms = contract.terms;
++  const q = final.qualification;
++  const financial = check.brain.financial;
++  const forecast = financial?.revisionForecast;
++  if (terms.targetCents === null || !Number.isFinite(terms.targetCents) || terms.targetCents <= 0 ||
++      financial?.status !== 'ACCEPTED' || !q.probability || !financial.probability ||
++      q.probability.value !== financial.probability.value || q.probability.lowerBound !== financial.probability.lowerBound ||
++      q.probability.basis !== financial.probability.basis || q.probability.sample !== financial.probability.sample || q.probability.basis === 'TARGET_MET' || !forecast || forecast.scope !== 'WHOLE_PLAN' ||
++      forecast.revisionDigest !== rev.digest || forecast.contractDigest !== contract.digest ||
++      ![check.trace.totalSpentCents, check.trace.preProofCents, check.trace.maxExposureCents, check.trace.collectedInWindowCents, check.trace.refundsCents, check.trace.netCents].every(Number.isFinite) || check.trace.collectedInWindowCents < terms.targetCents) return null;
++  const binding: PublishedPlanNoticeBinding = {
++    goalId, revisionId: rev.revisionId, revisionDigest: rev.digest, contractDigest: contract.digest,
++    checkId: check.checkId, reviewerId: review.reviewer.id, reviewedAt: review.at,
++  };
++  const money = (cents: number | null) => cents === null ? 'not specified'
++    : `${terms.currency === 'USD' ? '$' : terms.currency + ' '}${(cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
++  const subject = terms.currency === 'USD' && terms.targetCents === 1_000_000 && terms.windowDays === 30
++    ? '$10K / 30-DAY PLAN — COMPLETE'
++    : `${money(terms.targetCents)}${terms.windowDays === null ? '' : ` / ${terms.windowDays}-DAY`} PLAN — COMPLETE`;
++  const text = [
++    subject, '', `Goal ${goalId}, objective: ${terms.metric}; target ${money(terms.targetCents)}.`,
++    'The following is the exact checked and independently reviewed plan, not actual receipts or new execution authorization.',
++    '', 'THE ACTUAL PLAN', rev.strategy.title, rev.strategy.why,
++    `Included openings: ${rev.strategy.opportunityIds.join(', ')}`,
++    ...(rev.members ?? []).map((m) => `- ${m.opportunityId}: ${m.deals ?? 'unknown'} deals at ${m.price ?? 'unknown'} major units; direct cost ${m.directCost ?? 'unknown'}, capital ${m.capital ?? 'unknown'}, settlement day ${m.settlesDay ?? 'unknown'}.`),
++    '', 'CAPITAL AND CHRONOLOGICAL CASH', `Total spend cap ${money(terms.totalSpendCapCents)}; pre-proof cap ${money(terms.preProofSpendCapCents)}; exposure cap ${money(terms.exposureCapCents)}.`,
++    `Checked projected spending ${money(check.trace.totalSpentCents)}, pre-proof ${money(check.trace.preProofCents)}, peak exposure ${money(check.trace.maxExposureCents)}, receipts in window ${money(check.trace.collectedInWindowCents)}, refunds ${money(check.trace.refundsCents)}, net ${money(check.trace.netCents)}.`,
++    ...rev.cash.map((c) => `- Day ${c.day}: ${c.kind} ${money(c.amountCents)} — ${c.label}${c.settlesDay == null ? '' : ` (settles day ${c.settlesDay})`}`),
++    '', 'EVIDENCE AND INDEPENDENT REVIEW', `Revision ${rev.revisionId}; digest ${rev.digest}; contract ${contract.digest}; check ${check.checkId}.`,
++    `Probability ${q.probability.value}; lower bound ${q.probability.lowerBound}; required ${q.required ?? 'none stated'}; basis ${q.probability.basis}; sample ${q.probability.sample}.`,
++    `Reviewer ${review.reviewer.id} PASS at ${review.at}: ${review.reasons}`,
++    ...rev.sources.map((src) => `- ${src.id}: ${src.claim} — ${src.url} (${src.dated ?? "undated"}; ${src.population})`),
++    '', 'CHECKED OPERATIONAL SEQUENCE',
++    ...rev.steps.map((step) => `- ${step.id} (day ${step.day ?? 'unknown'}, ${step.performer ?? 'unknown'}): ${step.label}; cost ${money(step.costCents)}; evidence ${step.evidence.join(', ')}${step.dependsOn ? `; after ${step.dependsOn}` : ''}.`),
++    '', 'VALIDATION AND STOP/GO', ...(rev.validation ? [rev.validation.proof, ...rev.validation.stop.map((x) => 'Stop: ' + x), ...rev.validation.continue.map((x) => 'Continue: ' + x)] : ['No further decisive test is claimed by the checked revision.']),
++    '', 'ALTERNATIVES', ...rev.alternatives.map((a) => `- ${a.title}: ${a.why}`),
++    '', 'This notice is a summary; the complete checked plan and sources are retained on the exact revision above. Execution remains subject to existing permissions and limits.',
++  ].join('\n');
++  return { binding, noticeId: noticeKey(binding), projectId, subject, text: text.slice(0, 12_000) };
++}
++
++async function currentPublishedNotice(goalId: string) {
++  const goal = await getWorkstream(goalId);
++  if (!goal?.projectId) return null;
++  const { planningState } = await import('../planning/sessionPlanning.ts');
++  return publishedPlanNotice(goalId, goal.projectId, await planningState(goalId));
++}
++
++/** Delivery revalidation: return the authoritative freshly composed exact revision, not text stored on a READY row. */
++export async function currentPlanNoticeSnapshot(binding: PublishedPlanNoticeBinding, projectId: string, noticeId: string) {
++  if (!binding || typeof binding.goalId !== 'string' || !binding.goalId) return null;
++  const current = await currentPublishedNotice(binding.goalId).catch(() => null);
++  return current && current.projectId === projectId && current.noticeId === noticeId &&
++    current.noticeId === noticeKey(binding) ? current : null;
++}
++
++/** Old generic notices and superseded checks are history, not announcements. */
++export async function currentPlanNotice(binding: PublishedPlanNoticeBinding, projectId: string, noticeId: string): Promise<boolean> {
++  return !!(await currentPlanNoticeSnapshot(binding, projectId, noticeId));
++}
++
++/** Existing owner notice channel, but the subject is the exact published revision, never another plan. */
++export async function notifyPublishedPlanReady(goalId: string): Promise<PlanReadyResult> {
++  const now = await currentPublishedNotice(goalId);
++  if (!now) return { goalId, status: 'NOT_READY', detail: 'no current independently reviewed qualifying financial revision' };
++  const key = now.noticeId;
+   const { readOwnerNotice, recordOwnerNotice } = await import('../ownerNotices.ts');
+-  const done = await readOwnerNotice(key);
+-  if (done) {
+-    if (!(await currentMeasuredAcceptance(reading.acceptance))) return { goalId, status: 'NOT_READY', detail: 'the measured outcome cohort changed since the recorded readiness' };
+-    return { goalId, status: 'ALREADY_RECORDED', detail: `READY at ${done.readyAt}${done.deliveredAt ? `, delivered ${done.deliveredAt}` : ''}` };
+-  }
+-  const facts = await planReadyFacts(goalId, reading);
+-  // The old approval date is not an approval of this replacement cohort.
+-  if (evidenceId && !facts.acceptedSince) return { goalId, status: 'NOT_READY', detail: 'the current measured outcome cohort has no persisted acceptance to review' };
+-  const judged = planReady(facts);
+-  if (!judged.ready) {
+-    return {
+-      goalId,
+-      status: 'NOT_READY',
+-      detail: Object.entries(judged.conditions).filter(([, why]) => why).map(([c, why]) => `${c}: ${why}`).join('; ').slice(0, 800),
+-      conditions: judged.conditions,
+-    };
+-  }
+-  if (inFlight.has(key)) return { goalId, status: 'BUSY', detail: 'this plan is being recorded' };
++  if (inFlight.has(key)) return { goalId, status: 'BUSY', detail: 'this revision is being recorded' };
+   inFlight.add(key);
+   try {
+-    // A different project's receipt can arrive during the asynchronous facts
+-    // and independent review reads. Check immediately before recording readiness.
+-    if (!(await currentMeasuredAcceptance(reading.acceptance))) return { goalId, status: 'NOT_READY', detail: 'the measured outcome cohort changed while readiness was checked' };
+-    const notice = planReadyNotice(facts);
++    const done = await readOwnerNotice(key);
++    // The lookup awaited: re-read the current check and review before recording or asserting an existing notice.
++    if (!(await currentPlanNotice(now.binding, now.projectId, key))) return { goalId, status: 'NOT_READY', detail: 'the exact published check or review changed; not recording a completion notice' };
++    if (done) return { goalId, status: 'ALREADY_RECORDED', detail: `READY at ${done.readyAt}` };
+     const recorded = await recordOwnerNotice({
+-      kind: 'PLAN_READY',
+-      projectId: reading.target.projectId,
+-      noticeId: key,
+-      subject: notice.subject,
+-      text: notice.text,
+-      detail: { goalId, decisionId: facts.hermes?.decisionId ?? null, probability: facts.acceptance.probability },
++      kind: 'PLAN_READY', projectId: now.projectId, noticeId: key, subject: now.subject, text: now.text,
++      detail: { goalId, planBinding: now.binding },
+     });
+-    if (recorded.created) {
+-      await recordWorkstreamEvent({
+-        workstreamId: goalId,
+-        kind: 'OWNER_NOTIFIED_PLAN_READY',
+-        summary: `The plan qualified; the completion response waits for the owner's conversation: ${notice.subject}`.slice(0, 400),
+-        detail: { key },
+-        actorRef: 'BRAIN',
+-      });
+-    }
+-    return { goalId, status: recorded.created ? 'RECORDED' : 'ALREADY_RECORDED', detail: notice.subject };
+-  } finally {
+-    inFlight.delete(key);
++    if (recorded.created) await recordWorkstreamEvent({
++      workstreamId: goalId, kind: 'OWNER_NOTIFIED_PLAN_READY',
++      summary: `The exact published revision qualified: ${now.subject}`.slice(0, 400),
++      detail: { key, ...now.binding }, actorRef: 'BRAIN',
++    });
++    return { goalId, status: recorded.created ? 'RECORDED' : 'ALREADY_RECORDED', detail: now.subject };
++  } finally { inFlight.delete(key); }
++}
++
++/** Generic readings remain diagnostic; only the independently finalized exact revision can announce completion. */
++export async function notifyPlanReady(goalId: string, given?: PlanReading | null): Promise<PlanReadyResult> {
++  const exact = await notifyPublishedPlanReady(goalId);
++  if (exact.status !== 'NOT_READY') return exact;
++  const reading = given ?? await (await import('./plan.ts')).currentHeldReading(goalId);
++  if (!reading) return exact;
++  if (reading.goalId !== goalId || reading.acceptance.status !== 'ACCEPTED' || !reading.acceptance.accepted) {
++    return { goalId, status: 'NOT_READY', detail: 'no current accepted reading or qualifying published revision' };
+   }
++  if (reading.acceptance.probability?.basis === 'MEASURED_RECORD' && !(await (await import('./plan.ts')).currentMeasuredAcceptance(reading.acceptance))) return { goalId, status: 'NOT_READY', detail: 'the measured outcome cohort changed; recalculate the plan' };
++  const judged = planReady(await planReadyFacts(goalId, reading));
++  return { goalId, status: 'NOT_READY', detail: Object.entries(judged.conditions).filter(([, why]) => why).map(([c, why]) => `${c}: ${why}`).join('; ').slice(0, 800), conditions: judged.conditions };
+ }
+diff --git a/server/services/ownerNotices.ts b/server/services/ownerNotices.ts
+index 17b33a8..1e83efd 100644
+--- a/server/services/ownerNotices.ts
++++ b/server/services/ownerNotices.ts
+@@ -6,12 +6,15 @@
+  *
+  * Brain sends nothing outward here. A notice is a `project_events` row — READY with the
+  * composed text, once per key — and a scheduled task bound to the owner's conversation reads
+- * the undelivered ones through `brain_owner_notices`, announces each, and records it DELIVERED
+- * through `brain_owner_notice_delivered`. Both are append-only rows on the existing event log;
++ * the undelivered ones through `brain_owner_notices`. A PLAN_READY listing is only a pointer: the same
++ * delivery tool must PREPARE the exact notice immediately before announcing its checked snapshot, then
++ * record the actual delivery assertion. All receipts are append-only rows on the existing event log;
+  * there is no second tracker and no channel to configure.
+  */
++import { randomUUID, createHash } from 'node:crypto';
+ import { getDb } from '../db/database.ts';
+ import { recordEvent } from '../repos/events.ts';
++import type { PublishedPlanNoticeBinding } from './goals/planReady.ts';
+ 
+ /** The two notices Brain keeps for the owner, each its own event type and key. */
+ export const OWNER_NOTICE_EVENTS = {
+@@ -41,12 +44,24 @@ export interface OwnerNotice {
+   subject: string;
+   text: string;
+   deliveredAt: string | null;
++  /** Internal immutable plan subject; missing on legacy generic notices. */
++  planBinding?: PublishedPlanNoticeBinding;
++  /** Historical delivery assertion and the qualification check at receipt time, not proof of external display. */
++  planDelivery?: PlanNoticeDelivery;
++  /** An uncorroborated client assertion is retained but does not consume the notice. */
++  unverifiedDeliveryAt?: string;
+   /** When the owner's delivery task last read it (SUBMITTED), and a failure it reported. Coordinator notices only. */
+   offeredAt?: string | null;
+   failedAt?: string | null;
+   failureReason?: string | null;
+ }
+ 
++export interface PlanNoticeDelivery {
++  preparation: 'MATCHED' | 'UNVERIFIED';
++  qualification: 'CURRENT_AT_RECEIPT_CHECK' | 'STALE_OR_UNPROVEN_AT_RECEIPT_CHECK';
++  validatedAt: string;
++}
++
+ interface Row {
+   entity_id: string;
+   project_id: string;
+@@ -78,17 +93,21 @@ async function rowsFor(noticeId: string): Promise<{ status: string; payload: Rec
+  */
+ const writing = new Map<string, Promise<unknown>>();
+ 
+-export async function recordOwnerNotice(input: Parameters<typeof recordOwnerNoticeNow>[0]): Promise<{ created: boolean; notice: OwnerNotice }> {
+-  const before = writing.get(input.noticeId) ?? Promise.resolve();
+-  const mine = before.catch(() => undefined).then(() => recordOwnerNoticeNow(input));
+-  writing.set(input.noticeId, mine);
++async function serialNoticeWrite<T>(noticeId: string, write: () => Promise<T>): Promise<T> {
++  const before = writing.get(noticeId) ?? Promise.resolve();
++  const mine = before.catch(() => undefined).then(write);
++  writing.set(noticeId, mine);
+   try {
+     return await mine;
+   } finally {
+-    if (writing.get(input.noticeId) === mine) writing.delete(input.noticeId);
++    if (writing.get(noticeId) === mine) writing.delete(noticeId);
+   }
+ }
+ 
++export async function recordOwnerNotice(input: Parameters<typeof recordOwnerNoticeNow>[0]): Promise<{ created: boolean; notice: OwnerNotice }> {
++  return serialNoticeWrite(input.noticeId, () => recordOwnerNoticeNow(input));
++}
++
+ async function recordOwnerNoticeNow(input: {
+   kind: OwnerNoticeKind;
+   projectId: string;
+@@ -116,6 +135,9 @@ export async function readOwnerNotice(noticeId: string): Promise<OwnerNotice | n
+   const ready = rows.find((r) => r.status === 'READY');
+   if (!ready) return null;
+   const delivered = rows.find((r) => r.status === 'DELIVERED');
++  const unverified = rows.filter((r) => r.status === 'DELIVERY_UNVERIFIED').at(-1);
++  const assertion = delivered ?? unverified;
++  const receiptRecheck = delivered ? rows.filter((r) => r.status === 'DELIVERY_RECHECK' && r.payload['deliveryPreparationId'] === delivered.payload['preparationId']).at(-1) : null;
+   const offered = rows.filter((r) => r.status === 'OFFERED').at(-1);
+   const failed = rows.filter((r) => r.status === 'FAILED').at(-1);
+   return {
+@@ -126,6 +148,9 @@ export async function readOwnerNotice(noticeId: string): Promise<OwnerNotice | n
+     subject: String(ready.payload['subject'] ?? ''),
+     text: String(ready.payload['text'] ?? ''),
+     deliveredAt: delivered?.at ?? null,
++    ...(ready.type === OWNER_NOTICE_EVENTS.PLAN_READY && assertion?.payload['planDelivery'] && typeof assertion.payload['planDelivery'] === 'object' ? { planDelivery: (receiptRecheck?.payload['planDelivery'] ?? assertion.payload['planDelivery']) as PlanNoticeDelivery } : {}),
++    ...(ready.type === OWNER_NOTICE_EVENTS.PLAN_READY && unverified ? { unverifiedDeliveryAt: unverified.at } : {}),
++    ...(ready.type === OWNER_NOTICE_EVENTS.PLAN_READY && ready.payload['planBinding'] && typeof ready.payload['planBinding'] === 'object' ? { planBinding: ready.payload['planBinding'] as PublishedPlanNoticeBinding } : {}),
+     offeredAt: offered?.at ?? null,
+     failedAt: failed?.at ?? null,
+     failureReason: failed ? String(failed.payload['reason'] ?? '') : null,
+@@ -145,7 +170,11 @@ export async function undeliveredOwnerNotices(projectIds: string[]): Promise<Own
+   const out: OwnerNotice[] = [];
+   for (const { entity_id } of rows) {
+     const notice = await readOwnerNotice(entity_id);
+-    if (notice && !notice.deliveredAt && projectIds.includes(notice.projectId)) out.push(notice);
++    if (notice && !notice.deliveredAt && projectIds.includes(notice.projectId)) {
++      // Preserve historical READY rows, but never offer an unbound or now-stale plan completion.
++      if (notice.kind === 'PLAN_READY' && !(await planNoticeCurrent(notice))) continue;
++      out.push(notice);
++    }
+   }
+   // Only the newest hour's report is offered (by its hour, not by when it was written, so a
+   // recovered earlier hour never displaces it): an older one is superseded, never queued.
+@@ -183,6 +212,55 @@ export async function undeliveredOwnerNotices(projectIds: string[]): Promise<Own
+   return out;
+ }
+ 
++/**
++ * Bulk listings and both legacy project/plan readers expose only the immutable
++ * pointer for a plan. A stale cached list cannot supply a completion statement.
++ * Non-plan notices have their existing text and shape.
++ */
++export function ownerNoticeListing(n: OwnerNotice) {
++  return n.kind === 'PLAN_READY'
++    ? { noticeId: n.noticeId, kind: n.kind, readyAt: n.readyAt, subject: 'Plan review — revalidation required',
++        text: 'Do not announce this pointer as a completed plan. Call brain_owner_notice_delivered with status PREPARE, this project_id and notice_id, and the conversation in where. Announce only a PREPARED snapshot; then record DELIVERED with its preparation_id. If PREPARE is unavailable, hold the completion and reconnect.', requiresPreparation: true }
++    : { noticeId: n.noticeId, kind: n.kind, readyAt: n.readyAt, subject: n.subject, text: n.text };
++}
++
++async function planNoticeCurrent(n: OwnerNotice): Promise<boolean> {
++  return !!n.planBinding && (await (await import('./goals/planReady.ts')).currentPlanNotice(n.planBinding, n.projectId, n.noticeId).catch(() => false));
++}
++
++const preparationSubject = (by: string, where: string) => createHash('sha256').update(JSON.stringify([by, where])).digest('hex');
++
++type Preparation = { status: 'HELD'; reason: string } | {
++  status: 'PREPARED'; preparationId: string; validatedAt: string; subject: string; text: string;
++};
++
++/** Revalidate on the existing delivery channel immediately before releasing the exact text.
++ * No transaction can atomically cover an external conversation; the result is a dated snapshot only.
++ * The preparation event correlates an authenticated caller and supplied conversation with its later assertion.
++ */
++export async function prepareOwnerPlanNotice(input: { projectId: string; noticeId: string; by: string; where: string }): Promise<Preparation> {
++  const n = await readOwnerNotice(input.noticeId);
++  if (!n || n.projectId !== input.projectId || n.kind !== 'PLAN_READY' || n.deliveredAt || !(await planNoticeCurrent(n))) {
++    return { status: 'HELD', reason: 'No current undelivered qualifying plan notice; do not announce completion.' };
++  }
++  const preparationId = randomUUID();
++  const preparedFor = preparationSubject(input.by, input.where);
++  await recordEvent({ projectId: n.projectId, entityType: 'PROJECT', entityId: n.noticeId, eventType: OWNER_NOTICE_EVENTS.PLAN_READY,
++    payload: { status: 'PREPARED', noticeId: n.noticeId, preparationId, preparedFor, preparedBy: input.by.slice(0, 120), where: input.where.slice(0, 200) } });
++  // The receipt write is asynchronous: if a new check or a delivery landed, do not release old text.
++  const again = await readOwnerNotice(n.noticeId);
++  const snapshot = again && !again.deliveredAt && again.planBinding
++    ? await (await import('./goals/planReady.ts')).currentPlanNoticeSnapshot(again.planBinding, again.projectId, again.noticeId).catch(() => null) : null;
++  if (!snapshot) {
++    await recordEvent({ projectId: n.projectId, entityType: 'PROJECT', entityId: n.noticeId, eventType: OWNER_NOTICE_EVENTS.PLAN_READY,
++      payload: { status: 'PREPARATION_WITHHELD', noticeId: n.noticeId, preparationId } });
++    return { status: 'HELD', reason: 'Plan qualification or delivery changed during preparation; do not announce completion.' };
++  }
++  const validatedAt = new Date().toISOString();
++  return { status: 'PREPARED', preparationId, validatedAt, subject: snapshot.subject,
++    text: snapshot.text + '\n\nQualification revalidated as of ' + validatedAt + '. This is a dated plan snapshot, not a guarantee that later evidence or execution permissions are unchanged.' };
++}
++
+ /**
+  * Record that the owner's delivery task read these coordinator notices (SUBMITTED): a receipt of the read, never of
+  * the delivery. Once per notice and hour, so repeated reads within one firing write nothing more.
+@@ -217,16 +295,48 @@ export async function markOwnerNoticeFailed(input: { noticeId: string; reportedB
+ }
+ 
+ /** Record that the owner's conversation announced a notice. Idempotent: a second call changes nothing. */
+-export async function markOwnerNoticeDelivered(input: { noticeId: string; deliveredBy: string; where: string }): Promise<OwnerNotice | null> {
++export async function markOwnerNoticeDelivered(input: Parameters<typeof markOwnerNoticeDeliveredNow>[0]): Promise<OwnerNotice | null> {
++  return serialNoticeWrite(input.noticeId, () => markOwnerNoticeDeliveredNow(input));
++}
++
++async function markOwnerNoticeDeliveredNow(input: { noticeId: string; deliveredBy: string; where: string; preparationId?: string }): Promise<OwnerNotice | null> {
+   const notice = await readOwnerNotice(input.noticeId);
+   if (!notice) return null;
+   if (notice.deliveredAt) return notice;
++  let planDelivery: PlanNoticeDelivery | undefined;
++  const deliveryFor = preparationSubject(input.deliveredBy, input.where);
++  if (notice.kind === 'PLAN_READY') {
++    const rows = (await rowsFor(input.noticeId)).filter((r) => r.projectId === notice.projectId && r.type === OWNER_NOTICE_EVENTS.PLAN_READY);
++    const prepared = !!input.preparationId && rows.some((r) => r.status === 'PREPARED' && r.payload['preparationId'] === input.preparationId &&
++      r.payload['preparedFor'] === deliveryFor) &&
++      !rows.some((r) => r.status === 'PREPARATION_WITHHELD' && r.payload['preparationId'] === input.preparationId);
++    const current = await planNoticeCurrent(notice);
++    planDelivery = { preparation: prepared ? 'MATCHED' : 'UNVERIFIED', qualification: current ? 'CURRENT_AT_RECEIPT_CHECK' : 'STALE_OR_UNPROVEN_AT_RECEIPT_CHECK', validatedAt: new Date().toISOString() };
++    if (!prepared) {
++      // A legacy client may have announced only the pointer, or an old cached
++      // plan. Preserve the assertion, but do not consume a current notice.
++      if (!rows.some((r) => r.status === 'DELIVERY_UNVERIFIED' && r.payload['deliveryFor'] === deliveryFor && r.payload['preparationId'] === (input.preparationId ?? null))) {
++        await recordEvent({ projectId: notice.projectId, entityType: 'PROJECT', entityId: input.noticeId, eventType: OWNER_NOTICE_EVENTS.PLAN_READY,
++          payload: { status: 'DELIVERY_UNVERIFIED', noticeId: input.noticeId, deliveryFor, preparationId: input.preparationId ?? null,
++            deliveredBy: input.deliveredBy.slice(0, 120), where: input.where.slice(0, 200), planDelivery } });
++      }
++      return readOwnerNotice(input.noticeId);
++    }
++  }
++  // Never turn the caller's actual-delivery assertion into a current qualification proof, or erase that assertion because the plan went stale.
+   await recordEvent({
+     projectId: notice.projectId,
+     entityType: 'PROJECT',
+     entityId: input.noticeId,
+     eventType: OWNER_NOTICE_EVENTS[notice.kind],
+-    payload: { status: 'DELIVERED', noticeId: input.noticeId, deliveredBy: input.deliveredBy.slice(0, 120), where: input.where.slice(0, 200) },
++    payload: { status: 'DELIVERED', noticeId: input.noticeId, deliveredBy: input.deliveredBy.slice(0, 120), where: input.where.slice(0, 200), ...(planDelivery ? { planDelivery, preparationId: input.preparationId ?? null } : {}) },
+   });
++  // A change while recording the assertion must not be reported as current. The
++  // append-only recheck supersedes only the receipt's qualification snapshot.
++  if (planDelivery?.qualification === 'CURRENT_AT_RECEIPT_CHECK' && !(await planNoticeCurrent(notice))) {
++    await recordEvent({ projectId: notice.projectId, entityType: 'PROJECT', entityId: input.noticeId, eventType: OWNER_NOTICE_EVENTS.PLAN_READY,
++      payload: { status: 'DELIVERY_RECHECK', noticeId: input.noticeId, deliveryPreparationId: input.preparationId ?? null,
++        planDelivery: { ...planDelivery, qualification: 'STALE_OR_UNPROVEN_AT_RECEIPT_CHECK', validatedAt: new Date().toISOString() } } });
++  }
+   return readOwnerNotice(input.noticeId);
+ }

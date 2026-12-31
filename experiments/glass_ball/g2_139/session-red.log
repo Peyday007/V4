@@ -1,0 +1,140 @@
+PASS current distinct reviewer bound to exact complete check
+FAIL missing authenticated check binding cannot publish qualifying plan Expected values to be strictly equal:
+
+true !== false
+
+FAIL stale check ID with identical author revision cannot publish Expected values to be strictly equal:
+
+true !== false
+
+FAIL review timestamp before current check cannot qualify Expected values to be strictly equal:
+
+true !== false
+
+FAIL pending evaluation cannot qualify Expected values to be strictly equal:
+
+true !== false
+
+FAIL incomplete brain check cannot qualify Expected values to be strictly equal:
+
+true !== false
+
+PASS author alias is still self-review
+FAIL wrong recorded author cannot qualify Expected values to be strictly equal:
+
+true !== false
+
+PASS instruction-refused PASS cannot qualify
+FAIL stale PASS cannot erase previous dissent from same reviewer Expected values to be strictly equal:
+
+true !== false
+
+FAIL unavailable cannot erase previous dissent from same reviewer Expected values to be strictly equal:
+
+true !== false
+
+PASS valid current distinct PASS resolves that same reviewer objection
+PASS legacy conditional experiment is not forced into qualification
+FAIL review submitted against stale saved check is refused rather than restamped Missing expected rejection.
+FAIL current review submission stores exact caller-read check binding Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- 'wse_check_current'
+
+FAIL check changes while completion policies are awaiting: no qualifying final Expected values to be strictly equal:
+
+true !== false
+
+PASS prior final with unchanged current check remains current
+FAIL new check invalidates previously qualifying final even at same revision digest Expected values to be strictly equal:
+
+true !== false
+
+FAIL inconsistent event actor cannot certify a final Expected values to be strictly equal:
+
+true !== false
+
+FAIL same saved check and reviewer, but live basis changes during awaited completion: no qualifying final Expected values to be strictly equal:
+
+true !== false
+
+FAIL same saved check and reviewer, late source read fails: no qualifying final Expected values to be strictly equal:
+
+true !== false
+
+FAIL read-side qualifying final changes after initial basis check: probability Expected values to be strictly equal:
+
+true !== false
+
+FAIL read-side qualifying final changes after initial basis check: refused Expected values to be strictly equal:
+
+true !== false
+
+FAIL read-side qualifying final changes after initial basis check: read_failure Expected values to be strictly equal:
+
+true !== false
+
+PASS read-side current qualifying final still returned
+PASS initial basis drift still marks stale
+PASS nonqualifying experiment keeps prior behavior and no extra basis call
+FAIL read-side late planning event state: new current check, originally exact same revision digest Expected values to be strictly equal:
+
+true !== false
+
+FAIL read-side late planning event state: new independent REVISE after initial review read Expected values to be strictly equal:
+
+true !== false
+
+FAIL read-side late planning event state: new dissent from previously passing reviewer Expected values to be strictly equal:
+
+true !== false
+
+FAIL read-side late planning event state: later review read fails Expected values to be strictly equal:
+
+true !== false
+
+FAIL read-side late planning event state: new revision with same objective/evidence basis Expected values to be strictly equal:
+
+true !== false
+
+FAIL read-side late planning event state: new contract with same source-basis adapter Expected values to be strictly equal:
+
+true !== false
+
+PASS new unrelated revision reviewer dissent does not invalidate current plan
+PASS late current exact PASS by additional independent reviewer preserves plan
+FAIL late stale PASS cannot erase new independent dissent Expected values to be strictly equal:
+
+true !== false
+
+FAIL late policy-refused PASS cannot erase new independent dissent Expected values to be strictly equal:
+
+true !== false
+
+PASS late repeat exact PASS by original reviewer preserves original publication
+PASS repeat exact PASS already present at initial read preserves original publication
+PASS late authentic repeat exact PASS from same principal different session preserves original publication
+FAIL late replacement PASS cannot replace missing original publication receipt Expected values to be strictly equal:
+
+true !== false
+
+FAIL late repeat PASS cannot rehabilitate original event with inconsistent actor Expected values to be strictly equal:
+
+true !== false
+
+FAIL late repeat PASS cannot restore independent original publication if original was policy refused Expected values to be strictly equal:
+
+true !== false
+
+FAIL late repeat PASS does not clear another independent reviewer dissent Expected values to be strictly equal:
+
+true !== false
+
+PASS G3 stale checked revision holds pending completion before publication
+PASS G3 fresh pending check honors pure read option and resumes at most once on normal read
+FAIL G3 late changed basis contributes observed digest to stale final retry key The expression evaluated to a falsy value:
+
+  assert(late.staleFinalBasisDigest)
+
+{"pass":16,"fail":31}

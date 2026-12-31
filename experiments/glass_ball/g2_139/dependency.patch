@@ -1,0 +1,186 @@
+diff --git a/server/services/cash/figures.ts b/server/services/cash/figures.ts
+index 550b581bda62040046599dfbb5cccbd12bb07490..318024da4450372c4ce7fc28028730eae7411978 100644
+--- a/server/services/cash/figures.ts
++++ b/server/services/cash/figures.ts
+@@ -164,7 +164,7 @@ function amountOf(raw: string): number | null {
+  * applies to a number quoted twice exactly as it applies to a press release
+  * carried by three wires.
+  */
+-export function readMoneyFigures(text: string, currency: string): MoneyFigure[] {
++export function readMoneyFigures(text: string, currency: string, preserveOccurrences = false): MoneyFigure[] {
+   const code = currency.toUpperCase();
+   const markers = [code, ...(SYMBOLS[code] ?? [])];
+   const number = '\\d[\\d.,]*\\d|\\d';
+@@ -203,7 +203,10 @@ export function readMoneyFigures(text: string, currency: string): MoneyFigure[]
+       const before = text.slice(Math.max(0, match.index - 1), match.index);
+       if (/^\p{L}$/u.test(before) && !/^[A-Z]{3}$/i.test(match[0].trim().slice(0, 3))) continue;
+       const cents = amountOf(raw);
+-      if (cents === null || seen.has(cents)) continue;
++      // Most consumers need only distinct amounts. Scope-sensitive readers
++      // need each occurrence because the same dollars may name different
++      // transaction units (e.g. $30 per recipient and $30 per company).
++      if (cents === null || (!preserveOccurrences && seen.has(cents))) continue;
+       seen.add(cents);
+       /*
+        * A range's unit is written once, after its upper end: "$0.01 to $0.05
+@@ -287,7 +290,80 @@ export function readDays(text: string): number | null {
+ }
+ 
+ /**
+- * The days until a sale's money is usable, as a settlement term states it, or null.
++ * A stated settlement interval is not a point at its optimistic endpoint.
++ * Distinguish no interval (ordinary point reader may run) from an interval
++ * whose endpoint, calendar, scope or sale-to-receipt clock is unclear.
++ */
++type SettlementBounds = { low: number; high: number };
++
++function readSettlementRange(text: string): SettlementBounds | null | undefined {
++  const intervals = [...text.matchAll(/(?<![\w\d])((?:[+-]\s*)?\d+(?:[.,]\d+)?)(?:\s*((?:(?:business|work|calendar)\s+)?(?:days?|weeks?|months?)))?\s*([-–—−/]|\b(?:to|and|or)\b)\s*((?:[+-]\s*)?\d+(?:[.,]\d+)?(?:\s*\+)?)(?:\s*((?:(?:business|work|calendar)\s+)?(?:days?|weeks?|months?)))?\b/gi)]
++    .filter(match => match[2] || match[5]);
++  if (!intervals.length) {
++    // An explicitly begun but incomplete range cannot fall through to the
++    // first complete duration before the separator.
++    return /\b\d+\s*(?:(?:business|work|calendar)\s+)?(?:days?|weeks?|months?)\s*(?:[-–—−/]|\bto\b|\bor\b)/i.test(text) ? null : undefined;
++  }
++  if (intervals.length !== 1) return null;
++  const match = intervals[0]!;
++  const before = text.slice(0, match.index);
++  const after = text.slice(match.index + match[0].length);
++  const calendarUnit = (unit: string): string => unit.toLowerCase().replace(/^calendar\s+/, '').replace(/s$/, '');
++  // Exact nonnegative integers and an ordered bounded interval with one
++  // calendar unit. Business days/months need an explicit calendar basis.
++  if (!/^\d{1,4}$/.test(match[1]!) || !/^\d{1,4}$/.test(match[4]!) ||
++      !/^(?:[-–—]|to|and)$/i.test(match[3]!) ||
++      (/^and$/i.test(match[3]!) && !/\bbetween\s*$/i.test(before)) ||
++      !/^(?:calendar\s+)?(?:days?|weeks?)$/i.test(match[5] ?? '') ||
++      (match[2] && (!/^(?:calendar\s+)?(?:days?|weeks?)$/i.test(match[2]) || calendarUnit(match[2]) !== calendarUnit(match[5]!)))) return null;
++  const lower = Number(match[1]), upper = Number(match[4]);
++  const factor = /weeks?$/i.test(match[5]!) ? 7 : 1;
++  if (lower > upper || upper * factor > 3_650) return null;
++  // Bind the interval to a bare scoped value or a direct incoming cash
++  // phrase. Do not choose a number from another clause, a conditional or
++  // estimated clock, an outgoing obligation, or later steps still unstated.
++  const bare = /^\s*(?:between\s+|within\s+)?$/i.test(before);
++  const direct = /^\s*(?:(?:[\p{L}][\p{L}\p{N}'-]*\s+){0,5})?(?:settle(?:s|d|ment)?|payouts?|payments?|prepayments?|paid(?:\s+out)?|pays?\s+out|(?:buyer|customer)\s+pays?(?:\s+the\s+seller)?|funds|money|receipts?|cash|sale[- ]to[- ](?:cash|receipt))\b(?:\s+(?:arriv(?:e|es)|land(?:s)?|take(?:s)?|clear(?:s)?|settle(?:s)?|become(?:s)?|available|usable|deposited|received|collected|paid|released|credited|are|is|will|be|out|time|timing|terms?|period|window|in\s+full|in|within|between)){0,8}\s*:?\s*$/iu.test(before);
++  // An explicitly settled seller-account credit measured from first
++  // contact is a complete start-to-cash clock, not an approval or delivery clock.
++  const sellerAccount = /^\s*(?:prepayments?|payments?|payouts?|funds|money|receipts?|cash)\s+(?:settles?|clears?|is\s+credited|are\s+credited)\s+(?:into|in|to)\s+(?:the\s+)?(?:seller['’]s|our)\s+(?:bank\s+)?account\s+(?:in|within|between)?\s*$/i.test(before);
++  const saleClock = /^\s*(?:(?:after|from|following|of)\s+(?:the\s+)?(?:sale|checkout|purchase))?\s*[.!]?\s*$/i.test(after);
++  const contactClock = sellerAccount && /^\s*(?:after|from|following|of)\s+(?:the\s+)?first contact\s*[.!]?\s*$/i.test(after);
++  if ((!bare && !direct && !sellerAccount) ||
++      /\b(?:every|each)\s*:?\s*$/i.test(before) ||
++      /\b(?:supplier|vendor)s?\b|\b(?:no|without|unconfirmed|expenses?|costs?|fees?|refunds?|refunded|chargebacks?|outgoing|contractors?|subcontractors?|rent|employee(?:s)?|payroll|wages?|salar(?:y|ies)|owe[ds]?|send|sends|sent|issue[ds]?|delivery|fulfillment|shipment|approval|verification|processing|review|expected|estimate(?:d)?|around|about|typically|usually|generally|approximately|if|unless|except|depending|not|never|after|before|at least|up to|may|might|subject|pending|unknown|undisclosed)\b|\bwe\s+(?:pay|paid|make)\b/i.test(before) ||
++      !saleClock && !contactClock) return null;
++  return { low: lower * factor, high: upper * factor };
++}
++
++/** A stated point is a degenerate interval, with the same role/sale-clock rules.
++ * An explicit numeric clock outside those rules cannot fall through to cadence. */
++function readSettlementPoint(text: string): SettlementBounds | null | undefined {
++  const points = [...text.matchAll(/(?<![\w\d])((?:[+-]\s*)?\d+(?:[.,]\d+)?(?:\s*\+)?)\s*((?:(?:business|work(?:ing)?|calendar)\s+)?(?:days?|weeks?|months?))\b/gi)];
++  if (!points.length) return undefined;
++  if (points.length !== 1) return null;
++  const point = points[0]!;
++  if (!/^\d{1,4}$/.test(point[1]!)) return null;
++  const bounds = readSettlementRange(text.slice(0, point.index) + point[1] + '–' + point[1] + ' ' + point[2] + text.slice(point.index + point[0].length));
++  if (!bounds) return null;
++  // "Within N" establishes an upper bound, not a measured or exact day.
++  return /\bwithin\s*:?\s*$/i.test(text.slice(0, point.index)) ? { low: 0, high: bounds.high } : bounds;
++}
++
++/** Explicit immediate cash uses the same incoming and complete-clock grammar.
++ * Never let an invalid immediate phrase reach the independent cadence reader. */
++function readImmediateSettlement(text: string): SettlementBounds | null | undefined {
++  const matches = [...text.matchAll(/\b(?:same[- ]day|(?:at|on)\s+(?:the\s+)?checkout|on the day of (?:the )?sale)\b/gi)];
++  if (!matches.length) return undefined;
++  if (matches.length !== 1) return null;
++  const match = matches[0]!;
++  // "Same-day payouts" is the ordinary stated term in a scoped timing card.
++  if (/^\s*same[- ]day\s+(?:payouts?|payments?|settlement|cash receipts?|customer payments?|buyer payments?)\s*[.!]?\s*$/i.test(text)) return { low: 0, high: 0 };
++  return readSettlementRange(text.slice(0, match.index) + '0–0 days' + text.slice(match.index + match[0].length)) ?? null;
++}
++
++/**
++ * The bounded days until a sale's money is usable, as a settlement term states them, or null.
+  *
+  * `readDays` refuses a zero count, which is right for a duration and wrong for a
+  * payment term: "0 days", "same day" and "paid at checkout" are stated terms,
+@@ -297,28 +373,32 @@ export function readDays(text: string): number | null {
+  * "up front" or "in advance" says nothing about when a payout lands, so it stays
+  * unknown (invariant 39).
+  */
+-export function readSettlementDays(text: string): number | null {
+-  const stated = readDays(text);
+-  if (stated !== null) return stated;
+-  if (/(?:^|[^\d.])0\s*(?:business\s*)?days?\b/i.test(text)) return 0;
+-  if (/\b(?:same[- ]day|paid (?:at|on) checkout|at (?:the )?checkout|on the day of (?:the )?sale)\b/i.test(text)) return 0;
+-  /*
+-   * A payout schedule stated by its period is a term (decisive-10, 2026-11-25):
+-   * "Lugg pays out at the end of every workday", "paid weekly", "monthly
+-   * payouts around the 10th". The longest wait the schedule allows is read —
+-   * a day for a daily payout, seven for a weekly one, and a month plus the
+-   * stated lag for a monthly one — because the unfavourable end is the one a
+-   * deadline must survive.
+-   */
+-  if (/\bpa(?:ys?|id|youts?)\b[^.;]{0,40}?\b(?:daily|every (?:work|business )?day|each (?:work|business )?day|end of (?:every|each) (?:work|business )?day|nightly)\b|\b(?:daily|nightly) (?:payouts?|payments?|pay)\b/i.test(text)) return 1;
+-  if (/\bpa(?:ys?|id|youts?)\b[^.;]{0,40}?\b(?:weekly|every week|each week)\b|\bweekly (?:payouts?|payments?|pay|invoic\w*)\b|\binvoiced weekly\b/i.test(text)) return 7;
+-  if (/\bpa(?:ys?|id|youts?)\b[^.;]{0,40}?\b(?:monthly|every month|each month|once a month)\b|\bmonthly (?:payouts?|payments?)\b/i.test(text)) {
+-    const lag = /\b(?:around|by|on) the (\d{1,2})(?:st|nd|rd|th)\b/i.exec(text);
+-    return 30 + (lag ? Number(lag[1]) : 0);
+-  }
++export function readSettlementBounds(text: string): SettlementBounds | null {
++  // Issuing an invoice starts a billing clock, not a usable-cash clock.
++  // A term measured from an invoice leaves sale-to-invoice time unknown.
++  // Only a standalone buyer payment at checkout explicitly binds that clock
++  // to the sale; otherwise ask for the complete sale-to-receipt term.
++  if (/\binvoic(?:e|es|ed|ing)\b/i.test(text) &&
++      !/^\s*(?:customer|buyer) invoices?\s+(?:are\s+)?paid\s+at (?:the )?checkout\s*[.!]?\s*$/i.test(text)) return null;
++  const range = readSettlementRange(text);
++  if (range !== undefined) return range;
++  const point = readSettlementPoint(text);
++  if (point !== undefined) return point;
++  const immediate = readImmediateSettlement(text);
++  if (immediate !== undefined) return immediate;
++  // A payout cadence is not a bound from each sale to usable cash. The
++  // historical Lugg phrase names workdays, not elapsed days; weekly/monthly
++  // periods do not identify which sales are eligible in each release and
++  // Lead Smart's nominal "around the 10th" is not a deadline. Keep these
++  // source statements on their cards and ask for a complete settlement term.
+   return null;
+ }
+ 
++/** The adverse stated endpoint for direct cash planning, not an observed date. */
++export function readSettlementDays(text: string): number | null {
++  return readSettlementBounds(text)?.high ?? null;
++}
++
+ /**
+  * A cost text without the figures it only names as the base of an example: in "Stripe costs
+  * 2.9% + $0.30 per card payment (about $7.55 on a $250 order)" the cost is $7.55 and the
+diff --git a/server/services/quant/knowledge.ts b/server/services/quant/knowledge.ts
+index 2dd729ea1b0ab20e0945c551e87361a641e40282..a4fb4512c92fab6ecefe59aa96d796baed60a395 100644
+--- a/server/services/quant/knowledge.ts
++++ b/server/services/quant/knowledge.ts
+@@ -33,7 +33,7 @@ import { listOpportunities } from '../../repos/cashPortfolio.ts';
+ import { cardFactsForProject } from '../../repos/cashCardFacts.ts';
+ import { claimSources, type ClaimSource } from '../../repos/research.ts';
+ import { cashOutcomeLessons, type CashLesson } from '../cash/journey/learning.ts';
+-import { readMoneyFigures } from '../cash/figures.ts';
++import { readMoneyFigures, readSettlementBounds } from '../cash/figures.ts';
+ import { readVolume } from '../cash/volume.ts';
+ import type { CashCardFact, CashOpportunity } from '../../domain/types.ts';
+ import type { Estimate, Observation, QuantityNode } from '../../domain/quant.ts';
+@@ -1161,8 +1161,11 @@ export function factObservations(knowledge: CashKnowledge, quantity: CashQuantit
+     } else if (quantity === 'respond' || quantity === 'close') {
+       value = readRate(fact.value, quantity);
+     } else if (quantity === 'daysToCash') {
+-      const days = readDayRange(fact.value);
+-      if (days) value = days.low === days.high ? { kind: 'POINT', value: days.low } : { kind: 'RANGE', low: days.low, high: days.high };
++      // A broad duration is not the sale-to-usable-cash term. Use the same
++      // role and calendar admission as direct planning; retain the actual
++      // source bounds rather than recasting the adverse endpoint as a point.
++      const days = readSettlementBounds(fact.value);
++      if (days && days.high <= 3650) value = days.low === days.high ? { kind: 'POINT', value: days.low } : { kind: 'RANGE', low: days.low, high: days.high };
+     } else if (quantity === 'hours') {
+       const hours = readHours(fact.value);
+       if (hours) value = hours.low === hours.high ? { kind: 'POINT', value: hours.low } : { kind: 'RANGE', low: hours.low, high: hours.high };

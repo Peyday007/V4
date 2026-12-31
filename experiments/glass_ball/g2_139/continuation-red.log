@@ -1,0 +1,8 @@
+PASS exact current independent PASS keeps current authority assessment
+FAIL unbound old PASS does not produce reviewed/authority and yields stale correction The expression evaluated to a falsy value:
+
+  assert(!x.reviewed)
+
+PASS G3 stale checked basis takes precedence even with a new exact PASS; no authority
+PASS G3 stale prior publication retains digest and precedence; no authority
+{"pass":3,"fail":1}

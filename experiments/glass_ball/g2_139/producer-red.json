@@ -1,0 +1,904 @@
+{
+  "classification": "Controlled exact native source slice: accepted card and scope context fixture, not actual transaction or market observation. Role/clock and lower-upper source admission with unchanged provenance. No protected branch or provider effect.",
+  "runtime": "v24.24.0",
+  "mode": "before",
+  "knowledgeBlob": "2dd729ea1b0ab20e0945c551e87361a641e40282",
+  "figuresBlob": "550b581bda62040046599dfbb5cccbd12bb07490",
+  "pass": 3,
+  "total": 29,
+  "rows": [
+    {
+      "label": "business point",
+      "text": "Payouts arrive in 7 business days.",
+      "expected": null,
+      "directReader": 7,
+      "bounds": null,
+      "actual": {
+        "kind": "POINT",
+        "value": 7
+      },
+      "observation": {
+        "id": "fact:fact-0",
+        "value": {
+          "kind": "POINT",
+          "value": 7
+        },
+        "lineage": [
+          "url:example.test/terms"
+        ],
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source",
+          "note": "controlled"
+        },
+        "observedAt": "2026-12-27T00:00:00.000Z",
+        "validUntil": "2027-01-02",
+        "method": "controlled-stated-terms",
+        "invalidation": {
+          "condition": "term changes",
+          "metAt": null,
+          "note": null
+        },
+        "measures": "timeToFirstCash on \"Controlled timing card\""
+      },
+      "provenance": false,
+      "pass": false
+    },
+    {
+      "label": "after delivery point",
+      "text": "Payouts arrive in 7 days after delivery.",
+      "expected": null,
+      "directReader": 7,
+      "bounds": null,
+      "actual": {
+        "kind": "POINT",
+        "value": 7
+      },
+      "observation": {
+        "id": "fact:fact-1",
+        "value": {
+          "kind": "POINT",
+          "value": 7
+        },
+        "lineage": [
+          "url:example.test/terms"
+        ],
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source",
+          "note": "controlled"
+        },
+        "observedAt": "2026-12-27T00:00:00.000Z",
+        "validUntil": "2027-01-02",
+        "method": "controlled-stated-terms",
+        "invalidation": {
+          "condition": "term changes",
+          "metAt": null,
+          "note": null
+        },
+        "measures": "timeToFirstCash on \"Controlled timing card\""
+      },
+      "provenance": false,
+      "pass": false
+    },
+    {
+      "label": "outgoing point",
+      "text": "Outgoing payments arrive in 7 days.",
+      "expected": null,
+      "directReader": 7,
+      "bounds": null,
+      "actual": {
+        "kind": "POINT",
+        "value": 7
+      },
+      "observation": {
+        "id": "fact:fact-2",
+        "value": {
+          "kind": "POINT",
+          "value": 7
+        },
+        "lineage": [
+          "url:example.test/terms"
+        ],
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source",
+          "note": "controlled"
+        },
+        "observedAt": "2026-12-27T00:00:00.000Z",
+        "validUntil": "2027-01-02",
+        "method": "controlled-stated-terms",
+        "invalidation": {
+          "condition": "term changes",
+          "metAt": null,
+          "note": null
+        },
+        "measures": "timeToFirstCash on \"Controlled timing card\""
+      },
+      "provenance": false,
+      "pass": false
+    },
+    {
+      "label": "business range",
+      "text": "Payouts arrive in 7–14 business days.",
+      "expected": null,
+      "directReader": 7,
+      "bounds": null,
+      "actual": {
+        "kind": "RANGE",
+        "low": 7,
+        "high": 14
+      },
+      "observation": {
+        "id": "fact:fact-3",
+        "value": {
+          "kind": "RANGE",
+          "low": 7,
+          "high": 14
+        },
+        "lineage": [
+          "url:example.test/terms"
+        ],
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source",
+          "note": "controlled"
+        },
+        "observedAt": "2026-12-27T00:00:00.000Z",
+        "validUntil": "2027-01-02",
+        "method": "controlled-stated-terms",
+        "invalidation": {
+          "condition": "term changes",
+          "metAt": null,
+          "note": null
+        },
+        "measures": "timeToFirstCash on \"Controlled timing card\""
+      },
+      "provenance": false,
+      "pass": false
+    },
+    {
+      "label": "invoice timing",
+      "text": "Payment due in 30 days after invoice.",
+      "expected": null,
+      "directReader": 30,
+      "bounds": null,
+      "actual": {
+        "kind": "POINT",
+        "value": 30
+      },
+      "observation": {
+        "id": "fact:fact-4",
+        "value": {
+          "kind": "POINT",
+          "value": 30
+        },
+        "lineage": [
+          "url:example.test/terms"
+        ],
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source",
+          "note": "controlled"
+        },
+        "observedAt": "2026-12-27T00:00:00.000Z",
+        "validUntil": "2027-01-02",
+        "method": "controlled-stated-terms",
+        "invalidation": {
+          "condition": "term changes",
+          "metAt": null,
+          "note": null
+        },
+        "measures": "timeToFirstCash on \"Controlled timing card\""
+      },
+      "provenance": false,
+      "pass": false
+    },
+    {
+      "label": "conditional",
+      "text": "Payouts arrive in 7 days if approved.",
+      "expected": null,
+      "directReader": 7,
+      "bounds": null,
+      "actual": {
+        "kind": "POINT",
+        "value": 7
+      },
+      "observation": {
+        "id": "fact:fact-5",
+        "value": {
+          "kind": "POINT",
+          "value": 7
+        },
+        "lineage": [
+          "url:example.test/terms"
+        ],
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source",
+          "note": "controlled"
+        },
+        "observedAt": "2026-12-27T00:00:00.000Z",
+        "validUntil": "2027-01-02",
+        "method": "controlled-stated-terms",
+        "invalidation": {
+          "condition": "term changes",
+          "metAt": null,
+          "note": null
+        },
+        "measures": "timeToFirstCash on \"Controlled timing card\""
+      },
+      "provenance": false,
+      "pass": false
+    },
+    {
+      "label": "settlement estimate",
+      "text": "Payouts typically arrive in 7 days.",
+      "expected": null,
+      "directReader": 7,
+      "bounds": null,
+      "actual": {
+        "kind": "POINT",
+        "value": 7
+      },
+      "observation": {
+        "id": "fact:fact-6",
+        "value": {
+          "kind": "POINT",
+          "value": 7
+        },
+        "lineage": [
+          "url:example.test/terms"
+        ],
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source",
+          "note": "controlled"
+        },
+        "observedAt": "2026-12-27T00:00:00.000Z",
+        "validUntil": "2027-01-02",
+        "method": "controlled-stated-terms",
+        "invalidation": {
+          "condition": "term changes",
+          "metAt": null,
+          "note": null
+        },
+        "measures": "timeToFirstCash on \"Controlled timing card\""
+      },
+      "provenance": false,
+      "pass": false
+    },
+    {
+      "label": "negative",
+      "text": "No payouts arrive in 7 days.",
+      "expected": null,
+      "directReader": 7,
+      "bounds": null,
+      "actual": {
+        "kind": "POINT",
+        "value": 7
+      },
+      "observation": {
+        "id": "fact:fact-7",
+        "value": {
+          "kind": "POINT",
+          "value": 7
+        },
+        "lineage": [
+          "url:example.test/terms"
+        ],
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source",
+          "note": "controlled"
+        },
+        "observedAt": "2026-12-27T00:00:00.000Z",
+        "validUntil": "2027-01-02",
+        "method": "controlled-stated-terms",
+        "invalidation": {
+          "condition": "term changes",
+          "metAt": null,
+          "note": null
+        },
+        "measures": "timeToFirstCash on \"Controlled timing card\""
+      },
+      "provenance": false,
+      "pass": false
+    },
+    {
+      "label": "post processing",
+      "text": "Payouts arrive in 7–14 days plus processing time.",
+      "expected": null,
+      "directReader": 7,
+      "bounds": null,
+      "actual": {
+        "kind": "RANGE",
+        "low": 7,
+        "high": 14
+      },
+      "observation": {
+        "id": "fact:fact-8",
+        "value": {
+          "kind": "RANGE",
+          "low": 7,
+          "high": 14
+        },
+        "lineage": [
+          "url:example.test/terms"
+        ],
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source",
+          "note": "controlled"
+        },
+        "observedAt": "2026-12-27T00:00:00.000Z",
+        "validUntil": "2027-01-02",
+        "method": "controlled-stated-terms",
+        "invalidation": {
+          "condition": "term changes",
+          "metAt": null,
+          "note": null
+        },
+        "measures": "timeToFirstCash on \"Controlled timing card\""
+      },
+      "provenance": false,
+      "pass": false
+    },
+    {
+      "label": "bounded point",
+      "text": "Payouts arrive in 14 days.",
+      "expected": {
+        "kind": "POINT",
+        "value": 14
+      },
+      "directReader": 14,
+      "bounds": null,
+      "actual": {
+        "kind": "POINT",
+        "value": 14
+      },
+      "observation": {
+        "id": "fact:fact-9",
+        "value": {
+          "kind": "POINT",
+          "value": 14
+        },
+        "lineage": [
+          "url:example.test/terms"
+        ],
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source",
+          "note": "controlled"
+        },
+        "observedAt": "2026-12-27T00:00:00.000Z",
+        "validUntil": "2027-01-02",
+        "method": "controlled-stated-terms",
+        "invalidation": {
+          "condition": "term changes",
+          "metAt": null,
+          "note": null
+        },
+        "measures": "timeToFirstCash on \"Controlled timing card\""
+      },
+      "provenance": true,
+      "pass": true
+    },
+    {
+      "label": "bounded range",
+      "text": "Payouts arrive in 7–14 days.",
+      "expected": {
+        "kind": "RANGE",
+        "low": 7,
+        "high": 14
+      },
+      "directReader": 7,
+      "bounds": null,
+      "actual": {
+        "kind": "RANGE",
+        "low": 7,
+        "high": 14
+      },
+      "observation": {
+        "id": "fact:fact-10",
+        "value": {
+          "kind": "RANGE",
+          "low": 7,
+          "high": 14
+        },
+        "lineage": [
+          "url:example.test/terms"
+        ],
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source",
+          "note": "controlled"
+        },
+        "observedAt": "2026-12-27T00:00:00.000Z",
+        "validUntil": "2027-01-02",
+        "method": "controlled-stated-terms",
+        "invalidation": {
+          "condition": "term changes",
+          "metAt": null,
+          "note": null
+        },
+        "measures": "timeToFirstCash on \"Controlled timing card\""
+      },
+      "provenance": true,
+      "pass": false
+    },
+    {
+      "label": "explicit contact source",
+      "text": "Prepayment settles into the seller’s account within 10 days of first contact.",
+      "expected": {
+        "kind": "RANGE",
+        "low": 0,
+        "high": 10
+      },
+      "directReader": 10,
+      "bounds": null,
+      "actual": {
+        "kind": "POINT",
+        "value": 10
+      },
+      "observation": {
+        "id": "fact:fact-11",
+        "value": {
+          "kind": "POINT",
+          "value": 10
+        },
+        "lineage": [
+          "url:example.test/terms"
+        ],
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source",
+          "note": "controlled"
+        },
+        "observedAt": "2026-12-27T00:00:00.000Z",
+        "validUntil": "2027-01-02",
+        "method": "controlled-stated-terms",
+        "invalidation": {
+          "condition": "term changes",
+          "metAt": null,
+          "note": null
+        },
+        "measures": "timeToFirstCash on \"Controlled timing card\""
+      },
+      "provenance": true,
+      "pass": false
+    },
+    {
+      "label": "historical Lugg wording",
+      "text": "Lugg pays out at the end of every workday, plus tips.",
+      "expected": null,
+      "directReader": 1,
+      "bounds": null,
+      "actual": null,
+      "observation": null,
+      "provenance": true,
+      "pass": false
+    },
+    {
+      "label": "historical Lead Smart wording",
+      "text": "Lead Smart pays monthly, around the 10th, for the previous month.",
+      "expected": null,
+      "directReader": 40,
+      "bounds": null,
+      "actual": null,
+      "observation": null,
+      "provenance": true,
+      "pass": false
+    },
+    {
+      "label": "historical billing wording",
+      "text": "Dispatch fees are invoiced weekly.",
+      "expected": null,
+      "directReader": 7,
+      "bounds": null,
+      "actual": null,
+      "observation": null,
+      "provenance": true,
+      "pass": false
+    },
+    {
+      "label": "explicit zero numeric",
+      "text": "Payouts arrive in 0 days.",
+      "expected": {
+        "kind": "POINT",
+        "value": 0
+      },
+      "directReader": 0,
+      "bounds": null,
+      "actual": null,
+      "observation": null,
+      "provenance": false,
+      "pass": false
+    },
+    {
+      "label": "explicit zero range",
+      "text": "Payouts arrive in 0–7 days.",
+      "expected": {
+        "kind": "RANGE",
+        "low": 0,
+        "high": 7
+      },
+      "directReader": null,
+      "bounds": null,
+      "actual": null,
+      "observation": null,
+      "provenance": false,
+      "pass": false
+    },
+    {
+      "label": "explicit upper only",
+      "text": "Funds become available within 14 days.",
+      "expected": {
+        "kind": "RANGE",
+        "low": 0,
+        "high": 14
+      },
+      "directReader": 14,
+      "bounds": null,
+      "actual": {
+        "kind": "POINT",
+        "value": 14
+      },
+      "observation": {
+        "id": "fact:fact-17",
+        "value": {
+          "kind": "POINT",
+          "value": 14
+        },
+        "lineage": [
+          "url:example.test/terms"
+        ],
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source",
+          "note": "controlled"
+        },
+        "observedAt": "2026-12-27T00:00:00.000Z",
+        "validUntil": "2027-01-02",
+        "method": "controlled-stated-terms",
+        "invalidation": {
+          "condition": "term changes",
+          "metAt": null,
+          "note": null
+        },
+        "measures": "timeToFirstCash on \"Controlled timing card\""
+      },
+      "provenance": true,
+      "pass": false
+    },
+    {
+      "label": "same day payout",
+      "text": "Same-day payouts.",
+      "expected": {
+        "kind": "POINT",
+        "value": 0
+      },
+      "directReader": 0,
+      "bounds": null,
+      "actual": null,
+      "observation": null,
+      "provenance": false,
+      "pass": false
+    },
+    {
+      "label": "customer paid at checkout",
+      "text": "Buyer pays the seller at checkout.",
+      "expected": {
+        "kind": "POINT",
+        "value": 0
+      },
+      "directReader": 0,
+      "bounds": null,
+      "actual": null,
+      "observation": null,
+      "provenance": false,
+      "pass": false
+    },
+    {
+      "label": "one to two weeks",
+      "text": "Payouts arrive in 1–2 weeks.",
+      "expected": {
+        "kind": "RANGE",
+        "low": 7,
+        "high": 14
+      },
+      "directReader": 7,
+      "bounds": null,
+      "actual": {
+        "kind": "RANGE",
+        "low": 7,
+        "high": 14
+      },
+      "observation": {
+        "id": "fact:fact-20",
+        "value": {
+          "kind": "RANGE",
+          "low": 7,
+          "high": 14
+        },
+        "lineage": [
+          "url:example.test/terms"
+        ],
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source",
+          "note": "controlled"
+        },
+        "observedAt": "2026-12-27T00:00:00.000Z",
+        "validUntil": "2027-01-02",
+        "method": "controlled-stated-terms",
+        "invalidation": {
+          "condition": "term changes",
+          "metAt": null,
+          "note": null
+        },
+        "measures": "timeToFirstCash on \"Controlled timing card\""
+      },
+      "provenance": true,
+      "pass": false
+    },
+    {
+      "label": "full calendar range",
+      "text": "Payouts arrive in 7—14 calendar days.",
+      "expected": {
+        "kind": "RANGE",
+        "low": 7,
+        "high": 14
+      },
+      "directReader": null,
+      "bounds": null,
+      "actual": null,
+      "observation": null,
+      "provenance": false,
+      "pass": false
+    },
+    {
+      "label": "between and range",
+      "text": "Payouts arrive between 7 and 14 days.",
+      "expected": {
+        "kind": "RANGE",
+        "low": 7,
+        "high": 14
+      },
+      "directReader": 14,
+      "bounds": null,
+      "actual": {
+        "kind": "POINT",
+        "value": 14
+      },
+      "observation": {
+        "id": "fact:fact-22",
+        "value": {
+          "kind": "POINT",
+          "value": 14
+        },
+        "lineage": [
+          "url:example.test/terms"
+        ],
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source",
+          "note": "controlled"
+        },
+        "observedAt": "2026-12-27T00:00:00.000Z",
+        "validUntil": "2027-01-02",
+        "method": "controlled-stated-terms",
+        "invalidation": {
+          "condition": "term changes",
+          "metAt": null,
+          "note": null
+        },
+        "measures": "timeToFirstCash on \"Controlled timing card\""
+      },
+      "provenance": true,
+      "pass": false
+    },
+    {
+      "label": "numeric cadence every",
+      "text": "Payouts every 7 days.",
+      "expected": null,
+      "directReader": 7,
+      "bounds": null,
+      "actual": {
+        "kind": "POINT",
+        "value": 7
+      },
+      "observation": {
+        "id": "fact:fact-23",
+        "value": {
+          "kind": "POINT",
+          "value": 7
+        },
+        "lineage": [
+          "url:example.test/terms"
+        ],
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source",
+          "note": "controlled"
+        },
+        "observedAt": "2026-12-27T00:00:00.000Z",
+        "validUntil": "2027-01-02",
+        "method": "controlled-stated-terms",
+        "invalidation": {
+          "condition": "term changes",
+          "metAt": null,
+          "note": null
+        },
+        "measures": "timeToFirstCash on \"Controlled timing card\""
+      },
+      "provenance": false,
+      "pass": false
+    },
+    {
+      "label": "numeric cadence each",
+      "text": "Payouts each 7 days.",
+      "expected": null,
+      "directReader": 7,
+      "bounds": null,
+      "actual": {
+        "kind": "POINT",
+        "value": 7
+      },
+      "observation": {
+        "id": "fact:fact-24",
+        "value": {
+          "kind": "POINT",
+          "value": 7
+        },
+        "lineage": [
+          "url:example.test/terms"
+        ],
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source",
+          "note": "controlled"
+        },
+        "observedAt": "2026-12-27T00:00:00.000Z",
+        "validUntil": "2027-01-02",
+        "method": "controlled-stated-terms",
+        "invalidation": {
+          "condition": "term changes",
+          "metAt": null,
+          "note": null
+        },
+        "measures": "timeToFirstCash on \"Controlled timing card\""
+      },
+      "provenance": false,
+      "pass": false
+    },
+    {
+      "label": "numeric cadence arrive",
+      "text": "Payouts arrive every 7 days.",
+      "expected": null,
+      "directReader": 7,
+      "bounds": null,
+      "actual": {
+        "kind": "POINT",
+        "value": 7
+      },
+      "observation": {
+        "id": "fact:fact-25",
+        "value": {
+          "kind": "POINT",
+          "value": 7
+        },
+        "lineage": [
+          "url:example.test/terms"
+        ],
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source",
+          "note": "controlled"
+        },
+        "observedAt": "2026-12-27T00:00:00.000Z",
+        "validUntil": "2027-01-02",
+        "method": "controlled-stated-terms",
+        "invalidation": {
+          "condition": "term changes",
+          "metAt": null,
+          "note": null
+        },
+        "measures": "timeToFirstCash on \"Controlled timing card\""
+      },
+      "provenance": false,
+      "pass": false
+    },
+    {
+      "label": "every buyer binding",
+      "text": "Every buyer pays in 7 days.",
+      "expected": {
+        "kind": "POINT",
+        "value": 7
+      },
+      "directReader": 7,
+      "bounds": null,
+      "actual": {
+        "kind": "POINT",
+        "value": 7
+      },
+      "observation": {
+        "id": "fact:fact-26",
+        "value": {
+          "kind": "POINT",
+          "value": 7
+        },
+        "lineage": [
+          "url:example.test/terms"
+        ],
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source",
+          "note": "controlled"
+        },
+        "observedAt": "2026-12-27T00:00:00.000Z",
+        "validUntil": "2027-01-02",
+        "method": "controlled-stated-terms",
+        "invalidation": {
+          "condition": "term changes",
+          "metAt": null,
+          "note": null
+        },
+        "measures": "timeToFirstCash on \"Controlled timing card\""
+      },
+      "provenance": true,
+      "pass": true
+    },
+    {
+      "label": "calendar cap valid",
+      "text": "Payouts arrive in 521 weeks.",
+      "expected": {
+        "kind": "POINT",
+        "value": 3647
+      },
+      "directReader": 3647,
+      "bounds": null,
+      "actual": {
+        "kind": "POINT",
+        "value": 3647
+      },
+      "observation": {
+        "id": "fact:fact-27",
+        "value": {
+          "kind": "POINT",
+          "value": 3647
+        },
+        "lineage": [
+          "url:example.test/terms"
+        ],
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source",
+          "note": "controlled"
+        },
+        "observedAt": "2026-12-27T00:00:00.000Z",
+        "validUntil": "2027-01-02",
+        "method": "controlled-stated-terms",
+        "invalidation": {
+          "condition": "term changes",
+          "metAt": null,
+          "note": null
+        },
+        "measures": "timeToFirstCash on \"Controlled timing card\""
+      },
+      "provenance": true,
+      "pass": true
+    },
+    {
+      "label": "calendar cap exceeded",
+      "text": "Payouts arrive in 522 weeks.",
+      "expected": null,
+      "directReader": 3654,
+      "bounds": null,
+      "actual": null,
+      "observation": null,
+      "provenance": true,
+      "pass": false
+    }
+  ]
+}

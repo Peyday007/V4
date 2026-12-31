@@ -1,0 +1,5 @@
+PASS exact current independent PASS keeps current authority assessment
+PASS unbound old PASS does not produce reviewed/authority and yields stale correction
+PASS G3 stale checked basis takes precedence even with a new exact PASS; no authority
+PASS G3 stale prior publication retains digest and precedence; no authority
+{"pass":4,"fail":0}

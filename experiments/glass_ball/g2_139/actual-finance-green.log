@@ -1,0 +1,10 @@
+PASS unchanged positive controlled ledger projection accepted
+PASS partially satisfied objective still obeys original contractual floor
+PASS same arithmetic with changed remaining ledger binds distinct identity
+PASS loss/refund above original target fails closed
+PASS deployable cash shock fails closed
+PASS different currency fails closed
+PASS remaining deadline shock fails closed
+PASS distinct refusal identities for distinct ledger/currency/clock states
+PASS pre-trading null deployable not confused with zero or prior actual ledger
+CONTROLLED actualFinancial/clock: 9/9

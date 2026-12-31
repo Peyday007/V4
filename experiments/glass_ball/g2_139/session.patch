@@ -1,0 +1,283 @@
+--- a/server/services/planning/sessionPlanning.ts
++++ b/server/services/planning/sessionPlanning.ts
+@@ -1877,7 +1877,7 @@
+         'Use brain.inferred to inspect the quantitative engine’s sources and transfer reasoning; own-offer sales are not universally required. ' +
+         'Do not treat unanswered contacts as refusals, instructions as measured capability, or sales-only odds as whole-plan success. ' +
+         'Substantiate objections too; do not invent conditions simply to disagree. Read brain_planning_state and brain_planning_context for goalId; judge the revision ' +
+-        'this item names (revisionId — not whichever is current) skeptically from the evidence, recomputing the arithmetic for every opening it weighs (deals at the evidenced price ' +
++        'this item names (revisionId — not whichever is current) skeptically from the evidence. For PASS copy currentCheck.checkId from the saved state you actually judged into check_id; never guess or substitute a newer check. Recompute the arithmetic for every opening it weighs (deals at the evidenced price ' +
+         'against the target, capital per cycle against the limits, when the cash settles against the window) and checking that any ' +
+         'test does not take buyers’ orders before the opening’s fulfilment is shown possible, and that passing it at its threshold carries ' +
+   'the target. Check what Brain\'s checks cannot read: ' + STRUCTURAL_REVIEW_CASES.map((c) => c.check).join('; ') + '. Record brain_planning_review with verdict PASS or REVISE, ' +
+@@ -2039,7 +2039,7 @@
+  * author reviewing itself is recorded but never certifies; UNAVAILABLE records that no reviewer
+  * answered (nothing is certified).
+  */
+-export async function recordReview(input: { goalId: string; revisionId: string; reviewer: PlanExecutor; verdict: PlanReview['verdict']; reasons: string; findings: string[]; conditions?: ReviewCondition[]; resolution?: string | null }) {
++export async function recordReview(input: { goalId: string; revisionId: string; reviewer: PlanExecutor; verdict: PlanReview['verdict']; reasons: string; findings: string[]; conditions?: ReviewCondition[]; resolution?: string | null; checkId?: string | null }) {
+   const rev = (await revisions(input.goalId)).find((r) => r.revisionId === input.revisionId);
+   if (!rev) throw new PlanningRefusal(`no revision ${input.revisionId} on this goal`, 'planning:review');
+   if (!input.reviewer.id.trim()) throw new PlanningRefusal('the reviewer must be explicitly identified', 'planning:review');
+@@ -2051,12 +2051,16 @@
+   const established = Object.fromEntries((lastRun?.openings ?? []).map((o) => [o.opportunityId, (o.links ?? []).filter((l) => l.ok).map((l) => l.link)]));
+   const wrong = conditionProblems(conditions, rev, await cardFactsOf([...new Set([...rev.strategy.opportunityIds, ...(rev.chain ?? []).map((c) => c.opportunityId)])]), established);
+   if (wrong.length) throw new PlanningRefusal(`each proposed condition must identify its evidence or a missing prerequisite: ${wrong.join('; ')}`, 'planning:review');
+-  const review: PlanReview = { revisionId: rev.revisionId, revisionDigest: rev.digest, author: rev.author, reviewer: input.reviewer, verdict: input.verdict, reasons: input.reasons, findings: input.findings, resolution: input.resolution ?? null, at: new Date().toISOString() };
+   // Instruction fidelity: a reviewer's PASS is recorded, and is never evidence. A PASS on a plan whose chain or steps are
+   // structurally incomplete is refused as evidence (P04) and shown so the reviewer's approval cannot carry finalization.
+   const { readingOfRevision, constraintsOf } = await import('../intent/planning.ts');
+   const contractNow = await currentContract(input.goalId);
+   const lastCheck = (await events(input.goalId, PLANNING_EVENTS.check)).filter((e) => e.detail['revisionId'] === rev.revisionId).pop();
++  const check = lastCheck ? checkedEvent(lastCheck) : null;
++  // The reviewer supplies the event id read from state, never the server's newest id by default. A check may have
++  // completed or changed while the reviewer was thinking. Refuse a supplied stale binding before recording it.
++  if (input.checkId && (!check || check.checkId !== input.checkId || check.digest !== rev.digest || check.contractDigest !== rev.contractDigest || contractNow?.digest !== rev.contractDigest || !check.brain?.completed || check.brain.financial?.status === 'EVALUATION_PENDING')) throw new PlanningRefusal('the reviewed check is not the current completed check of this revision; read planning state again', 'planning:review');
++  const review: PlanReview = { revisionId: rev.revisionId, revisionDigest: rev.digest, checkId: input.checkId || null, author: rev.author, reviewer: input.reviewer, verdict: input.verdict, reasons: input.reasons, findings: input.findings, resolution: input.resolution ?? null, at: new Date().toISOString() };
+   const checkProblems = lastCheck ? ((lastCheck.detail['problems'] as unknown[] | undefined)?.length ?? null) : null;
+   const plan = readingOfRevision(rev, contractNow, { checkProblems, reviewPassed: input.verdict === 'PASS' });
+   const gate = await (await fidelity()).intentGate({ cycle: 'PLANNING', entryPoint: 'ACCEPTANCE', operation: 'record_review', goalId: input.goalId }, { kind: 'PLAN_REVIEW', subject: 'PLAN_FINAL', plan, constraints: constraintsOf(contractNow), evidence: input.verdict === 'PASS' ? [{ kind: 'REVIEWER_APPROVAL', ref: `${input.reviewer.kind} ${input.reviewer.id}` }, ...(checkProblems === 0 ? [{ kind: 'STRUCTURAL_CHECK' as const, ref: 'PLANNING_CHECK' }] : [])] : [], producer: `recordReview (${input.reviewer.kind} ${input.reviewer.id})` }).catch(() => null);
+@@ -2087,6 +2091,33 @@
+   return { review, conditions, independent: !sameExecutor(rev.author, input.reviewer), intent };
+ }
+ 
++/** A reviewer must judge the actual saved check, not just the author's unchanged bytes. */
++type RecordedRevisionCheck = { revisionId: string; digest: string; contractDigest: string; problems: CheckProblem[]; trace: CashTrace | null; brain: BrainRunSummary; basis?: PlanBasis; checkId: string; checkedAt: string };
++
++function checkedEvent(event: Awaited<ReturnType<typeof events>>[number]): RecordedRevisionCheck {
++  return { ...(event.detail as Omit<RecordedRevisionCheck, 'checkId' | 'checkedAt'>), checkId: event.id, checkedAt: event.createdAt };
++}
++
++/** The authenticated MCP transport binds the principal to reviewer.id; the event actor must agree on replay. */
++function recordedReview(event: Awaited<ReturnType<typeof events>>[number]): PlanReview {
++  const review = event.detail['review'] as PlanReview;
++  return { ...review, checkId: event.actorRef === actorOf(review.reviewer) ? review.checkId ?? null : null };
++}
++
++export function reviewCheckProblem(review: PlanReview, rev: Pick<PlanRevision, 'revisionId' | 'digest' | 'contractDigest' | 'author'>, check: RecordedRevisionCheck | null | undefined): string | null {
++  if (review.verdict !== 'PASS' || sameExecutor(rev.author, review.reviewer) || review.author.id !== rev.author.id) return 'the review is not an independent PASS of this author';
++  if (review.revisionId !== rev.revisionId || review.revisionDigest !== rev.digest) return 'the review names another revision';
++  if (!check || !check.checkId || review.checkId !== check.checkId || check.revisionId !== rev.revisionId || check.digest !== rev.digest || check.contractDigest !== rev.contractDigest) return 'the review does not bind the latest exact saved check';
++  if (!check.basis || !Array.isArray(check.problems) || check.problems.length || !check.brain?.completed || ['EVALUATION_PENDING', 'EVALUATION_FAILED'].includes(check.brain.financial?.status ?? '')) return 'the reviewed check is incomplete or has unresolved problems';
++  if (!Number.isFinite(Date.parse(review.at)) || !Number.isFinite(Date.parse(check.checkedAt)) || Date.parse(review.at) < Date.parse(check.checkedAt)) return 'the review predates the check or its timestamp is unreadable';
++  return null;
++}
++
++/** An unbound/refused PASS or unavailable answer may not erase an independent objection. */
++function checkedIndependentReviews(reviews: readonly PlanReview[], rev: PlanRevision, check: RecordedRevisionCheck | null | undefined, refused: ReadonlySet<string>): PlanReview[] {
++  return activeIndependentReviews(reviews.filter((r) => r.revisionId === rev.revisionId && r.revisionDigest === rev.digest && (r.verdict === 'REVISE' || (r.verdict === 'PASS' && !refused.has(`${r.revisionId}|${r.at}`) && !reviewCheckProblem(r, rev, check)))), rev.author);
++}
++
+ /** The card facts (field and kind) of each opening, read from its card. */
+ async function cardFactsOf(ids: string[]): Promise<CardFacts> {
+   const out: CardFacts = {};
+@@ -2118,8 +2149,8 @@
+ export async function planningState(goalId: string, options: { resumePending?: boolean } = {}) {
+   const contract = await currentContract(goalId);
+   const revs = await revisions(goalId);
+-  const checks = (await events(goalId, PLANNING_EVENTS.check)).map((e) => e.detail as { revisionId: string; digest: string; contractDigest: string; problems: CheckProblem[]; trace: CashTrace | null; brain: BrainRunSummary; basis?: PlanBasis });
+-  const reviews = (await events(goalId, PLANNING_EVENTS.review)).map((e) => ({ ...(e.detail['review'] as PlanReview), conditions: (e.detail['conditions'] as ReviewCondition[] | undefined) ?? [] }));
++  const checks = (await events(goalId, PLANNING_EVENTS.check)).map(checkedEvent);
++  const reviews = (await events(goalId, PLANNING_EVENTS.review)).map((e) => ({ ...recordedReview(e), conditions: (e.detail['conditions'] as ReviewCondition[] | undefined) ?? [] }));
+   const finals = (await events(goalId, PLANNING_EVENTS.final)).map((e) => e.detail as { revisionId: string; digest: string; contractDigest: string; plan: PlanRevision; review: PlanReview; at: string; basis?: PlanBasis; qualification?: FinancialQualification });
+   const current = revs[revs.length - 1] ?? null;
+   const currentCheck = current ? (checks.filter((c) => c.revisionId === current.revisionId).pop() ?? null) : null;
+@@ -2161,6 +2192,45 @@
+     if (contract && current && final.revisionId === current.revisionId) {
+       const { requiredProbabilityFor } = await import('../goals/plan.ts');
+       final.qualification = financialQualification({ revision: current, check: currentCheck, targetCents: contract.terms.targetCents, required: await requiredProbabilityFor(goalId, contract) });
++      if (final.qualification.qualifies) {
++        const refused = await refusedPasses(goalId);
++        const active = checkedIndependentReviews(reviews, current, currentCheck, refused);
++        const publishedReviewExists = reviews.some((r) => r.revisionId === final.revisionId && r.reviewer.id === final.review.reviewer.id && r.at === final.review.at && r.checkId === final.review.checkId && !reviewCheckProblem(r, current, currentCheck) && !refused.has(`${r.revisionId}|${r.at}`));
++        if (reviewCheckProblem(final.review, current, currentCheck) || !publishedReviewExists || !active.some((r) => r.verdict === 'PASS') || active.some((r) => r.verdict === 'REVISE')) changed.push('the published qualifying plan lacks a current independent PASS of its exact saved check; review and publish again');
++      }
++    }
++  }
++  let latePlanningStateUnverified = false;
++  // Qualification and independent-review policy reads above await live state. Recheck the saved
++  // evidence basis at the read-side boundary too, before reporting an otherwise current qualifying final.
++  if (final?.basis && final.qualification?.qualifies && current && final.revisionId === current.revisionId &&
++      final.digest === current.digest && contract && final.contractDigest === contract.digest && changed.length === 0) {
++    changed.push(...await basisChanges(goalId, final.basis, final.plan, !!finalCheck?.brain?.financial?.revisionForecast, publishedBasisRead)
++      .catch(() => ['the published evidence basis could not be rechecked; qualification is unverified']));
++    if (changed.length === 0) {
++      // A source fingerprint alone cannot see a newly saved check, revision, contract or independent dissent.
++      // Reuse the authoritative scoped history and review rules; do not expose the earlier check as usable
++      // if the late read disagrees or is unavailable. This is a read boundary, not a database transaction.
++      const fresh = await Promise.all([currentContract(goalId), revisions(goalId), events(goalId, PLANNING_EVENTS.check), events(goalId, PLANNING_EVENTS.review)]).catch(() => null);
++      if (!fresh) latePlanningStateUnverified = true;
++      else {
++        const [freshContract, freshRevisions, freshChecks, freshReviewRows] = fresh;
++        const freshRevision = freshRevisions.at(-1);
++        const freshCheckRow = freshChecks.filter((e) => e.detail['revisionId'] === current.revisionId).at(-1);
++        const freshCheck = freshCheckRow ? checkedEvent(freshCheckRow) : null;
++        const freshReviews = freshReviewRows.map(recordedReview);
++        const freshRefused = refusedPassesFrom(freshReviewRows);
++        const active = checkedIndependentReviews(freshReviews, current, freshCheck, freshRefused);
++        // A repeat valid PASS can supersede the active timestamp without erasing the
++        // exact publication receipt. Require that receipt separately, as above.
++        const publishedReviewExists = freshReviews.some((r) => r.revisionId === final.revisionId &&
++          r.reviewer.id === final.review.reviewer.id && r.at === final.review.at && r.checkId === final.review.checkId &&
++          !reviewCheckProblem(r, current, freshCheck) && !freshRefused.has(`${r.revisionId}|${r.at}`));
++        latePlanningStateUnverified = freshContract?.digest !== contract.digest || freshRevision?.revisionId !== current.revisionId ||
++          freshRevision?.digest !== current.digest || reviewCheckProblem(final.review, current, freshCheck) !== null ||
++          !publishedReviewExists || !active.some((r) => r.verdict === 'PASS') || active.some((r) => r.verdict === 'REVISE');
++      }
++      if (latePlanningStateUnverified) changed.push('the current contract, revision, exact check or independent review changed or could not be reread; refresh planning state');
+     }
+   }
+   const current_ = final && current && final.revisionId === current.revisionId && final.digest === current.digest && contract && final.contractDigest === contract.digest && changed.length === 0;
+@@ -2173,7 +2243,7 @@
+     contract,
+     revisions: revs,
+     current,
+-    currentCheck,
++    currentCheck: latePlanningStateUnverified ? null : currentCheck,
+     staleCheckBecause,
+     // Use the basis observed by the staleness assessment, not a second read or a clock-based retry.
+     staleCheckBasisDigest: staleCheckBecause.length ? sha256(canonicalJson({ revision: current?.digest, contract: contract?.digest, basis: checkedBasisRead.digest })) : null,
+@@ -2327,13 +2397,17 @@
+       if (fingerprint(live.map((s) => s.executor)) !== fingerprint(rev.steps.map((s) => s.executor))) blockers.push('execution capability changed since the exact-plan forecast; resubmit for a current check');
+     }
+   }
+-  const active = rev ? activeIndependentReviews(state.reviews.filter((r) => r.revisionDigest === rev.digest && r.revisionId === rev.revisionId), rev.author) : [];
++  // Keep arithmetic a diagnostic until a distinct authenticated reviewer has judged this precise saved check.
++  // A checked experiment can still be published as such; a financial/starter qualification cannot.
++  const { requiredProbabilityFor } = await import('../goals/plan.ts');
++  const evaluatedQualification = rev && state.contract ? financialQualification({ revision: rev, check: state.currentCheck, targetCents: state.contract.terms.targetCents, required: await requiredProbabilityFor(input.goalId, state.contract) }) : null;
++  const refused = await refusedPasses(input.goalId);
++  const active = rev ? (evaluatedQualification?.qualifies ? checkedIndependentReviews(state.reviews, rev, state.currentCheck, refused) : activeIndependentReviews(state.reviews.filter((r) => r.revisionDigest === rev.digest && r.revisionId === rev.revisionId), rev.author)) : [];
+   for (const dissent of active.filter((r) => r.verdict === 'REVISE')) blockers.push(`unresolved independent review by ${principalOf(dissent.reviewer.id)}: ${dissent.reasons.slice(0, 240)}`);
+   // Release 03: a PASS the instruction gate refused when it was recorded carries no approval here either.
+-  const refused = await refusedPasses(input.goalId);
+   for (const r of active.filter((x) => x.verdict === 'PASS' && refused.has(`${x.revisionId}|${x.at}`))) blockers.push(`the independent PASS by ${principalOf(r.reviewer.id)} was refused by the instruction gate when recorded; it approves nothing`);
+   const review = active.filter((r) => r.verdict === 'PASS' && !refused.has(`${r.revisionId}|${r.at}`)).pop() ?? null;
+-  if (!review) blockers.push('no independent PASS review of this exact revision; an author review is not independent');
++  if (!review) blockers.push(evaluatedQualification?.qualifies ? 'no independent PASS of the latest exact saved check; read the check and review it again (an author review is not independent)' : 'no independent PASS review of this exact revision; an author review is not independent');
+   else {
+     const { reviewProblem } = await import('../../domain/planReady.ts');
+     const why = reviewProblem(review, rev!.digest, null);
+@@ -2347,8 +2421,7 @@
+   let intentDecision: Awaited<ReturnType<Awaited<ReturnType<typeof fidelity>>['intentGate']>> | null = null;
+   if (rev && state.contract) {
+     const { finalizationClaim } = await import('../intent/planning.ts');
+-    const { requiredProbabilityFor: rp } = await import('../goals/plan.ts');
+-    const qualifiesNow = financialQualification({ revision: rev, check: state.currentCheck, targetCents: state.contract.terms.targetCents, required: await rp(input.goalId, state.contract) }).qualifies;
++    const qualifiesNow = evaluatedQualification?.qualifies === true;
+     intentDecision = await (await fidelity()).intentGate({ cycle: 'PLANNING', entryPoint: 'COMPLETION', operation: 'finalize_plan', goalId: input.goalId }, finalizationClaim(rev, state.contract, { checkProblems: state.currentCheck?.problems.length ?? null, reviewPassed: !!review, qualifies: qualifiesNow })).catch(() => null);
+     if (!intentDecision) blockers.push('the instruction-fidelity gate could not be read; a plan is not finalized unjudged');
+     else for (const v of intentDecision.violations) blockers.push(`instruction fidelity (${intentDecision.intent?.intentId ?? 'no intent'} v${intentDecision.intent?.version ?? '-'}): ${v.code} — ${v.detail}`);
+@@ -2381,8 +2454,7 @@
+    * Anything else is still stored and published — an experiment, a conditional test or a finding — but is labelled as
+    * not qualifying, so nothing presents it as the finished plan.
+    */
+-  const { requiredProbabilityFor } = await import('../goals/plan.ts');
+-  const qualification: FinancialQualification = financialQualification({ revision: rev, check: state.currentCheck, targetCents: state.contract.terms.targetCents, required: await requiredProbabilityFor(input.goalId, state.contract) });
++  const qualification: FinancialQualification = evaluatedQualification!;
+   const { producerOf } = await import('../intent/planning.ts');
+   const detail = { revisionId: rev.revisionId, digest: rev.digest, contractDigest: state.contract.digest, plan: rev, review, basis, qualification, producer: producerOf(rev), intent: intentDecision?.intent ?? null, at: new Date().toISOString() };
+   const summary = qualification.qualifies && state.contract.terms.targetCents === null
+@@ -2394,7 +2466,25 @@
+     : `Published ${rev.stance} revision ${rev.revisionId} as an experiment, NOT a plan that meets the goal: ${qualification.reasons[0] ?? 'not qualified'}`;
+   // Who constructed it is part of what is published: an assistant-written plan Brain checked is not Brain's plan (P09).
+   const authored = detail.producer === 'BRAIN' ? 'constructed by Brain' : `constructed by ${detail.producer === 'OWNER' ? 'the owner' : 'an assistant session'} and checked by Brain`;
++  // Completion policies can await other work. Re-read the exact current check and dissent before publishing.
++  if (qualification.qualifies) {
++    const latest = await planningState(input.goalId);
++    const latestRefused = await refusedPasses(input.goalId);
++    const latestReviews = checkedIndependentReviews(latest.reviews, rev, latest.currentCheck, latestRefused);
++    if (latest.current?.revisionId !== rev.revisionId || latest.contract?.digest !== state.contract.digest || reviewCheckProblem(review, rev, latest.currentCheck) || !latestReviews.some((r) => r.verdict === 'PASS' && r.reviewer.id === review.reviewer.id && r.at === review.at) || latestReviews.some((r) => r.verdict === 'REVISE')) {
++      return { published: false as const, blockers: ['the checked evidence or independent review changed during finalization; read current state again'], intent: intentDecision ? { ...intentDecision.intent, verdict: intentDecision.verdict, structural: intentDecision.structural } : null };
++    }
++    // An unchanged check event is not proof that its underlying evidence stayed current
++    // while the completion gate, referee and audit awaited. Recheck the original saved
++    // basis at the last existing publication boundary, not a newly substituted check.
++    const lateDrift = await basisChanges(input.goalId, basis, rev, !!state.currentCheck?.brain?.financial?.revisionForecast)
++      .catch(() => ['the saved evidence basis could not be reread during finalization']);
++    if (lateDrift.length) return { published: false as const, blockers: lateDrift, intent: intentDecision ? { ...intentDecision.intent, verdict: intentDecision.verdict, structural: intentDecision.structural } : null };
++  }
+   await recordWorkstreamEvent({ workstreamId: input.goalId, kind: PLANNING_EVENTS.final, summary: `${summary} (${authored})`, detail, actorRef: actorOf(input.actor) });
++  // Completion is announced only from the exact persisted qualifying revision, not a generic goal reading.
++  if (qualification.qualifies) await import('../goals/planReady.ts').then((m) => m.notifyPublishedPlanReady(input.goalId)).catch((error: unknown) => console.warn(`plan-ready notice: ${String((error as Error)?.message ?? error)}`));
++
+   /*
+    * Publication is a point in the work, never its end (owner's brief, 2026-11-29): neither a published experiment nor a
+    * qualifying plan completes the goal's search here. What is still useful is queued, and the result says what it is.
+@@ -2410,11 +2500,12 @@
+   if (!state?.current) return { review: null, planDigest: null };
+   const rev = state.final?.plan ?? state.current;
+   if (state.staleCheckBecause.length || state.staleFinal?.revisionId === rev.revisionId) return { review: null, planDigest: rev.digest };
+-  const active = activeIndependentReviews(state.reviews.filter((r) => r.revisionDigest === rev.digest && r.revisionId === rev.revisionId), rev.author);
+-  // Release 03: a refused PASS is not an independent review of the plan (`refusedPasses`).
+   const refused = await refusedPasses(goalId);
+-  const counted = active.map((r) => (r.verdict === 'PASS' && refused.has(`${r.revisionId}|${r.at}`) ? { ...r, verdict: 'REVISE' as PlanReview['verdict'], reasons: `refused by the instruction gate when recorded (the plan it approved is structurally incomplete): ${r.reasons}` } : r));
+-  return { review: counted.find((r) => r.verdict === 'REVISE') ?? counted.filter((r) => r.verdict === 'PASS').pop() ?? counted.pop() ?? null, planDigest: rev.digest };
++  const counted = checkedIndependentReviews(state.reviews, rev, state.currentCheck, refused);
++  const objection = counted.find((r) => r.verdict === 'REVISE');
++  if (objection) return { review: objection, planDigest: rev.digest };
++  if (!state.currentCheck?.basis || (await basisChanges(goalId, state.currentCheck.basis, rev, !!state.currentCheck.brain?.financial?.revisionForecast)).length) return { review: null, planDigest: rev.digest };
++  return { review: counted.filter((r) => r.verdict === 'PASS').pop() ?? null, planDigest: rev.digest };
+ }
+ 
+ /**
+@@ -2434,7 +2525,11 @@
+ 
+ /** Reviews recorded as PASS that the instruction gate refused (a structurally incomplete plan approved), keyed `revisionId|at`. */
+ export async function refusedPasses(goalId: string): Promise<Set<string>> {
+-  return new Set((await events(goalId, PLANNING_EVENTS.review))
++  return refusedPassesFrom(await events(goalId, PLANNING_EVENTS.review));
++}
++
++function refusedPassesFrom(rows: Awaited<ReturnType<typeof events>>): Set<string> {
++  return new Set(rows
+     .filter((e) => (e.detail['review'] as PlanReview | undefined)?.verdict === 'PASS' && (e.detail['intent'] as { verdict?: string } | null | undefined)?.verdict === 'REFUSE')
+     .map((e) => `${(e.detail['review'] as PlanReview).revisionId}|${(e.detail['review'] as PlanReview).at}`));
+ }
+@@ -2728,12 +2823,15 @@
+   const staleCheck = current && state.staleCheckBecause.length ? { revisionId: current.revisionId, because: state.staleCheckBecause, basisDigest: state.staleCheckBasisDigest ?? undefined } : null;
+   const stalePublished = state.staleFinal && current && state.staleFinal.revisionId === current.revisionId ? state.staleFinal : null;
+   const staleRevision = !!(staleCheck || stalePublished);
+-  const reviewed = !staleRevision && !!current && state.reviews.some((r) => r.revisionId === current.revisionId && r.verdict === 'PASS' && principalOf(r.reviewer.id) !== authorPrincipal && !refusedKeys.has(`${r.revisionId}|${r.at}`));
+-  const judged = !!current && state.reviews.some((r) => r.revisionId === current.revisionId && r.verdict !== 'UNAVAILABLE' && principalOf(r.reviewer.id) !== authorPrincipal);
++  const requiresBoundReview = state.currentCheck?.brain?.financial?.status === 'ACCEPTED' || state.contract?.terms.targetCents === null;
++  const checked = current ? checkedIndependentReviews(state.reviews, current, state.currentCheck, refusedKeys) : [];
++  const reviewed = !staleRevision && (requiresBoundReview ? checked.some((r) => r.verdict === 'PASS') : !!current && state.reviews.some((r) => r.revisionId === current.revisionId && r.verdict === 'PASS' && principalOf(r.reviewer.id) !== authorPrincipal && !refusedKeys.has(`${r.revisionId}|${r.at}`)));
++  const judged = requiresBoundReview ? checked.length > 0 : !!current && state.reviews.some((r) => r.revisionId === current.revisionId && r.verdict !== 'UNAVAILABLE' && principalOf(r.reviewer.id) !== authorPrincipal);
+   const reviewPending = !staleRevision && !judged && !!current && open.some((i) => i.workType === PLAN_REVIEW_WORK && !i.payload['stop'] && i.payload['revisionId'] === current.revisionId);
+   // A review dispatch the referee held is not silently dropped (release 03, independent audit finding 4): an outage is
+   // retried by `continuePlanning`; a refusal is a structural defect of the revision that the continuation repairs.
+   const reviewHold = current && !staleRevision && !judged && !reviewPending && !items.some((i) => i.correlation === reviewCorrelation(current.revisionId)) ? await reviewHoldOf(goalId, current.revisionId) : null;
++  const staleReview = !staleRevision && requiresBoundReview && !judged && !reviewPending && current && state.reviews.some((r) => r.revisionId === current.revisionId && r.verdict === 'PASS' && principalOf(r.reviewer.id) !== authorPrincipal && !refusedKeys.has(`${r.revisionId}|${r.at}`)) ? current.revisionId : null;
+   // Release 05 (independent evaluation): a revision the instruction gate refused at submission, or could not judge, is
+   // never a finding to act on — not a NO_PLAN stop, not an owner-authority request. It is a structural defect the
+   // continuation repairs through the existing REPAIR_STRUCTURE route (a revision with no readable stamp cannot pass review
+@@ -2743,6 +2841,7 @@
+     ? state.satisfiesGoal ? 'a published plan that meets the goal' : `a published ${state.final.plan.stance} revision that does not satisfy the goal (an experiment)`
+     : stalePublished ? 'a published plan that has gone stale'
+       : staleCheck ? 'a checked revision that has gone stale before publication'
++      : staleReview ? 'an independent review that has gone stale'
+       : instructionHeld ? 'a revision with a known structural defect'
+       : current?.stance === 'NO_PLAN' ? 'a NO_PLAN finding'
+         : reviewed ? 'a completed independent review'
+@@ -2779,10 +2878,10 @@
+     if (i.workType === PLAN_VERIFY_WORK) pending.push({ itemId: i.id, workType: i.workType, subject: String(i.payload['needId'] ?? ''), stop: false });
+     else if (i.workType === PLAN_REVIEW_WORK && i.payload['stop'] === true) pending.push({ itemId: i.id, workType: i.workType, subject: `${String(i.payload['stopKey'])}:${Number(i.payload['round'] ?? 0)}`, stop: true });
+     // A review that has landed (any independent verdict on the revision) no longer waits, whatever its item's state.
+-    else if (i.workType === PLAN_REVIEW_WORK && current && !staleRevision && i.payload['revisionId'] === current.revisionId && !judged) pending.push({ itemId: i.id, workType: i.workType, subject: current.revisionId, stop: false });
++    else if (i.workType === PLAN_REVIEW_WORK && current && !staleRevision && !staleReview && i.payload['revisionId'] === current.revisionId && !judged) pending.push({ itemId: i.id, workType: i.workType, subject: current.revisionId, stop: false });
+   }
+   let authority: ContinuationFacts['authority'] = null;
+-  if (current && !staleRevision && !instructionHeld && (current.ownerAction || current.noPlan?.basis === 'MISSING_AUTHORITY')) {
++  if (current && !staleRevision && !staleReview && !instructionHeld && (current.ownerAction || current.noPlan?.basis === 'MISSING_AUTHORITY')) {
+     const kind = current.ownerAction?.kind ?? 'UNNAMED';
+     const action = AUTHORITY_ACTION[kind] ?? null;
+     const gap = current.ownerAction?.gap ?? current.noPlan?.decisiveGap ?? 'the authority the finding names';
+@@ -2815,7 +2914,7 @@
+     questions,
+     pending,
+     authority,
+-    stale: stalePublished ? { revisionId: stalePublished.revisionId, because: state.staleBecause, basisDigest: state.staleFinalBasisDigest ?? undefined } : staleCheck,
++    stale: stalePublished ? { revisionId: stalePublished.revisionId, because: state.staleBecause, basisDigest: state.staleFinalBasisDigest ?? undefined } : staleCheck ?? (staleReview ? { revisionId: staleReview, because: ['the financial plan lacks a PASS of the exact latest saved check; rebuild and review the current evidence'] } : null),
+     attempts: attemptsOf(records, items),
+     stopReviews,
+     reviewHeldOutage: !!reviewHold?.outage,

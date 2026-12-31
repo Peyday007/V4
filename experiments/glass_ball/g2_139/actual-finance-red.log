@@ -1,0 +1,17 @@
+PASS unchanged positive controlled ledger projection accepted
+PASS partially satisfied objective still obeys original contractual floor
+FAIL same arithmetic with changed remaining ledger binds distinct identity Expected "actual" to be strictly unequal to:
+
+'c87a40dc611642b085f73617'
+PASS loss/refund above original target fails closed
+PASS deployable cash shock fails closed
+PASS different currency fails closed
+PASS remaining deadline shock fails closed
+FAIL distinct refusal identities for distinct ledger/currency/clock states Expected values to be strictly equal:
+
+1 !== 4
+
+FAIL pre-trading null deployable not confused with zero or prior actual ledger Expected "actual" to be strictly unequal to:
+
+'c87a40dc611642b085f73617'
+CONTROLLED actualFinancial/clock: 6/9

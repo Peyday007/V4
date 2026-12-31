@@ -1,0 +1,685 @@
+{
+  "classification": "CONTROLLED exact native source slices; no real transaction, claim or market evidence. Invalidated source provenance test validates transport only, not admissibility by downstream reconstruction.",
+  "runtime": "v24.24.0",
+  "knowledgeBlob": "a4fb4512c92fab6ecefe59aa96d796baed60a395",
+  "figuresBlob": "318024da4450372c4ce7fc28028730eae7411978",
+  "knowledgePass": 45,
+  "directPass": 45,
+  "provenancePass": 45,
+  "pass": 45,
+  "total": 45,
+  "genericPass": 3,
+  "genericTotal": 3,
+  "generic": [
+    {
+      "label": "seven business days",
+      "actual": 7,
+      "expected": 7,
+      "pass": true
+    },
+    {
+      "label": "two months",
+      "actual": 60,
+      "expected": 60,
+      "pass": true
+    },
+    {
+      "label": "zero general unknown",
+      "actual": null,
+      "expected": null,
+      "pass": true
+    }
+  ],
+  "rows": [
+    {
+      "label": "fixed calendar point",
+      "text": "Buyer payments arrive in 14 calendar days.",
+      "expected": {
+        "kind": "POINT",
+        "value": 14
+      },
+      "actual": {
+        "kind": "POINT",
+        "value": 14
+      },
+      "expectDirect": 14,
+      "actualDirect": 14,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "fixed calendar week",
+      "text": "Settlement takes 2 calendar weeks.",
+      "expected": {
+        "kind": "POINT",
+        "value": 14
+      },
+      "actual": {
+        "kind": "POINT",
+        "value": 14
+      },
+      "expectDirect": 14,
+      "actualDirect": 14,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "lower zero",
+      "text": "Payouts arrive in 0–7 calendar days.",
+      "expected": {
+        "kind": "RANGE",
+        "low": 0,
+        "high": 7
+      },
+      "actual": {
+        "kind": "RANGE",
+        "low": 0,
+        "high": 7
+      },
+      "expectDirect": 7,
+      "actualDirect": 7,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "explicit week interval",
+      "text": "Payouts arrive between 1 and 3 weeks.",
+      "expected": {
+        "kind": "RANGE",
+        "low": 7,
+        "high": 21
+      },
+      "actual": {
+        "kind": "RANGE",
+        "low": 7,
+        "high": 21
+      },
+      "expectDirect": 21,
+      "actualDirect": 21,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "unit repeated",
+      "text": "Cash arrives in 7 days to 14 days.",
+      "expected": {
+        "kind": "RANGE",
+        "low": 7,
+        "high": 14
+      },
+      "actual": {
+        "kind": "RANGE",
+        "low": 7,
+        "high": 14
+      },
+      "expectDirect": 14,
+      "actualDirect": 14,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "checkout anchored range",
+      "text": "Cash arrives in 7–14 days after the checkout.",
+      "expected": {
+        "kind": "RANGE",
+        "low": 7,
+        "high": 14
+      },
+      "actual": {
+        "kind": "RANGE",
+        "low": 7,
+        "high": 14
+      },
+      "expectDirect": 14,
+      "actualDirect": 14,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "bounded calendar upper",
+      "text": "Funds available within 2 weeks.",
+      "expected": {
+        "kind": "RANGE",
+        "low": 0,
+        "high": 14
+      },
+      "actual": {
+        "kind": "RANGE",
+        "low": 0,
+        "high": 14
+      },
+      "expectDirect": 14,
+      "actualDirect": 14,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "within contact seller account",
+      "text": "Funds clear into the seller’s account within 10 days of first contact.",
+      "expected": {
+        "kind": "RANGE",
+        "low": 0,
+        "high": 10
+      },
+      "actual": {
+        "kind": "RANGE",
+        "low": 0,
+        "high": 10
+      },
+      "expectDirect": 10,
+      "actualDirect": 10,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "bounded upper point",
+      "text": "Payouts arrive within 7 days.",
+      "expected": {
+        "kind": "RANGE",
+        "low": 0,
+        "high": 7
+      },
+      "actual": {
+        "kind": "RANGE",
+        "low": 0,
+        "high": 7
+      },
+      "expectDirect": 7,
+      "actualDirect": 7,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "literal zero",
+      "text": "0 days.",
+      "expected": {
+        "kind": "POINT",
+        "value": 0
+      },
+      "actual": {
+        "kind": "POINT",
+        "value": 0
+      },
+      "expectDirect": 0,
+      "actualDirect": 0,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "zero buyer invoice checkout",
+      "text": "Customer invoices paid at checkout.",
+      "expected": {
+        "kind": "POINT",
+        "value": 0
+      },
+      "actual": {
+        "kind": "POINT",
+        "value": 0
+      },
+      "expectDirect": 0,
+      "actualDirect": 0,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "zero funds immediate",
+      "text": "Funds available same day.",
+      "expected": {
+        "kind": "POINT",
+        "value": 0
+      },
+      "actual": {
+        "kind": "POINT",
+        "value": 0
+      },
+      "expectDirect": 0,
+      "actualDirect": 0,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "zero payout immediate",
+      "text": "Same-day payouts.",
+      "expected": {
+        "kind": "POINT",
+        "value": 0
+      },
+      "actual": {
+        "kind": "POINT",
+        "value": 0
+      },
+      "expectDirect": 0,
+      "actualDirect": 0,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "zero sale anchored",
+      "text": "Cash on the day of sale.",
+      "expected": {
+        "kind": "POINT",
+        "value": 0
+      },
+      "actual": {
+        "kind": "POINT",
+        "value": 0
+      },
+      "expectDirect": 0,
+      "actualDirect": 0,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "days capped",
+      "text": "Payouts arrive in 521 weeks.",
+      "expected": {
+        "kind": "POINT",
+        "value": 3647
+      },
+      "actual": {
+        "kind": "POINT",
+        "value": 3647
+      },
+      "expectDirect": 3647,
+      "actualDirect": 3647,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "converted calendar weeks over cap",
+      "text": "Payouts arrive in 522 weeks.",
+      "expected": null,
+      "actual": null,
+      "expectDirect": null,
+      "actualDirect": null,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "delivery-relative",
+      "text": "Payouts arrive 7–14 days after delivery.",
+      "expected": null,
+      "actual": null,
+      "expectDirect": null,
+      "actualDirect": null,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "work-week clock",
+      "text": "Payouts arrive within 2 work weeks.",
+      "expected": null,
+      "actual": null,
+      "expectDirect": null,
+      "actualDirect": null,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "working day",
+      "text": "Payouts arrive within 7 working days.",
+      "expected": null,
+      "actual": null,
+      "expectDirect": null,
+      "actualDirect": null,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "explicit business day range",
+      "text": "Payouts arrive in 7–14 business days.",
+      "expected": null,
+      "actual": null,
+      "expectDirect": null,
+      "actualDirect": null,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "conditional",
+      "text": "Payouts may arrive in 7 days.",
+      "expected": null,
+      "actual": null,
+      "expectDirect": null,
+      "actualDirect": null,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "held condition",
+      "text": "Payouts arrive in 7 days unless held.",
+      "expected": null,
+      "actual": null,
+      "expectDirect": null,
+      "actualDirect": null,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "no lower-only",
+      "text": "Payouts arrive no earlier than 7 days.",
+      "expected": null,
+      "actual": null,
+      "expectDirect": null,
+      "actualDirect": null,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "clearing additional",
+      "text": "Payouts arrive within 7 days plus clearing.",
+      "expected": null,
+      "actual": null,
+      "expectDirect": null,
+      "actualDirect": null,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "denial",
+      "text": "Not all payouts arrive in 7 days.",
+      "expected": null,
+      "actual": null,
+      "expectDirect": null,
+      "actualDirect": null,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "estimate",
+      "text": "Payouts arrive in about 7 days.",
+      "expected": null,
+      "actual": null,
+      "expectDirect": null,
+      "actualDirect": null,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "eligible subset",
+      "text": "Payouts arrive 7 days for approved accounts.",
+      "expected": null,
+      "actual": null,
+      "expectDirect": null,
+      "actualDirect": null,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "invoice clock",
+      "text": "Payment arrives 7 days from invoice issue.",
+      "expected": null,
+      "actual": null,
+      "expectDirect": null,
+      "actualDirect": null,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "due only",
+      "text": "Customer payments are due in 7 days.",
+      "expected": null,
+      "actual": null,
+      "expectDirect": null,
+      "actualDirect": null,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "supplier obligation",
+      "text": "Supplier payments arrive in 7 days.",
+      "expected": null,
+      "actual": null,
+      "expectDirect": null,
+      "actualDirect": null,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "refund",
+      "text": "Chargeback refunds arrive in 7 days.",
+      "expected": null,
+      "actual": null,
+      "expectDirect": null,
+      "actualDirect": null,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "reserve",
+      "text": "Refund reserve releases cash in 14 days.",
+      "expected": null,
+      "actual": null,
+      "expectDirect": null,
+      "actualDirect": null,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "mixed multiple stages",
+      "text": "Processing takes 1 day; payout in 7 days.",
+      "expected": null,
+      "actual": null,
+      "expectDirect": null,
+      "actualDirect": null,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "wrong first-contact role",
+      "text": "Payouts arrive in 7–14 days after first contact.",
+      "expected": null,
+      "actual": null,
+      "expectDirect": null,
+      "actualDirect": null,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "reversed range",
+      "text": "Payouts arrive in 14–7 days.",
+      "expected": null,
+      "actual": null,
+      "expectDirect": null,
+      "actualDirect": null,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "mixed calendar range",
+      "text": "Payouts arrive in 3 days–2 weeks.",
+      "expected": null,
+      "actual": null,
+      "expectDirect": null,
+      "actualDirect": null,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "fraction range",
+      "text": "Payouts arrive in 1.5–4 days.",
+      "expected": null,
+      "actual": null,
+      "expectDirect": null,
+      "actualDirect": null,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "open ended",
+      "text": "Payouts arrive in 7–14+ days.",
+      "expected": null,
+      "actual": null,
+      "expectDirect": null,
+      "actualDirect": null,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "numeric seven-day cadence",
+      "text": "Payouts every 7 days.",
+      "expected": null,
+      "actual": null,
+      "expectDirect": null,
+      "actualDirect": null,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "numeric each-day cadence",
+      "text": "Payouts each 7 days.",
+      "expected": null,
+      "actual": null,
+      "expectDirect": null,
+      "actualDirect": null,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "numeric arrival cadence",
+      "text": "Payouts arrive every 7 days.",
+      "expected": null,
+      "actual": null,
+      "expectDirect": null,
+      "actualDirect": null,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "numeric cadence range",
+      "text": "Payouts arrive every 7–14 days.",
+      "expected": null,
+      "actual": null,
+      "expectDirect": null,
+      "actualDirect": null,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "literal malformed interval",
+      "text": "Payouts arrive in 7 days–.",
+      "expected": null,
+      "actual": null,
+      "expectDirect": null,
+      "actualDirect": null,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "ambiguous alternative",
+      "text": "Payouts arrive in 7 or 14 days.",
+      "expected": null,
+      "actual": null,
+      "expectDirect": null,
+      "actualDirect": null,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    },
+    {
+      "label": "explicit seller funds",
+      "text": "Incoming payout settles in 3 days.",
+      "expected": {
+        "kind": "POINT",
+        "value": 3
+      },
+      "actual": {
+        "kind": "POINT",
+        "value": 3
+      },
+      "expectDirect": 3,
+      "actualDirect": 3,
+      "valuePass": true,
+      "directPass": true,
+      "lineagePass": true,
+      "pass": true
+    }
+  ]
+}
