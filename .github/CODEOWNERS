@@ -1,0 +1,8 @@
+/.github/ @Peyday007
+/CODEOWNERS @Peyday007
+/docs/CODEOWNERS @Peyday007
+/scripts/*judge* @Peyday007
+/scripts/*review* @Peyday007
+/tests/*judge* @Peyday007
+/tests/*review* @Peyday007
+/docs/engineering-trial/ @Peyday007

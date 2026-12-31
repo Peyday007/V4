@@ -1,0 +1,77 @@
+import { execFileSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+
+const repository = 'Peyday007/V4';
+const base = 'codex/isolated-glass-ball-baseline';
+const reviewer = 'tonycapecod';
+const oversight = /^(?:\.github\/|(?:docs\/)?CODEOWNERS$|scripts\/.*(?:judge|review)|tests\/.*(?:judge|review)|docs\/engineering-trial\/)/i;
+
+export function verify({ pr, files, actor, permission, number, head, decision, evidence }) {
+  if (actor !== reviewer || !['write', 'maintain', 'admin'].includes(permission)) {
+    throw new Error('Authenticated independent V4 reviewer with repository write access required');
+  }
+  if (pr.number !== number || pr.state !== 'open' || pr.draft || pr.user.login === actor ||
+      pr.base.repo.full_name !== repository || pr.head.repo?.full_name !== repository ||
+      pr.base.ref !== base || pr.head.sha !== head) {
+    throw new Error('PR scope, independence or exact head mismatch');
+  }
+  if (!files.length || files.length !== pr.changed_files ||
+      files.some(file => oversight.test(file.filename) || oversight.test(file.previous_filename ?? ''))) {
+    throw new Error('Incomplete inventory or oversight change requires separate human review');
+  }
+  if (!['APPROVE', 'REQUEST_CHANGES'].includes(decision) || !evidence.trim()) {
+    throw new Error('Explicit independent decision and rationale required');
+  }
+}
+
+export async function submit({ api, number, head, decision, evidence }) {
+  if (!Number.isSafeInteger(number) || number <= 0 || !/^[a-f0-9]{40}$/.test(head)) {
+    throw new Error('PR number and full reviewed SHA required');
+  }
+  const root = `repos/${repository}/pulls/${number}`;
+  const actor = (await api('user')).login;
+  if (actor !== reviewer) throw new Error('Unexpected authenticated reviewer');
+  const permission = (await api(`repos/${repository}/collaborators/${reviewer}/permission`)).permission;
+  const before = await api(root);
+  const files = await api(`${root}/files?per_page=100`, { paginate: true });
+  verify({ pr: before, files, actor, permission, number, head, decision, evidence });
+  const reviews = await api(`${root}/reviews?per_page=100`, { paginate: true });
+  const state = decision === 'APPROVE' ? 'APPROVED' : 'CHANGES_REQUESTED';
+  const last = reviews.filter(review => review.user.login === actor &&
+    ['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'].includes(review.state)).at(-1);
+  const current = await api(root);
+  verify({ pr: current, files, actor, permission, number, head, decision, evidence });
+  if (current.base.sha !== before.base.sha) throw new Error('Base advanced during review');
+  if (last?.commit_id === head && last.state === state) return { duplicate: true };
+  const result = await api(`${root}/reviews`, {
+    body: { commit_id: head, event: decision, body: evidence },
+  });
+  if (result.commit_id !== head || result.state !== state || result.user?.login !== actor) {
+    throw new Error('GitHub did not confirm the submitted exact-head decision');
+  }
+  const after = await api(root);
+  if (after.head.sha !== head || after.base.sha !== current.base.sha) {
+    throw new Error('PR advanced after submission; the pinned review requires reconciliation');
+  }
+  return { id: result.id, state: result.state };
+}
+
+function api(endpoint, { paginate, body } = {}) {
+  const args = ['api', '--hostname', 'github.com', endpoint];
+  if (paginate) args.push('--paginate', '--slurp');
+  if (body) args.push('--method', 'POST', '--input', '-');
+  const result = JSON.parse(execFileSync('gh', args, {
+    input: body && JSON.stringify(body), encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,
+  }));
+  return paginate ? result.flat() : result;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const [number, head, decision, evidence = ''] = process.argv.slice(2);
+  try {
+    console.log(await submit({ api, number: Number(number), head, decision, evidence }));
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
+}
