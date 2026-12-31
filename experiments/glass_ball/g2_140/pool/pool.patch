@@ -1,0 +1,62 @@
+diff --git a/server/services/quant/pool.ts b/server/services/quant/pool.ts
+index 1a8b452..3dec04e 100644
+--- a/server/services/quant/pool.ts
++++ b/server/services/quant/pool.ts
+@@ -4,8 +4,8 @@
+  *
+  * Four steps, in order, each one a refusal before it is a calculation:
+  *
+- *   1. **Staleness.** An observation older than the quantity's freshness
+- *      window is excluded with its age.
++ *   1. **Chronology.** Impossible or malformed observation dates are excluded;
++ *      valid historical observations lose weight as they age.
+  *   2. **Transfer.** Its context is compared with the target's. A mismatch on a
+  *      dimension the quantity declares material excludes it — unless a declared
+  *      adjustment, with its own source, bridges that exact difference, in which
+@@ -218,6 +218,34 @@ export function ageOf(obs: Observation, freshDays: number | undefined, now: Date
+   return { windowEnd: new Date(end).toISOString(), windowFrom: from, pastDays, weight, halfLifeDays: halfLife, note };
+ }
+ 
++/**
++ * An explicit observation/validity date must be an unambiguous ISO date or
++ * timezone-bearing timestamp. Date.parse alone accepts rollover dates,
++ * partial dates and local-time-dependent strings. Date-only validity ends
++ * inclusively at the UTC day's last millisecond, as in ageOf.
++ */
++function evidenceDate(value: string, endOfDay: boolean): number | null {
++  if (typeof value !== 'string') return null;
++  const match = /^(\d{4}-\d{2}-\d{2})(?:T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2}))?$/.exec(value);
++  if (!match || match[0] !== value) return null;
++  const day = Date.parse(match[1] + 'T00:00:00.000Z');
++  if (!Number.isFinite(day) || new Date(day).toISOString().slice(0, 10) !== match[1]) return null;
++  const time = value === match[1] ? day + (endOfDay ? 86_399_999 : 0) : Date.parse(value);
++  return Number.isFinite(time) ? time : null;
++}
++
++/** Age is not a reason to erase history. An impossible chronology is not evidence at all. */
++export function observationChronologyIssue(obs: Pick<Observation, 'observedAt' | 'validUntil'>, now: Date): string | null {
++  if (!Number.isFinite(now.getTime())) return 'invalid observation evaluation date';
++  const observed = obs.observedAt == null ? null : evidenceDate(obs.observedAt, false);
++  const valid = obs.validUntil == null ? null : evidenceDate(obs.validUntil, true);
++  if (obs.observedAt != null && observed === null) return 'invalid observation date';
++  if (obs.validUntil != null && valid === null) return 'invalid observation validity date';
++  if (observed !== null && observed > now.getTime()) return 'observation date is in the future';
++  if (observed !== null && valid !== null && valid < observed) return 'validity predates observation';
++  return null;
++}
++
+ export interface Classified {
+   direct: Scaled[];
+   comparable: Scaled[];
+@@ -237,6 +265,11 @@ export function classify(node: QuantityNode, now: Date): Classified {
+       out.excluded.push({ id: obs.id, reason: `invalidated: its condition "${obs.invalidation.condition}" was recorded as met on ${obs.invalidation.metAt.slice(0, 10)}${note}` });
+       continue;
+     }
++    const chronology = observationChronologyIssue(obs, now);
++    if (chronology) {
++      out.excluded.push({ id: obs.id, reason: chronology });
++      continue;
++    }
+     const raw = onScale(obs, node.kind);
+     if (!raw) {
+       out.excluded.push({ id: obs.id, reason: `its value cannot describe a ${node.kind.toLowerCase()} quantity` });

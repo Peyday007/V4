@@ -1,0 +1,724 @@
+diff --git a/server/services/industry/expand.ts b/server/services/industry/expand.ts
+--- a/server/services/industry/expand.ts
++++ b/server/services/industry/expand.ts
+@@ -51,17 +51,20 @@
+  */
+ import { isNonPurchasePayment, nonPurchaseSentence, paymentNatureOf, wrongWayPrice } from '../../domain/paymentNature.ts';
+ import { getDb } from '../../db/database.ts';
+-import { cashEventsOfKindInProject, getCashMode, recordCashEvent } from '../../repos/cashMode.ts';
++import { getCashMode, recordCashEvent } from '../../repos/cashMode.ts';
+ import { createCandidate } from '../../repos/russellCandidates.ts';
+ import { byClaimTime, everyPage, missionsForRounds } from '../russell/roundMissions.ts';
+-import { claimsByIds, constructedRoundBuckets, goalPriceIdeasOfClaims, structuralClaims, undeclaredGoalPriceClaims, unfiledConstructedRoundClaims, unfiledUnitEconomicClaims } from '../../repos/research.ts';
++import { claimsByIds, goalPriceIdeasOfClaims, structuralClaims, undeclaredGoalPriceClaims, unfiledConstructedRoundClaims, unfiledUnitEconomicClaims } from '../../repos/research.ts';
+ import { closeNeed } from '../cash/needs.ts';
+ import { goalPriceQuestionOf } from '../goals/goalWork.ts';
+ import { arrangementForLegacyKey } from '../../repos/monetization.ts';
+ import { ARRANGEMENT_BUCKET_MARK, arrangementKeyOfBucket } from '../cash/arrangementLibrary.ts';
+ import { planBuyerType } from '../cash/construct.ts';
+ import { cardFactsForProject } from '../../repos/cashCardFacts.ts';
+-import { readMoneyFigures, readSubCentRates } from '../cash/figures.ts';
++import { readMoneyFigures } from '../cash/figures.ts';
++import { claimFactStatus, claimObservedAt, dealLevelFigures, REDERIVE_ENDS, CARD_PRICE_MEASURES, arrangementSides, claimPricesSupply, claimPaysPopulation, supplyQuote, rederivedMeaning, type ArrangementSides } from './claimFactEvidence.ts';
++export { claimFactStatus, claimObservedAt, dealLevelFigures, rederivedAmount, claimPricesSupply, claimPaysPopulation, supplyQuote, rederivedMeaning, type ArrangementSides } from './claimFactEvidence.ts';
++import { claimFactContexts } from './claimFactContext.ts';
+ import { readShareOrCount } from './shareCountFacts.ts';
+ import {
+   closeIndustryRound,
+@@ -888,29 +891,6 @@
+   return false;
+ }
+ 
+-/** Claim types that reason or recommend rather than report what a source shows: a hypothesis, never an observation. */
+-const HYPOTHESIS_CLAIM_TYPES = new Set<ResearchClaim['claimType']>(['UNSUPPORTED_ASSERTION', 'INFERENCE', 'CALCULATION', 'FORECAST', 'RECOMMENDATION', 'DECISION', 'INSTRUCTION']);
+-
+-/**
+- * How strongly a gated claim's figure is known (W-5). A sourced, gated claim
+- * that reports what its source shows is OBSERVED — observed in the world,
+- * dated, with the claim as its lineage. A claim that reasons, forecasts or
+- * carries no source is a hypothesis: ASSUMPTION. Never VERIFIED: that is a
+- * person's attestation, and a machine does not make it.
+- */
+-export function claimFactStatus(claim: Pick<ResearchClaim, 'sourceUrl' | 'sourced' | 'derived' | 'claimType' | 'accepted'>): 'OBSERVED' | 'ASSUMPTION' {
+-  if (!claim.accepted || !claim.sourced || !claim.sourceUrl || claim.derived || HYPOTHESIS_CLAIM_TYPES.has(claim.claimType)) return 'ASSUMPTION';
+-  return 'OBSERVED';
+-}
+-
+-/** When a claim's figure was observed: the source's own date, else when it was read, else when it was filed. */
+-export function claimObservedAt(claim: Pick<ResearchClaim, 'sourceDate' | 'retrievedAt' | 'createdAt'>): string {
+-  for (const one of [claim.sourceDate, claim.retrievedAt, claim.createdAt]) {
+-    if (one && Number.isFinite(Date.parse(one))) return new Date(Date.parse(one)).toISOString();
+-  }
+-  return new Date().toISOString();
+-}
+-
+ /** The buyer subject a declared name means, preferring the subtree the round asked about. */
+ function buyerNode(name: string, round: IndustryRound, byNodeId: Map<string, IndustryNode>): IndustryNode | null {
+   const want = name.replace(/\s+/g, ' ').trim().toLowerCase();
+@@ -1017,8 +997,8 @@
+ const BACKFILL_SCAN = 200;
+ /** Card fields whose gated claim states what the payer pays, and what serving them costs. */
+ const BACKFILL_FIELDS: Readonly<Record<string, { key: FactKey; end: 'LOW' | 'HIGH'; measures: string }>> = {
+-  revenueRange: { key: 'price_per_unit', end: 'LOW', measures: 'what this buyer pays per unit of work, as published' },
+-  price: { key: 'price_per_unit', end: 'LOW', measures: 'what this buyer pays per unit of work, as published' },
++  revenueRange: { key: 'price_per_unit', end: 'LOW', measures: CARD_PRICE_MEASURES },
++  price: { key: 'price_per_unit', end: 'LOW', measures: CARD_PRICE_MEASURES },
+   directCosts: { key: 'contractor_rate_per_unit', end: 'HIGH', measures: 'the direct cost of supplying one unit of this buyer’s work, as published' },
+ };
+ /** Where each project's UNIT_ECONOMIC scan stopped, so a pass that filed nothing moves on rather than rereading it. */
+@@ -1440,12 +1420,6 @@
+   | { buyer: IndustryNode; reason?: undefined; unmatchedBuyer?: undefined; sides: ArrangementSides; asked?: AskedPopulation }
+   | { buyer: null; reason: string; unmatchedBuyer?: string; sides?: undefined; asked?: undefined };
+ 
+-/** Who an arrangement sells to and who it buys fulfilment from, as its stored design names them. */
+-export interface ArrangementSides {
+-  demand: string | null;
+-  supply: string | null;
+-}
+-
+ /**
+  * Whose price a constructed round's claim is (B1g, production 2026-11-18): of
+  * 200 constructed-round claims, 185 were refused because their arrangement's
+@@ -1501,87 +1475,6 @@
+   return { buyer: null, reason: 'round’s arrangement buyers are no live map buyer type, so the plan reads no fact for them', unmatchedBuyer: demand };
+ }
+ 
+-function arrangementSides(design: Record<string, unknown>): ArrangementSides {
+-  const arrangement = design['arrangement'] as { demand?: { name?: unknown }; supply?: { name?: unknown } | null } | undefined;
+-  const name = (value: unknown) => (typeof value === 'string' && value.trim() ? value : null);
+-  return { demand: name(arrangement?.demand?.name), supply: name(arrangement?.supply?.name) };
+-}
+-
+-/** Words that name no particular side of a trade, so sharing one says nothing about whose price a claim states. */
+-const SIDE_STOPWORDS = new Set(
+-  'the and that this with for from who which their them they per each one any all are was were has have had its into onto upon order orders on-order commercial local small business businesses buyer buyers buying company companies firm firms provider providers service services work works other new own'.split(' '),
+-);
+-
+-function sideTerms(text: string): Set<string> {
+-  const out = new Set<string>();
+-  for (const raw of text.toLowerCase().match(/[a-z][a-z0-9]+/g) ?? []) {
+-    if (raw.length < 3 || SIDE_STOPWORDS.has(raw)) continue;
+-    out.add(raw.length > 4 && raw.endsWith('s') && !raw.endsWith('ss') ? raw.slice(0, -1) : raw);
+-  }
+-  return out;
+-}
+-
+-/**
+- * Whether a constructed round's claim prices the arrangement's SUPPLY rather
+- * than what its buyers pay (B1i, production 2026-11-18).
+- *
+- * Arrangement 2821cce3c372 sells slots on a shared EDDM postcard to local
+- * businesses and buys the run from "Commercial printers and mail houses that
+- * print and enter EDDM mailings on order". Its round returned "Oppizi charges
+- * $0.47 per postcard piece for a 10,000-home EDDM run, total $4,675" and three
+- * USPS EDDM postage rates — every one a price the operator PAYS for the run —
+- * and all four were filed as `price_per_unit`, what a slot buyer pays, which
+- * #1085 then raised to $4,675 per slot. The round's own question asks for
+- * these as "the fixed cost of one shared run".
+- *
+- * A claim prices the supply when it names a term of the arrangement's supply
+- * that its demand does not use (here: printer, print, mail house, EDDM,
+- * mailing). That errs toward cost: a slot price stated in the supply's words
+- * is held back as a cost rather than read as revenue, and no unknown is ever
+- * read as a buyer's payment (invariant 39).
+- */
+-export function claimPricesSupply(claimText: string, sides: ArrangementSides | undefined): boolean {
+-  if (!sides?.supply) return false;
+-  const demand = sideTerms(sides.demand ?? '');
+-  const supplyOnly = [...sideTerms(sides.supply)].filter((one) => !demand.has(one));
+-  if (supplyOnly.length === 0) return false;
+-  const claim = sideTerms(claimText);
+-  return supplyOnly.some((one) => claim.has(one));
+-}
+-
+-/**
+- * Whether a claim names `population` as the side money is paid TO (production
+- * 2026-11-20, prj_22fb4fec: GitHub's $10,000 bug-bounty rewards, money GitHub
+- * pays security researchers, were filed as `price_per_unit` — what the asked
+- * population pays — on three buyer nodes). A price fact is what these buyers
+- * pay; a reward, bounty, wage or payout they receive runs the other way.
+- *
+- * Read from the claim's own words only, by three shapes: a paying verb whose
+- * object is the population ("GitHub pays security researchers"), the
+- * population as the subject of a receiving verb ("researchers earn up to"),
+- * and a payment made "to" it ("rewards of up to $10,000 to researchers"). A
+- * claim that names no recipient is not judged: its direction is unknown, and
+- * the fact is filed as before. Pure.
+- */
+-export function claimPaysPopulation(claimText: string, population: string): boolean {
+-  // The population's head noun ("researchers" in "Security researchers", "programs" in "Companies running bug bounty programs"):
+-  // a modifier word ("bounty") names something else, and matching it would read "pays researchers bounties" as paying the programs.
+-  const head = [...sideTerms(population)].pop();
+-  if (!head) return false;
+-  const text = claimText.toLowerCase().replace(/\s+/g, ' ');
+-  const esc = (one: string) => one.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+-  const forms = [...new Set([head, `${head}s`, `${head}es`, ...(head.endsWith('y') ? [`${head.slice(0, -1)}ies`] : [])])];
+-  const term = `(?:${forms.map(esc).join('|')})\\b`;
+-  // Words between a verb and its object that are not a preposition (a preposition starts an adjunct, not the recipient).
+-  const filler = '(?:(?!(?:for|of|per|up|to|in|on|at|from|with|by|as|than)\\b)[a-z0-9\'-]+ ){0,3}';
+-  const shapes = [
+-    new RegExp(`\\b(?:pays?|paid|paying|awards?|awarded|awarding|rewards?|rewarded|rewarding|compensates?|compensated|remunerates?|remunerated|tips?|tipped) ${filler}${term}`),
+-    new RegExp(`\\b${term} (?:[a-z0-9'-]+ ){0,2}?(?:earns?|earned|earning|(?:are|is|were|was|get|gets|got) (?:paid|awarded|rewarded|compensated)\\b|(?:receives?|received|receiving) (?:up to |as much as |an? |their )?(?:\\$|usd\\b|payments?\\b|payouts?\\b|rewards?\\b|bount|awards?\\b|wages?\\b|stipends?\\b|grants?\\b|commissions?\\b|compensation\\b))`),
+-    new RegExp(`\\b(?:paid|awarded|payable|payouts?|bount(?:y|ies)|rewards?|wages?|stipends?|prizes?)\\b[^.;]{0,80}?\\bto (?:[a-z0-9'-]+ ){0,3}?${term}`),
+-  ];
+-  return shapes.some((one) => one.test(text));
+-}
+-
+ /**
+  * A constructed round's claim the price readers refused, read for a close
+  * rate or a buyer count (R3, `readShareOrCount`): the plan reads
+@@ -1687,157 +1580,10 @@
+   };
+ }
+ 
+-/**
+- * The figures a claim states at the level of one deal (B1f, 2026-11-18).
+- *
+- * The plan reads a `price_per_unit` fact as `value`, "what a buyer pays per
+- * transaction" (`composeArrangement`, quant/mechanism.ts), multiplied by how
+- * many transactions a buyer makes (`need_rate`). A figure per postcard piece is
+- * not one transaction: production filed "Oppizi charges $0.47 per postcard
+- * piece for a 10,000-home EDDM run, total $4,675" as a $0.47 deal, so the
+- * arrangement 2821cce3c372 was worth 0 cents. When a claim states both a rate
+- * and a figure that is not per anything — the total for the quantity it names
+- * — the total is what one buyer pays for one deal, and only it is returned. A
+- * claim that states rates alone keeps them: nothing here multiplies a rate by a
+- * quantity read from prose.
+- */
+-export function dealLevelFigures<T extends { perUnit: boolean }>(figures: readonly T[]): T[] {
+-  const totals = figures.filter((one) => !one.perUnit);
+-  return totals.length > 0 ? totals : [...figures];
+-}
+-
+ /** Superseding facts one pass writes, at most (its own bound, apart from the filing batch). */
+ export const REDERIVE_BATCH = BACKFILL_BATCH;
+ /** Where each project's re-derivation scan stopped (by fact id), so a long fact list is read across ticks. */
+ const rederiveCursor = new Map<string, string>();
+-/** The fact keys a figure read out of claim prose is filed under, and the end of a claim's figures each takes. */
+-const REDERIVE_ENDS: Readonly<Partial<Record<FactKey, 'LOW' | 'HIGH'>>> = { price_per_unit: 'LOW', contractor_rate_per_unit: 'HIGH' };
+-
+-/**
+- * The figure the current rule files from a claim for a fact filed from it, or
+- * null when the fact already holds it (B1h, 2026-11-18).
+- *
+- * `dealLevelFigures` changed what is filed from a claim that states both a
+- * rate and a total, but a fact is filed once per claim, so production kept
+- * "Oppizi charges $0.47 per postcard piece for a 10,000-home EDDM run, total
+- * $4,675" as a $0.47 deal and the arrangement 2821cce3c372 was worth 0 cents.
+- * A fact is re-derived only when its value is a per-unit figure the claim
+- * states and the current rule now reads a different, deal-level one from the
+- * same claim: a figure a claim declared (source 1) or a claim that states
+- * rates alone is never touched.
+- */
+-export function rederivedAmount(fact: Pick<RecordedFact, 'key' | 'low' | 'high'>, claimText: string): number | null {
+-  const end = REDERIVE_ENDS[fact.key];
+-  if (!end) return null;
+-  const stated = readMoneyFigures(claimText, 'USD').filter((one) => one.cents > 0);
+-  const deal = dealLevelFigures(stated);
+-  if (deal.length === stated.length) return null;
+-  const held = Math.round(Math.min(fact.low, fact.high) * 100);
+-  if (deal.some((one) => one.cents === held)) return null;
+-  if (!stated.some((one) => one.perUnit && one.cents === held)) return null;
+-  const cents = end === 'LOW' ? Math.min(...deal.map((one) => one.cents)) : Math.max(...deal.map((one) => one.cents));
+-  return cents / 100;
+-}
+-
+-/**
+- * What a claim that prices an arrangement's SUPPLY states that supply costs
+- * (B1j, production 2026-11-18), at the unfavourable (high) end, or null when
+- * it states no figure the readers accept.
+- *
+- * "Oppizi charges $0.47 per postcard piece for a 10,000-home EDDM run, total
+- * $4,675" states a per-unit rate AND the total for the quantity it names: the
+- * total is what one whole run costs whether one buyer or many share it, the
+- * mechanism's `fixed_cost`, filed as `fixed_cost_per_run` (#1091 filed it as
+- * `contractor_rate_per_unit` 4675, which a pooled design never reads, so the
+- * plan's fixed cost stayed unknown). A rate alone ("$0.26 per piece") is a
+- * per-unit cost, and so is a sub-cent rate ("$0.259 per piece",
+- * `readSubCentRates`), which `readMoneyFigures` refuses and #1085 had read as
+- * $259. A total with no rate beside it states no quantity, and keeps #1091's
+- * reading (`basis: 'TOTAL'`) for the facts already filed that way.
+- */
+-export function supplyQuote(claimText: string): { key: 'fixed_cost_per_run' | 'contractor_rate_per_unit'; amount: number; basis: 'RUN' | 'UNIT' | 'TOTAL'; why: string } | null {
+-  const stated = readMoneyFigures(claimText, 'USD').filter((one) => one.cents > 0);
+-  const rates = stated.filter((one) => one.perUnit);
+-  const totals = stated.filter((one) => !one.perUnit);
+-  const high = (figures: readonly { cents: number }[]) => Math.max(...figures.map((one) => one.cents)) / 100;
+-  if (rates.length > 0 && totals.length > 0) {
+-    return { key: 'fixed_cost_per_run', amount: high(totals), basis: 'RUN', why: "what the arrangement's supplier charges for one whole run (the stated total for the stated quantity) — the fixed cost of one shared run, never these buyers' price" };
+-  }
+-  const fine = rates.length > 0 ? rates.map((one) => one.cents / 100) : readSubCentRates(claimText, 'USD');
+-  if (fine.length > 0) return { key: 'contractor_rate_per_unit', amount: Math.max(...fine), basis: 'UNIT', why: "what the arrangement's supplier charges per unit — a direct cost, never these buyers' price" };
+-  if (totals.length > 0) return { key: 'contractor_rate_per_unit', amount: high(totals), basis: 'TOTAL', why: "what the arrangement's supplier charges per run (the stated total) — a direct cost, never these buyers' price" };
+-  return null;
+-}
+-
+-/** The fact keys a claim pricing an arrangement's supply may have been filed under, rightly or not. */
+-const SUPPLY_FILED_KEYS: readonly FactKey[] = ['price_per_unit', 'contractor_rate_per_unit'];
+-
+-/**
+- * What a filed claim fact means under the current rules, or null when it
+- * already means that. A `price_per_unit` or `contractor_rate_per_unit` filed
+- * from a constructed round's claim that prices the arrangement's supply
+- * (`claimPricesSupply`, B1i) is what `supplyQuote` reads from the claim: a
+- * run's total as `fixed_cost_per_run`, a rate (a sub-cent one included) as
+- * `contractor_rate_per_unit`. A `price_per_unit` whose claim states no figure
+- * the readers accept is withdrawn as an ASSUMPTION, which no plan reads as
+- * evidence. Otherwise the B1h rule.
+- */
+-export function rederivedMeaning(
+-  fact: Pick<RecordedFact, 'key' | 'low' | 'high'> & { status?: RecordedFact['status']; measures?: string; cardPriceWithdrawn?: boolean },
+-  claimText: string,
+-  sides: ArrangementSides | undefined,
+-): { key: FactKey; amount: number; status?: 'ASSUMPTION'; why: string } | null {
+-  /*
+-   * A price filed from card evidence whose claim the card itself took back as
+-   * its price — a rate read as what one purchase costs
+-   * (`withdrawPricesReadFromARate`; production 2026-11-25: "Agencies charge
+-   * $0.01 to $0.05 per email" filed as Digital agencies' price_per_unit 0.01)
+-   * — goes with it. Withdrawn as an ASSUMPTION, which no plan reads as
+-   * evidence, exactly as a supply price is. Only on that withdrawal: a rate per
+-   * the unit of work a card sells ("$300 to $450 per grease trap cleaning")
+-   * stands, because nothing took it back.
+-   */
+-  if (fact.key === 'price_per_unit' && fact.cardPriceWithdrawn === true && fact.status !== 'ASSUMPTION' && fact.measures?.startsWith(BACKFILL_FIELDS['price']!.measures)) {
+-    const held = Math.round(Math.min(fact.low, fact.high) * 100);
+-    const stated = readMoneyFigures(claimText, 'USD').filter((one) => one.cents === held);
+-    if (stated.length > 0 && stated.every((one) => one.perUnit && one.perPeriod !== true)) {
+-      return { key: 'price_per_unit', amount: Math.min(fact.low, fact.high), status: 'ASSUMPTION', why: 'withdrawn: the card price it was filed from is a rate per unit, not what one purchase costs' };
+-    }
+-  }
+-  if (SUPPLY_FILED_KEYS.includes(fact.key) && claimPricesSupply(claimText, sides)) {
+-    const quote = supplyQuote(claimText);
+-    if (!quote) {
+-      // Already withdrawn, or a cost with nothing to replace it: withdrawing again would chain forever.
+-      if (fact.key !== 'price_per_unit' || fact.status === 'ASSUMPTION') return null;
+-      return { key: 'price_per_unit', amount: Math.min(fact.low, fact.high), status: 'ASSUMPTION', why: 'withdrawn: the claim prices the arrangement’s supply and states no figure the reader accepts' };
+-    }
+-    const held = Math.min(fact.low, fact.high);
+-    if (quote.key === fact.key && Math.abs(quote.amount - held) < 1e-9 && fact.status !== 'ASSUMPTION') return null;
+-    return { key: quote.key, amount: quote.amount, why: quote.why };
+-  }
+-  const amount = rederivedAmount(fact, claimText);
+-  if (amount === null) return null;
+-  return { key: fact.key, amount, why: fact.key === 'price_per_unit' ? 'what these buyers pay per deal (the stated total)' : 'the direct cost of one deal (the stated total)' };
+-}
+-
+-/** Each claim's constructed arrangement's two sides, for the claims a round answered. */
+-async function supplySidesOf(projectId: string, claimIds: readonly string[]): Promise<Map<string, ArrangementSides>> {
+-  const out = new Map<string, ArrangementSides>();
+-  const buckets = await constructedRoundBuckets(projectId, [...new Set(claimIds)]);
+-  const byKey = new Map<string, ArrangementSides | null>();
+-  for (const [claimId, bucketId] of buckets) {
+-    const key = arrangementKeyOfBucket(bucketId);
+-    if (!key) continue;
+-    if (!byKey.has(key)) {
+-      const arrangement = await arrangementForLegacyKey(projectId, key);
+-      byKey.set(key, arrangement ? arrangementSides(arrangement.design) : null);
+-    }
+-    const sides = byKey.get(key);
+-    if (sides) out.set(claimId, sides);
+-  }
+-  return out;
+-}
+-
+ /**
+  * Supersede claim facts the back-fill filed under an older figure rule (B1h).
+  * The old fact is never written: a new fact names it (`supersedes_fact_id`)
+@@ -1859,20 +1605,14 @@
+     return out;
+   }
+   const claims = new Map((await claimsByIds([...new Set(scan.map((one) => one.sourceClaimId!))])).map((one) => [one.id, one]));
+-  const sides = await supplySidesOf(projectId, scan.filter((one) => SUPPLY_FILED_KEYS.includes(one.key)).map((one) => one.sourceClaimId!));
+-  // The claims a card took back as its price (`withdrawPricesReadFromARate`): a price filed from one goes too.
+-  const withdrawnPrices = new Set(
+-    (await cashEventsOfKindInProject(projectId, 'CASH_CARD_FACT_WITHDRAWN'))
+-      .filter((one) => one.detail['field'] === 'price' && typeof one.detail['claimId'] === 'string')
+-      .map((one) => one.detail['claimId'] as string),
+-  );
++  const contexts = await claimFactContexts(projectId, scan.map((one) => one.sourceClaimId!));
+   let reached = '';
+   for (const fact of scan) {
+     if (out.length >= batch) break;
+     reached = fact.id;
+     const claim = claims.get(fact.sourceClaimId!);
+     if (!claim || !claim.accepted || !claim.sourceUrl) continue;
+-    const meaning = rederivedMeaning({ ...fact, cardPriceWithdrawn: withdrawnPrices.has(claim.id) }, claim.claim, sides.get(claim.id));
++    const meaning = rederivedMeaning({ ...fact, cardPriceWithdrawn: contexts.get(claim.id)?.cardPriceWithdrawn }, claim.claim, contexts.get(claim.id)?.sides);
+     if (meaning === null) continue;
+     const { key, amount, status } = meaning;
+     const recorded = await recordClaimFact({
+diff --git a/server/services/industry/claimFactEvidence.ts b/server/services/industry/claimFactEvidence.ts
+new file mode 100644
+--- /dev/null
++++ b/server/services/industry/claimFactEvidence.ts
+@@ -0,0 +1,327 @@
++/** Pure readers shared by fact filing/re-derivation and construction. */
++import type { ResearchClaim } from '../../domain/types.ts';
++import type { RecordedFact } from '../../repos/construction.ts';
++import type { FactKey } from '../../domain/construction.ts';
++import { buyerNameKey } from '../../domain/industry.ts';
++import { readMoneyFigures, readSubCentRates } from '../cash/figures.ts';
++
++/** Claim types that reason or recommend rather than report what a source shows: a hypothesis, never an observation. */
++const HYPOTHESIS_CLAIM_TYPES = new Set<ResearchClaim['claimType']>(['UNSUPPORTED_ASSERTION', 'INFERENCE', 'CALCULATION', 'FORECAST', 'RECOMMENDATION', 'DECISION', 'INSTRUCTION']);
++
++/**
++ * How strongly a gated claim's figure is known (W-5). A sourced, gated claim
++ * that reports what its source shows is OBSERVED — observed in the world,
++ * dated, with the claim as its lineage. A claim that reasons, forecasts or
++ * carries no source is a hypothesis: ASSUMPTION. Never VERIFIED: that is a
++ * person's attestation, and a machine does not make it.
++ */
++export function claimFactStatus(claim: Pick<ResearchClaim, 'sourceUrl' | 'sourced' | 'derived' | 'claimType' | 'accepted'>): 'OBSERVED' | 'ASSUMPTION' {
++  if (!claim.accepted || !claim.sourced || !claim.sourceUrl || claim.derived || HYPOTHESIS_CLAIM_TYPES.has(claim.claimType)) return 'ASSUMPTION';
++  return 'OBSERVED';
++}
++
++/** When a claim's figure was observed: the source's own date, else when it was read, else when it was filed. */
++export function claimObservedAt(claim: Pick<ResearchClaim, 'sourceDate' | 'retrievedAt' | 'createdAt'>): string {
++  for (const one of [claim.sourceDate, claim.retrievedAt, claim.createdAt]) {
++    if (one && Number.isFinite(Date.parse(one))) return new Date(Date.parse(one)).toISOString();
++  }
++  return new Date().toISOString();
++}
++
++/**
++ * The figures a claim states at the level of one deal (B1f, 2026-11-18).
++ *
++ * The plan reads a `price_per_unit` fact as `value`, "what a buyer pays per
++ * transaction" (`composeArrangement`, quant/mechanism.ts), multiplied by how
++ * many transactions a buyer makes (`need_rate`). A figure per postcard piece is
++ * not one transaction: production filed "Oppizi charges $0.47 per postcard
++ * piece for a 10,000-home EDDM run, total $4,675" as a $0.47 deal, so the
++ * arrangement 2821cce3c372 was worth 0 cents. When a claim states both a rate
++ * and a figure that is not per anything — the total for the quantity it names
++ * — the total is what one buyer pays for one deal, and only it is returned. A
++ * claim that states rates alone keeps them: nothing here multiplies a rate by a
++ * quantity read from prose.
++ */
++export function dealLevelFigures<T extends { perUnit: boolean }>(figures: readonly T[]): T[] {
++  const totals = figures.filter((one) => !one.perUnit);
++  return totals.length > 0 ? totals : [...figures];
++}
++
++/** The fact keys a figure read out of claim prose is filed under, and the end of a claim's figures each takes. */
++export const REDERIVE_ENDS: Readonly<Partial<Record<FactKey, 'LOW' | 'HIGH'>>> = { price_per_unit: 'LOW', contractor_rate_per_unit: 'HIGH' };
++
++/**
++ * The figure the current rule files from a claim for a fact filed from it, or
++ * null when the fact already holds it (B1h, 2026-11-18).
++ *
++ * `dealLevelFigures` changed what is filed from a claim that states both a
++ * rate and a total, but a fact is filed once per claim, so production kept
++ * "Oppizi charges $0.47 per postcard piece for a 10,000-home EDDM run, total
++ * $4,675" as a $0.47 deal and the arrangement 2821cce3c372 was worth 0 cents.
++ * A fact is re-derived only when its value is a per-unit figure the claim
++ * states and the current rule now reads a different, deal-level one from the
++ * same claim: a figure a claim declared (source 1) or a claim that states
++ * rates alone is never touched.
++ */
++export function rederivedAmount(fact: Pick<RecordedFact, 'key' | 'low' | 'high'>, claimText: string): number | null {
++  const end = REDERIVE_ENDS[fact.key];
++  if (!end) return null;
++  const stated = readMoneyFigures(claimText, 'USD').filter((one) => one.cents > 0);
++  const deal = dealLevelFigures(stated);
++  if (deal.length === stated.length) return null;
++  const held = Math.round(Math.min(fact.low, fact.high) * 100);
++  if (deal.some((one) => one.cents === held)) return null;
++  if (!stated.some((one) => one.perUnit && one.cents === held)) return null;
++  const cents = end === 'LOW' ? Math.min(...deal.map((one) => one.cents)) : Math.max(...deal.map((one) => one.cents));
++  return cents / 100;
++}
++
++
++/**
++ * A fact row is not an independently accepted source: it is a reading of a
++ * specific claim. Re-check that reading before pricing a plan. This is a
++ * conservative hold, not a new qualification or deletion of history.
++ */
++export function constructionClaimFactIssue(fact: RecordedFact, claim: ResearchClaim | undefined, buyer: string): string | null {
++  // Operator-attested, claimless facts retain their existing role. The
++  // project-level BRAIN writer always files with a claim.
++  if (!fact.sourceClaimId) return fact.recordedBy === 'BRAIN' ? 'BRAIN fact has no claim' : null;
++  if (!claim || claim.id !== fact.sourceClaimId || claimFactStatus(claim) !== 'OBSERVED') return 'claim no longer supports an observation';
++  if (claim.validationState !== 'SOURCED' || claim.retrievalState !== 'RETRIEVED' ||
++      !['UNCHALLENGED', 'SUPPORTED'].includes(claim.contradictionState) ||
++      claim.invalidationMetAt) return 'claim no longer eligible as a current observation';
++  if (fact.source.url !== claim.sourceUrl || fact.source.claimId !== claim.id) return 'fact source does not match claim';
++  // The writer records the source date, or the retrieval date where absent.
++  // A newly changed date is not authority to silently re-date an old fact.
++  if (fact.observedAt && (claim.sourceDate || claim.retrievedAt) &&
++      Date.parse(fact.observedAt) !== Date.parse(claimObservedAt(claim))) return 'fact observation date no longer matches claim';
++  if (![fact.low, fact.high].every(Number.isFinite) || fact.low > fact.high) return 'invalid fact range';
++  // Declared unit economics and role terms use the exact hundredths the
++  // writer filed, except a durable superseding money correction. Do not
++  // mistake a different key/unit or an invented interval for that declaration.
++  const declared = claim.structuralFinding === 'UNIT_ECONOMIC' || claim.structuralFinding === 'ROLE_TERMS';
++  const money = fact.key === 'price_per_unit' || fact.key === 'contractor_rate_per_unit' || fact.key === 'fixed_cost_per_run';
++  if (declared && !(money && fact.supersedesFactId)) {
++    if (claim.structuralSubject !== fact.key || claim.structuralAmountCents === null ||
++        !Number.isFinite(claim.structuralAmountCents) || fact.low !== claim.structuralAmountCents / 100 ||
++        fact.high !== claim.structuralAmountCents / 100) return 'fact key or amount differs from declaration';
++    // The regular UNIT_ECONOMIC writer maps the explicit qualifier. A goal
++    // price answer instead maps the asked population; its authoritative
++    // round must be checked separately, not guessed from a free-text qualifier.
++    if (claim.structuralFinding === 'UNIT_ECONOMIC' &&
++        fact.measures === claim.claim.slice(0, 500) && claim.structuralQualifier &&
++        buyerNameKey(claim.structuralQualifier) !== buyerNameKey(buyer)) return 'fact buyer differs from declaration';
++    if (!money) return null;
++  }
++  if (money) {
++    // Existing money reader and re-derivation rule, not new semantic parser.
++    // A prior rate-as-deal reading is not usable in the interval before the
++    // bounded append-only re-derivation reaches it. Asked-unit prices are
++    // distinct: their stated unit is the transaction, not a guessed total.
++    if ((!declared || fact.supersedesFactId) && !fact.measures.startsWith("answering Brain's price question about") &&
++        rederivedAmount(fact, claim.claim) !== null) return 'fact awaits its existing deal-level re-derivation';
++    const passages = [claim.claim, claim.evidenceExcerpt ?? ''];
++    const stated = passages.flatMap((text) => readMoneyFigures(text, 'USD').map((one) => one.cents / 100));
++    if (fact.key === 'contractor_rate_per_unit') stated.push(...passages.flatMap((text) => readSubCentRates(text, 'USD')));
++    const matches = (amount: number) => stated.some((one) => Math.abs(one - amount) < 1e-9);
++    if (!matches(fact.low) || !matches(fact.high)) return 'fact amount not stated in claim';
++  }
++  return null;
++}
++
++export const CARD_PRICE_MEASURES = 'what this buyer pays per unit of work, as published';
++
++/** Who an arrangement sells to and who it buys fulfilment from, as its stored design names them. */
++export interface ArrangementSides {
++  demand: string | null;
++  supply: string | null;
++}
++
++export function arrangementSides(design: Record<string, unknown>): ArrangementSides {
++  const arrangement = design['arrangement'] as { demand?: { name?: unknown }; supply?: { name?: unknown } | null } | undefined;
++  const name = (value: unknown) => (typeof value === 'string' && value.trim() ? value : null);
++  return { demand: name(arrangement?.demand?.name), supply: name(arrangement?.supply?.name) };
++}
++
++/** Words that name no particular side of a trade, so sharing one says nothing about whose price a claim states. */
++const SIDE_STOPWORDS = new Set(
++  'the and that this with for from who which their them they per each one any all are was were has have had its into onto upon order orders on-order commercial local small business businesses buyer buyers buying company companies firm firms provider providers service services work works other new own'.split(' '),
++);
++
++function sideTerms(text: string): Set<string> {
++  const out = new Set<string>();
++  for (const raw of text.toLowerCase().match(/[a-z][a-z0-9]+/g) ?? []) {
++    if (raw.length < 3 || SIDE_STOPWORDS.has(raw)) continue;
++    out.add(raw.length > 4 && raw.endsWith('s') && !raw.endsWith('ss') ? raw.slice(0, -1) : raw);
++  }
++  return out;
++}
++
++/**
++ * Whether a constructed round's claim prices the arrangement's SUPPLY rather
++ * than what its buyers pay (B1i, production 2026-11-18).
++ *
++ * Arrangement 2821cce3c372 sells slots on a shared EDDM postcard to local
++ * businesses and buys the run from "Commercial printers and mail houses that
++ * print and enter EDDM mailings on order". Its round returned "Oppizi charges
++ * $0.47 per postcard piece for a 10,000-home EDDM run, total $4,675" and three
++ * USPS EDDM postage rates — every one a price the operator PAYS for the run —
++ * and all four were filed as `price_per_unit`, what a slot buyer pays, which
++ * #1085 then raised to $4,675 per slot. The round's own question asks for
++ * these as "the fixed cost of one shared run".
++ *
++ * A claim prices the supply when it names a term of the arrangement's supply
++ * that its demand does not use (here: printer, print, mail house, EDDM,
++ * mailing). That errs toward cost: a slot price stated in the supply's words
++ * is held back as a cost rather than read as revenue, and no unknown is ever
++ * read as a buyer's payment (invariant 39).
++ */
++export function claimPricesSupply(claimText: string, sides: ArrangementSides | undefined): boolean {
++  if (!sides?.supply) return false;
++  const demand = sideTerms(sides.demand ?? '');
++  const supplyOnly = [...sideTerms(sides.supply)].filter((one) => !demand.has(one));
++  if (supplyOnly.length === 0) return false;
++  const claim = sideTerms(claimText);
++  return supplyOnly.some((one) => claim.has(one));
++}
++
++/**
++ * Whether a claim names `population` as the side money is paid TO (production
++ * 2026-11-20, prj_22fb4fec: GitHub's $10,000 bug-bounty rewards, money GitHub
++ * pays security researchers, were filed as `price_per_unit` — what the asked
++ * population pays — on three buyer nodes). A price fact is what these buyers
++ * pay; a reward, bounty, wage or payout they receive runs the other way.
++ *
++ * Read from the claim's own words only, by three shapes: a paying verb whose
++ * object is the population ("GitHub pays security researchers"), the
++ * population as the subject of a receiving verb ("researchers earn up to"),
++ * and a payment made "to" it ("rewards of up to $10,000 to researchers"). A
++ * claim that names no recipient is not judged: its direction is unknown, and
++ * the fact is filed as before. Pure.
++ */
++export function claimPaysPopulation(claimText: string, population: string): boolean {
++  // The population's head noun ("researchers" in "Security researchers", "programs" in "Companies running bug bounty programs"):
++  // a modifier word ("bounty") names something else, and matching it would read "pays researchers bounties" as paying the programs.
++  const head = [...sideTerms(population)].pop();
++  if (!head) return false;
++  const text = claimText.toLowerCase().replace(/\s+/g, ' ');
++  const esc = (one: string) => one.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
++  const forms = [...new Set([head, `${head}s`, `${head}es`, ...(head.endsWith('y') ? [`${head.slice(0, -1)}ies`] : [])])];
++  const term = `(?:${forms.map(esc).join('|')})\\b`;
++  // Words between a verb and its object that are not a preposition (a preposition starts an adjunct, not the recipient).
++  const filler = '(?:(?!(?:for|of|per|up|to|in|on|at|from|with|by|as|than)\\b)[a-z0-9\'-]+ ){0,3}';
++  const shapes = [
++    new RegExp(`\\b(?:pays?|paid|paying|awards?|awarded|awarding|rewards?|rewarded|rewarding|compensates?|compensated|remunerates?|remunerated|tips?|tipped) ${filler}${term}`),
++    new RegExp(`\\b${term} (?:[a-z0-9'-]+ ){0,2}?(?:earns?|earned|earning|(?:are|is|were|was|get|gets|got) (?:paid|awarded|rewarded|compensated)\\b|(?:receives?|received|receiving) (?:up to |as much as |an? |their )?(?:\\$|usd\\b|payments?\\b|payouts?\\b|rewards?\\b|bount|awards?\\b|wages?\\b|stipends?\\b|grants?\\b|commissions?\\b|compensation\\b))`),
++    new RegExp(`\\b(?:paid|awarded|payable|payouts?|bount(?:y|ies)|rewards?|wages?|stipends?|prizes?)\\b[^.;]{0,80}?\\bto (?:[a-z0-9'-]+ ){0,3}?${term}`),
++  ];
++  return shapes.some((one) => one.test(text));
++}
++
++/**
++ * What a claim that prices an arrangement's SUPPLY states that supply costs
++ * (B1j, production 2026-11-18), at the unfavourable (high) end, or null when
++ * it states no figure the readers accept.
++ *
++ * "Oppizi charges $0.47 per postcard piece for a 10,000-home EDDM run, total
++ * $4,675" states a per-unit rate AND the total for the quantity it names: the
++ * total is what one whole run costs whether one buyer or many share it, the
++ * mechanism's `fixed_cost`, filed as `fixed_cost_per_run` (#1091 filed it as
++ * `contractor_rate_per_unit` 4675, which a pooled design never reads, so the
++ * plan's fixed cost stayed unknown). A rate alone ("$0.26 per piece") is a
++ * per-unit cost, and so is a sub-cent rate ("$0.259 per piece",
++ * `readSubCentRates`), which `readMoneyFigures` refuses and #1085 had read as
++ * $259. A total with no rate beside it states no quantity, and keeps #1091's
++ * reading (`basis: 'TOTAL'`) for the facts already filed that way.
++ */
++export function supplyQuote(claimText: string): { key: 'fixed_cost_per_run' | 'contractor_rate_per_unit'; amount: number; basis: 'RUN' | 'UNIT' | 'TOTAL'; why: string } | null {
++  const stated = readMoneyFigures(claimText, 'USD').filter((one) => one.cents > 0);
++  const rates = stated.filter((one) => one.perUnit);
++  const totals = stated.filter((one) => !one.perUnit);
++  const high = (figures: readonly { cents: number }[]) => Math.max(...figures.map((one) => one.cents)) / 100;
++  if (rates.length > 0 && totals.length > 0) {
++    return { key: 'fixed_cost_per_run', amount: high(totals), basis: 'RUN', why: "what the arrangement's supplier charges for one whole run (the stated total for the stated quantity) — the fixed cost of one shared run, never these buyers' price" };
++  }
++  const fine = rates.length > 0 ? rates.map((one) => one.cents / 100) : readSubCentRates(claimText, 'USD');
++  if (fine.length > 0) return { key: 'contractor_rate_per_unit', amount: Math.max(...fine), basis: 'UNIT', why: "what the arrangement's supplier charges per unit — a direct cost, never these buyers' price" };
++  if (totals.length > 0) return { key: 'contractor_rate_per_unit', amount: high(totals), basis: 'TOTAL', why: "what the arrangement's supplier charges per run (the stated total) — a direct cost, never these buyers' price" };
++  return null;
++}
++
++/** The fact keys a claim pricing an arrangement's supply may have been filed under, rightly or not. */
++export const SUPPLY_FILED_KEYS: readonly FactKey[] = ['price_per_unit', 'contractor_rate_per_unit'];
++
++/**
++ * What a filed claim fact means under the current rules, or null when it
++ * already means that. A `price_per_unit` or `contractor_rate_per_unit` filed
++ * from a constructed round's claim that prices the arrangement's supply
++ * (`claimPricesSupply`, B1i) is what `supplyQuote` reads from the claim: a
++ * run's total as `fixed_cost_per_run`, a rate (a sub-cent one included) as
++ * `contractor_rate_per_unit`. A `price_per_unit` whose claim states no figure
++ * the readers accept is withdrawn as an ASSUMPTION, which no plan reads as
++ * evidence. Otherwise the B1h rule.
++ */
++export function rederivedMeaning(
++  fact: Pick<RecordedFact, 'key' | 'low' | 'high'> & { status?: RecordedFact['status']; measures?: string; cardPriceWithdrawn?: boolean },
++  claimText: string,
++  sides: ArrangementSides | undefined,
++): { key: FactKey; amount: number; status?: 'ASSUMPTION'; why: string } | null {
++  /*
++   * A price filed from card evidence whose claim the card itself took back as
++   * its price — a rate read as what one purchase costs
++   * (`withdrawPricesReadFromARate`; production 2026-11-25: "Agencies charge
++   * $0.01 to $0.05 per email" filed as Digital agencies' price_per_unit 0.01)
++   * — goes with it. Withdrawn as an ASSUMPTION, which no plan reads as
++   * evidence, exactly as a supply price is. Only on that withdrawal: a rate per
++   * the unit of work a card sells ("$300 to $450 per grease trap cleaning")
++   * stands, because nothing took it back.
++   */
++  if (fact.key === 'price_per_unit' && fact.cardPriceWithdrawn === true && fact.status !== 'ASSUMPTION' && fact.measures?.startsWith(CARD_PRICE_MEASURES)) {
++    const held = Math.round(Math.min(fact.low, fact.high) * 100);
++    const stated = readMoneyFigures(claimText, 'USD').filter((one) => one.cents === held);
++    if (stated.length > 0 && stated.every((one) => one.perUnit && one.perPeriod !== true)) {
++      return { key: 'price_per_unit', amount: Math.min(fact.low, fact.high), status: 'ASSUMPTION', why: 'withdrawn: the card price it was filed from is a rate per unit, not what one purchase costs' };
++    }
++  }
++  if (SUPPLY_FILED_KEYS.includes(fact.key) && claimPricesSupply(claimText, sides)) {
++    const quote = supplyQuote(claimText);
++    if (!quote) {
++      // Already withdrawn, or a cost with nothing to replace it: withdrawing again would chain forever.
++      if (fact.key !== 'price_per_unit' || fact.status === 'ASSUMPTION') return null;
++      return { key: 'price_per_unit', amount: Math.min(fact.low, fact.high), status: 'ASSUMPTION', why: 'withdrawn: the claim prices the arrangement’s supply and states no figure the reader accepts' };
++    }
++    const held = Math.min(fact.low, fact.high);
++    if (quote.key === fact.key && Math.abs(quote.amount - held) < 1e-9 && fact.status !== 'ASSUMPTION') return null;
++    return { key: quote.key, amount: quote.amount, why: quote.why };
++  }
++  const amount = rederivedAmount(fact, claimText);
++  if (amount === null) return null;
++  return { key: fact.key, amount, why: fact.key === 'price_per_unit' ? 'what these buyers pay per deal (the stated total)' : 'the direct cost of one deal (the stated total)' };
++}
++
++
++/** Current context of the retained raw claim, not a fresh qualification. */
++export interface ClaimFactContext {
++  roundKnown: boolean;
++  sides?: ArrangementSides;
++  cardPriceWithdrawn: boolean;
++}
++
++/** Refuse a previously misfiled side before the bounded writer reaches it. */
++export function constructionClaimFactContextIssue(fact: RecordedFact, claim: ResearchClaim | undefined, buyer: string, context: ClaimFactContext | undefined): string | null {
++  if (!claim) return null; // claim presence is already checked by constructionClaimFactIssue.
++  if (!['price_per_unit', 'contractor_rate_per_unit', 'fixed_cost_per_run'].includes(fact.key)) return null;
++  // A constructed price/cost with no recoverable arrangement must not be
++  // interpreted as a revenue input from prose alone.
++  if (!context?.sides?.demand && !context?.sides?.supply && (context?.roundKnown || fact.measures.includes("from a constructed arrangement's research"))) return 'constructed claim arrangement unavailable';
++  if (fact.key === 'price_per_unit' && claimPaysPopulation(claim.claim, buyer)) return 'claim names buyer as recipient, not payer';
++  if (fact.key === 'price_per_unit' && context?.cardPriceWithdrawn &&
++      rederivedMeaning({ ...fact, cardPriceWithdrawn: true }, claim.claim, context.sides)?.status === 'ASSUMPTION') return 'card price was withdrawn';
++  if (claimPricesSupply(claim.claim, context?.sides)) {
++    if (fact.key === 'price_per_unit') return 'constructed claim prices supply, not buyer revenue';
++    const quote = supplyQuote(claim.claim);
++    if (!quote || quote.key !== fact.key || Math.abs(quote.amount - fact.low) >= 1e-9 ||
++        Math.abs(quote.amount - fact.high) >= 1e-9) return 'constructed supply cost differs from current quote reading';
++  }
++  return null;
++}
+diff --git a/server/services/industry/claimFactContext.ts b/server/services/industry/claimFactContext.ts
+new file mode 100644
+--- /dev/null
++++ b/server/services/industry/claimFactContext.ts
+@@ -0,0 +1,37 @@
++/** Read the original constructed-round sides and card withdrawal receipts.
++ * Used by the append-only correction writer and both plan observation readers.
++ */
++import { constructedRoundBuckets } from '../../repos/research.ts';
++import { arrangementForLegacyKey } from '../../repos/monetization.ts';
++import { cashEventsOfKindInProject } from '../../repos/cashMode.ts';
++import { arrangementKeyOfBucket } from '../cash/arrangementLibrary.ts';
++import { arrangementSides, type ArrangementSides, type ClaimFactContext } from './claimFactEvidence.ts';
++
++export async function claimFactContexts(projectId: string, claimIds: readonly string[]): Promise<Map<string, ClaimFactContext>> {
++  const out = new Map<string, ClaimFactContext>();
++  const ids = [...new Set(claimIds)];
++  if (ids.length === 0) return out;
++  const buckets = new Map<string, string>();
++  for (let i = 0; i < ids.length; i += 200) {
++    for (const [claimId, bucket] of await constructedRoundBuckets(projectId, ids.slice(i, i + 200))) buckets.set(claimId, bucket);
++  }
++  const byKey = new Map<string, ArrangementSides | null>();
++  const withdrawn = new Set(
++    (await cashEventsOfKindInProject(projectId, 'CASH_CARD_FACT_WITHDRAWN'))
++      .filter((one) => one.detail['field'] === 'price' && typeof one.detail['claimId'] === 'string')
++      .map((one) => one.detail['claimId'] as string),
++  );
++  for (const id of ids) {
++    const key = arrangementKeyOfBucket(buckets.get(id) ?? '');
++    let sides: ArrangementSides | undefined;
++    if (key) {
++      if (!byKey.has(key)) {
++        const arrangement = await arrangementForLegacyKey(projectId, key);
++        byKey.set(key, arrangement ? arrangementSides(arrangement.design) : null);
++      }
++      sides = byKey.get(key) ?? undefined;
++    }
++    out.set(id, { roundKnown: key !== null, sides, cardPriceWithdrawn: withdrawn.has(id) });
++  }
++  return out;
++}

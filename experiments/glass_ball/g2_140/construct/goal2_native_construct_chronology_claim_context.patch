@@ -1,0 +1,152 @@
+--- a/server/services/cash/construct.ts
++++ b/server/services/cash/construct.ts
+@@ -56,6 +56,7 @@
+ import { composeArrangement, type Arrangement, type Levers, type Part } from '../quant/mechanism.ts';
+ import { leverageOfYielding, type ArrangementLeverage, type LeverageConstraints } from '../quant/leverage.ts';
+ import { reconstruct } from '../quant/reconstruct.ts';
++import { observationChronologyIssue } from '../quant/pool.ts';
+ import { inputSample, toScenarioInput, type InputSample } from '../quant/export.ts';
+ import { emptyLeverEvidence, leverEvidenceFrom, type LeverEvidence, type LeverPart } from '../quant/leverEvidence.ts';
+ import { claimSources, claimsByIds } from '../../repos/research.ts';
+@@ -63,6 +64,8 @@
+ import type { Estimate, Observation } from '../../domain/quant.ts';
+ import { repeatBusinessObservations } from './deliverables/realization.ts';
+ import { brainProduces } from '../goals/pathways.ts';
++import { constructionClaimFactIssue, constructionClaimFactContextIssue, type ClaimFactContext } from '../industry/claimFactEvidence.ts';
++import { claimFactContexts } from '../industry/claimFactContext.ts';
+ import { readMoneyFigures } from './figures.ts';
+ import { combineTimings, openingTiming, timingOfText, type PaymentTimingReading } from './paymentTiming.ts';
+ 
+@@ -842,7 +845,7 @@
+   const precedentByBase = heldPrecedents(opportunities.filter((o) => allowed(o.title)), shown);
+ 
+   trace?.('construction parts assembled');
+-  const { priced, tiedUp, facts: factObs, capability, paysFor } = await heldEvidence(input, opportunities, allowed);
++  const { priced, tiedUp, facts: factObs, capability, paysFor } = await heldEvidence({ ...input, now }, opportunities, allowed);
+   // What each buyer population is shown paying for, wherever it was filed: a design whose own sector names no need takes it (`forEachCandidate`).
+   const paidFor = paidForParts(opportunities, paysFor, allowed);
+   trace?.('construction evidence read');
+@@ -1086,7 +1089,7 @@
+  * claim, so a fact and the opening priced from the same claim count once.
+  */
+ export async function constructionObservations(
+-  input: Pick<ConstructionInput, 'projectId' | 'currency' | 'daysLeft'>,
++  input: Pick<ConstructionInput, 'projectId' | 'currency' | 'daysLeft' | 'now'>,
+   allowed: (text: string | null | undefined) => boolean = () => true,
+ ): Promise<{ priced: Observation[]; unitCost: Observation[]; runCost: Observation[]; volume: Observation[]; conversion: Observation[]; buyers: Observation[]; commission: Observation[]; paysFor: PaidFor[] }> {
+   const out = { priced: [] as Observation[], unitCost: [] as Observation[], runCost: [] as Observation[], volume: [] as Observation[], conversion: [] as Observation[], buyers: [] as Observation[], commission: [] as Observation[], paysFor: [] as PaidFor[] };
+@@ -1098,16 +1101,26 @@
+   const all = await listNodes(input.projectId);
+   const byId = new Map(all.map((one) => [one.id, one]));
+   const usd = input.currency.toUpperCase() === 'USD';
++  const now = input.now ?? new Date();
+   const windowMonths = Math.max(1, input.daysLeft) / 30;
+-  // The source claims of the price facts, read once: whether each states its figure per participant (F4).
+-  const priceClaims = new Map(
+-    (await claimsByIds([...new Set(facts.filter((one) => FACT_PRICE_KEYS.includes(one.key) && one.sourceClaimId).map((one) => one.sourceClaimId!))])).map((one) => [one.id, one.claim]),
++  // Batch the current source claims for every numeric lever, not merely price
++  // wording. A retained fact's old OBSERVED status is not a current claim gate.
++  const factClaims = new Map(
++    (await claimsByIds([...new Set(facts.flatMap((one) => one.sourceClaimId ? [one.sourceClaimId] : []))])).map((one) => [one.id, one]),
+   );
++  const moneyFacts = facts.filter((one) => [...FACT_PRICE_KEYS, ...FACT_COST_KEYS, ...FACT_RUN_COST_KEYS].includes(one.key) && one.sourceClaimId);
++  const contexts = await claimFactContexts(input.projectId, moneyFacts.map((one) => one.sourceClaimId!));
+   for (const fact of facts) {
++    // This also protects paysFor, which bypasses quant's numeric pooling.
++    // Expired but correctly dated evidence still enters the ordinary aging path.
++    if (observationChronologyIssue(fact, now)) continue;
+     const node = byId.get(nodeOf(fact)!);
+     if (!node || node.retiredAt || node.kind !== 'BUYER_TYPE' || !safeBuyer(node.name) || !allowed(node.name)) continue;
+     const root = rootOf(node, byId);
+     if (!allowed(root.name)) continue;
++    const claim = fact.sourceClaimId ? factClaims.get(fact.sourceClaimId) : undefined;
++    if (constructionClaimFactIssue(fact, claim, node.name)) continue;
++    if (constructionClaimFactContextIssue(fact, claim, node.name, fact.sourceClaimId ? contexts.get(fact.sourceClaimId) : undefined)) continue;
+     const kind = FACT_PRICE_KEYS.includes(fact.key)
+       ? 'priced'
+       : FACT_COST_KEYS.includes(fact.key)
+@@ -1134,11 +1147,11 @@
+     // A share above the whole is no share (the filer refuses one; a person's attestation is held to the same).
+     if ((kind === 'conversion' || kind === 'commission') && high > 1) continue;
+     // A rate per word or per hour is not what one purchase costs: read beside a plan's price it would widen one range across units.
+-    if (kind === 'priced' && statesMeasuredRate(fact.sourceClaimId ? priceClaims.get(fact.sourceClaimId) : undefined, low, high)) continue;
++    if (kind === 'priced' && statesMeasuredRate(claim?.claim, low, high)) continue;
+     // A reward, grant, rebate or wage is not what anyone pays for a deliverable (audit 2026-11-23: GitHub's $10,000 bug-bounty reward was read as the price GitHub pays).
+-    if (kind === 'priced' && isNonPurchasePayment(fact.sourceClaimId ? (priceClaims.get(fact.sourceClaimId) ?? fact.measures) : fact.measures)) continue;
++    if (kind === 'priced' && isNonPurchasePayment(claim?.claim ?? fact.measures)) continue;
+     // A fee the selling side pays, or a supplier's own input cost, runs the other way: it is never what this population pays (Task E, 2026-11-24).
+-    if (kind === 'priced' && wrongWayPrice(fact.sourceClaimId ? (priceClaims.get(fact.sourceClaimId) ?? fact.measures) : fact.measures, node.name)) continue;
++    if (kind === 'priced' && wrongWayPrice(claim?.claim ?? fact.measures, node.name)) continue;
+     // What the figure is a price of, in its source's words: what these buyers are shown paying for (`paidForParts`).
+     if (kind === 'priced' && fact.measures?.trim()) out.paysFor.push({ payer: node.name, name: fact.measures, claimId: fact.sourceClaimId ?? null, ref: `fact:${fact.id}` });
+     out[kind].push({
+@@ -1150,7 +1163,7 @@
+       observedAt: fact.observedAt ?? null,
+       validUntil: fact.validUntil ?? null,
+       measures: `${fact.key}${kind === 'volume' ? ` over ${Math.round(windowMonths * 10) / 10} month(s)` : ''}: ${fact.measures.slice(0, 120)}`,
+-      ...(kind === 'priced' && statesParticipantShare(fact.sourceClaimId ? priceClaims.get(fact.sourceClaimId) : undefined, low, high) ? { unit: 'PARTICIPANT_SHARE' as const } : {}),
++      ...(kind === 'priced' && statesParticipantShare(claim?.claim, low, high) ? { unit: 'PARTICIPANT_SHARE' as const } : {}),
+     });
+   }
+   return out;
+@@ -1175,17 +1188,28 @@
+  * A range is read at its geometric middle (a price is a magnitude).
+  */
+ export async function brainComparablePrices(
+-  input: Pick<ConstructionInput, 'projectId' | 'currency'>,
++  input: Pick<ConstructionInput, 'projectId' | 'currency' | 'now'>,
+   allowed: (text: string | null | undefined) => boolean = () => true,
+ ): Promise<{ value: number; industry: string | null; payer: string; brain: true }[]> {
+   if (input.currency.toUpperCase() !== 'USD') return [];
+   const facts = (await listOtherProjectsClaimFacts(input.projectId, FACT_PRICE_KEYS)).filter((one) => FACT_EVIDENCE_STATUSES.includes(one.status) && one.segment?.startsWith('map_') && one.projectId);
+   if (facts.length === 0) return [];
+   const eligible = await eligibleClaimIds(facts.map((one) => one.sourceClaimId!));
+-  const claimText = new Map((await claimsByIds([...new Set(facts.filter((one) => eligible.has(one.sourceClaimId!)).map((one) => one.sourceClaimId!))])).map((one) => [one.id, one.claim]));
++  const factClaims = new Map((await claimsByIds([...new Set(facts.filter((one) => eligible.has(one.sourceClaimId!)).map((one) => one.sourceClaimId!))])).map((one) => [one.id, one]));
+   const out: { value: number; industry: string | null; payer: string; brain: true }[] = [];
+   const nodesOf = new Map<string, Map<string, IndustryNode>>();
++  const contextsOf = new Map<string, Map<string, ClaimFactContext>>();
++  const claimsOf = new Map<string, string[]>();
++  for (const fact of facts) {
++    if (!eligible.has(fact.sourceClaimId!)) continue;
++    const ids = claimsOf.get(fact.projectId!) ?? [];
++    ids.push(fact.sourceClaimId!);
++    claimsOf.set(fact.projectId!, ids);
++  }
++  const now = input.now ?? new Date();
+   for (const fact of facts) {
++    // These mechanism bounds bypass quant's observation classification.
++    if (observationChronologyIssue(fact, now)) continue;
+     if (!eligible.has(fact.sourceClaimId!)) continue;
+     let byId = nodesOf.get(fact.projectId!);
+     if (!byId) {
+@@ -1196,11 +1220,19 @@
+     if (!node || node.retiredAt || node.kind !== 'BUYER_TYPE' || !safeBuyer(node.name) || !allowed(node.name)) continue;
+     const root = rootOf(node, byId);
+     if (!allowed(root.name)) continue;
++    const claim = factClaims.get(fact.sourceClaimId!);
++    if (constructionClaimFactIssue(fact, claim, node.name)) continue;
++    let contexts = contextsOf.get(fact.projectId!);
++    if (!contexts) {
++      contexts = await claimFactContexts(fact.projectId!, claimsOf.get(fact.projectId!) ?? []);
++      contextsOf.set(fact.projectId!, contexts);
++    }
++    if (constructionClaimFactContextIssue(fact, claim, node.name, contexts.get(fact.sourceClaimId!))) continue;
+     const low = Math.min(fact.low, fact.high);
+     const high = Math.max(fact.low, fact.high);
+     if (!(low > 0)) continue;
+     // A rate per word or per hour bounds no purchase's price (`statesMeasuredRate`).
+-    if (statesMeasuredRate(claimText.get(fact.sourceClaimId!), low, high)) continue;
++    if (statesMeasuredRate(claim?.claim, low, high) || isNonPurchasePayment(claim?.claim ?? fact.measures) || wrongWayPrice(claim?.claim ?? fact.measures, node.name)) continue;
+     out.push({ value: low === high ? low : Math.sqrt(low * high), industry: root.name, payer: node.name, brain: true });
+   }
+   return out;
+@@ -1337,7 +1369,7 @@
+   const allowed = (text: string | null | undefined) => !excludedBy(text, exclusions);
+   // A reward, prize, grant or rebate is no buyer and no need to construct a sale around (§116).
+   const opportunities = (await listOpportunities({ projectId: input.projectId })).filter((one) => !one.duplicateOfId && one.state !== 'DECLINED' && one.state !== 'ARCHIVED' && !isNonPurchasePayment(openingPaymentText(one)));
+-  const { priced, tiedUp, facts, capability } = await heldEvidence(input, opportunities, allowed);
++  const { priced, tiedUp, facts, capability } = await heldEvidence({ ...input, now }, opportunities, allowed);
+   const { leverEvidence, contractLimits } = await leverInputs(input, opportunities, await cardFactsForProject(input.projectId), allowed);
+   return { opportunities, priced, tiedUp, facts, leverEvidence, contractLimits, capability, input, limits, targets: targetProperties(limits).map((one) => one.property), exclusions, now };
+ }

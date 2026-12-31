@@ -1,0 +1,35 @@
+PASS quant direct refuses future observation
+PASS construct local price and paid-for refuse future observation
+PASS shared incomparable price refuses future observation
+PASS quant direct refuses unparseable observation
+PASS construct local price and paid-for refuse unparseable observation
+PASS shared incomparable price refuses unparseable observation
+PASS quant direct refuses invalid calendar date
+PASS construct local price and paid-for refuse invalid calendar date
+PASS shared incomparable price refuses invalid calendar date
+PASS quant direct refuses ambiguous local timestamp
+PASS construct local price and paid-for refuse ambiguous local timestamp
+PASS shared incomparable price refuses ambiguous local timestamp
+PASS quant direct refuses blank explicit observation
+PASS construct local price and paid-for refuse blank explicit observation
+PASS shared incomparable price refuses blank explicit observation
+PASS quant direct refuses malformed validity
+PASS construct local price and paid-for refuse malformed validity
+PASS shared incomparable price refuses malformed validity
+PASS quant direct refuses rolled validity calendar
+PASS construct local price and paid-for refuse rolled validity calendar
+PASS shared incomparable price refuses rolled validity calendar
+PASS quant direct refuses validity predates observation
+PASS construct local price and paid-for refuse validity predates observation
+PASS shared incomparable price refuses validity predates observation
+PASS broad route also rejects future
+PASS other economic levers also reject future
+PASS current dates accepted exactly at observation instant
+PASS date-only observation and inclusive date-only validity
+PASS equivalent timestamp with timezone offset
+PASS undated legacy observation retains prior semantics
+PASS historical aged observation kept with reduced weight
+PASS same valid old/current price inputs and claim lineage kept locally
+PASS same valid old/current comparable prices kept as research-only comparables
+PASS invalidation reason retained
+{"pass":34,"fail":0}

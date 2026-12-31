@@ -1,0 +1,58 @@
+PASS local refuses withdrawn claim
+PASS shared refuses withdrawn claim
+PASS local refuses unsourced claim
+PASS shared refuses unsourced claim
+PASS local refuses derived claim
+PASS shared refuses derived claim
+PASS local refuses forecast claim
+PASS shared refuses forecast claim
+PASS local refuses paywall
+PASS shared refuses paywall
+PASS local refuses source validation failed
+PASS shared refuses source validation failed
+PASS local refuses contested claim
+PASS shared refuses contested claim
+PASS local refuses refuted claim
+PASS shared refuses refuted claim
+PASS local refuses invalidation met
+PASS shared refuses invalidation met
+PASS local refuses missing claim
+PASS shared refuses missing claim
+PASS local refuses wrong fact source URL
+PASS shared refuses wrong fact source URL
+PASS local refuses wrong nested claim id
+PASS shared refuses wrong nested claim id
+PASS local refuses re-dated claim
+PASS shared refuses re-dated claim
+PASS local refuses invented endpoint
+PASS shared refuses invented endpoint
+PASS local refuses both amounts unstated
+PASS shared refuses both amounts unstated
+PASS local refuses invalid amount
+PASS shared refuses invalid amount
+PASS local refuses invalid negative bound
+PASS shared refuses invalid negative bound
+PASS local refuses declared amount differs
+PASS shared refuses declared amount differs
+PASS local refuses declared key differs
+PASS shared refuses declared key differs
+PASS local refuses declared buyer differs
+PASS shared refuses declared buyer differs
+PASS local refuses declared price absent from claim/source excerpt
+PASS shared refuses declared price absent from claim/source excerpt
+PASS local refuses historical GitHub bounty not buyer price
+PASS shared refuses historical GitHub bounty not buyer price
+PASS local refuses historical Oppizi rate-as-deal before bounded repair
+PASS shared refuses historical Oppizi rate-as-deal before bounded repair
+PASS claimless BRAIN row fails closed
+PASS all nonprice economic levers refuse a withdrawn claim
+PASS legitimate expired fact remains historical local/shared bound, lineage unchanged
+PASS valid structural per-slot price preserved
+PASS plural normalised structural buyer remains valid
+PASS declared price can be stated in admitted excerpt
+PASS historical Oppizi corrected supplier run total retains cost
+PASS historical source named service-unit range retained
+PASS historical sub-cent supplier rate retained as cost
+PASS declared nonprice amount retained
+PASS ordinary verified operator fact not retroactively treated as BRAIN research
+{"pass":57,"fail":0}

@@ -1,0 +1,54 @@
+
+ RUN  v2.1.9 /workspace/scratch/89a5d07a9bea/g2-140-pool-owned/before
+
+ ❯ tests/goal2ObservationChronology.test.ts (10 tests | 8 failed) 21ms
+   × observation chronology at plan reconstruction (controlled) > excludes impossible chronology {"observedAt":"2026-12-29T06:00:00.001Z"} on direct and broad routes 13ms
+     → expected [ { obs: { …(8) }, …(6) } ] to have a length of +0 but got 1
+   × observation chronology at plan reconstruction (controlled) > excludes impossible chronology {"observedAt":"invalid"} on direct and broad routes 1ms
+     → expected [ { obs: { …(8) }, …(6) } ] to have a length of +0 but got 1
+   × observation chronology at plan reconstruction (controlled) > excludes impossible chronology {"observedAt":"2026-11-31T00:00:00Z"} on direct and broad routes 1ms
+     → expected [ { obs: { …(8) }, …(6) } ] to have a length of +0 but got 1
+   × observation chronology at plan reconstruction (controlled) > excludes impossible chronology {"observedAt":"2026-11-01T03:00:00"} on direct and broad routes 1ms
+     → expected [ { obs: { …(8) }, …(6) } ] to have a length of +0 but got 1
+   × observation chronology at plan reconstruction (controlled) > excludes impossible chronology {"observedAt":""} on direct and broad routes 1ms
+     → expected [ { obs: { …(8) }, …(6) } ] to have a length of +0 but got 1
+   × observation chronology at plan reconstruction (controlled) > excludes impossible chronology {"validUntil":"invalid"} on direct and broad routes 1ms
+     → expected [ { obs: { …(8) }, …(6) } ] to have a length of +0 but got 1
+   × observation chronology at plan reconstruction (controlled) > excludes impossible chronology {"validUntil":"2026-02-30"} on direct and broad routes 1ms
+     → expected [ { obs: { …(8) }, …(6) } ] to have a length of +0 but got 1
+   × observation chronology at plan reconstruction (controlled) > excludes impossible chronology {"validUntil":"2026-11-01"} on direct and broad routes 1ms
+     → expected [ { obs: { …(8) }, …(6) } ] to have a length of +0 but got 1
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/goal2ObservationChronology.test.ts > observation chronology at plan reconstruction (controlled) > excludes impossible chronology {"observedAt":"2026-12-29T06:00:00.001Z"} on direct and broad routes
+ FAIL  tests/goal2ObservationChronology.test.ts > observation chronology at plan reconstruction (controlled) > excludes impossible chronology {"observedAt":"invalid"} on direct and broad routes
+ FAIL  tests/goal2ObservationChronology.test.ts > observation chronology at plan reconstruction (controlled) > excludes impossible chronology {"observedAt":"2026-11-31T00:00:00Z"} on direct and broad routes
+ FAIL  tests/goal2ObservationChronology.test.ts > observation chronology at plan reconstruction (controlled) > excludes impossible chronology {"observedAt":"2026-11-01T03:00:00"} on direct and broad routes
+ FAIL  tests/goal2ObservationChronology.test.ts > observation chronology at plan reconstruction (controlled) > excludes impossible chronology {"observedAt":""} on direct and broad routes
+ FAIL  tests/goal2ObservationChronology.test.ts > observation chronology at plan reconstruction (controlled) > excludes impossible chronology {"validUntil":"invalid"} on direct and broad routes
+ FAIL  tests/goal2ObservationChronology.test.ts > observation chronology at plan reconstruction (controlled) > excludes impossible chronology {"validUntil":"2026-02-30"} on direct and broad routes
+ FAIL  tests/goal2ObservationChronology.test.ts > observation chronology at plan reconstruction (controlled) > excludes impossible chronology {"validUntil":"2026-11-01"} on direct and broad routes
+AssertionError: expected [ { obs: { …(8) }, …(6) } ] to have a length of +0 but got 1
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ tests/goal2ObservationChronology.test.ts:30:29
+     28|     for (const broad of [false, true]) {
+     29|       const result = classify(quantity(observation({ ...patch, broad }…
+     30|       expect(result.direct).toHaveLength(0);
+       |                             ^
+     31|       expect(result.comparable).toHaveLength(0);
+     32|       expect(result.broad).toHaveLength(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ Test Files  1 failed (1)
+      Tests  8 failed | 2 passed (10)
+   Start at  08:55:34
+   Duration  578ms (transform 130ms, setup 0ms, collect 126ms, tests 21ms, environment 0ms, prepare 119ms)
+

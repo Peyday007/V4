@@ -1,0 +1,10 @@
+
+ RUN  v2.1.9 /workspace/scratch/89a5d07a9bea/g2-140-pool-owned/after
+
+ ✓ tests/goal2ObservationChronology.test.ts (10 tests) 16ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  08:55:35
+   Duration  420ms (transform 88ms, setup 0ms, collect 91ms, tests 16ms, environment 0ms, prepare 73ms)
+
