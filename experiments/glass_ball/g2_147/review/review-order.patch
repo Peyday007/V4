@@ -1,0 +1,33 @@
+--- a/server/services/planning/sessionPlanning.ts
++++ b/server/services/planning/sessionPlanning.ts
+@@ -2165,12 +2165,27 @@
+   return out;
+ }
+ 
+-/** Latest verdict per independent principal; another reviewer's PASS cannot erase dissent. */
++/** Latest submitted verdict per independent principal; another reviewer's PASS cannot erase dissent. */
+ export function activeIndependentReviews(reviews: readonly PlanReview[], author: PlanExecutor): PlanReview[] {
+   const latest = new Map<string, PlanReview>();
++  const caution = (review: PlanReview) => review.verdict === 'REVISE' ? 2 : review.verdict === 'UNAVAILABLE' ? 1 : 0;
+   for (const review of reviews) {
+-    if (principalOf(review.reviewer.id) === principalOf(author.id)) continue;
+-    latest.set(principalOf(review.reviewer.id), review);
++    const principal = principalOf(review.reviewer.id);
++    if (principal === principalOf(author.id)) continue;
++    const prior = latest.get(principal);
++    if (prior) {
++      // recordReview stamps the verdict before the asynchronous fidelity gates. Its append may
++      // finish after a genuinely newer review. Append order cannot establish judgment order.
++      const submitted = Date.parse(review.at), previous = Date.parse(prior.at);
++      if (Number.isFinite(submitted) && Number.isFinite(previous) && submitted !== previous) {
++        if (submitted < previous) continue;
++      } else {
++        // Equal or unreadable submission clocks cannot establish a later resolution of dissent.
++        if (caution(review) < caution(prior)) continue;
++        if (caution(review) === caution(prior) && !Number.isFinite(submitted) && Number.isFinite(previous)) continue;
++      }
++    }
++    latest.set(principal, review);
+   }
+   return [...latest.values()];
+ }

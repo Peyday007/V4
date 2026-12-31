@@ -1,0 +1,20 @@
+--- a/server/services/planning/sessionPlanning.ts
++++ b/server/services/planning/sessionPlanning.ts
+@@ -2080,6 +2080,8 @@
+  * answered (nothing is certified).
+  */
+ export async function recordReview(input: { goalId: string; revisionId: string; reviewer: PlanExecutor; verdict: PlanReview['verdict']; reasons: string; findings: string[]; conditions?: ReviewCondition[]; resolution?: string | null; checkId?: string | null }) {
++  // The submitted judgment's chronology starts here, before any asynchronous reads or gates.
++  const submittedAt = new Date().toISOString();
+   const rev = (await revisions(input.goalId)).find((r) => r.revisionId === input.revisionId);
+   if (!rev) throw new PlanningRefusal(`no revision ${input.revisionId} on this goal`, 'planning:review');
+   if (!input.reviewer.id.trim()) throw new PlanningRefusal('the reviewer must be explicitly identified', 'planning:review');
+@@ -2100,7 +2102,7 @@
+   // The reviewer supplies the event id read from state, never the server's newest id by default. A check may have
+   // completed or changed while the reviewer was thinking. Refuse a supplied stale binding before recording it.
+   if (input.checkId && (!check || check.checkId !== input.checkId || check.digest !== rev.digest || check.contractDigest !== rev.contractDigest || contractNow?.digest !== rev.contractDigest || !check.brain?.completed || check.brain.financial?.status === 'EVALUATION_PENDING')) throw new PlanningRefusal('the reviewed check is not the current completed check of this revision; read planning state again', 'planning:review');
+-  const review: PlanReview = { revisionId: rev.revisionId, revisionDigest: rev.digest, checkId: input.checkId || null, author: rev.author, reviewer: input.reviewer, verdict: input.verdict, reasons: input.reasons, findings: input.findings, resolution: input.resolution ?? null, at: new Date().toISOString() };
++  const review: PlanReview = { revisionId: rev.revisionId, revisionDigest: rev.digest, checkId: input.checkId || null, author: rev.author, reviewer: input.reviewer, verdict: input.verdict, reasons: input.reasons, findings: input.findings, resolution: input.resolution ?? null, at: submittedAt };
+   const checkProblems = lastCheck ? ((lastCheck.detail['problems'] as unknown[] | undefined)?.length ?? null) : null;
+   const plan = readingOfRevision(rev, contractNow, { checkProblems, reviewPassed: input.verdict === 'PASS' });
+   const gate = await (await fidelity()).intentGate({ cycle: 'PLANNING', entryPoint: 'ACCEPTANCE', operation: 'record_review', goalId: input.goalId }, { kind: 'PLAN_REVIEW', subject: 'PLAN_FINAL', plan, constraints: constraintsOf(contractNow), evidence: input.verdict === 'PASS' ? [{ kind: 'REVIEWER_APPROVAL', ref: `${input.reviewer.kind} ${input.reviewer.id}` }, ...(checkProblems === 0 ? [{ kind: 'STRUCTURAL_CHECK' as const, ref: 'PLANNING_CHECK' }] : [])] : [], producer: `recordReview (${input.reviewer.kind} ${input.reviewer.id})` }).catch(() => null);
