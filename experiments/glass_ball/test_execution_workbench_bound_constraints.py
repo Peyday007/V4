@@ -775,3 +775,107 @@ class RemainingDecisiveBoundRetrieval(unittest.TestCase):
         self.assertEqual(row["remaining_bound_retrieval_status"],"EXPLICIT_RECHECK_REQUIRED")
         self.assertEqual(row["quoted_bound_context"]["constraint_tests"][0]["status"],"UNKNOWN")
         self.assertEqual(search.calls,[]);self.assertEqual(reader.reads,[])
+
+class PunctuatedExactIntervalTests(unittest.TestCase):
+    def test_reviewed_interval_envelopes_against_independent_oracle_and_legacy_between(self):
+        from decimal import Decimal
+        from execution_workbench_bound_constraints import diagnose
+        from test_execution_workbench import request
+        from test_execution_workbench_scope_adjudication import CASES
+        decisive=unknown=0
+        for basis,spec in zip((BASIS,BASIS_TIME,BASIS_DAYS),CASES,strict=False):
+            suffix=terms(basis);scope=request(*spec[:3])["scope"]
+            for op,t,limits in (
+                ("AT_MOST","10",(("5","7"),("11","14"))),
+                ("AT_LEAST","10",(("5","7"),("11","14"))),
+                ("AT_MOST","10.5",(("9.5","11.25"),("0","10.5"))),
+                ("AT_LEAST","10",(("9","10"),("5","8"))),
+            ):
+                expected=[]
+                for lo,hi in limits:
+                    a,b,x=map(Decimal,(lo,hi,t))
+                    expected.append("CONDITIONAL_BOUND_BREACH" if (a>x if op=="AT_MOST" else b<x) else
+                                    "CONDITIONAL_BOUND_SATISFACTION" if (b<=x if op=="AT_MOST" else a>=x) else "UNKNOWN")
+                prior=by_alt(diagnose(*case(*["between "+l+" and "+u+" "+suffix for l,u in limits],
+                                            basis,op,t,fixture_scope=scope)))
+                for form in ("EN_DASH","LABELED_ASCII"):
+                    quotes=[(lo+"–"+hi if form=="EN_DASH" else "range: "+lo+" - "+hi)+" "+suffix for lo,hi in limits]
+                    args=case(*quotes,basis,op,t,fixture_scope=scope)
+                    rep=diagnose(*args);rs=by_alt(rep)
+                    self.assertIn("nonnegative en-dash",rep["limitation"])
+                    self.assertIn("explicitly range-labelled ASCII hyphen",rep["limitation"])
+                    for alt,ends,quote,status in zip(("Owned","Authorized brokerage"),limits,quotes,expected,strict=True):
+                        row=rs[alt];test=row["constraint_tests"][0]
+                        self.assertTrue(row["quoted_bounds_admitted_for_conditional_triage"])
+                        self.assertEqual(test["status"],status)
+                        self.assertEqual(test,prior[alt]["constraint_tests"][0])
+                        self.assertEqual([(x["relation"],x["value"]) for x in row["quoted_bounds"]],
+                                         [("LOWER_INCLUSIVE",ends[0]),("UPPER_INCLUSIVE",ends[1])])
+                        self.assertTrue(all(x["quote"]==quote and x["basis"]==basis and x["exact_line_occurrences"]==1 for x in row["quoted_bounds"]))
+                        self.assertFalse(row["resolved"]);self.assertTrue(row["independent_review_required"])
+                        decisive+=status!="UNKNOWN";unknown+=status=="UNKNOWN"
+                    self.assertEqual(rep["scalar_priority"],prioritize(*args))
+                    self.assertTrue(all(r["local_quote_value_for_triage"] is None for r in rep["scalar_priority"]["numeric_comparison"]["comparisons"][0]["cells"]))
+                    self.assertFalse(rep["execution_authorized"]);self.assertFalse(rep["best_proven"])
+        self.assertEqual((decisive,unknown),(36,12))
+
+    def test_ambiguous_arithmetic_and_qualified_or_mixed_punctuation_remain_held(self):
+        from execution_workbench_bound_constraints import diagnose
+        for basis in (BASIS,BASIS_TIME,BASIS_DAYS):
+            suffix=terms(basis);right="at most 8 "+suffix
+            clean="5–7 "+suffix
+            invalid=[
+                ("5-7 "+suffix,None),("-5–-2 "+suffix,None),("range 5--7 "+suffix,None),
+                ("5—7 "+suffix,None),("5−7 "+suffix,None),("5/7 "+suffix,None),
+                ("range 7-5 "+suffix,None),("7–7 "+suffix,None),("range 5-7 "+suffix+" + tax",None),
+                ("5–7 other "+suffix,None),("5 "+suffix+"–7 "+suffix,None),
+                ("approximately "+clean,None),(clean,"if approved:\n"+clean),(clean,"not "+clean),
+                (clean,clean+"\n unless approved"),(clean,clean+"\nnot "+clean),
+                (clean,clean+"\n"+clean+" or more"),
+            ]
+            for quote,body in invalid:
+                with self.subTest(basis=basis,quote=quote,body=body):
+                    args=case(quote,right,basis,raw_bodies=None if body is None else {A:body,B:right})
+                    row=by_alt(diagnose(*args))["Owned"]
+                    self.assertFalse(row["quoted_bounds_admitted_for_conditional_triage"])
+                    self.assertEqual(row["constraint_tests"][0]["status"],"UNKNOWN")
+            for quote in ("5 – 7 "+suffix,"range 5–7 "+suffix,"range 5-7 "+suffix):
+                self.assertTrue(by_alt(diagnose(*case(quote,right,basis)))["Owned"]["quoted_bounds_admitted_for_conditional_triage"])
+
+    def test_punctuated_range_rejects_directly_wrapped_qualified_range_heading(self):
+        from execution_workbench_bound_constraints import diagnose
+        for basis in (BASIS,BASIS_TIME,BASIS_DAYS):
+            suffix=terms(basis);right="at most 8 "+suffix
+            for quote in ("11–14 "+suffix,"range: 11-14 "+suffix):
+                for heading in ("estimated range:","indicative range:","projected range:",
+                                "approximate range:","typical range:","assumed range:",
+                                "not a guaranteed range:"):
+                    with self.subTest(basis=basis,quote=quote,heading=heading):
+                        args=case(quote,right,basis,raw_bodies={A:heading+"\n"+quote,B:right})
+                        row=by_alt(diagnose(*args))["Owned"]
+                        self.assertFalse(row["quoted_bounds_admitted_for_conditional_triage"])
+                        self.assertEqual(row["constraint_tests"][0]["status"],"UNKNOWN")
+                args=case(quote,right,basis,raw_bodies={A:"ordinary fixture range:\n"+quote,B:right})
+                self.assertTrue(by_alt(diagnose(*args))["Owned"]["quoted_bounds_admitted_for_conditional_triage"])
+
+    def test_native_dispatch_matches_existing_explicit_interval_semantics(self):
+        from execution_workbench_priority_round import start_priority
+        from test_execution_workbench_queries import Search
+        opts=dict(max_queries=2,max_urls_per_association=1,max_unique_urls=1,anchors=[],dispatch_scope="EXACT_PRIORITY_CRITERIA")
+        url="https://fixture.example/interval-second"
+        for basis in (BASIS,BASIS_TIME,BASIS_DAYS):
+            suffix=terms(basis)
+            def invoke(left,right):
+                args=priority_fixture(basis,left=left+" "+suffix,right=right+" "+suffix)
+                search=Search([dict(kind="web",url=url)]);reader=Reader({url:"3 "+terms(args[5][1]["basis"])})
+                out=start_priority(*args,directives=[],options=opts,search_reader=search,source_reader=reader,include_bound_priority=True)
+                return out,(search.calls,reader.reads)
+            b,calls=invoke("between 11 and 14","between 5 and 7")
+            for left,right in (("11–14","5–7"),("range 11-14","range: 5 - 7")):
+                r,new_calls=invoke(left,right)
+                self.assertEqual(calls,new_calls)
+                self.assertEqual(r["focused_dispatch"]["allowed_associations"],b["focused_dispatch"]["allowed_associations"])
+                routes=lambda v:{(x["criterion"]["key"],x["alternative"]):x["route"] for x in v["priority"]["queue"]}
+                self.assertEqual(routes(r),routes(b))
+                self.assertEqual(routes(r)["second","Owned"],"DEFER_PENDING_BLOCKER_REVIEW")
+                self.assertFalse(r["execution_authorized"])

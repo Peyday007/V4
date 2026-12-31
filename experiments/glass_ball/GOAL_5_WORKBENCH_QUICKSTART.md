@@ -474,3 +474,7 @@ The common time and captured body are caller assertions, not authenticated
 freshness, actual transport or evidence applicability. This reduces repeated
 snapshot/worksheet representation, not necessarily physical source reads
 versus a competent existing cache. No external action or authority.
+
+### Exact punctuated numeric intervals (diagnostic only)
+
+A source-bound, independently mapped, standalone reviewed line can express a nonnegative ordered interval using an en dash (`5–7` or `5 – 7`, optionally `range`) or an ASCII hyphen explicitly introduced by `range` (`range 5-7`). The unit, denominator and period must match the existing exact basis suffix; both original endpoints and the original quote remain intact. Bare ASCII hyphens, signed punctuated endpoints, reversed/degenerate intervals, clipped or qualified lines (including directly wrapped qualified range headings), stale or conflicting mappings, and mixed basis remain held. The same conservative closed-envelope comparison and native priority dispatch rules as `between` apply; this is conditional triage, never scalar imputation, actual settlement, payment proof, or authority to act.

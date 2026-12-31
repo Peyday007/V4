@@ -19,11 +19,28 @@ _RELATION={"at most":"UPPER_INCLUSIVE","no more than":"UPPER_INCLUSIVE",
 _ALLOWED_SCALAR_HOLDS={"MISSING_ACTIVE_NUMERIC_CONTEXT","AMBIGUOUS_NUMERIC_LITERAL"}
 _OCCURRENCE_CAP=128
 
+# A heading directly wrapping a punctuated range is not an exact commitment.
+# Anchor to the whole preceding nonblank line; do not scan unrelated prose.
+_QUALIFIED_RANGE_HEADER=re.compile(
+    r"^[ \t]*(?:estimated|estimate|indicative|projected|approximate|approximately|"
+    r"approx\.?|typical|assumed|expected|average|hypothetical|illustrative|"
+    r"not(?: a)? guaranteed|non-guaranteed|unconfirmed|provisional)"
+    r"(?:[ \t]+(?:cost|price|payment|time|duration|delivery))?[ \t]+range[ \t]*[:=]?$",
+    re.IGNORECASE)
+
+
+def _wrapped_range_header(body,start_line):
+    left=start_line
+    while left and body[left-1] in " \t\r\n":left-=1
+    previous=body[max(body.rfind("\n",0,left),body.rfind("\r",0,left))+1:left]
+    return bool(_QUALIFIED_RANGE_HEADER.fullmatch(previous))
+
 
 def _literal_bound(note,basis,bodies):
     """Exact source-linked endpoints from a standalone reviewed line.
 
-    Bare 'between' gives only a conservative closed envelope, not evidence
+    Reviewed 'between', nonnegative en-dash or explicitly range-labelled
+    hyphen intervals give only conservative closed envelopes, not evidence
     that either endpoint is actually attainable. No estimates, reversed or
     degenerate intervals, clipped context, compound amounts or mixed basis.
     Cross-line/applicability semantics still require independent review.
@@ -34,9 +51,23 @@ def _literal_bound(note,basis,bodies):
     pattern=r"(?i:(at most|no more than|at least|no less than)) ("+_AMOUNT.pattern+r") "+re.escape(suffix)+r"\.?"
     m=re.fullmatch(pattern,quote)
     interval=None
+    punctuation=False
     if not m:
         interval=re.fullmatch(r"(?i:between) ("+_AMOUNT.pattern+r") (?i:and) ("+
                               _AMOUNT.pattern+r") "+re.escape(suffix)+r"\.?",quote)
+        if not interval:
+            # A bare ASCII hyphen can mean subtraction; require an explicit
+            # range label. Do not reinterpret signed punctuated endpoints.
+            endpoints=r"("+_AMOUNT.pattern+r")"
+            ending=r" "+re.escape(suffix)+r"\.?"
+            interval=re.fullmatch(r"(?:(?i:range):?[ \t]+)?"+endpoints+
+                                  r"[ \t]*–[ \t]*"+endpoints+ending,quote)
+            if not interval:
+                interval=re.fullmatch(r"(?i:range):?[ \t]+"+endpoints+
+                                      r"[ \t]*-[ \t]*"+endpoints+ending,quote)
+            punctuation=bool(interval)
+            if interval and any(endpoint.startswith("-") for endpoint in interval.groups()):
+                return None,"SIGNED_PUNCTUATED_INTERVAL_NOT_ADMITTED"
         if not interval:return None,"NO_EXACT_SUPPORTED_WHOLE_LINE_BOUND"
         if _amount(interval.group(1))>=_amount(interval.group(2)):
             return None,"REVERSED_OR_DEGENERATE_QUOTED_INTERVAL"
@@ -55,7 +86,8 @@ def _literal_bound(note,basis,bodies):
         next_break=[v for v in (body.find("\n",end),body.find("\r",end)) if v>=0]
         end_line=min(next_break) if next_break else len(body)
         if (body[start_line:pos].strip(" \t") or body[end:end_line].strip(" \t")
-                or _wrapped_qualifier(body,start_line,end_line)):
+                or _wrapped_qualifier(body,start_line,end_line)
+                or (punctuation and _wrapped_range_header(body,start_line))):
             return None,"AMBIGUOUS_ORIGINAL_BOUND_LINE"
         offset=pos+1
     if not count:raise ValueError("reviewed bound quote absent from exact body")
@@ -91,12 +123,17 @@ def diagnose(request,waves,task_id,criteria,mappings,measures,observations,polic
     result=_checked_bound_cells(packet,definitions,bodies,scalar,parent_candidate_reviews)
     interval=any(b.get("derivation")=="CONSERVATIVE_INTERVAL_ENVELOPE"
                  for row in result for b in row["quoted_bounds"])
+    punctuation=any(b.get("derivation")=="CONSERVATIVE_INTERVAL_ENVELOPE"
+                    and not _text(b["quote"]).lower().startswith("between ")
+                    for row in result for b in row["quoted_bounds"])
     out=dict(protocol="goal5_untrusted_quoted_bound_constraint_diagnostic_v1",scalar_priority=scalar,bound_cells=result,
         selected_alternative=None,opportunity_rejected=False,best_proven=False,
         matched_scope_authenticated=False,source_context_authenticated=False,independent_review_authenticated=False,
         execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation=("Only explicit whole reviewed literal lines with at most/no more than or at least/no less than "
-        +("or ordered nondegenerate between X and Y (conservative inclusive envelope, not attainable endpoints) " if interval else "")
+        +("or ordered nondegenerate between X and Y"
+          +(", nonnegative en-dash, or explicitly range-labelled ASCII hyphen intervals" if punctuation else "")
+          +" (conservative inclusive envelope, not attainable endpoints) " if interval else "")
         +"and exact supplied basis; "
         "scope, applicability, completeness, qualifiers, original surrounding context and joint meaning remain independently reviewable. "
         "Compatible bounds intersect conditionally; never convert a bound to a scalar estimate or infer full cost, real feasibility or cash. "
