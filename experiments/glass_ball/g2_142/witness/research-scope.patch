@@ -1,0 +1,74 @@
+diff --git a/g2-142-witness-owned/before/server/repos/research.ts b/g2-142-witness-owned/after/server/repos/research.ts
+index 3ce537d..7da8ced 100644
+--- a/g2-142-witness-owned/before/server/repos/research.ts
++++ b/g2-142-witness-owned/after/server/repos/research.ts
+@@ -1318,6 +1318,7 @@ export async function undeclaredGoalPriceClaims(projectId: string, afterId: stri
+         AND NOT EXISTS (SELECT 1 FROM construction_facts f WHERE f.source_claim_id = c.id)
+         AND EXISTS (SELECT 1 FROM russell_missions m JOIN russell_candidates k ON k.id = m.candidate_id
+                      WHERE m.orchestration_id = c.orchestration_id AND k.project_id = ?
++                       AND m.project_id = o.project_id AND k.project_id = o.project_id
+                        AND (k.id IN (SELECT n.candidate_id FROM cash_needs n WHERE n.project_id = ? AND n.request_key LIKE ? AND n.candidate_id IS NOT NULL)
+                             OR k.statement LIKE ?))
+       ORDER BY c.id
+@@ -1347,8 +1348,9 @@ export async function goalPriceIdeasOfClaims(projectId: string, claimIds: readon
+     const rows = await getDb().all<{ claim_id: string; candidate_id: string; title: string; statement: string; created_at: string }>(
+       `SELECT c.id AS claim_id, k.id AS candidate_id, k.title, k.statement, k.created_at
+          FROM research_claims c
+-         JOIN russell_missions m ON m.orchestration_id = c.orchestration_id
+-         JOIN russell_candidates k ON k.id = m.candidate_id
++         JOIN research_orchestrations o ON o.id = c.orchestration_id
++         JOIN russell_missions m ON m.orchestration_id = c.orchestration_id AND m.project_id = o.project_id
++         JOIN russell_candidates k ON k.id = m.candidate_id AND k.project_id = o.project_id
+         WHERE c.id IN (${chunk.map(() => '?').join(', ')})
+           AND k.project_id = ?
+           AND (k.id IN (SELECT n.candidate_id FROM cash_needs n WHERE n.project_id = ? AND n.request_key LIKE ? AND n.candidate_id IS NOT NULL)
+@@ -1376,8 +1378,9 @@ export async function claimsAnsweringScope(projectId: string, scopePrefix: strin
+   const rows = await getDb().all<ResearchClaimRow & { idea_id: string; idea_title: string; idea_statement: string }>(
+     `SELECT c.*, k.id AS idea_id, k.title AS idea_title, k.statement AS idea_statement
+        FROM russell_candidates k
+-       JOIN russell_missions m ON m.candidate_id = k.id
+-       JOIN research_claims c ON c.orchestration_id = m.orchestration_id
++       JOIN russell_missions m ON m.candidate_id = k.id AND m.project_id = k.project_id
++       JOIN research_orchestrations o ON o.id = m.orchestration_id AND o.project_id = k.project_id
++       JOIN research_claims c ON c.orchestration_id = o.id
+       WHERE k.project_id = ? AND k.statement LIKE ?
+         AND c.accepted = 1 AND c.source_url IS NOT NULL
+       ORDER BY k.created_at, k.id, c.created_at, c.id`,
+@@ -1413,13 +1416,18 @@ export async function unfiledConstructedRoundClaims(projectId: string, afterId:
+   const rows = await getDb().all<ResearchClaimRow & { round_bucket_id: string }>(
+     `SELECT c.*,
+             (SELECT MIN(r.bucket_id) FROM russell_missions m
+-               JOIN cash_discovery_rounds r ON r.candidate_id = m.candidate_id
+-              WHERE m.orchestration_id = c.orchestration_id AND r.project_id = ? AND r.bucket_id LIKE ?) AS round_bucket_id
++               JOIN russell_candidates k ON k.id = m.candidate_id AND k.project_id = o.project_id
++               JOIN cash_discovery_rounds r ON r.candidate_id = k.id AND r.project_id = o.project_id
++              WHERE m.orchestration_id = c.orchestration_id AND m.project_id = o.project_id
++                AND r.project_id = ? AND r.bucket_id LIKE ?) AS round_bucket_id
+        FROM research_claims c
++       JOIN research_orchestrations o ON o.id = c.orchestration_id
+       WHERE c.orchestration_id IN (
+               SELECT m.orchestration_id FROM russell_missions m
+-                JOIN cash_discovery_rounds r ON r.candidate_id = m.candidate_id
+-               WHERE r.project_id = ? AND r.bucket_id LIKE ? AND m.orchestration_id IS NOT NULL)
++                JOIN russell_candidates k ON k.id = m.candidate_id AND k.project_id = m.project_id
++                JOIN cash_discovery_rounds r ON r.candidate_id = k.id AND r.project_id = m.project_id
++               WHERE r.project_id = ? AND r.project_id = o.project_id
++                 AND r.bucket_id LIKE ? AND m.orchestration_id IS NOT NULL)
+         AND c.accepted = 1 AND c.source_url IS NOT NULL AND c.structural_finding IS NULL
+         AND c.id > ?
+         AND NOT EXISTS (SELECT 1 FROM construction_facts f WHERE f.source_claim_id = c.id)
+@@ -1441,9 +1449,12 @@ export async function constructedRoundBuckets(projectId: string, claimIds: reado
+   const rows = await getDb().all<{ id: string; round_bucket_id: string | null }>(
+     `SELECT c.id,
+             (SELECT MIN(r.bucket_id) FROM russell_missions m
+-               JOIN cash_discovery_rounds r ON r.candidate_id = m.candidate_id
+-              WHERE m.orchestration_id = c.orchestration_id AND r.project_id = ? AND r.bucket_id LIKE ?) AS round_bucket_id
++               JOIN russell_candidates k ON k.id = m.candidate_id AND k.project_id = o.project_id
++               JOIN cash_discovery_rounds r ON r.candidate_id = k.id AND r.project_id = o.project_id
++              WHERE m.orchestration_id = c.orchestration_id AND m.project_id = o.project_id
++                AND r.project_id = ? AND r.bucket_id LIKE ?) AS round_bucket_id
+        FROM research_claims c
++       JOIN research_orchestrations o ON o.id = c.orchestration_id
+       WHERE c.id IN (${claimIds.map(() => '?').join(', ')})`,
+     [projectId, 'goal-%-mx-%', ...claimIds],
+   );

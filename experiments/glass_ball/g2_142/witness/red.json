@@ -1,0 +1,105 @@
+{
+  "classification": "controlled cross-project row linkage replay on exact D9 retained quote; no actual native project/mission/round linkage claimed; exact source SQL in minimal in-memory SQLite, not full application or review",
+  "sourceBlob": "3ce537dbe7001344798f46114f107677c6eec36a",
+  "ledgerSha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "sourceFindingId": "f6622532c8d",
+  "passed": 10,
+  "total": 21,
+  "results": [
+    {
+      "name": "constructed producer excludes cross-orch",
+      "pass": false,
+      "error": "Expected values to be strictly equal:\n\ntrue !== false\n"
+    },
+    {
+      "name": "retained-row context excludes cross-orch",
+      "pass": false,
+      "error": "Expected values to be strictly equal:\n\ntrue !== false\n"
+    },
+    {
+      "name": "constructed producer excludes cross-mission",
+      "pass": false,
+      "error": "Expected values to be strictly equal:\n\ntrue !== false\n"
+    },
+    {
+      "name": "retained-row context excludes cross-mission",
+      "pass": false,
+      "error": "Expected values to be strictly equal:\n\ntrue !== false\n"
+    },
+    {
+      "name": "constructed producer excludes cross-candidate",
+      "pass": false,
+      "error": "Expected values to be strictly equal:\n\ntrue !== false\n"
+    },
+    {
+      "name": "retained-row context excludes cross-candidate",
+      "pass": false,
+      "error": "Expected values to be strictly equal:\n\ntrue !== false\n"
+    },
+    {
+      "name": "constructed producer excludes foreign-round",
+      "pass": true
+    },
+    {
+      "name": "retained-row context excludes foreign-round",
+      "pass": true
+    },
+    {
+      "name": "asked-price lookup excludes cross-orch",
+      "pass": false,
+      "error": "Expected values to be strictly equal:\n\ntrue !== false\n"
+    },
+    {
+      "name": "scope answer excludes cross-orch",
+      "pass": false,
+      "error": "Expected values to be strictly equal:\n\ntrue !== false\n"
+    },
+    {
+      "name": "undeclared asked-price producer excludes cross-orch",
+      "pass": true
+    },
+    {
+      "name": "asked-price lookup excludes cross-mission",
+      "pass": false,
+      "error": "Expected values to be strictly equal:\n\ntrue !== false\n"
+    },
+    {
+      "name": "scope answer excludes cross-mission",
+      "pass": false,
+      "error": "Expected values to be strictly equal:\n\ntrue !== false\n"
+    },
+    {
+      "name": "undeclared asked-price producer excludes cross-mission",
+      "pass": false,
+      "error": "Expected values to be strictly equal:\n\ntrue !== false\n"
+    },
+    {
+      "name": "asked-price lookup excludes cross-candidate",
+      "pass": true
+    },
+    {
+      "name": "scope answer excludes cross-candidate",
+      "pass": true
+    },
+    {
+      "name": "undeclared asked-price producer excludes cross-candidate",
+      "pass": true
+    },
+    {
+      "name": "local scoped source remains through producer, reader, asks and query",
+      "pass": true
+    },
+    {
+      "name": "foreign round does not erase independently same-project ask",
+      "pass": true
+    },
+    {
+      "name": "all 201 same-project asks retain chunk boundary",
+      "pass": true
+    },
+    {
+      "name": "existing fact exclusion and cursor remain",
+      "pass": true
+    }
+  ]
+}

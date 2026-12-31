@@ -1,0 +1,17 @@
+# G2-142 — current G3 native cash composition (controlled handoff)
+Observed 2026-12-31 16:58 UTC. Read-only remote evidence; local exact-source composition.
+G2 source: Peyday007/V4 codex/goal-2-plan-integration 8b3f87fd4d9db191b84b7dc885d33c827e7438eb.
+G3 source: Peyday007/V5 codex/goal-3-real-world-adaptation dbdbdbfb2b237acc47c2fb6ec8413d8d1cf5e955.
+Handoffs: https://github.com/Peyday007/V4/issues/2#issuecomment-8257905097 and https://github.com/Peyday007/V4/issues/2#issuecomment-8259350866.
+
+## Composition
+Existing G2 patches `g2_140-cash-composition.patch` and `g2_138-cash-extra-composition.patch` applied once in sequence to exact latest native source; no patch correction required. Local `native` tree, exact source blob IDs, and `projected` tree identities in `identities.tsv`. Current projected operate is 0f92d69cb16e28d45ff2144aa3f614cb504a170a; opportunities is f57996d660a35388937fbc4d1757bc894abc9bd2; validation remains ceab21db84e2935f0af79b03dc57bdc357799bad. Verified reverse application recovers the original 17 comparison paths exactly. Reverse-applied G3 03cf, 03ce, 03cc from native to recover the preceding input, then overlaid the exact prior G2-141 composition (8 changed paths) and applied G3 03cc, 03ce, 03cf once in order: all 17 paths exactly byte-identical to latest native + G2. Idempotency input added afterward for the retry test, same unchanged blob in both trees. Patch/replay blob identities and byte comparison in `compose.log`. All 18 projected files pass syntax-transpile check; no whole-product typecheck asserted.
+
+## Replays
+From local tree root (`n=projected/server`):
+- Current unchanged G3 03cf replay, 34/34, `spend-green.json`: `node proof/g3-03cf-publication-replay.cjs "$n/services/cash/opportunities.ts" "$n/repos/cashAuthority.ts" "$n/services/cash/authority.ts" "$n/repos/cashMode.ts" "$n/services/planning/contactAdmission.ts" "$n/repos/register.ts"`.
+- Current unchanged G3 03ce replay, 51/51, `contact-green.json`: `node proof/g3-03ce-contact-replay.cjs "$n/services/cash/effects.ts" "$n/services/effects/external.ts" "$n/services/cash/authority.ts" "$n/repos/cashMode.ts" "$n/services/cash/perform.ts" "$n/services/cash/outreach.ts" "$n/repos/cashPortfolio.ts"`.
+- Current G3 retry through new native card guard, 21/21 original assertions unchanged, `retry-green.json`: `node proof/retry-composed.cjs "$n/services/cash/operate.ts" "$n/repos/idempotency.ts" "$n/services/effects/external.ts" "$n/services/cash/effects.ts" "$n/services/cash/perform.ts" "$n/services/cash/authority.ts" "$n/repos/cashMode.ts" "$n/services/cash/outreach.ts" "$n/repos/cashPortfolio.ts"`. The historical G3 03bv harness now uses a controlled synthetic complete card, native SQLite SELECT, native composeBuyerMessage, prepare and contactCardDigest to satisfy the changed preparation contract. The assertion list and intended late-stop/idempotency scenario are preserved. No provider touched.
+All replay classifications retained in their result JSON. Controlled SQLite and synthetic mock-only verification, not actual commercial receipts, PostgreSQL serialization proof, production adoption, independent acceptance or successful real-world planning. No spend or contact.
+
+Next: retain unchanged G2 patches, refresh only two projected source hashes and G3 head/handoff references in the owned G2 checkpoint/manifest. Supervisor remains sole protected adoption and release owner. Real verified GB2 packets, actual objective/transaction case evidence and independent review still unproven.

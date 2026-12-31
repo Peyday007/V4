@@ -1,0 +1,48 @@
+PASS real D9 negative native quote parser (no metadata retrofit) actual Square changed rate
+PASS real D9 negative native quote parser (no metadata retrofit) actual Square changed fixed
+PASS real D9 negative native quote parser (no metadata retrofit) actual multiple rate source-cb0c6f202b1af125
+PASS real D9 negative native quote parser (no metadata retrofit) actual multiple rate alternative source-cb0c6f202b1af125
+PASS real D9 negative native quote parser (no metadata retrofit) actual multiple rate source-0f3723a7ace2fc6f
+PASS real D9 negative native quote parser (no metadata retrofit) actual multiple rate alternative source-0f3723a7ace2fc6f
+PASS real D9 negative native quote parser (no metadata retrofit) actual Eventbrite service fee
+PASS real D9 negative native quote parser (no metadata retrofit) actual Eventbrite mixed units
+PASS real D9 negative native quote parser (no metadata retrofit) actual Eventbrite unstated fixed
+PASS real D9 negative native quote parser (no metadata retrofit) actual Gumroad platform fee
+PASS real D9 negative native quote parser (no metadata retrofit) actual D9 source-88d03788005cd0db
+PASS real D9 negative native quote parser (no metadata retrofit) actual D9 source-921d2f201c4e6ee5
+PASS real D9 negative native quote parser (no metadata retrofit) actual D9 source-2a5396ac3371863f
+PASS real D9 negative native quote parser (no metadata retrofit) actual D9 source-6d7208b9a3f304d4
+PASS real D9 negative native quote parser (no metadata retrofit) actual D9 source-30c498932179ef58
+PASS real D9 negative native quote parser (no metadata retrofit) actual D9 source-18fddfe943c0ae01
+PASS real D9 negative native quote parser (no metadata retrofit) actual D9 source-88d03788005cd0db
+PASS real D9 negative native quote parser (no metadata retrofit) actual D9 source-f11aa6ad3f5823a0
+PASS real D9 negative native quote parser (no metadata retrofit) actual D9 source-6d7208b9a3f304d4
+PASS real D9 negative native quote parser (no metadata retrofit) actual D9 source-f85ccb9a92dedde4
+PASS real D9 negative native quote parser (no metadata retrofit) actual D9 source-2a5396ac3371863f
+PASS real D9 negative native quote parser (no metadata retrofit) actual D9 source-fdf412fe7f37263f
+PASS real D9 negative native quote parser (no metadata retrofit) actual D9 source-24874b59a110e4a1
+PASS real D9 negative native quote parser (no metadata retrofit) actual D9 source-dee0eabdf0250891
+PASS real D9 negative native quote parser (no metadata retrofit) actual D9 source-c66278f601f91e12
+PASS real D9 negative native quote parser (no metadata retrofit) actual D9 source-89cde24938eb9df4
+PASS real D9 negative native quote parser (no metadata retrofit) actual D9 source-ce077b8dbbd82bbd
+PASS real D9 negative native quote parser (no metadata retrofit) actual D9 source-fdf412fe7f37263f
+PASS real D9 negative native quote parser (no metadata retrofit) actual D9 source-92ece8fd98f30639
+PASS controlled exact writer -> native loader deliveryCapacity
+PASS controlled exact writer -> native loader paymentFees
+PASS controlled exact writer -> native loader executionFixedCosts
+PASS controlled exact writer -> native loader executionSuccess
+PASS controlled exact writer -> native loader executionDelivery
+PASS controlled exact writer -> native loader executionPayment
+PASS controlled exact writer -> native loader executionRefund
+PASS controlled refusal fragment missing original question
+PASS controlled refusal fragment altered dimension
+PASS controlled refusal fragment noncitable
+PASS controlled refusal need goal-generated without authority
+PASS controlled refusal need repointed
+PASS controlled refusal need changed terms
+PASS controlled refusal candidate exact scope missing
+PASS controlled legacy ask without original dimensions refuses writer
+PASS native loader holds unsupported retained delivery direct opening
+PASS native loader holds unsupported retained delivery arrangement member
+PASS post-write observed contradiction holds read and fingerprint
+{"passed":47,"failed":0,"scope":"captured native functions with controlled storage/repo boundaries; D9 negatives no admission; not whole app or GB2 qualification"}

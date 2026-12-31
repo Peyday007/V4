@@ -1,0 +1,8 @@
+server/services/planning/revisionModel.ts	b80f1a69e95b419549608e3effb9cfbfacc20da7
+server/services/cash/answers.ts	5b04c2376b1977276358261ef07fe0e17b867de8
+server/services/cash/needs.ts	7bc5cf4245f3c94e57974e4e2f50e816b595ccc9
+server/services/cash/goalScenario.ts	10f6fed0030fb1c77500ce31ab1de3eac0d81624
+server/services/quant/knowledge.ts	a4fb4512c92fab6ecefe59aa96d796baed60a395
+server/domain/sessionPlanning.ts	b4a4e5434927024ebaaa8647f191c011b050c10e
+server/domain/executionAskTransport.ts	fc1dcbb62d7c0e2ab531cac26d3e4f1e2e1825ee
+server/repos/cashCardFacts.ts	e82e6eb9dec7243c251d3039739dc44db0edc914

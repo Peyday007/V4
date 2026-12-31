@@ -1,0 +1,24 @@
+shortage ACCEPTED []
+enough ACCEPTED []
+shared ACCEPTED []
+sharedEnough ACCEPTED []
+misallocated ACCEPTED []
+balancedShared ACCEPTED []
+FAIL two legs each need 10 hours; 10 total is insufficient Expected values to be strictly equal:
++ actual - expected
+
++ 'ACCEPTED'
+- 'CANDIDATE_ONLY'
+
+PASS 20 total hours remain admissible at scope gate
+FAIL shared owner work cannot be double-counted The expression evaluated to a falsy value:
+
+  assert.ok(hoursGap(shared))
+
+PASS sufficient shared owner work remains admissible at scope gate
+FAIL surplus attached to a different leg cannot pay another leg requirement The expression evaluated to a falsy value:
+
+  assert.ok(hoursGap(misallocated))
+
+PASS unallocated shared hours can cover the remaining explicit deficit
+RESULT 3/6

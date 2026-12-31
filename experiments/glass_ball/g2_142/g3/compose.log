@@ -1,0 +1,25 @@
+G2 patch identities (blob):
+d5f4477952f136505e75141a8635ba0a0e5cfd94
+5e67b21adef854fdd6e0204096bcf4718f280f12
+G3 patch identities (blob):
+317a532cade1256ac542a76788a2b8e13693a8a9
+d3b13ca9111608ca9e78a66a519bb388720537b5
+6109c19962c4f35848b04d66c807bf011c141978
+G3 source replay identities (blob):
+05865412b2b5d878dbbaa9f89d48cd999b00b960
+a466ce47bdba5d903eca5cf003ee4ef469d00505
+cd16bc7b3cb5367743eb487951706cd63a3afff9
+G2 composed retry replay and result identities (blob):
+6b240eb5c005153f24e4b792ac774efc48667855
+2aa4df29c73d5498a60c23975f40d30f208c9869
+Both-order comparison (prior G2 projected then latest G3 vs latest G3 then G2):
+17 paths identical
+Reverse comparison:
+17 paths restored
+Projection results (operate, opportunities):
+0f92d69cb16e28d45ff2144aa3f614cb504a170a
+f57996d660a35388937fbc4d1757bc894abc9bd2
+spend 34/34
+contact 51/51
+retry 21/21
+Projected syntax: 18/18

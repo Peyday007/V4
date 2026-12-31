@@ -1,0 +1,24 @@
+diff --git a/server/services/planning/revisionForecast.ts b/server/services/planning/revisionForecast.ts
+index a2cecb9..d0638f3 100644
+--- a/server/services/planning/revisionForecast.ts
++++ b/server/services/planning/revisionForecast.ts
+@@ -151,6 +151,19 @@ export function evaluateRevision(input: { revision: PlanRevisionInput; digest: s
+   // Conservative Hall bound: each evidenced pool can supply the entire allocation,
+   // so disjoint assignment remains possible even if populations overlap completely.
+   if (legs.length > 1 && model.legs.some((x) => x.model.prospects == null || x.model.prospects < totalContacts)) gap('MISSING_EVIDENCE', 'multiple legs need an evidenced disjoint contact allocation or pools each large enough for the entire scheduled allocation');
++  // Owner work assigned to one leg cannot satisfy another. Explicitly unallocated
++  // owner steps may cover deficits, but their hours are available only once.
++  const ownerHours = (steps: typeof r.steps) => sum(steps.filter(s => s.performer === 'OWNER').map(s => s.ownerHours ?? 0));
++  const sharedOwnerHours = ownerHours(r.steps.filter(s => !covered.includes(s.id)));
++  const ownerDeficits = legs.flatMap(l => {
++    const capacity = model.legs.find(b => b.model.opportunity.id === l.opportunityId)?.capacity;
++    if (!capacity) return []; // absence is checked by the per-leg evidence gate below
++    return [{ id: l.opportunityId, hours: Math.max(0, capacity.ownerHoursPerOrder * l.maxOrders - ownerHours(r.steps.filter(s => l.stepIds.includes(s.id)))) }];
++  });
++  const remainingOwnerHours = sum(ownerDeficits.map(x => x.hours));
++  if (remainingOwnerHours > sharedOwnerHours + 1e-9) gap('ADVERSE_EVIDENCE',
++    `combined execution needs ${remainingOwnerHours} additional owner hours, but only ${sharedOwnerHours} unallocated owner hours are scheduled`,
++    ownerDeficits.filter(x => x.hours > 0).map(x => `${x.id}:deliveryCapacity`));
+   const trace = cashTrace(r, t);
+   if (actual && actual.deployableCents !== null && trace.maxExposureCents > Math.max(0, actual.deployableCents)) {
+     gap('ADVERSE_EVIDENCE', `the plan needs ${trace.maxExposureCents} cents of new working cash, but the current deployable position is ${actual.deployableCents} cents; reduce exposure or establish verified funding before execution`, [`cash-position:${actual.projectId}:${actual.currency}`]);
