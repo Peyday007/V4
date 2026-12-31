@@ -1,0 +1,45 @@
+--- a/server/repos/register.ts
++++ b/server/repos/register.ts
+@@ -350,10 +350,10 @@
+     if (!row) throw new Error('The event was written and could not be read back.');
+     return mapEvent(row);
+   };
+-  // Every native contract/withdrawal append uses the same short lock as
++  // Every native planning authority append uses the same short lock as
+   // finalization. Keep the existing separate-write invalidation-first crash
+   // behavior (do not put establishContract's two writes in one transaction).
+-  return input.kind === 'PLANNING_CONTRACT' || input.kind === 'PLANNING_INVALIDATED'
++  return ['PLANNING_CONTRACT', 'PLANNING_INVALIDATED', 'PLANNING_REVISION', 'PLANNING_CHECK', 'PLANNING_REVIEW'].includes(input.kind)
+     ? serializePlanningAuthority(input.workstreamId, append)
+     : append();
+ }
+--- a/server/services/planning/sessionPlanning.ts
++++ b/server/services/planning/sessionPlanning.ts
+@@ -164,6 +164,8 @@
+ const actorOf = (e: PlanExecutor) => `${e.kind.toLowerCase()}:${e.id}`;
+ 
+ async function events(goalId: string, kind: string) {
++  // An unresolved objection can outlive any number of later reviews by other principals.
++  if (kind === PLANNING_EVENTS.review) return (await allWorkstreamEventsOfKind(goalId, kind)).reverse();
+   // Oldest first: state is the replay of these, in the order they happened.
+   return (await workstreamEventsOfKind(goalId, kind, SINCE_EVER, 500)).reverse();
+ }
+@@ -2629,6 +2631,18 @@
+   const lateEpochProblem = await serializePlanningAuthority(input.goalId, async () => {
+     const problem = await revisionContractEpochProblem(input.goalId, rev, state.contract);
+     if (problem) return problem;
++    // A writer may have committed while this finalizer waited for the workstream lock.
++    // Only read durable events here. Keep policy and external work outside the transaction.
++    const lockedRev = (await revisions(input.goalId)).at(-1);
++    const lockedCheck = (await events(input.goalId, PLANNING_EVENTS.check)).map(checkedEvent).filter(c => c.revisionId === rev.revisionId).at(-1);
++    if (lockedRev?.revisionId !== rev.revisionId || lockedRev.digest !== rev.digest || !lockedCheck || lockedCheck.checkId !== state.currentCheck?.checkId) return 'revision or exact check changed before publication';
++    const rows = await events(input.goalId, PLANNING_EVENTS.review);
++    const lockedReviews = rows.map(recordedReview);
++    const refusedNow = refusedPassesFrom(rows);
++    const activeNow = qualification.qualifies
++      ? checkedIndependentReviews(lockedReviews, rev, lockedCheck, refusedNow)
++      : activeIndependentReviews(lockedReviews.filter(r => r.revisionId === rev.revisionId && r.revisionDigest === rev.digest), rev.author);
++    if (activeNow.some(r => r.verdict === 'REVISE') || !activeNow.some(r => r.verdict === 'PASS' && r.reviewer.id === review.reviewer.id && r.at === review.at && !refusedNow.has(`${r.revisionId}|${r.at}`))) return 'independent review changed before publication';
+     await recordWorkstreamEvent({ workstreamId: input.goalId, kind: PLANNING_EVENTS.final, summary: `${summary} (${authored})`, detail, actorRef: actorOf(input.actor) });
+     return null;
+   }).catch(() => 'the planning authority lock or durable publication could not be verified');
