@@ -1,0 +1,34 @@
+diff --git a/server/services/goals/plan.ts b/server/services/goals/plan.ts
+index c48bee7..ff7b2e9 100644
+--- a/server/services/goals/plan.ts
++++ b/server/services/goals/plan.ts
+@@ -7832,10 +7832,12 @@ export function arrangementsFresh(held: { at: number; composedAt: number }, now:
+   return age >= 0 && age < ARRANGEMENTS_FRESH_MS && Math.abs(now.getTime() - held.at) < ARRANGEMENTS_FRESH_MS;
+ }
+ 
+-/** The goal's constructed arrangements, composed at most once per ten minutes. */
+-export async function goalArrangements(goal: Workstream, target: TargetReading, now: Date, bestReachCents: number | null = null): Promise<ConstructedArrangement[]> {
++/** The goal's constructed arrangements. Exploratory reads may reuse the ten-minute view.
++ * Exact revision forecasts must read the constructor's current inputs; its own input-keyed
++ * memo/library still reuse genuinely identical composition rather than rebuilding it. */
++export async function goalArrangements(goal: Workstream, target: TargetReading, now: Date, bestReachCents: number | null = null, requireCurrentEvidence = false): Promise<ConstructedArrangement[]> {
+   if (target.daysLeft === null || target.daysLeft <= 0 || target.remainingCents <= 0) return [];
+-  return ownerFit(goal, target, await composedGoalArrangements(goal, target, now, bestReachCents));
++  return ownerFit(goal, target, await composedGoalArrangements(goal, target, now, bestReachCents, requireCurrentEvidence));
+ }
+ 
+ /**
+@@ -7863,9 +7865,11 @@ async function ownerFit(goal: Workstream, target: TargetReading, arrangements: C
+   return arrangements.filter((one) => one.precedent !== null && own.has(one.precedent.opportunityId));
+ }
+ 
+-async function composedGoalArrangements(goal: Workstream, target: TargetReading, now: Date, bestReachCents: number | null): Promise<ConstructedArrangement[]> {
++async function composedGoalArrangements(goal: Workstream, target: TargetReading, now: Date, bestReachCents: number | null, requireCurrentEvidence: boolean): Promise<ConstructedArrangement[]> {
+   const held = lastArrangements.get(goal.id);
+-  if (held && arrangementsFresh(held, now)) return held.arrangements;
++  // Age alone cannot certify an unchanged value, buyer, terms or source. In particular
++  // the exact check's new evidence fingerprint must never be attached to an old estimate.
++  if (!requireCurrentEvidence && held && arrangementsFresh(held, now)) return held.arrangements;
+   /*
+    * Only arrangements over a buyer population reach a goal (production,
+    * 2026-11-19: arr_53ae6fed770b over "GitHub" led almost every plan). One

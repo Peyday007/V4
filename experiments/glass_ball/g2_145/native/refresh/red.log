@@ -1,0 +1,18 @@
+PASS ordinary exploratory reads reuse existing recent composition
+FAIL exact revision checks changed graph value despite recent exploratory cache Expected values to be strictly equal:
+
+100 !== 125
+
+FAIL second exact revision checks new data while prior exact cache is still time-fresh Expected values to be strictly equal:
+
+100 !== 30
+
+FAIL ordinary read can reuse the latest exact composition Expected values to be strictly equal:
+
+100 !== 125
+
+PASS card-only exact revision does not invoke constructor
+PASS no available time or already met objective never composes
+PASS current owner fit is enforced for exact checks
+PASS cache is keyed to goal; separate goal does not reuse prior proposal
+{"pass":5,"fail":3}
