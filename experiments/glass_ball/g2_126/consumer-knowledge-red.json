@@ -1,0 +1,351 @@
+{
+  "classification": "Controlled exact native source slices, native G2-70 projected reconstruction and pool; no actual market observations.",
+  "mode": "before",
+  "node": "v24.24.0",
+  "knowledgeBlob": "af333e8006c50a45cc63642401e8f1364e9a0cfb",
+  "figuresBlob": "1fccd4383e74c622e7de285ca4dbe112856374a9",
+  "scenarioBlob": "b95c78e78453d7456b4a2aa5499dcc79aa1d3841",
+  "moduleHashes": {
+    "quant/reconstruct": "afd5d34cdb7a6944d345d7c51d3f8e7ea1b4ad5c",
+    "quant/pool": "3dec04eb7e9e4401750c9ea73714f61b45c77241",
+    "quant/export": "bd95c42d2202d9a9eca8916c5fc68fd6eec5a239",
+    "scenario/expr": "2e15b4c5c1ced23a0d03775bece5c291d38bd977",
+    "scenario/random": "53bd1c149c1bdfd53f36cd1550e2a235e7af5e6a"
+  },
+  "pass": 5,
+  "total": 11,
+  "rows": [
+    {
+      "label": "Lugg historical exact wording",
+      "text": "Lugg pays out at the end of every workday, plus tips.",
+      "expected": null,
+      "directReader": null,
+      "est": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "inferred": null
+      },
+      "deadline": {
+        "selling": 0.21929824561403508,
+        "inTime": 0.08771929824561403
+      },
+      "pass": true
+    },
+    {
+      "label": "Lead Smart historical exact wording",
+      "text": "Lead Smart pays monthly, around the 10th, for the previous month.",
+      "expected": null,
+      "directReader": null,
+      "est": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "inferred": null
+      },
+      "deadline": {
+        "selling": 0.21929824561403508,
+        "inTime": 0.08771929824561403
+      },
+      "pass": true
+    },
+    {
+      "label": "invoice historical exact wording",
+      "text": "Dispatch fees are invoiced weekly.",
+      "expected": null,
+      "directReader": null,
+      "est": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "inferred": null
+      },
+      "deadline": {
+        "selling": 0.21929824561403508,
+        "inTime": 0.08771929824561403
+      },
+      "pass": true
+    },
+    {
+      "label": "business held direct",
+      "text": "Payouts arrive in 7 business days.",
+      "expected": null,
+      "directReader": null,
+      "est": {
+        "tier": "DIRECT",
+        "used": [
+          "fact:fact-3"
+        ],
+        "p05": 5.938311234850479,
+        "p50": 7,
+        "p95": 8.251504183955719
+      },
+      "model": {
+        "value": null,
+        "low": 5.938311234850479,
+        "high": 8.251504183955719,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source",
+          "note": "controlled"
+        },
+        "inferred": {
+          "tier": "DIRECT",
+          "justified": true
+        }
+      },
+      "deadline": {
+        "selling": 0.9187648107754921,
+        "inTime": 0.8912740141054802
+      },
+      "pass": false
+    },
+    {
+      "label": "business range held direct",
+      "text": "Payouts arrive in 7–14 business days.",
+      "expected": null,
+      "directReader": null,
+      "est": {
+        "tier": "DIRECT",
+        "used": [
+          "fact:fact-4"
+        ],
+        "p05": 6.999999999999998,
+        "p50": 9.899494936611664,
+        "p95": 13.999999999999996
+      },
+      "model": {
+        "value": null,
+        "low": 6.999999999999998,
+        "high": 13.999999999999996,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source",
+          "note": "controlled"
+        },
+        "inferred": {
+          "tier": "DIRECT",
+          "justified": true
+        }
+      },
+      "deadline": {
+        "selling": 0.0714285714285717,
+        "inTime": 0.14285714285714315
+      },
+      "pass": false
+    },
+    {
+      "label": "invoice relative",
+      "text": "Payment due in 30 days after invoice.",
+      "expected": null,
+      "directReader": null,
+      "est": {
+        "tier": "DIRECT",
+        "used": [
+          "fact:fact-5"
+        ],
+        "p05": 25.449905292216343,
+        "p50": 30.000000000000004,
+        "p95": 35.36358935981024
+      },
+      "model": {
+        "value": null,
+        "low": 25.449905292216343,
+        "high": 35.36358935981024,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source",
+          "note": "controlled"
+        },
+        "inferred": {
+          "tier": "DIRECT",
+          "justified": true
+        }
+      },
+      "deadline": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "pass": false
+    },
+    {
+      "label": "delivery held",
+      "text": "Payouts arrive in 7 days after delivery.",
+      "expected": null,
+      "directReader": null,
+      "est": {
+        "tier": "DIRECT",
+        "used": [
+          "fact:fact-6"
+        ],
+        "p05": 5.938311234850479,
+        "p50": 7,
+        "p95": 8.251504183955719
+      },
+      "model": {
+        "value": null,
+        "low": 5.938311234850479,
+        "high": 8.251504183955719,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source",
+          "note": "controlled"
+        },
+        "inferred": {
+          "tier": "DIRECT",
+          "justified": true
+        }
+      },
+      "deadline": {
+        "selling": 0.9187648107754921,
+        "inTime": 0.8912740141054802
+      },
+      "pass": false
+    },
+    {
+      "label": "conditional held",
+      "text": "Payouts arrive in 7 days if approved.",
+      "expected": null,
+      "directReader": null,
+      "est": {
+        "tier": "DIRECT",
+        "used": [
+          "fact:fact-7"
+        ],
+        "p05": 5.938311234850479,
+        "p50": 7,
+        "p95": 8.251504183955719
+      },
+      "model": {
+        "value": null,
+        "low": 5.938311234850479,
+        "high": 8.251504183955719,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source",
+          "note": "controlled"
+        },
+        "inferred": {
+          "tier": "DIRECT",
+          "justified": true
+        }
+      },
+      "deadline": {
+        "selling": 0.9187648107754921,
+        "inTime": 0.8912740141054802
+      },
+      "pass": false
+    },
+    {
+      "label": "outgoing held",
+      "text": "Outgoing payments arrive in 7 days.",
+      "expected": null,
+      "directReader": null,
+      "est": {
+        "tier": "DIRECT",
+        "used": [
+          "fact:fact-8"
+        ],
+        "p05": 5.938311234850479,
+        "p50": 7,
+        "p95": 8.251504183955719
+      },
+      "model": {
+        "value": null,
+        "low": 5.938311234850479,
+        "high": 8.251504183955719,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source",
+          "note": "controlled"
+        },
+        "inferred": {
+          "tier": "DIRECT",
+          "justified": true
+        }
+      },
+      "deadline": {
+        "selling": 0.9187648107754921,
+        "inTime": 0.8912740141054802
+      },
+      "pass": false
+    },
+    {
+      "label": "explicit point control",
+      "text": "Payouts arrive in 14 days.",
+      "expected": 14,
+      "directReader": 14,
+      "est": {
+        "tier": "DIRECT",
+        "used": [
+          "fact:fact-9"
+        ],
+        "p05": 11.876622469700957,
+        "p50": 13.999999999999996,
+        "p95": 16.50300836791144
+      },
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source"
+        },
+        "inferred": null
+      },
+      "deadline": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "pass": true
+    },
+    {
+      "label": "explicit range control",
+      "text": "Payouts arrive in 7–14 days.",
+      "expected": 14,
+      "directReader": 14,
+      "est": {
+        "tier": "DIRECT",
+        "used": [
+          "fact:fact-10"
+        ],
+        "p05": 6.999999999999998,
+        "p50": 9.899494936611664,
+        "p95": 13.999999999999996
+      },
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source"
+        },
+        "inferred": null
+      },
+      "deadline": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "pass": true
+    }
+  ]
+}
