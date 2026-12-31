@@ -6,7 +6,7 @@ from execution_workbench_round import start,complete
 from execution_workbench_continuation import (
     prepare_continuation_round,start_continuation_round,
     prepare_multi_continuation_round,start_multi_continuation_round,
-    _LEGACY_POLICY,_RESIDUAL_POLICY)
+    _LEGACY_POLICY,_RESIDUAL_POLICY,_RESIDUAL_EXCHANGE_POLICY)
 from test_execution_workbench import request
 from test_execution_workbench_sources import Reader,A,B
 from test_execution_workbench_round import OPTIONS,notes
@@ -30,7 +30,7 @@ class SourceRetryRotationTests(unittest.TestCase):
     def test_bounded_retry_reaches_other_source_and_preserves_original(self):
         for family,lever in CASES:
             for layout in ("alternatives","same_association"):
-                for policy in (_LEGACY_POLICY,_RESIDUAL_POLICY):
+                for policy in (_LEGACY_POLICY,_RESIDUAL_POLICY,_RESIDUAL_EXCHANGE_POLICY):
                     with self.subTest(family=family,layout=layout,policy=policy):
                         req,waves,r=fixture(family,lever,layout)
                         frozen=deepcopy(r);opts=dict(max_urls_per_association=1,max_unique_urls=1,max_fresh_reads=1,
@@ -63,7 +63,7 @@ class SourceRetryRotationTests(unittest.TestCase):
     def test_exact_multi_origin_replay_and_clean_response_does_not_erase_failed_peer(self):
         req,waves,r=fixture(*CASES[0],"alternatives")
         opts=dict(max_urls_per_association=1,max_unique_urls=1,max_fresh_reads=1,retry_failed=True)
-        for policy in (_LEGACY_POLICY,_RESIDUAL_POLICY):
+        for policy in (_LEGACY_POLICY,_RESIDUAL_POLICY,_RESIDUAL_EXCHANGE_POLICY):
             o=dict(opts,allocation_policy=policy)
             p=prepare_multi_continuation_round(req,waves,[r],**o)
             self.assertEqual(p["round_preview"]["fresh_source_urls"],[B])
@@ -78,7 +78,7 @@ class SourceRetryRotationTests(unittest.TestCase):
 
     def test_duplicate_failure_receipt_count_and_implicit_fresh_budget(self):
         req,waves,r=fixture(*CASES[1],"same_association")
-        for policy in (_LEGACY_POLICY,_RESIDUAL_POLICY):
+        for policy in (_LEGACY_POLICY,_RESIDUAL_POLICY,_RESIDUAL_EXCHANGE_POLICY):
             opts=dict(max_urls_per_association=1,max_unique_urls=1,retry_failed=True,allocation_policy=policy)
             p=prepare_continuation_round(req,waves+[deepcopy(waves[0])],r,**opts)
             self.assertEqual(p["round_preview"]["fresh_source_urls"],[B])
@@ -94,7 +94,7 @@ class SourceRetryRotationTests(unittest.TestCase):
         ds=[dict(task_id=tasks[k]["task_id"],alternative=None,urls=[u]) for k,u in (("a",A),("b",A),("c",B))]
         r=start(req,[],ds,**dict(OPTIONS,max_queries=0,max_unique_urls=1),source_reader=Reader({A:None}))
         d=complete(r,[],recheck_by=CUTOFF)
-        for policy in (_LEGACY_POLICY,_RESIDUAL_POLICY):
+        for policy in (_LEGACY_POLICY,_RESIDUAL_POLICY,_RESIDUAL_EXCHANGE_POLICY):
             p=prepare_continuation_round(d["next_request"],d["waves"],r,max_urls_per_association=1,max_unique_urls=1,
                  max_fresh_reads=1,retry_failed=True,allocation_policy=policy)
             self.assertEqual(p["round_preview"]["fresh_source_urls"],[A])
@@ -109,7 +109,7 @@ class SourceRetryRotationTests(unittest.TestCase):
         dirs=[dict(task_id=tasks[k]["task_id"],alternative=None,urls=[u]) for k,u in (("higher",A),("lower",B))]
         r=start(req,[],dirs,**dict(OPTIONS,max_queries=0,max_unique_urls=1),source_reader=Reader({A:None}))
         d=complete(r,[],recheck_by=CUTOFF)
-        for policy in (_LEGACY_POLICY,_RESIDUAL_POLICY):
+        for policy in (_LEGACY_POLICY,_RESIDUAL_POLICY,_RESIDUAL_EXCHANGE_POLICY):
             p=prepare_continuation_round(d["next_request"],d["waves"],r,max_urls_per_association=1,max_unique_urls=1,
                 max_fresh_reads=1,retry_failed=True,allocation_policy=policy)
             self.assertEqual(p["round_preview"]["fresh_source_urls"],[A])

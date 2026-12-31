@@ -121,4 +121,68 @@ class ResidualContinuationTests(unittest.TestCase):
         self.assertEqual(reader.calls,[PREFIX+"close"])
         with self.assertRaises(ValueError):plan_continuation(cur,h["waves"],first,**OPTS,allocation_policy="UNKNOWN")
 
+EXCHANGE="BOUNDED_PRIORITY_RESIDUAL_EXCHANGE_COMPLETE_TASK_COVERAGE"
+
+class ResidualExchangeContinuationTests(unittest.TestCase):
+    def test_stored_lead_exchange_completes_more_blocking_without_search(self):
+        import random
+        from test_execution_workbench_complete_query_coverage import TIERS
+        rng=random.Random(88152)
+        for i in range(10):
+            tasks={f"t{j:02}":dict(alternatives=[f"A{j:02}_{k}" for k in range(rng.choice([2,2,3]))],
+                priority="BLOCKING" if i%3 else rng.choices(TIERS,[6,3,1])[0]) for j in range(12)}
+            pairs=[(t,a) for t,v in tasks.items() for a in v["alternatives"]]
+            urls=[f"u{j:02}" for j in range(19+i%3)]
+            inc={a:rng.sample(urls,rng.choice([1,2,3,3])) for t,a in pairs}
+            if i not in (2,3,9):continue
+            with self.subTest(i=i):
+                inc.update({f"R{j:02}":["retained"] for j in range(12)})
+                data=[(t,v["priority"],v["alternatives"]+[f"R{j:02}"]) for j,(t,v) in enumerate(tasks.items())]
+                scope={2:"Synthetic stored access records",3:"Synthetic retained pricing terms",9:"Synthetic stored delivery constraints"}[i]
+                q,a,s,b,d=fixture_with_leads((f"prior-{i}",scope,6+i%3,data,inc))
+                h=finish(start(q,[],[r for r in d if r["alternative"].startswith("R")],
+                    max_queries=0,max_urls_per_association=1,max_unique_urls=1,anchors=[],source_reader=FixtureReader()))
+                cur=h["next_request"];waves=h["waves"];sr,rd=FixtureHits(inc),FixtureReader()
+                origin=start(cur,waves,[],max_queries=36,max_urls_per_association=1,max_unique_urls=b,
+                    anchors=[r for r in a if not r["alternative"].startswith("R")],defer_associations=s,
+                    max_fresh_reads=0,lead_policy="BOUNDED_PRIORITY_COVERAGE",search_reader=sr,source_reader=rd)
+                self.assertFalse(rd.calls);self.assertEqual(len(sr.calls),len(pairs))
+                expected,plans,completed=[],[],[]
+                for policy in (NEW,EXCHANGE):
+                    opts=dict(max_urls_per_association=1,max_unique_urls=b,max_fresh_reads=b,allocation_policy=policy)
+                    plan=plan_continuation(cur,waves,origin,**opts);plans.append(plan)
+                    self.assertFalse(plan["execution_authorized"]);self.assertEqual(plan["search_calls"],0)
+                    self.assertEqual(plan["allocation_metrics"]["retained_context_credited_association_count"],12)
+                    self.assertEqual(plan["allocation_metrics"]["read_budget"]["fresh_urls"],b)
+                    self.assertEqual(plan,dispatch(dict(operation="plan_round_continuation",request=cur,waves=waves,prior_round=origin,options=opts)))
+                    manifest=prepare_continuation_round(cur,waves,origin,**opts);reader=FixtureReader()
+                    if policy==EXCHANGE:
+                        with self.assertRaises(ValueError):
+                            start_continuation_round(cur,waves,origin,expected_fingerprint=expected[0],source_reader=reader,**opts)
+                        self.assertFalse(reader.calls)
+                    expected.append(manifest["manifest_fingerprint"])
+                    r=start_continuation_round(cur,waves,origin,expected_fingerprint=expected[-1],source_reader=reader,**opts)
+                    self.assertEqual(len(reader.calls),b);self.assertFalse(r["execution_authorized"])
+                    self.assertEqual(len(sr.calls),len(pairs))
+                    done=finish(r);completed.append(sum(t in ready(done) and v["priority"]=="BLOCKING" for t,v in tasks.items()))
+                self.assertEqual(completed,{2:[9,10],3:[5,6],9:[7,9]}[i])
+                self.assertEqual(plans[0]["allocation_metrics"]["retained_context_credited_associations"],
+                                 plans[1]["allocation_metrics"]["retained_context_credited_associations"])
+                self.assertEqual([{(r["task_id"],r["alternative"],r["url"]) for r in p["leads"]} for p in plans],
+                                 [{(r["task_id"],r["alternative"],r["url"]) for r in plans[0]["leads"]}]*2)
+                self.assertEqual(plans[0],plan_continuation(cur,waves,origin,max_urls_per_association=1,max_unique_urls=b,max_fresh_reads=b,allocation_policy=NEW))
+
+    def test_exchange_original_hold_and_expired_credit(self):
+        q,tasks,first,h,_=setup(held=[("a","A2")],direct=True);cur=h["next_request"];waves=h["waves"]
+        p=plan_continuation(cur,waves,first,**OPTS,allocation_policy=EXCHANGE)
+        old=plan_continuation(cur,waves,first,**OPTS,allocation_policy=NEW)
+        self.assertEqual(p["directives"],old["directives"])
+        self.assertEqual(p["allocation_metrics"],old["allocation_metrics"])
+        self.assertIn("EXPLICIT_DEFERRAL_RETAINED",{r["status"] for r in p["leads"] if r["task_id"]==tasks["a"] and r["alternative"]=="A2"})
+        resumed=plan_continuation(cur,waves,first,**OPTS,allocation_policy=EXCHANGE,
+            resume_associations=[dict(task_id=tasks["a"],alternative="A2")])
+        self.assertEqual(resumed["allocation_metrics"]["complete_tasks_covered"],2)
+        expired=plan_continuation(dict(cur,as_of="2027-01-06T00:00:00Z"),waves,first,**OPTS,allocation_policy=EXCHANGE)
+        self.assertEqual(expired["allocation_metrics"]["retained_context_credited_association_count"],0)
+
 if __name__=="__main__":unittest.main()

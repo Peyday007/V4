@@ -3,7 +3,7 @@ import unittest
 from execution_workbench_query_progress import prepare_query_progress,capture_query_progress_search,start_query_progress
 from execution_workbench_continuation import start_multi_continuation_round
 from execution_workbench_cli import dispatch
-from test_execution_workbench_residual_continuation import setup,ready,NEW
+from test_execution_workbench_residual_continuation import setup,ready,NEW,EXCHANGE
 from test_execution_workbench_complete_lead_coverage import FixtureReader,finish,PREFIX
 from test_execution_workbench_query_progress import first,Transport,CASES
 
@@ -53,5 +53,37 @@ class ResidualProgressTests(unittest.TestCase):
         self.assertEqual(len(t.searches),count)
         self.assertFalse(r["execution_authorized"])
         with self.assertRaises(ValueError):prepare_query_progress(q,waves,[origin],**OPTIONS,continuation_allocation_policy="UNKNOWN")
+
+    def test_exchange_policy_preserves_exact_continuation_and_separate_fresh_policy(self):
+        q,tasks,origin,h,sr=setup();cur=h["next_request"];waves=h["waves"]
+        opts=dict(OPTIONS,continuation_allocation_policy=EXCHANGE)
+        old=prepare_query_progress(cur,waves,[origin],**NEW_OPTIONS)
+        new=prepare_query_progress(cur,waves,[origin],**opts)
+        self.assertEqual(new["continuation_allocation_policy"],EXCHANGE)
+        self.assertEqual(new["continuation_options"]["allocation_policy"],EXCHANGE)
+        self.assertEqual(new["round_preview"],old["round_preview"])
+        self.assertNotEqual(new["progress_fingerprint"],old["progress_fingerprint"])
+        self.assertEqual(dispatch(dict(operation="prepare_query_progress",request=cur,waves=waves,prior_rounds=[origin],options=opts)),new)
+        rd=FixtureReader()
+        with self.assertRaises(ValueError):
+            start_multi_continuation_round(cur,waves,[origin],expected_fingerprint=old["continuation"]["manifest_fingerprint"],
+                source_reader=rd,**new["continuation_options"])
+        self.assertFalse(rd.calls)
+        actual=start_multi_continuation_round(cur,waves,[origin],expected_fingerprint=new["continuation"]["manifest_fingerprint"],
+            source_reader=rd,**new["continuation_options"])
+        self.assertEqual(rd.calls,[PREFIX+"close"]);self.assertEqual(ready(finish(actual)),{"a","b"})
+        q,waves,origin,_,_=first(CASES[0])
+        prior=prepare_query_progress(q,waves,[origin],**NEW_OPTIONS)
+        exchange=prepare_query_progress(q,waves,[origin],**opts)
+        self.assertEqual(prior["round_preview"]["query_plan"],exchange["round_preview"]["query_plan"])
+        self.assertEqual(prior["next_round_options"],exchange["next_round_options"])
+        t=Transport()
+        with self.assertRaises(ValueError):
+            capture_query_progress_search(q,waves,[origin],expected_fingerprint=prior["progress_fingerprint"],search_reader=t,**opts)
+        self.assertFalse(t.searches)
+        capture=capture_query_progress_search(q,waves,[origin],expected_fingerprint=exchange["progress_fingerprint"],search_reader=t,**opts)
+        count=len(t.searches);self.assertGreater(count,0)
+        r=start_query_progress(q,waves,[origin],expected_fingerprint=exchange["progress_fingerprint"],search_result=capture["search_result"],source_reader=t,**opts)
+        self.assertEqual(len(t.searches),count);self.assertFalse(r["execution_authorized"])
 
 if __name__=="__main__":unittest.main()

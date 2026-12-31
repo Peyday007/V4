@@ -156,6 +156,7 @@ def _continuation_inputs(waves,prior_round,*,multi,keep_archive=False):
 
 
 _RESIDUAL_POLICY="BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE"
+_RESIDUAL_EXCHANGE_POLICY="BOUNDED_PRIORITY_RESIDUAL_EXCHANGE_COMPLETE_TASK_COVERAGE"
 _LEGACY_POLICY="BOUNDED_PRIORITY_COVERAGE"
 _RESIDUAL_BASIS="CURRENT_ACTIVE_CONTEXT_PLUS_ALL_REMAINING_NAMED_ALTERNATIVE_LEADS_NOT_EVIDENCE"
 
@@ -192,7 +193,7 @@ def plan_continuation(request,waves,prior_round,*,max_urls_per_association,max_u
 
 
 def _check_continuation_budget(max_urls_per_association,max_unique_urls,retry_failed,max_fresh_reads,allocation_policy):
-    if allocation_policy not in (_LEGACY_POLICY,_RESIDUAL_POLICY):raise ValueError("explicit supported continuation allocation policy required")
+    if allocation_policy not in (_LEGACY_POLICY,_RESIDUAL_POLICY,_RESIDUAL_EXCHANGE_POLICY):raise ValueError("explicit supported continuation allocation policy required")
     if (type(max_urls_per_association) is not int or not 1<=max_urls_per_association<=4
         or type(max_unique_urls) is not int or not 1<=max_unique_urls<=36 or type(retry_failed) is not bool
         or (max_fresh_reads is not None and (type(max_fresh_reads) is not int or not 0<=max_fresh_reads<=max_unique_urls))):
@@ -293,7 +294,7 @@ def _plan_multi_continuation(request,validated,prior_rounds,pending_policy=None,
 
 
 def _source_retry_rotation(validated,merged,keys,eligible,tasks,pending,picked,metrics,complete_groups,
-                           cached,max_urls_per_association,max_unique_urls,max_fresh_reads):
+                           cached,max_urls_per_association,max_unique_urls,max_fresh_reads,*,exchange=False):
     """One bounded allocation tie-break over active exact failed collections.
 
     Distinct caller-recorded collection hashes are scheduling inputs, not
@@ -332,7 +333,8 @@ def _source_retry_rotation(validated,merged,keys,eligible,tasks,pending,picked,m
                 for tid,t,mask,required in complete_groups]
     lists=[sorted(eligible[keys[i]],key=count) for i in order]
     alternative,am,ao=_allocate_priority_coverage(lists,[rank[i] for i in order],max_urls_per_association,
-        max_unique_urls,bounded=True,cached_urls=cached,max_fresh_reads=max_fresh_reads,complete_groups=groups)
+        max_unique_urls,bounded=True,cached_urls=cached,max_fresh_reads=max_fresh_reads,complete_groups=groups,
+        refine_complete=exchange,exchange_complete=exchange)
     candidate=[[] for _ in keys]
     for i,urls in zip(order,alternative):
         # Retain original exact association/link output order; only the
@@ -375,7 +377,8 @@ def _plan_merged_leads(request,validated,rows,held,*,rechecks=(),receipt_fields,
     work=merged["workbench"] if merged else build(current);pending={t["task_id"]:t for t in work["next_tasks"]}
     ready={t["task_id"]:t for t in work["review_queue"]}
     tasks={**pending,**ready}
-    residual=allocation_policy==_RESIDUAL_POLICY
+    residual=allocation_policy in (_RESIDUAL_POLICY,_RESIDUAL_EXCHANGE_POLICY)
+    exchange=allocation_policy==_RESIDUAL_EXCHANGE_POLICY
     body_index=_retained_body_index(validated,merged) if merged and (residual or max_fresh_reads is not None) else ({},set())
     covered={(a["task_id"],a["alternative"]) for a in _covered_associations(merged,work,
         changed_urls=body_index[1] if residual else ())}
@@ -484,11 +487,12 @@ def _plan_merged_leads(request,validated,rows,held,*,rechecks=(),receipt_fields,
         complete_groups,credits,scopes=_residual_groups(keys,rows,held,covered,pending,ready,ready_recheck_keys)
     picked,metrics,optimization=_allocate_priority_coverage([eligible[k] for k in keys],
         [tiers.index(tasks[k[0]].get("priority","MATERIAL")) for k in keys],max_urls_per_association,max_unique_urls,
-        bounded=True,cached_urls=cached,max_fresh_reads=max_fresh_reads,complete_groups=complete_groups)
+        bounded=True,cached_urls=cached,max_fresh_reads=max_fresh_reads,complete_groups=complete_groups,
+        refine_complete=exchange,exchange_complete=exchange)
     rotation=None
     if retry_failed:
         proposed=_source_retry_rotation(validated,merged,keys,eligible,tasks,pending,picked,metrics,complete_groups,
-            cached,max_urls_per_association,max_unique_urls,max_fresh_reads)
+            cached,max_urls_per_association,max_unique_urls,max_fresh_reads,exchange=exchange)
         if proposed:picked,metrics,optimization,rotation=proposed
     if residual:
         metrics.update(complete_coverage_basis=_RESIDUAL_BASIS,
@@ -510,7 +514,7 @@ def _plan_merged_leads(request,validated,rows,held,*,rechecks=(),receipt_fields,
         allocation_metrics=metrics,first_cover_optimization=optimization,search_calls=0,
         source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Explicit already returned leads only; independent review still required. Keep original round and exact history to replan remaining leads, not a claim of source freshness or relevance.")
-    if residual:result["allocation_policy"]=_RESIDUAL_POLICY
+    if residual:result["allocation_policy"]=allocation_policy
     if rotation:result["source_retry_rotation"]=rotation
     if retained_plan is not None:
         result["retained_review_plan"]=retained_plan

@@ -8,7 +8,7 @@ No readers, inferred evidence, or execution authority.
 """
 from collections import defaultdict
 from execution_intelligence import _fingerprint,_time,NOT_AUTHORIZED
-from execution_workbench_continuation import _prepare_continuation,_LEGACY_POLICY,_RESIDUAL_POLICY
+from execution_workbench_continuation import _prepare_continuation,_LEGACY_POLICY,_RESIDUAL_POLICY,_RESIDUAL_EXCHANGE_POLICY
 from execution_workbench_round import _covered_associations,_active_review_rows,_exact_local_conflict,_prepare_with_projection,_preview_prepared,_finish_start,_attach_result,_search_prepared,SearchReceiptPending
 from execution_workbench_cache import _retained_body_index
 from execution_workbench_queries import _check,search,_query_phrase,_provider_phrase_key,_RESIDUAL_QUERY_POLICIES
@@ -608,10 +608,10 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
                  max_fresh_reads=max_fresh_reads,retry_failed=retry_failed)
     if fresh_allocation_policy not in (_LEGACY_POLICY,*_RESIDUAL_QUERY_POLICIES):
         raise ValueError("explicit supported fresh-query allocation policy required")
-    if continuation_allocation_policy not in (_LEGACY_POLICY,_RESIDUAL_POLICY):
+    if continuation_allocation_policy not in (_LEGACY_POLICY,_RESIDUAL_POLICY,_RESIDUAL_EXCHANGE_POLICY):
         raise ValueError("explicit supported prior-lead continuation allocation policy required")
-    if continuation_allocation_policy==_RESIDUAL_POLICY:
-        budgets["allocation_policy"]=_RESIDUAL_POLICY
+    if continuation_allocation_policy in (_RESIDUAL_POLICY,_RESIDUAL_EXCHANGE_POLICY):
+        budgets["allocation_policy"]=continuation_allocation_policy
     bound,old,validated,_,_=_prepare_continuation(request,waves,prior_rounds,budgets,multi=True)
     plan=bound["continuation"];work=old["work"];merged=old["merged"]
     current_ids={t["task_id"] for t in work["tasks"]}
@@ -635,11 +635,11 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
         original_query_fingerprints=query_history,original_literal_anchors=list(anchors.values()),
         explicit_deferrals=list(explicit.values()),continuation=bound,
         source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)
-    if continuation_allocation_policy==_RESIDUAL_POLICY:
+    if continuation_allocation_policy in (_RESIDUAL_POLICY,_RESIDUAL_EXCHANGE_POLICY):
         # Exact options are needed to reproduce the nested retained-route
         # manifest. Do not change the fresh query/lead policy or imply that
         # a residual transport score is source or decision authentication.
-        result["continuation_allocation_policy"]=_RESIDUAL_POLICY
+        result["continuation_allocation_policy"]=continuation_allocation_policy
         result["continuation_options"]=budgets
     if fresh_allocation_policy in _RESIDUAL_QUERY_POLICIES:result["fresh_allocation_policy"]=fresh_allocation_policy
     if retry_failed_searches:result["retry_failed_searches"]=True
