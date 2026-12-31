@@ -1,0 +1,13 @@
+shortage CANDIDATE_ONLY ["combined execution needs 10 additional owner hours, but only 0 unallocated owner hours are scheduled"]
+enough ACCEPTED []
+shared CANDIDATE_ONLY ["combined execution needs 20 additional owner hours, but only 10 unallocated owner hours are scheduled"]
+sharedEnough ACCEPTED []
+misallocated CANDIDATE_ONLY ["combined execution needs 10 additional owner hours, but only 0 unallocated owner hours are scheduled"]
+balancedShared ACCEPTED []
+PASS two legs each need 10 hours; 10 total is insufficient
+PASS 20 total hours remain admissible at scope gate
+PASS shared owner work cannot be double-counted
+PASS sufficient shared owner work remains admissible at scope gate
+PASS surplus attached to a different leg cannot pay another leg requirement
+PASS unallocated shared hours can cover the remaining explicit deficit
+RESULT 6/6

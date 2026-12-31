@@ -1,0 +1,23 @@
+--- a/server/services/planning/revisionForecast.ts
++++ b/server/services/planning/revisionForecast.ts
+@@ -129,6 +129,20 @@
+   if (r.steps.some((s) => s.performer !== 'OWNER' && !covered.includes(s.id))) gap('MISSING_EVIDENCE', 'an operational step is not represented in execution.legs');
+   if (covered.some((id) => !r.steps.some((s) => s.id === id))) gap('MISSING_EVIDENCE', 'execution names a nonexistent step');
+   if (r.cash.some((c) => c.kind === 'RECEIPT' && !covered.includes(c.stepId ?? ''))) gap('MISSING_EVIDENCE', 'a receipt is not mapped to an execution leg');
++  // A scheduled receipt may not finance a different or earlier step. Use
++  // the linked COLLECT, not the earliest collection across the plan, and
++  // never let a bank settlement precede its own receipt.
++  let invalidReceiptChronology = false;
++  for (const c of r.cash.filter(c => c.kind === 'RECEIPT')) {
++    const collect = r.steps.find(s => s.id === c.stepId && s.kind === 'COLLECT');
++    const settled = c.settlesDay ?? c.day;
++    if (!collect || collect.day == null || !integer(collect.day) ||
++        !integer(c.day) || !integer(settled) || c.day < collect.day || settled < c.day) {
++      invalidReceiptChronology = true;
++      gap('MISSING_EVIDENCE', 'receipt chronology must name its collection step and satisfy collection step day <= receipt day <= bank settlement day on the integer schedule');
++    }
++  }
++  if (invalidReceiptChronology) return refuse();
+   // Every estimate the plan's steps rest on enters the calculation or is named: an author's own estimate is not one the
+   // forecast reads (it reads the server's evidence), so it is referenced to Brain's inference or listed, never dropped.
+   const stepCited = new Set(r.steps.flatMap((s) => s.evidence));

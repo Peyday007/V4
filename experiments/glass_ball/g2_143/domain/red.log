@@ -1,0 +1,129 @@
+ID-3 A invoice 20 settles 55 window 45 trace 600000 expected 150000 checks ["COLLECTION_AFTER_DEADLINE"]
+PASS A original receipts remain unchanged and admissible on timing
+PASS A historical ID-3 late settlement continues to block
+FAIL A historical ID-3 actual in-window settlement trace Expected values to be strictly equal:
+
+600000 !== 150000
+
+FAIL A late settlement cannot carry cash target The expression evaluated to a falsy value:
+
+  assert.ok(checks(b,mutated).includes('TARGET_NOT_CARRIED'))
+
+PASS A explicitly same-day settlement remains valid
+PASS A existing omitted settlement same-day compatibility unchanged
+PASS A own collection-linked receipt retains legitimate prepayment
+FAIL A non-COLLECT linked receipt rejected and excluded from trace The expression evaluated to a falsy value:
+
+  assert.ok(checks(b,wrong).includes('SCHEDULE_CONFLICT'))
+
+FAIL A unrelated earlier COLLECT cannot finance own later-linked receipt The expression evaluated to a falsy value:
+
+  assert.ok(checks(b,early).includes('SCHEDULE_CONFLICT'))
+
+FAIL A rejects settlement preceding invoice/collection The expression evaluated to a falsy value:
+
+  assert.ok(checks(b,reversed).includes('SCHEDULE_CONFLICT'))
+
+FAIL A rejects negative settlement chronology The expression evaluated to a falsy value:
+
+  assert.ok(checks(b,invalid).includes('SCHEDULE_CONFLICT'))
+
+FAIL A reverse settlement is not usable to finance pre-receipt obligations The expression evaluated to a falsy value:
+
+  assert.ok(trace(b,past).maxExposureCents>=trace(b,original).maxExposureCents||trace(b,past).maxExposureCents>=past.cash.filter(e=>['SPEND','FEE','COMMIT'].includes(e.kind)&&e.day<receipts(past)[0].day).reduce((s,e)=>s+e.amountCents,0))
+
+ID-3 B invoice 40 settles 70 window 60 trace 59400 expected 29700 checks ["COLLECTION_AFTER_DEADLINE"]
+PASS B original receipts remain unchanged and admissible on timing
+PASS B historical ID-3 late settlement continues to block
+FAIL B historical ID-3 actual in-window settlement trace Expected values to be strictly equal:
+
+59400 !== 29700
+
+PASS B explicitly same-day settlement remains valid
+PASS B existing omitted settlement same-day compatibility unchanged
+PASS B own collection-linked receipt retains legitimate prepayment
+FAIL B non-COLLECT linked receipt rejected and excluded from trace The expression evaluated to a falsy value:
+
+  assert.ok(checks(b,wrong).includes('SCHEDULE_CONFLICT'))
+
+FAIL B unrelated earlier COLLECT cannot finance own later-linked receipt The expression evaluated to a falsy value:
+
+  assert.ok(checks(b,early).includes('SCHEDULE_CONFLICT'))
+
+FAIL B rejects settlement preceding invoice/collection The expression evaluated to a falsy value:
+
+  assert.ok(checks(b,reversed).includes('SCHEDULE_CONFLICT'))
+
+FAIL B rejects negative settlement chronology The expression evaluated to a falsy value:
+
+  assert.ok(checks(b,invalid).includes('SCHEDULE_CONFLICT'))
+
+FAIL B reverse settlement is not usable to finance pre-receipt obligations The expression evaluated to a falsy value:
+
+  assert.ok(trace(b,past).maxExposureCents>=trace(b,original).maxExposureCents||trace(b,past).maxExposureCents>=past.cash.filter(e=>['SPEND','FEE','COMMIT'].includes(e.kind)&&e.day<receipts(past)[0].day).reduce((s,e)=>s+e.amountCents,0))
+
+ID-3 C invoice 15 settles 40 window 30 trace 200000 expected 40000 checks ["COLLECTION_AFTER_DEADLINE"]
+PASS C original receipts remain unchanged and admissible on timing
+PASS C historical ID-3 late settlement continues to block
+FAIL C historical ID-3 actual in-window settlement trace Expected values to be strictly equal:
+
+200000 !== 40000
+
+PASS C explicitly same-day settlement remains valid
+PASS C existing omitted settlement same-day compatibility unchanged
+PASS C own collection-linked receipt retains legitimate prepayment
+FAIL C non-COLLECT linked receipt rejected and excluded from trace The expression evaluated to a falsy value:
+
+  assert.ok(checks(b,wrong).includes('SCHEDULE_CONFLICT'))
+
+FAIL C unrelated earlier COLLECT cannot finance own later-linked receipt The expression evaluated to a falsy value:
+
+  assert.ok(checks(b,early).includes('SCHEDULE_CONFLICT'))
+
+FAIL C rejects settlement preceding invoice/collection The expression evaluated to a falsy value:
+
+  assert.ok(checks(b,reversed).includes('SCHEDULE_CONFLICT'))
+
+FAIL C rejects negative settlement chronology The expression evaluated to a falsy value:
+
+  assert.ok(checks(b,invalid).includes('SCHEDULE_CONFLICT'))
+
+FAIL C reverse settlement is not usable to finance pre-receipt obligations The expression evaluated to a falsy value:
+
+  assert.ok(trace(b,past).maxExposureCents>=trace(b,original).maxExposureCents||trace(b,past).maxExposureCents>=past.cash.filter(e=>['SPEND','FEE','COMMIT'].includes(e.kind)&&e.day<receipts(past)[0].day).reduce((s,e)=>s+e.amountCents,0))
+
+ID-3 D invoice 12 settles 31 window 21 trace 120000 expected 30000 checks ["COLLECTION_AFTER_DEADLINE"]
+PASS D original receipts remain unchanged and admissible on timing
+PASS D historical ID-3 late settlement continues to block
+FAIL D historical ID-3 actual in-window settlement trace Expected values to be strictly equal:
+
+120000 !== 30000
+
+FAIL D late settlement cannot carry cash target The expression evaluated to a falsy value:
+
+  assert.ok(checks(b,mutated).includes('TARGET_NOT_CARRIED'))
+
+PASS D explicitly same-day settlement remains valid
+PASS D existing omitted settlement same-day compatibility unchanged
+PASS D own collection-linked receipt retains legitimate prepayment
+FAIL D non-COLLECT linked receipt rejected and excluded from trace The expression evaluated to a falsy value:
+
+  assert.ok(checks(b,wrong).includes('SCHEDULE_CONFLICT'))
+
+FAIL D unrelated earlier COLLECT cannot finance own later-linked receipt The expression evaluated to a falsy value:
+
+  assert.ok(checks(b,early).includes('SCHEDULE_CONFLICT'))
+
+FAIL D rejects settlement preceding invoice/collection The expression evaluated to a falsy value:
+
+  assert.ok(checks(b,reversed).includes('SCHEDULE_CONFLICT'))
+
+FAIL D rejects negative settlement chronology The expression evaluated to a falsy value:
+
+  assert.ok(checks(b,invalid).includes('SCHEDULE_CONFLICT'))
+
+FAIL D reverse settlement is not usable to finance pre-receipt obligations The expression evaluated to a falsy value:
+
+  assert.ok(trace(b,past).maxExposureCents>=trace(b,original).maxExposureCents||trace(b,past).maxExposureCents>=past.cash.filter(e=>['SPEND','FEE','COMMIT'].includes(e.kind)&&e.day<receipts(past)[0].day).reduce((s,e)=>s+e.amountCents,0))
+
+RESULT 20/46

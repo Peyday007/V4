@@ -1,0 +1,44 @@
+base ACCEPTED []
+early ACCEPTED []
+reversed ACCEPTED []
+unlinkedKind ACCEPTED []
+fractional ACCEPTED []
+laterLinked ACCEPTED []
+laterLinkedValid ACCEPTED []
+sameDay ACCEPTED []
+validLater ACCEPTED []
+PASS native prepayment before delivery remains admissible
+FAIL receipt cannot be collected before the linked collection step Expected values to be strictly equal:
++ actual - expected
+
++ 'ACCEPTED'
+- 'CANDIDATE_ONLY'
+
+FAIL bank settlement cannot precede the receipt Expected values to be strictly equal:
++ actual - expected
+
++ 'ACCEPTED'
+- 'CANDIDATE_ONLY'
+
+FAIL receipt attached to reach is not a collection Expected values to be strictly equal:
++ actual - expected
+
++ 'ACCEPTED'
+- 'CANDIDATE_ONLY'
+
+FAIL fractional receipt day is outside integer schedule Expected values to be strictly equal:
++ actual - expected
+
++ 'ACCEPTED'
+- 'CANDIDATE_ONLY'
+
+FAIL earlier unrelated collection cannot legitimize receipt linked to a later collection Expected values to be strictly equal:
++ actual - expected
+
++ 'ACCEPTED'
+- 'CANDIDATE_ONLY'
+
+PASS receipt on the actual later collection day remains admissible
+PASS same-day receipt and bank settlement remains admissible
+PASS receipt recorded after collection but before bank remains admissible
+RESULT 4/9

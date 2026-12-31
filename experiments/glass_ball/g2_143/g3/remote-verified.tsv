@@ -1,0 +1,7 @@
+server/repos/register.ts	613fac1cc57a99ef7e84ef467ad0a1d0e8003c4a
+server/services/planning/contactAdmission.ts	51c71a674e9bc03e84dd65f13df17e7024ce25ea
+server/repos/cashAuthority.ts	4faa2d2015f17ccac2f14542ac38de4f74d1447d
+server/services/cash/authority.ts	e23a6f679388f9488f13da25b472e20bf89cbf92
+server/services/quant/ledger.ts	0246782496c80af7b33d0d0ce9a8a2ab121226fe
+server/services/quant/forecast.ts	bef10192ea5de5afbe4204f3eeb1bf25dfbce2d4
+tests/program-ea512f54-model-learning-d0-p1-outcomes.test.ts	c8d409c72a96f2541dba37b5b5c582922758eda8

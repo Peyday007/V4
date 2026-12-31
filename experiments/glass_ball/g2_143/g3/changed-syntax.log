@@ -1,0 +1,7 @@
+projected/server/repos/register.ts: pass
+projected/server/services/planning/contactAdmission.ts: pass
+projected/server/repos/cashAuthority.ts: pass
+projected/server/services/cash/authority.ts: pass
+projected/server/services/quant/ledger.ts: pass
+projected/server/services/quant/forecast.ts: pass
+projected/tests/program-ea512f54-model-learning-d0-p1-outcomes.test.ts: pass

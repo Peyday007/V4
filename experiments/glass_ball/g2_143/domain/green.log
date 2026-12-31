@@ -1,0 +1,51 @@
+ID-3 A invoice 20 settles 55 window 45 trace 150000 expected 150000 checks ["COLLECTION_AFTER_DEADLINE","TARGET_NOT_CARRIED"]
+PASS A original receipts remain unchanged and admissible on timing
+PASS A historical ID-3 late settlement continues to block
+PASS A historical ID-3 actual in-window settlement trace
+PASS A late settlement cannot carry cash target
+PASS A explicitly same-day settlement remains valid
+PASS A existing omitted settlement same-day compatibility unchanged
+PASS A own collection-linked receipt retains legitimate prepayment
+PASS A non-COLLECT linked receipt rejected and excluded from trace
+PASS A unrelated earlier COLLECT cannot finance own later-linked receipt
+PASS A rejects settlement preceding invoice/collection
+PASS A rejects negative settlement chronology
+PASS A reverse settlement is not usable to finance pre-receipt obligations
+ID-3 B invoice 40 settles 70 window 60 trace 29700 expected 29700 checks ["COLLECTION_AFTER_DEADLINE"]
+PASS B original receipts remain unchanged and admissible on timing
+PASS B historical ID-3 late settlement continues to block
+PASS B historical ID-3 actual in-window settlement trace
+PASS B explicitly same-day settlement remains valid
+PASS B existing omitted settlement same-day compatibility unchanged
+PASS B own collection-linked receipt retains legitimate prepayment
+PASS B non-COLLECT linked receipt rejected and excluded from trace
+PASS B unrelated earlier COLLECT cannot finance own later-linked receipt
+PASS B rejects settlement preceding invoice/collection
+PASS B rejects negative settlement chronology
+PASS B reverse settlement is not usable to finance pre-receipt obligations
+ID-3 C invoice 15 settles 40 window 30 trace 40000 expected 40000 checks ["COLLECTION_AFTER_DEADLINE"]
+PASS C original receipts remain unchanged and admissible on timing
+PASS C historical ID-3 late settlement continues to block
+PASS C historical ID-3 actual in-window settlement trace
+PASS C explicitly same-day settlement remains valid
+PASS C existing omitted settlement same-day compatibility unchanged
+PASS C own collection-linked receipt retains legitimate prepayment
+PASS C non-COLLECT linked receipt rejected and excluded from trace
+PASS C unrelated earlier COLLECT cannot finance own later-linked receipt
+PASS C rejects settlement preceding invoice/collection
+PASS C rejects negative settlement chronology
+PASS C reverse settlement is not usable to finance pre-receipt obligations
+ID-3 D invoice 12 settles 31 window 21 trace 30000 expected 30000 checks ["COLLECTION_AFTER_DEADLINE","TARGET_NOT_CARRIED"]
+PASS D original receipts remain unchanged and admissible on timing
+PASS D historical ID-3 late settlement continues to block
+PASS D historical ID-3 actual in-window settlement trace
+PASS D late settlement cannot carry cash target
+PASS D explicitly same-day settlement remains valid
+PASS D existing omitted settlement same-day compatibility unchanged
+PASS D own collection-linked receipt retains legitimate prepayment
+PASS D non-COLLECT linked receipt rejected and excluded from trace
+PASS D unrelated earlier COLLECT cannot finance own later-linked receipt
+PASS D rejects settlement preceding invoice/collection
+PASS D rejects negative settlement chronology
+PASS D reverse settlement is not usable to finance pre-receipt obligations
+RESULT 46/46

@@ -1,0 +1,121 @@
+{
+  "classification": "CONTROLLED native liveAuthority SQL and pure judgeAction; no actual authority or effect",
+  "passed": 15,
+  "total": 20,
+  "checks": [
+    {
+      "name": "future start 1 us UTC",
+      "pass": false,
+      "actual": [
+        "g",
+        true
+      ],
+      "expected": [
+        null,
+        false
+      ]
+    },
+    {
+      "name": "future start 999 us offset",
+      "pass": false,
+      "actual": [
+        "g",
+        true
+      ],
+      "expected": [
+        null,
+        false
+      ]
+    },
+    {
+      "name": "valid expiry 1 us UTC",
+      "pass": false,
+      "actual": [
+        null,
+        false
+      ],
+      "expected": [
+        "g",
+        true
+      ]
+    },
+    {
+      "name": "valid expiry 999 us offset",
+      "pass": false,
+      "actual": [
+        null,
+        false
+      ],
+      "expected": [
+        "g",
+        true
+      ]
+    },
+    {
+      "name": "canonical current",
+      "pass": true
+    },
+    {
+      "name": "expired offset later lexically",
+      "pass": true
+    },
+    {
+      "name": "future offset earlier lexically",
+      "pass": true
+    },
+    {
+      "name": "live offset starts later lexically",
+      "pass": true
+    },
+    {
+      "name": "live offset expiry earlier lexically",
+      "pass": true
+    },
+    {
+      "name": "equivalent expiry instant",
+      "pass": true
+    },
+    {
+      "name": "equivalent start instant",
+      "pass": true
+    },
+    {
+      "name": "invalid date normalized silently",
+      "pass": true
+    },
+    {
+      "name": "invalid expiry",
+      "pass": true
+    },
+    {
+      "name": "empty expiry",
+      "pass": true
+    },
+    {
+      "name": "naive local time",
+      "pass": true
+    },
+    {
+      "name": "date-only legacy start",
+      "pass": true
+    },
+    {
+      "name": "canonical expired",
+      "pass": true
+    },
+    {
+      "name": "unreadable current clock",
+      "pass": true
+    },
+    {
+      "name": "newest actual creation clock selects current authority",
+      "pass": true
+    },
+    {
+      "name": "newest exact sub-ms creation instant selects a over z",
+      "pass": false,
+      "actual": "z",
+      "expected": "a"
+    }
+  ]
+}

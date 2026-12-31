@@ -1,0 +1,69 @@
+--- a/server/domain/sessionPlanning.ts
++++ b/server/domain/sessionPlanning.ts
+@@ -884,7 +884,21 @@
+   netCents: number;
+ }
+ 
+-export function cashTrace(r: Pick<PlanRevisionInput, 'cash' | 'proofDay'>, terms: Pick<ContractTerms, 'windowDays' | 'exposureCapCents' | 'totalSpendCapCents'>): CashTrace {
++/** A planned receipt can finance costs only once its bank settlement is chronological. */
++function receiptSettlementDay(e: CashEntryInput): number | null {
++  const day = e.settlesDay ?? e.day;
++  return Number.isSafeInteger(e.day) && e.day >= 0 && Number.isSafeInteger(day) && day >= e.day ? day : null;
++}
++
++/** New execution legs bind receipts to their own collection step; legacy revisions have no such binding. */
++function receiptStepChronological(r: Partial<Pick<PlanRevisionInput, 'steps' | 'execution'>>, e: CashEntryInput): boolean {
++  if (!r.execution) return true;
++  const collect = r.steps?.find((step) => step.id === e.stepId && step.kind === 'COLLECT');
++  return !!collect && collect.day !== null && Number.isSafeInteger(collect.day) && collect.day >= 0 &&
++    e.day >= collect.day && r.execution.legs.some((leg) => leg.stepIds.includes(collect.id));
++}
++
++export function cashTrace(r: Pick<PlanRevisionInput, 'cash' | 'proofDay'> & Partial<Pick<PlanRevisionInput, 'steps' | 'execution'>>, terms: Pick<ContractTerms, 'windowDays' | 'exposureCapCents' | 'totalSpendCapCents'>): CashTrace {
+   const entries = [...r.cash].sort((a, b) => a.day - b.day);
+   let spent = 0, committed = 0, pre = 0, collected = 0, inWindow = 0, refunds = 0;
+   for (const e of entries) {
+@@ -899,22 +913,31 @@
+       committed = Math.max(0, committed - amt);
+       if (r.proofDay === null || e.day <= r.proofDay) pre = Math.max(0, pre - amt);
+     } else if (e.kind === 'RECEIPT') {
++      const settles = receiptSettlementDay(e);
++      // Invoicing is not collection. Invalid chronology does not provide cash at any time.
++      if (settles === null || !receiptStepChronological(r, e)) continue;
+       collected += amt;
+-      if (terms.windowDays === null || e.day <= terms.windowDays) inWindow += amt;
++      if (terms.windowDays === null || settles <= terms.windowDays) inWindow += amt;
+     } else if (e.kind === 'REFUND') {
+       refunds += amt;
+       inWindow -= amt;
+     }
+   }
+   // Out-of-pocket by day: money spent so far minus receipts that have SETTLED by that day.
+-  const days = [...new Set(entries.flatMap((e) => [e.day, ...(e.kind === 'RECEIPT' && e.settlesDay != null ? [e.settlesDay] : [])]))].sort((a, b) => a - b);
++  const days = [...new Set(entries.flatMap((e) => {
++    const settles = e.kind === 'RECEIPT' ? receiptSettlementDay(e) : null;
++    return settles === null ? [e.day] : [e.day, settles];
++  }))].sort((a, b) => a - b);
+   let maxExposure = 0, minCash = Number.POSITIVE_INFINITY, minDay: number | null = null;
+   const capital = terms.exposureCapCents ?? terms.totalSpendCapCents ?? 0;
+   const funded = entries.filter((e) => e.kind === 'FUNDING').reduce((s, e) => s + e.amountCents, 0);
+   for (const d of days) {
+     const out = entries.filter((e) => (e.kind === 'SPEND' || e.kind === 'FEE') && e.day <= d).reduce((s, e) => s + e.amountCents, 0)
+       + entries.filter((e) => e.kind === 'REFUND' && e.day <= d).reduce((s, e) => s + e.amountCents, 0);
+-    const settled = entries.filter((e) => e.kind === 'RECEIPT' && (e.settlesDay ?? e.day) <= d).reduce((s, e) => s + e.amountCents, 0);
++    const settled = entries.filter((e) => {
++      const settlesDay = e.kind === 'RECEIPT' ? receiptSettlementDay(e) : null;
++      return settlesDay !== null && settlesDay <= d && receiptStepChronological(r, e);
++    }).reduce((s, e) => s + e.amountCents, 0);
+     // Committed but unspent money is exposure too: it is owed whether or not it has left yet.
+     const committedBy = Math.max(0, entries.filter((e) => e.kind === 'COMMIT' && e.day <= d).reduce((s, e) => s + e.amountCents, 0) - entries.filter((e) => e.kind === 'RELEASE' && e.day <= d).reduce((s, e) => s + e.amountCents, 0));
+     const exposure = out - settled + committedBy;
+@@ -1390,6 +1413,8 @@
+   if (t.exposureCapCents !== null && trace.maxExposureCents > t.exposureCapCents) add('EXPOSURE_OVER', `out-of-pocket reaches ${trace.maxExposureCents / 100}, over the ${t.exposureCapCents / 100} exposure cap`);
+   if (trace.minCashCents < 0) add('CASH_SHORTFALL', `cash goes to ${trace.minCashCents / 100} on day ${trace.minCashDay}: final profit does not cover an interim shortfall`, trace.minCashDay === null ? null : `day ${trace.minCashDay}`);
+   for (const e of r.cash) if (e.kind === 'RECEIPT' && t.windowDays !== null && e.day > t.windowDays) add('COLLECTION_AFTER_DEADLINE', `"${e.label}" is collected on day ${e.day}, after the ${t.windowDays}-day window`, `day ${e.day}`);
++  for (const e of r.cash) if (e.kind === 'RECEIPT' && receiptSettlementDay(e) === null) add('SCHEDULE_CONFLICT', `"${e.label}" has an invalid cash chronology: invoice day ${e.day}, bank settlement day ${e.settlesDay ?? e.day}; settlement cannot precede invoicing and both must be non-negative whole days`, `day ${e.day}`);
++  for (const e of r.cash) if (e.kind === 'RECEIPT' && !receiptStepChronological(r, e)) add('SCHEDULE_CONFLICT', `"${e.label}" must name its execution leg's COLLECT step and not precede that step on day ${e.day}`, `day ${e.day}`);
+   // The money reaches the bank on its settlement day (defect injection 2026-12-02, ID-3: invoiced inside the window, net-30).
+   for (const e of r.cash) if (e.kind === 'RECEIPT' && t.windowDays !== null && e.day <= t.windowDays && e.settlesDay != null && e.settlesDay > t.windowDays) add('COLLECTION_AFTER_DEADLINE', `"${e.label}" is invoiced on day ${e.day} but settles on day ${e.settlesDay}, after the ${t.windowDays}-day window: it is not collected in the window`, `day ${e.settlesDay}`);
+ 
