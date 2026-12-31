@@ -1,0 +1,37 @@
+both {"status":"ACCEPTED","identity":"ac91f2999d75cb01543d6d8e","maxExposureCents":10000,"minCashCents":5000,"gaps":[],"checks":[]}
+actualOnly {"status":"ACCEPTED","identity":"6e7da06a79b187c18b92ff3e","maxExposureCents":10000,"minCashCents":90000,"gaps":[],"checks":[]}
+limitOnly {"status":"ACCEPTED","identity":"c46dc8044577519bf7956eb6","maxExposureCents":10000,"minCashCents":5000,"gaps":[],"checks":[]}
+exact {"status":"ACCEPTED","identity":"e87911f019e90a8240759cae","maxExposureCents":10000,"minCashCents":20000,"gaps":[],"checks":[]}
+after {"status":"ACCEPTED","identity":"8494078c3e46cb1691bfbc00","maxExposureCents":10000,"minCashCents":5000,"gaps":[],"checks":[]}
+unrelated {"status":"ACCEPTED","identity":"529299616d121fc0d091c7cd","maxExposureCents":10000,"minCashCents":20000,"gaps":[],"checks":[]}
+deliverFee {"status":"ACCEPTED","identity":"7e6a16c660f4b557937b72b1","maxExposureCents":10000,"minCashCents":5000,"gaps":[],"checks":[]}
+FAIL delivery before first same-day bank settlement needs $300 not $100 Expected values to be strictly equal:
+
+10000 !== 30000
+
+FAIL actual deployable $150 alone prevents financing delivery before receipt Expected values to be strictly equal:
++ actual - expected
+
++ 'ACCEPTED'
+- 'CANDIDATE_ONLY'
+
+FAIL owner exposure $150 alone prevents financing delivery before receipt Expected values to be strictly equal:
++ actual - expected
+
++ 'ACCEPTED'
+- 'CANDIDATE_ONLY'
+
+FAIL matched same-day collection fee is withheld, $300 exact funding accepted Expected values to be strictly equal:
+
+10000 !== 30000
+
+PASS known prior day bank receipt can still fund later delivery
+FAIL same-day fee attached to a collection step without its own receipt needs reserve Expected values to be strictly equal:
+
+10000 !== 60000
+
+FAIL delivery cost labeled FEE does not become collection fee Expected values to be strictly equal:
+
+10000 !== 30000
+
+RESULT 1/7

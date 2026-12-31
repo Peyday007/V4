@@ -1,0 +1,108 @@
+--- a/server/domain/sessionPlanning.ts
++++ b/server/domain/sessionPlanning.ts
+@@ -898,6 +898,26 @@
+     e.day >= collect.day && r.execution.legs.some((leg) => leg.stepIds.includes(collect.id));
+ }
+ 
++/** Persisted exact-plan checks bind the executable financial semantics, not only input values. */
++export const EXACT_EXECUTION_FORECAST_POLICY = 'exact-revision-forecast-v3-same-day-reserve';
++
++/** The same-day fee exception is only the fee linked to its own valid bank receipt.
++ * An unrelated collection fee, delivery spend, and fee above the gross receipt still need working cash. */
++export function withheldSettlementFeesCents(r: Pick<PlanRevisionInput, 'cash'> & Partial<Pick<PlanRevisionInput, 'steps' | 'execution'>>, day: number, stepIds?: readonly string[]): number {
++  if (!r.execution) return 0;
++  const receipts = new Map<string, number>();
++  const fees = new Map<string, number>();
++  for (const e of r.cash) {
++    if (!e.stepId || (stepIds && !stepIds.includes(e.stepId))) continue;
++    if (e.kind === 'RECEIPT' && receiptSettlementDay(e) === day && receiptStepChronological(r, e)) {
++      receipts.set(e.stepId, (receipts.get(e.stepId) ?? 0) + e.amountCents);
++    } else if (e.kind === 'FEE' && e.day === day) {
++      fees.set(e.stepId, (fees.get(e.stepId) ?? 0) + e.amountCents);
++    }
++  }
++  return [...receipts].reduce((offset, [stepId, gross]) => offset + Math.min(gross, fees.get(stepId) ?? 0), 0);
++}
++
+ export function cashTrace(r: Pick<PlanRevisionInput, 'cash' | 'proofDay'> & Partial<Pick<PlanRevisionInput, 'steps' | 'execution'>>, terms: Pick<ContractTerms, 'windowDays' | 'exposureCapCents' | 'totalSpendCapCents'>): CashTrace {
+   const entries = [...r.cash].sort((a, b) => a.day - b.day);
+   let spent = 0, committed = 0, pre = 0, collected = 0, inWindow = 0, refunds = 0;
+@@ -941,9 +961,15 @@
+     // Committed but unspent money is exposure too: it is owed whether or not it has left yet.
+     const committedBy = Math.max(0, entries.filter((e) => e.kind === 'COMMIT' && e.day <= d).reduce((s, e) => s + e.amountCents, 0) - entries.filter((e) => e.kind === 'RELEASE' && e.day <= d).reduce((s, e) => s + e.amountCents, 0));
+     const exposure = out - settled + committedBy;
+-    maxExposure = Math.max(maxExposure, exposure);
++    // Execution legs give only whole dates, not an established ordering of payment
++    // and the other outflows on a settlement date. Do not let that day's expected
++    // receipts time-travel to finance delivery or a supplier/other expense. The
++    // matched collection FEE alone can be withheld from its own gross receipt.
++    const settledToday = r.execution ? entries.filter((e) => e.kind === 'RECEIPT' && receiptSettlementDay(e) === d && receiptStepChronological(r, e)).reduce((s, e) => s + e.amountCents, 0) : 0;
++    const peakToday = Math.max(exposure, exposure + settledToday - withheldSettlementFeesCents(r, d));
++    maxExposure = Math.max(maxExposure, peakToday);
+     // The owner's advance is available from the day it is made; it never counts as collected.
+-    const cash = capital + entries.filter((e) => e.kind === 'FUNDING' && e.day <= d).reduce((s, e) => s + e.amountCents, 0) - exposure;
++    const cash = capital + entries.filter((e) => e.kind === 'FUNDING' && e.day <= d).reduce((s, e) => s + e.amountCents, 0) - peakToday;
+     if (cash < minCash) { minCash = cash; minDay = d; }
+   }
+   return {
+--- a/server/services/planning/revisionForecast.ts
++++ b/server/services/planning/revisionForecast.ts
+@@ -2,7 +2,7 @@
+  * No search, probability supplied by an author, or independent-risk assumption is used here.
+  * Unsupported transaction shapes stay explicit gaps. Nothing in this module spends or sends.
+  */
+-import { cashTrace, digestOf, grounded, executionOutcomeScope, matchesExecutionOutcomeScope, type ExecutionOutcomeScope, type BlockerBasis, type ExecutionLeg, type FinancialAcceptance, type GoalContract, type GroundedGap, type PlanRevisionInput } from '../../domain/sessionPlanning.ts';
++import { cashTrace, withheldSettlementFeesCents, EXACT_EXECUTION_FORECAST_POLICY, digestOf, grounded, executionOutcomeScope, matchesExecutionOutcomeScope, type ExecutionOutcomeScope, type BlockerBasis, type ExecutionLeg, type FinancialAcceptance, type GoalContract, type GroundedGap, type PlanRevisionInput } from '../../domain/sessionPlanning.ts';
+ import type { Estimate } from '../../domain/quant.ts';
+ import type { ModelledOpportunity, ModelInput } from '../cash/goalScenario.ts';
+ import { activityOf, demandWorlds, inputEvidence, parameterReachOf, sampleSizeOf, unverifiableOf, type Recipe, type Worlds, type PlannedOpening } from '../goals/portfolio.ts';
+@@ -88,7 +88,7 @@
+   // Bind the complete typed evaluation input, including the clock-dependent
+   // expiry classification actually read by pathwayOf, not a changing timestamp.
+   const modelIdentity = digestOf({
+-    schema: 'exact-revision-forecast-v2', revisionModel: model,
++    schema: EXACT_EXECUTION_FORECAST_POLICY, revisionModel: model,
+     revision: r, revisionDigest: input.digest, contract: { goalId: contract.goalId, words: contract.words, terms: contract.terms, digest: contract.digest },
+     required: input.required, worlds,
+     expired: model.legs.map(({ model: one }) => !!one.opportunity.expiresAt && Date.parse(one.opportunity.expiresAt) < now.getTime()),
+@@ -189,7 +189,10 @@
+   if (trace.maxExposureCents > (t.exposureCapCents ?? Infinity)) gap('OWNER_CONSTRAINT', 'the submitted cash schedule exceeds exposure');
+   if (fixedCents > (t.preProofSpendCapCents ?? Infinity) || fixedCents > (t.exposureCapCents ?? Infinity)) gap('OWNER_CONSTRAINT', 'fixed spending alone exceeds the pre-proof or exposure limit');
+   if (r.cash.some((c) => c.kind === 'REFUND' || c.kind === 'RELEASE' || c.kind === 'COMMIT')) gap('SOFTWARE_LIMITATION', 'refund schedules and staged commitments need a cashflow adapter; they are not silently omitted');
+-  const preBankVariable = sum(legs.map((l) => sum(r.cash.filter((c) => ['SPEND', 'FEE'].includes(c.kind) && c.day < l.settlesDay && r.steps.some((s) => s.id === c.stepId && l.stepIds.includes(s.id) && ['DELIVER', 'COLLECT'].includes(s.kind))).map((c) => c.amountCents))));
++  // Without intra-day settlement ordering the leg must reserve its costs through
++  // the bank day, except for a collection fee withheld from its own valid receipt.
++  const preBankVariableFor = (l: ExecutionLeg) => sum(r.cash.filter((c) => ['SPEND', 'FEE'].includes(c.kind) && c.day <= l.settlesDay && r.steps.some((s) => s.id === c.stepId && l.stepIds.includes(s.id) && ['DELIVER', 'COLLECT'].includes(s.kind))).map((c) => c.amountCents)) - withheldSettlementFeesCents(r, l.settlesDay, l.stepIds);
++  const preBankVariable = sum(legs.map(preBankVariableFor));
+   if (fixedCents + preBankVariable > (t.preProofSpendCapCents ?? Infinity) || fixedCents + preBankVariable > (t.exposureCapCents ?? Infinity)) gap('OWNER_CONSTRAINT', 'the combined before-bank reserves exceed pre-proof spending or exposure');
+   if (gaps.length) return refuse();
+   // Bonferroni allocation of the existing 5% parameter-tail standard, with no
+@@ -241,8 +244,7 @@
+     if (!b.fixedCosts || b.fixedCosts.maxContacts < l.contactsPerDay * (l.lastContactDay - l.startDay + 1) || b.fixedCosts.windowDays < t.windowDays!) gap('MISSING_EVIDENCE', `${l.opportunityId}: executionFixedCosts needs a current source covering this contact volume and window`);
+     else if (b.fixedCosts.costCents > costs(l, false)) gap('ADVERSE_EVIDENCE', `${l.opportunityId}: executionFixedCosts evidence states ${b.fixedCosts.costCents / 100}, more than the plan reserves for this contact volume and window`, [`${l.opportunityId}:executionFixedCosts`]);
+     if (!Number.isFinite(variableCents)) gap('MISSING_EVIDENCE', `${l.opportunityId}: delivery/collection reserve is unknown`);
+-    const beforeBank = r.cash.filter((c) => l.stepIds.includes(c.stepId ?? '') && ['SPEND', 'FEE'].includes(c.kind) && c.day < l.settlesDay);
+-    const reserve = fixedCents + sum(beforeBank.filter((c) => steps.some((s) => s.id === c.stepId && ['DELIVER', 'COLLECT'].includes(s.kind))).map((c) => c.amountCents));
++    const reserve = fixedCents + preBankVariableFor(l);
+     if (reserve > (t.preProofSpendCapCents ?? Infinity) || reserve > (t.exposureCapCents ?? Infinity)) gap('OWNER_CONSTRAINT', `${l.opportunityId}: costs due before bank settlement exceed a limit without a supported cashflow arrangement`);
+     if (gaps.length !== before) continue;
+     const paid = fees!;
+--- a/server/services/planning/revisionModel.ts
++++ b/server/services/planning/revisionModel.ts
+@@ -1,6 +1,6 @@
+ import { EXECUTION_EVIDENCE_FIELDS, EXECUTION_ASK_SCOPE_MARKER, EXECUTION_ASK_SCOPE_END, executionQuestionDigest, executionQuestionMatchesFragment, executionAskTransport, executionDimensionsDeclaration, explicitDimensions, executionNeedIdentity } from '../../domain/executionAskTransport.ts';
+ import type { CashOpportunity, CashNeed, CashEvent, CashCardFact } from '../../domain/types.ts';
+-import { digestOf, grounded, executionOutcomeScope, type ExecutionOutcomeScope, type PlanRevisionInput, type GoalContract, type GroundedGap } from '../../domain/sessionPlanning.ts';
++import { EXACT_EXECUTION_FORECAST_POLICY, digestOf, grounded, executionOutcomeScope, type ExecutionOutcomeScope, type PlanRevisionInput, type GoalContract, type GroundedGap } from '../../domain/sessionPlanning.ts';
+ import type { RevisionModel, RevisionModelLeg, ExecutionCapacity, PaymentFees } from './revisionForecast.ts';
+ import { inferCashQuantity, nodeFor, type CashKnowledge, type InferenceTarget } from '../quant/knowledge.ts';
+ import { reconstruct } from '../quant/reconstruct.ts';
+@@ -1166,7 +1166,7 @@
+     return [f.id, Number.isFinite(observed) ? (observed > now ? 'FUTURE' : 'OBSERVED') : 'UNDATED',
+       age.windowEnd, age.pastDays > 0, Math.floor(age.pastDays), age.weight.toPrecision(2)];
+   });
+-  return digestOf({ outreachPolicy: OUTREACH_EVIDENCE_POLICY, facts, graphFacts, graphSubjects, graphRecency, openingEvidence, recordQuoteWitnesses, heldProjectionWitnesses, heldDeliveryWitnesses, executionAskWitnesses: executionFacts.map((f, i) => ({ id: f.id, witness: executionWitnesses[i] })), sources: [...sources].sort(([a], [b]) => a.localeCompare(b)), validity: [...sources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), claims: claims.sort((a, b) => a.id.localeCompare(b.id)) });
++  return digestOf({ forecastPolicy: EXACT_EXECUTION_FORECAST_POLICY, outreachPolicy: OUTREACH_EVIDENCE_POLICY, facts, graphFacts, graphSubjects, graphRecency, openingEvidence, recordQuoteWitnesses, heldProjectionWitnesses, heldDeliveryWitnesses, executionAskWitnesses: executionFacts.map((f, i) => ({ id: f.id, witness: executionWitnesses[i] })), sources: [...sources].sort(([a], [b]) => a.localeCompare(b)), validity: [...sources].sort(([a], [b]) => a.localeCompare(b)).map(([id, s]) => [id, sourceValidity(s, now), sourceValidity(s, now, 365), sourceValidity(s, now, 3 * 365)]), claims: claims.sort((a, b) => a.id.localeCompare(b.id)) });
+ }
+ 
+ function parseExecutionScope(raw: unknown): unknown {
