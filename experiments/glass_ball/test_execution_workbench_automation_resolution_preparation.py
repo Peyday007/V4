@@ -202,4 +202,96 @@ class AttemptPreparation(unittest.TestCase):
             self.assertEqual(recovered["status"],"MATCHED_RETAINED_FIXTURE_TRANSITION")
             self.assertEqual(recovered["reconstructed_receipt"]["new_fixture_attempts"],1)
             self.assertEqual(path.read_bytes(),after)
+
+    def test_opt_in_disjoint_history_native_parity_and_recovery(self):
+        import execution_workbench_automation as a
+        for case in CASES:
+            for effect in ("ACKNOWLEDGED","NO_EFFECT","AMBIGUOUS"):
+                with self.subTest(case=case[0],effect=effect),TemporaryDirectory() as tmp:
+                    args,s,held,choice,manual=self.setup_case(case)
+                    other=dict(held,event_id="fixture_other_held",request_id="fixture_other_request",unit_id="fixture_other_unit")
+                    history=s(held,other);work=rehearse(*args,history)["current_fixture_recovery_worklist"][1]
+                    other_choice=dict(choice,request_id=other["request_id"],work_fingerprint=work["work_fingerprint"],
+                                      event_id="fixture_other_first",fixture_effect=effect)
+                    path=Path(tmp)/"prepared.sqlite";ref=Path(tmp)/"native.sqlite"
+                    rehearse_persisted(path,*args,history,initialize=True)
+                    rehearse_persisted(ref,*args,history,initialize=True)
+                    pa=a.prepare_persisted_fixture_attempts(path,*args,[other_choice])
+                    pb=a.prepare_persisted_fixture_attempts(path,*args,[choice])
+                    a.append_prepared_fixture_attempts(path,*args,pa,expected_preparation_fingerprint=pa["preparation_fingerprint"])
+                    rehearse_persisted(ref,*args,pa["attempt_scenario"])
+                    prior=path.read_bytes()
+                    with self.assertRaises(ValueError):a.append_prepared_fixture_attempts(path,*args,pb,expected_preparation_fingerprint=pb["preparation_fingerprint"])
+                    self.assertEqual(path.read_bytes(),prior)
+                    hold=a.verify_prepared_fixture_attempts(path,*args,pb,expected_preparation_fingerprint=pb["preparation_fingerprint"],allow_disjoint_history=True)
+                    self.assertEqual(hold["status"],"HOLD_ORIGINAL_TRANSITION_NOT_MATCHED")
+                    self.assertEqual(path.read_bytes(),prior)
+                    actual=a.append_prepared_fixture_attempts(path,*args,pb,expected_preparation_fingerprint=pb["preparation_fingerprint"],allow_disjoint_history=True)
+                    expected=rehearse_persisted(ref,*args,pb["attempt_scenario"])
+                    self.assertEqual(actual,expected)
+                    later=dict(manual,event_id="fixture_after",request_id="fixture_after_req",unit_id="fixture_after_unit")
+                    rehearse_persisted(path,*args,s(later))
+                    final=path.read_bytes()
+                    recover=a.verify_prepared_fixture_attempts(path,*args,pb,expected_preparation_fingerprint=pb["preparation_fingerprint"],allow_disjoint_history=True)
+                    self.assertEqual(recover["status"],"MATCHED_RETAINED_FIXTURE_TRANSITION")
+                    self.assertEqual(recover["native_verification"]["reconstructed_receipt"],expected)
+                    self.assertEqual(recover["native_verification"]["before_event_count"],3)
+                    self.assertEqual(recover["native_verification"]["later_recorded_events"],1)
+                    self.assertEqual(recover["disjoint_intervening_event_count"],1)
+                    self.assertFalse(recover["command_occurrence_authenticated"])
+                    self.assertEqual(path.read_bytes(),final)
+    def test_opt_in_disjoint_refuses_overlaps_and_racing_suffix(self):
+        import execution_workbench_automation as a
+        from unittest.mock import patch
+        args,s,held,choice,manual=self.setup_case(CASES[0])
+        other=dict(manual,event_id="fixture_intervening",request_id="fixture_independent_request",unit_id="fixture_independent_unit")
+        collisions=(dict(other,request_id=held["request_id"]),dict(other,unit_id=held["unit_id"]),
+                    dict(other,event_id=choice["event_id"]),dict(manual,event_id="fixture_changed_work",fixture_effect="NO_EFFECT"))
+        for row in collisions:
+            with self.subTest(row=row),TemporaryDirectory() as tmp:
+                path=Path(tmp)/"fixture.sqlite";rehearse_persisted(path,*args,s(held),initialize=True)
+                p=a.prepare_persisted_fixture_attempts(path,*args,[choice])
+                rehearse_persisted(path,*args,s(row));prior=path.read_bytes()
+                with self.assertRaises(ValueError):a.append_prepared_fixture_attempts(path,*args,p,expected_preparation_fingerprint=p["preparation_fingerprint"],allow_disjoint_history=True)
+                proof=a.verify_prepared_fixture_attempts(path,*args,p,expected_preparation_fingerprint=p["preparation_fingerprint"],allow_disjoint_history=True)
+                self.assertEqual(proof["status"],"HOLD_ORIGINAL_TRANSITION_NOT_MATCHED")
+                self.assertEqual(path.read_bytes(),prior)
+        with TemporaryDirectory() as tmp:
+            path=Path(tmp)/"fixture.sqlite";rehearse_persisted(path,*args,s(held),initialize=True)
+            p=a.prepare_persisted_fixture_attempts(path,*args,[choice])
+            rehearse_persisted(path,*args,s(other))
+            original=a._persist_generic;committed=[]
+            def interleave(path,b,scenario,**kw):
+                committed.append(original(path,b,s(dict(other,event_id="fixture_second_intervening",request_id="fixture_second_req",unit_id="fixture_second_unit"))))
+                return original(path,b,scenario,**kw)
+            with patch.object(a,"_persist_generic",side_effect=interleave):
+                with self.assertRaises(ValueError):a.append_prepared_fixture_attempts(path,*args,p,expected_preparation_fingerprint=p["preparation_fingerprint"],allow_disjoint_history=True)
+            self.assertEqual(a.inspect_persisted(path,*args)["history_fingerprint"],committed[0]["history_fingerprint"])
+    def test_disjoint_lost_receipt_cli_exact_recovery(self):
+        import execution_workbench_automation as a
+        from test_execution_workbench_persisted_automation_cli import envelope,invoke
+        args,s,held,choice,manual=self.setup_case(CASES[2])
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp);path=root/"fixture.sqlite"
+            rehearse_persisted(path,*args,s(held),initialize=True)
+            p=a.prepare_persisted_fixture_attempts(path,*args,[choice])
+            other=dict(manual,event_id="fixture_independent",request_id="fixture_independent_req",unit_id="fixture_independent_unit")
+            rehearse_persisted(path,*args,s(other))
+            append=envelope("append_prepared_automation_attempts",path,args,preparation=p,expected_preparation_fingerprint=p["preparation_fingerprint"],allow_disjoint_history=True)
+            prev=path.read_bytes()
+            proc,_,_=invoke(root,"invalid-flag",dict(append,allow_disjoint_history=None))
+            self.assertNotEqual(proc.returncode,0,proc.stderr);self.assertEqual(path.read_bytes(),prev)
+            proc,_,lost=invoke(root,"lost-disjoint",append,crash=True)
+            self.assertEqual(proc.returncode,37,proc.stderr);self.assertFalse(lost.exists())
+            prior=path.read_bytes()
+            proc,_,_=invoke(root,"stale-disjoint",append)
+            self.assertNotEqual(proc.returncode,0,proc.stderr);self.assertEqual(path.read_bytes(),prior)
+            proof=envelope("verify_prepared_automation_attempts",path,args,preparation=p,expected_preparation_fingerprint=p["preparation_fingerprint"],allow_disjoint_history=True)
+            proc,out,receipt=invoke(root,"recover-disjoint",proof)
+            self.assertEqual(proc.returncode,0,proc.stderr)
+            self.assertEqual(out["status"],"MATCHED_RETAINED_FIXTURE_TRANSITION")
+            self.assertEqual(out["disjoint_intervening_event_count"],1)
+            self.assertEqual(out["native_verification"]["reconstructed_receipt"]["trace"][0]["fixture_attempt_number"],1)
+            self.assertEqual(receipt.stat().st_mode&0o777,0o600)
+            self.assertEqual(path.read_bytes(),prior)
 if __name__=="__main__":unittest.main()

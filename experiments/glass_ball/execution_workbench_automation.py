@@ -218,29 +218,111 @@ def prepare_persisted_fixture_attempts(path,request,waves,task_id,criteria,mappi
     return _prepare_fixture_attempts(b,history,selections)
 
 
-def append_prepared_fixture_attempts(path,request,waves,task_id,criteria,mappings,action,preparation,*,expected_preparation_fingerprint):
-    """Rebuild the exact prepared work and CAS-append under the journal lock.
-
-    The before-history digest catches even a concurrent insertion after the
-    read-only preparation is rebuilt. After lost output use retained
-    transition verification; never reinterpret the same choice against a
-    changed worklist. The unpinned raw synthetic append remains unchanged.
-    """
-    from execution_dry_state import _read_fixture_scenario
+def _validate_preparation_pin(preparation,expected_preparation_fingerprint):
     _fields(preparation,ATTEMPT_PREPARATION_FIELDS)
     if (not isinstance(expected_preparation_fingerprint,str)
             or expected_preparation_fingerprint!=preparation["preparation_fingerprint"]
             or expected_preparation_fingerprint!=_fingerprint({k:v for k,v in preparation.items() if k!="preparation_fingerprint"})):
         raise ValueError("exact fixture attempt preparation fingerprint required")
-    b=prepare(request,waves,task_id,criteria,mappings,action)
-    history=_read_fixture_scenario(path,b,state_protocol=STATE_PROTOCOL,scenario_protocol=PROTOCOL)
-    if (_fingerprint(history["events"])!=preparation["before_history_fingerprint"]
-            or len(history["events"])!=preparation["before_event_count"]):
-        raise ValueError("stale fixture history; inspect and explicitly reprepare current work")
-    rebuilt=_prepare_fixture_attempts(b,history,preparation["selections"])
+
+
+def _rebuild_original_attempt_preparation(b,history,preparation):
+    count=preparation["before_event_count"];events=history["events"]
+    if type(count) is not int or not 0<=count<=len(events):
+        raise ValueError("exact original fixture history prefix required")
+    original={**history,"events":events[:count]}
+    if _fingerprint(original["events"])!=preparation["before_history_fingerprint"]:
+        raise ValueError("exact original fixture history prefix mismatch")
+    rebuilt=_prepare_fixture_attempts(b,original,preparation["selections"])
     if _fingerprint(rebuilt)!=_fingerprint(preparation):
         raise ValueError("changed or inexact fixture attempt preparation")
-    return _persist_generic(path,b,rebuilt["attempt_scenario"],expected_history_fingerprint=rebuilt["before_history_fingerprint"])
+    return rebuilt
+
+
+def _rebase_disjoint_attempt_preparation(b,history,original,allow_disjoint_history):
+    count=original["before_event_count"]
+    suffix=history["events"][count:]
+    if not suffix:return original
+    if not allow_disjoint_history:
+        raise ValueError("stale fixture history; inspect and explicitly reprepare current work")
+    if _fingerprint(history["events"][:count])!=original["before_history_fingerprint"]:
+        raise ValueError("exact original fixture history prefix mismatch")
+    # A same-request or same-unit rejected conflict can leave the selected
+    # recovery fingerprint unchanged. Do not treat those as disjoint.
+    selected=original["attempt_scenario"]["events"]
+    identities={k:{e[k] for e in selected} for k in ("event_id","request_id","unit_id")}
+    if any(e[k] in identities[k] for e in suffix for k in identities):
+        raise ValueError("intervening fixture event overlaps selected request, unit, or event identity")
+    current=_prepare_fixture_attempts(b,history,original["selections"])
+    if any(_fingerprint(current[k])!=_fingerprint(original[k]) for k in ("attempt_scenario","preview_trace")):
+        raise ValueError("intervening fixture history changed exact attempt or preview")
+    return current
+
+
+def append_prepared_fixture_attempts(path,request,waves,task_id,criteria,mappings,action,preparation,*,
+        expected_preparation_fingerprint,allow_disjoint_history=False):
+    """Rebuild prepared work and CAS-append under the existing journal lock.
+
+    Default strict history pin. Explicit opt-in may reuse a complete original
+    preparation across only disjoint request/unit/event identities, with
+    unchanged exact selected work and native preview. A race after the
+    validated current snapshot still refuses, never reinterprets the choice.
+    """
+    from execution_dry_state import _read_fixture_scenario
+    if type(allow_disjoint_history) is not bool:raise ValueError("explicit boolean disjoint history option required")
+    _validate_preparation_pin(preparation,expected_preparation_fingerprint)
+    b=prepare(request,waves,task_id,criteria,mappings,action)
+    history=_read_fixture_scenario(path,b,state_protocol=STATE_PROTOCOL,scenario_protocol=PROTOCOL)
+    if not allow_disjoint_history and (_fingerprint(history["events"])!=preparation["before_history_fingerprint"]
+            or len(history["events"])!=preparation["before_event_count"]):
+        raise ValueError("stale fixture history; inspect and explicitly reprepare current work")
+    original=_rebuild_original_attempt_preparation(b,history,preparation)
+    current=_rebase_disjoint_attempt_preparation(b,history,original,allow_disjoint_history)
+    return _persist_generic(path,b,current["attempt_scenario"],expected_history_fingerprint=current["before_history_fingerprint"])
+
+
+def verify_prepared_fixture_attempts(path,request,waves,task_id,criteria,mappings,action,preparation,*,
+        expected_preparation_fingerprint,allow_disjoint_history=False):
+    """Read-only recovery of a complete retained prepared transition.
+
+    Match its exact event sequence, validate the original prefix and every
+    disjoint intervening event, and use the existing native transition
+    verifier at the actual retained prefix. Never infer command occurrence.
+    No matching sequence (including a partial or conflicting one) is a hold.
+    """
+    from execution_dry_state import _read_fixture_scenario
+    if type(allow_disjoint_history) is not bool:raise ValueError("explicit boolean disjoint history option required")
+    _validate_preparation_pin(preparation,expected_preparation_fingerprint)
+    b=prepare(request,waves,task_id,criteria,mappings,action)
+    history=_read_fixture_scenario(path,b,state_protocol=STATE_PROTOCOL,scenario_protocol=PROTOCOL)
+    original=_rebuild_original_attempt_preparation(b,history,preparation)
+    events=history["events"];selected=original["attempt_scenario"]["events"]
+    count=original["before_event_count"];native=None;intervening=None
+    start=next((i for i,e in enumerate(events) if e["event_id"]==selected[0]["event_id"]),None)
+    if (start is not None and start>=count and (allow_disjoint_history or start==count)
+            and _fingerprint(events[start:start+len(selected)])==_fingerprint(selected)):
+        before={**history,"events":events[:start]}
+        try:
+            current=_rebase_disjoint_attempt_preparation(b,before,original,allow_disjoint_history)
+        except ValueError:
+            current=None
+        if current is not None:
+            native=_verify_fixture_transition(b,history,original["attempt_scenario"],
+                before_event_count=current["before_event_count"],before_history_fingerprint=current["before_history_fingerprint"])
+            if native["status"]=="MATCHED_RETAINED_FIXTURE_TRANSITION":intervening=start-count
+            else:native=None
+    if native is None:
+        # Even a no-match result requires semantically valid retained history.
+        _replay_generic(b,history)
+    out=dict(protocol="goal5_prepared_fixture_transition_verification_v1",
+        status=native["status"] if native is not None else "HOLD_ORIGINAL_TRANSITION_NOT_MATCHED",
+        preparation_fingerprint=expected_preparation_fingerprint,blueprint_fingerprint=b["blueprint_fingerprint"],
+        original_before_event_count=count,original_before_history_fingerprint=original["before_history_fingerprint"],
+        current_recorded_event_count=len(events),current_history_fingerprint=_fingerprint(events),
+        disjoint_intervening_event_count=intervening,native_verification=native,
+        verification_fixture_attempts=0,external_effects=0,native_assignment_authenticated=False,
+        command_occurrence_authenticated=False,actual_receipts_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)
+    return dict(out,verification_fingerprint=_fingerprint(out))
 
 
 def _persist_generic(path,b,scenario,*,initialize=False,expected_history_fingerprint=None):
@@ -274,7 +356,7 @@ def verify_persisted_transition(path,request,waves,task_id,criteria,mappings,act
     nor authenticates a real effect, native assignment or commercial result.
     Later history remains intact. Never retry, reset or write the journal.
     """
-    from execution_dry_state import LIMIT,_read_fixture_scenario,_validate_fixture_scenario,_derive_fixture_transition
+    from execution_dry_state import LIMIT,_read_fixture_scenario,_validate_fixture_scenario
     b=prepare(request,waves,task_id,criteria,mappings,action)
     _validate_fixture_scenario(b,scenario,PROTOCOL)
     if not scenario["events"]:
@@ -284,6 +366,11 @@ def verify_persisted_transition(path,request,waves,task_id,criteria,mappings,act
             or not re.fullmatch("[0-9a-f]{64}",before_history_fingerprint)):
         raise ValueError("exact original fixture checkpoint count and digest required")
     current=_read_fixture_scenario(path,b,state_protocol=STATE_PROTOCOL,scenario_protocol=PROTOCOL)
+    return _verify_fixture_transition(b,current,scenario,before_event_count=before_event_count,before_history_fingerprint=before_history_fingerprint)
+
+
+def _verify_fixture_transition(b,current,scenario,*,before_event_count,before_history_fingerprint):
+    from execution_dry_state import _derive_fixture_transition
     events=current["events"]
     if before_event_count>len(events):
         raise ValueError("original fixture checkpoint is not a retained prefix")

@@ -324,3 +324,31 @@ the preparation's `attempt_scenario`, `before_event_count` and
 `before_history_fingerprint` to recover the exact retained receipt; don't
 submit the same prepared attempt again. No real provider effects,
 authentication, authority or commercial performance is established.
+
+
+### Optional disjoint-history reuse of a prepared synthetic attempt
+
+Strict whole-journal CAS remains the default. For multiple independently
+prepared, genuinely disjoint synthetic requests in one exact journal, the
+same `append_prepared_automation_attempts` envelope may explicitly set
+`allow_disjoint_history` to true. It reconstructs the original exact retained
+prefix and all selected work. Every intervening event must have different
+request, unit **and** event identities from every selected event; even
+rejected conflicts on the same request/unit are refused. The current work
+fingerprints, native prepared event scenario and predicted trace must still
+match exactly. The existing transaction then checks the current verified
+history digest under its write lock. A further racing append refuses;
+no automatic retry or changed work reinterpretation.
+
+After an interrupted output, the same original preparation and its
+fingerprint can be used with `verify_prepared_automation_attempts`, the
+same six blueprint arguments and journal path, and the same explicit
+`allow_disjoint_history` option. The read-only verifier checks an exact
+complete retained event sequence, the original prefix and the disjoint
+suffix, then uses the native transition verifier against the actual retained
+pre-append count/digest. On match the `native_verification.reconstructed_receipt`
+is precisely the native receipt; a missing, partial, changed or conflicting
+sequence holds without a claimed match. Later history remains intact.
+This demonstrates retained synthetic consistency, not command occurrence,
+actual gate freshness, external effects or commercial authority. No new
+gate values are inferred; actual conditions are not authenticated.
