@@ -11,7 +11,7 @@ from execution_intelligence import _fingerprint,_time,NOT_AUTHORIZED
 from execution_workbench_continuation import _prepare_continuation,_LEGACY_POLICY,_RESIDUAL_POLICY
 from execution_workbench_round import _covered_associations,_active_review_rows,_exact_local_conflict,_prepare_with_projection,_preview_prepared,_finish_start,_attach_result,_search_prepared,SearchReceiptPending
 from execution_workbench_cache import _retained_body_index
-from execution_workbench_queries import _check,search,_query_phrase,_provider_phrase_key
+from execution_workbench_queries import _check,search,_query_phrase,_provider_phrase_key,_RESIDUAL_QUERY_POLICIES
 from execution_workbench import _fields
 
 _PROGRESS_CLEAR={"BODY_ALREADY_REVIEWED","ACTIVE_CONTEXT_PRESENT",
@@ -416,7 +416,7 @@ def _rotation_comparison(work,before,after,proposal):
     if (len(after["queries"])<len(before["queries"]) or
             any(new<old for new,old in zip(ascore,bscore)) or
             not (a-b)&proposal["lower"] or after_work>=before_work):return None
-    if before["query_policy"]==_RESIDUAL_POLICY:
+    if before["query_policy"] in _RESIDUAL_QUERY_POLICIES:
         if before["residual_context"]["credited_associations"]!=after["residual_context"]["credited_associations"]:return None
         bc=before["query_allocation"]["priority_complete_score"];ac=after["query_allocation"]["priority_complete_score"]
         if any(new<old for new,old in zip(ac,bc)):return None
@@ -606,7 +606,7 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
         raise ValueError("explicit original rounds and literal anchor history required")
     budgets=dict(max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,
                  max_fresh_reads=max_fresh_reads,retry_failed=retry_failed)
-    if fresh_allocation_policy not in (_LEGACY_POLICY,_RESIDUAL_POLICY):
+    if fresh_allocation_policy not in (_LEGACY_POLICY,*_RESIDUAL_QUERY_POLICIES):
         raise ValueError("explicit supported fresh-query allocation policy required")
     if continuation_allocation_policy not in (_LEGACY_POLICY,_RESIDUAL_POLICY):
         raise ValueError("explicit supported prior-lead continuation allocation policy required")
@@ -641,7 +641,7 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
         # a residual transport score is source or decision authentication.
         result["continuation_allocation_policy"]=_RESIDUAL_POLICY
         result["continuation_options"]=budgets
-    if fresh_allocation_policy==_RESIDUAL_POLICY:result["fresh_allocation_policy"]=_RESIDUAL_POLICY
+    if fresh_allocation_policy in _RESIDUAL_QUERY_POLICIES:result["fresh_allocation_policy"]=fresh_allocation_policy
     if retry_failed_searches:result["retry_failed_searches"]=True
     if lineages:result["selected_literal_anchor_origins"]=lineages
     if copies:result["carried_literal_anchor_origins"]=copies
@@ -676,8 +676,8 @@ def _prepare_query_progress(request,waves,prior_rounds,*,max_queries,max_urls_pe
         # in later validated waves can re-open them using the original round.
         options=dict(max_queries=max_queries,max_urls_per_association=max_urls_per_association,
             max_unique_urls=max_unique_urls,anchors=active,defer_associations=list(explicit.values()),
-            max_fresh_reads=max_fresh_reads,query_policy=_RESIDUAL_POLICY if fresh_allocation_policy==_RESIDUAL_POLICY else "BOUNDED_PRIORITY_TASK_COVERAGE",
-            lead_policy=_RESIDUAL_POLICY if fresh_allocation_policy==_RESIDUAL_POLICY else _LEGACY_POLICY)
+            max_fresh_reads=max_fresh_reads,query_policy=fresh_allocation_policy if fresh_allocation_policy in _RESIDUAL_QUERY_POLICIES else "BOUNDED_PRIORITY_TASK_COVERAGE",
+            lead_policy=fresh_allocation_policy if fresh_allocation_policy in _RESIDUAL_QUERY_POLICIES else _LEGACY_POLICY)
         temporary=[]
         if failed_only:
             keys={(r["task_id"],r["alternative"]) for r in pending_prior}

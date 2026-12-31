@@ -46,8 +46,10 @@ _COMPLETE_QUERY_POLICY="BOUNDED_PRIORITY_COMPLETE_TASK_COVERAGE"
 _REFINED_QUERY_POLICY="BOUNDED_PRIORITY_REFINED_COMPLETE_TASK_COVERAGE"
 _EXCHANGE_QUERY_POLICY="BOUNDED_PRIORITY_EXCHANGE_COMPLETE_TASK_COVERAGE"
 _RESIDUAL_QUERY_POLICY="BOUNDED_PRIORITY_RESIDUAL_COMPLETE_TASK_COVERAGE"
+_RESIDUAL_EXCHANGE_QUERY_POLICY="BOUNDED_PRIORITY_RESIDUAL_EXCHANGE_COMPLETE_TASK_COVERAGE"
+_RESIDUAL_QUERY_POLICIES=(_RESIDUAL_QUERY_POLICY,_RESIDUAL_EXCHANGE_QUERY_POLICY)
 _RESIDUAL_QUERY_BASIS="EXACT_ACTIVE_CONTEXT_PLUS_ALL_REMAINING_NAMED_ALTERNATIVE_TRANSPORT_ASSOCIATIONS_NOT_EVIDENCE"
-_QUERY_POLICIES=("ORDERED","PRIORITY_TASK_COVERAGE","BOUNDED_PRIORITY_TASK_COVERAGE",_COMPLETE_QUERY_POLICY,_REFINED_QUERY_POLICY,_EXCHANGE_QUERY_POLICY,_RESIDUAL_QUERY_POLICY)
+_QUERY_POLICIES=("ORDERED","PRIORITY_TASK_COVERAGE","BOUNDED_PRIORITY_TASK_COVERAGE",_COMPLETE_QUERY_POLICY,_REFINED_QUERY_POLICY,_EXCHANGE_QUERY_POLICY,*_RESIDUAL_QUERY_POLICIES)
 _QUERY_SUBSET_CAP=4096
 _QUERY_REFINEMENT_CAP=4096
 _QUERY_EXCHANGE_CAP=4096
@@ -289,7 +291,7 @@ def _rebuild_residual_query_context(request,work,skip,excluded,rechecks,prior_wa
 
 
 def plan(request, *, max_queries, anchors=None, skip_associations=None,query_policy="ORDERED",recheck_associations=None):
-    if query_policy==_RESIDUAL_QUERY_POLICY:
+    if query_policy in _RESIDUAL_QUERY_POLICIES:
         raise ValueError("residual query planning requires history-bound round preview or query progress")
     return _plan_from_work(request,build(request),max_queries=max_queries,anchors=anchors,
         skip_associations=skip_associations,query_policy=query_policy,recheck_associations=recheck_associations)
@@ -312,7 +314,7 @@ def _provider_phrase_key(phrase):
 def _plan_from_work(request,work,*,max_queries,anchors=None,skip_associations=None,query_policy="ORDERED",recheck_associations=None,_legacy_casefold=False,_residual_context=None):
     """Private invocation-local reuse; public plan always builds exact input."""
     if query_policy not in _QUERY_POLICIES:raise ValueError("explicit supported query allocation policy required")
-    residual=query_policy==_RESIDUAL_QUERY_POLICY
+    residual=query_policy in _RESIDUAL_QUERY_POLICIES
     if residual!=(_residual_context is not None) or residual and _legacy_casefold:
         raise ValueError("explicit history-bound residual query context required")
     if type(max_queries) is not int or not 1<=max_queries<=36:
@@ -369,7 +371,7 @@ def _plan_from_work(request,work,*,max_queries,anchors=None,skip_associations=No
             groups[key]={"query_id":_fingerprint({"kind":"web","phrase":key}),"kind":"web","phrase":phrase,"associations":[]}
         groups[key]["associations"].append(assoc)
     allocation=None
-    if query_policy in ("PRIORITY_TASK_COVERAGE","BOUNDED_PRIORITY_TASK_COVERAGE",_COMPLETE_QUERY_POLICY,_REFINED_QUERY_POLICY,_EXCHANGE_QUERY_POLICY,_RESIDUAL_QUERY_POLICY):
+    if query_policy in ("PRIORITY_TASK_COVERAGE","BOUNDED_PRIORITY_TASK_COVERAGE",_COMPLETE_QUERY_POLICY,_REFINED_QUERY_POLICY,_EXCHANGE_QUERY_POLICY,*_RESIDUAL_QUERY_POLICIES):
         # Select exact shared phrases before provider calls, prioritizing
         # distinct task coverage then alternative depth within each explicit
         # priority tier. Never collapse the underlying associations.
@@ -393,12 +395,12 @@ def _plan_from_work(request,work,*,max_queries,anchors=None,skip_associations=No
         if query_policy=="BOUNDED_PRIORITY_TASK_COVERAGE":
             selected,exact=_exact_query_selection(groups,priorities,selected,max_queries)
             covered={a["task_id"] for q in selected.values() for a in q["associations"]}
-        elif query_policy in (_COMPLETE_QUERY_POLICY,_REFINED_QUERY_POLICY,_EXCHANGE_QUERY_POLICY,_RESIDUAL_QUERY_POLICY):
+        elif query_policy in (_COMPLETE_QUERY_POLICY,_REFINED_QUERY_POLICY,_EXCHANGE_QUERY_POLICY,*_RESIDUAL_QUERY_POLICIES):
             credits=frozenset((a["task_id"],a["alternative"]) for a in _residual_context["credited_associations"]) if residual else frozenset()
             if not credits<=skipped:raise ValueError("residual credits must be exact skipped associations")
             selected,exact=_complete_query_selection(groups,current,priorities,selected,max_queries,residual_credits=credits,
-                refine=query_policy in (_REFINED_QUERY_POLICY,_EXCHANGE_QUERY_POLICY),
-                exchange=query_policy==_EXCHANGE_QUERY_POLICY)
+                refine=query_policy in (_REFINED_QUERY_POLICY,_EXCHANGE_QUERY_POLICY,_RESIDUAL_EXCHANGE_QUERY_POLICY),
+                exchange=query_policy in (_EXCHANGE_QUERY_POLICY,_RESIDUAL_EXCHANGE_QUERY_POLICY))
             if residual:
                 exact.update(complete_coverage_basis=_RESIDUAL_QUERY_BASIS,
                     retained_context_credited_association_count=len(credits),
@@ -429,7 +431,7 @@ def _check(request, query_plan, *, allow_legacy=True,prior_waves=None):
     options=dict(max_queries=query_plan["max_queries"],anchors=query_plan["anchors"],skip_associations=query_plan["skip_associations"],
         query_policy=query_plan.get("query_policy","ORDERED"),recheck_associations=query_plan.get("recheck_associations"))
     work=build(request)
-    if options["query_policy"]==_RESIDUAL_QUERY_POLICY:
+    if options["query_policy"] in _RESIDUAL_QUERY_POLICIES:
         context=query_plan.get("residual_context")
         if not isinstance(context,dict):raise ValueError("exact residual credit context required")
         rebuilt_context=_rebuild_residual_query_context(request,work,options["skip_associations"],
@@ -438,7 +440,7 @@ def _check(request, query_plan, *, allow_legacy=True,prior_waves=None):
         options["_residual_context"]=rebuilt_context
     rebuilt=_plan_from_work(request,work,**options)
     if query_plan==rebuilt:return rebuilt
-    if allow_legacy and options["query_policy"] not in (_COMPLETE_QUERY_POLICY,_REFINED_QUERY_POLICY,_EXCHANGE_QUERY_POLICY,_RESIDUAL_QUERY_POLICY):
+    if allow_legacy and options["query_policy"] not in (_COMPLETE_QUERY_POLICY,_REFINED_QUERY_POLICY,_EXCHANGE_QUERY_POLICY,*_RESIDUAL_QUERY_POLICIES):
         # Preserve old exact immutable receipts. A legacy plan can be
         # validated/routed, but must not initiate transport with a different
         # normalization or merge provider-distinct queries again.
@@ -1048,7 +1050,7 @@ def route_residual_coverage(request,query_plan,search_result,*,max_urls_per_asso
 def _priority_route(request,query_plan,search_result,*,max_urls_per_association,max_unique_urls,bounded,
                     cached_urls=frozenset(),max_fresh_reads=None,excluded_links=frozenset(),complete_tasks=False,residual=False,prior_waves=None,refine_complete=False,exchange_complete=False):
     """Coverage of returned safe leads only; no evidence relevance claim."""
-    if residual!=(query_plan.get("query_policy")==_RESIDUAL_QUERY_POLICY):
+    if residual!=(query_plan.get("query_policy") in _RESIDUAL_QUERY_POLICIES):
         raise ValueError("residual query and lead allocation must use the same exact policy")
     candidates,rejected,workbench=_validated_route_candidates_with_work(request,query_plan,search_result,
         max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,prior_waves=prior_waves)
@@ -1060,7 +1062,7 @@ def _priority_route(request,query_plan,search_result,*,max_urls_per_association,
 def _priority_route_checked_residual(request,query_plan,search_result,*,max_urls_per_association,max_unique_urls,
                                      cached_urls,max_fresh_reads,excluded_links):
     """Private only: exact plan just constructed and pinned by the owning round."""
-    if query_plan.get("query_policy")!=_RESIDUAL_QUERY_POLICY:
+    if query_plan.get("query_policy") not in _RESIDUAL_QUERY_POLICIES:
         raise ValueError("exact prepared residual query plan required")
     candidates,rejected,workbench=_route_candidates_checked_plan(query_plan,search_result,
         max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,workbench=query_plan["workbench"])
@@ -1071,6 +1073,11 @@ def _priority_route_checked_residual(request,query_plan,search_result,*,max_urls
 
 def _priority_route_candidates(request,query_plan,search_result,candidates,rejected,workbench,*,
         max_urls_per_association,max_unique_urls,bounded,cached_urls,max_fresh_reads,excluded_links,complete_tasks,residual,refine_complete=False,exchange_complete=False):
+    if residual and query_plan.get("query_policy")==_RESIDUAL_EXCHANGE_QUERY_POLICY:
+        # Preserve the same exact history-bound residual context; the only
+        # different decision is bounded transport allocation over remaining
+        # named associations, never the underlying credit admission.
+        refine_complete=True;exchange_complete=True
     _exclude_reviewed_recheck_links(candidates,excluded_links)
     by_id={t["task_id"]:t for t in _query_associations(query_plan["workbench"],query_plan.get("recheck_associations")).values()}
     tiers=("BLOCKING","MATERIAL","LATER")
@@ -1106,8 +1113,9 @@ def _priority_route_candidates(request,query_plan,search_result,candidates,rejec
         result["protocol"]="goal5_bounded_exchange_complete_task_coverage_routing_v1"
         result["allocation_policy"]=_EXCHANGE_QUERY_POLICY
     if residual:
-        result["protocol"]="goal5_bounded_residual_task_coverage_routing_v1"
-        result["allocation_policy"]=_RESIDUAL_QUERY_POLICY
+        result["protocol"]=("goal5_bounded_residual_exchange_task_coverage_routing_v1" if exchange_complete
+                            else "goal5_bounded_residual_task_coverage_routing_v1")
+        result["allocation_policy"]=query_plan["query_policy"]
         basis="EXACT_ACTIVE_CONTEXT_PLUS_ALL_REMAINING_NAMED_ALTERNATIVE_SELECTED_LEADS_NOT_EVIDENCE"
         metrics.update(complete_coverage_basis=basis,retained_context_credited_association_count=len(credits),
             retained_context_credited_associations=credits)
@@ -1364,7 +1372,7 @@ def apply_anchor_review(request,query_plan,selections):
     resumed. Shared retrieval never collapses decision, alternative or review
     identities. Existing exact plan/receipt remains replayable.
     """
-    if query_plan.get("query_policy")==_RESIDUAL_QUERY_POLICY:
+    if query_plan.get("query_policy") in _RESIDUAL_QUERY_POLICIES:
         raise ValueError("revise residual anchors through history-bound round preview or query progress with explicit supplied literal anchors")
     _check(request,query_plan)
     work=query_plan["workbench"]

@@ -17,14 +17,15 @@ from execution_workbench_sources import _prepare_from_work, _collect_packet, Sou
 from execution_workbench_cache import _plan_reuse, _collect_from_plan, _retained_body_index, _pending_review_plan, _collect_selected_versions
 from execution_workbench_queries import (ExactRoundSearchSnapshotReader, _plan_from_work, _query_associations, _ordered_route, search, route, route_coverage,
     route_bounded_coverage, route_bounded_complete_coverage, route_refined_complete_coverage, route_exchange_complete_coverage, route_residual_coverage, _residual_query_context,
-    _RESIDUAL_QUERY_POLICY, _REFINED_QUERY_POLICY, _EXCHANGE_QUERY_POLICY, _complete_lead_groups, _allocate_priority_coverage, _priority_route, _QUERY_POLICIES, _search_checked_plan, _priority_route_checked_residual)
+    _RESIDUAL_QUERY_POLICY, _RESIDUAL_EXCHANGE_QUERY_POLICY, _RESIDUAL_QUERY_POLICIES, _REFINED_QUERY_POLICY, _EXCHANGE_QUERY_POLICY, _complete_lead_groups, _allocate_priority_coverage, _priority_route, _QUERY_POLICIES, _search_checked_plan, _priority_route_checked_residual)
 
 _LEAD_POLICIES={"ORDERED":route,"GREEDY_PRIORITY_COVERAGE":route_coverage,
                 "BOUNDED_PRIORITY_COVERAGE":route_bounded_coverage,
                 "BOUNDED_PRIORITY_COMPLETE_TASK_COVERAGE":route_bounded_complete_coverage,
                 _REFINED_QUERY_POLICY:route_refined_complete_coverage,
                 _EXCHANGE_QUERY_POLICY:route_exchange_complete_coverage,
-                _RESIDUAL_QUERY_POLICY:route_residual_coverage}
+                _RESIDUAL_QUERY_POLICY:route_residual_coverage,
+                _RESIDUAL_EXCHANGE_QUERY_POLICY:route_residual_coverage}
 
 class SearchReceiptPending(ValueError):
     """A completed search whose original receipt can resume page collection."""
@@ -169,9 +170,10 @@ def _prepare_with_projection(retained,request,validated,directives,temporary_que
     if not isinstance(lead_policy,str) or lead_policy not in _LEAD_POLICIES:
         raise ValueError("explicit supported lead allocation policy required")
     if query_policy not in _QUERY_POLICIES:raise ValueError("explicit supported query allocation policy required")
-    if (lead_policy==_RESIDUAL_QUERY_POLICY)!=(query_policy==_RESIDUAL_QUERY_POLICY):
+    if ((lead_policy in _RESIDUAL_QUERY_POLICIES)!=(query_policy in _RESIDUAL_QUERY_POLICIES)
+            or (query_policy in _RESIDUAL_QUERY_POLICIES and lead_policy!=query_policy)):
         raise ValueError("residual query and lead allocation must use the same exact policy")
-    if query_policy==_RESIDUAL_QUERY_POLICY and (directives or not max_queries):
+    if query_policy in _RESIDUAL_QUERY_POLICIES and (directives or not max_queries):
         raise ValueError("residual fresh-query policy requires query work; use exact prior-lead continuation for direct leads")
     waves=validated[0]
     if len(waves)>=MAX_RETAINED_WAVES:
@@ -371,13 +373,13 @@ def _prepare_with_projection(retained,request,validated,directives,temporary_que
                         unresolved.append(dict(assoc,reason="QUERY_RETAINED_REVIEW_REQUIRED"))
         query_options=dict(max_queries=max_queries,anchors=current_anchors,skip_associations=skip,
                            query_policy=query_policy,recheck_associations=recheck_associations)
-        if query_policy==_RESIDUAL_QUERY_POLICY:
+        if query_policy in _RESIDUAL_QUERY_POLICIES:
             hold_keys=held_keys|{(a["task_id"],a["alternative"]) for a in explicit_skip}
             hold_keys|={(a["task_id"],a["alternative"]) for a in unresolved if a["reason"]=="QUERY_RETAINED_REVIEW_REQUIRED"}
             exclusions=[a for a in skip if (a["task_id"],a["alternative"]) in hold_keys]
             query_options["_residual_context"]=_residual_query_context(work,validated,merged,skip,exclusions,recheck_associations,body_index=body_index)
         query_plan=_plan_from_work(current,work,**query_options)
-        if (query_policy!=_RESIDUAL_QUERY_POLICY and isinstance(search_result,dict) and
+        if (query_policy not in _RESIDUAL_QUERY_POLICIES and isinstance(search_result,dict) and
                 search_result.get("query_plan_fingerprint")!=query_plan["query_plan_fingerprint"]):
             # A retained search checkpoint captured before the provider-key
             # correction must not force another provider request. Only an
@@ -389,7 +391,7 @@ def _prepare_with_projection(retained,request,validated,directives,temporary_que
         if query_plan["queries"] and search_result is not None:
             routed=_route_with_budget(current,query_plan,search_result,lead_policy,max_urls_per_association,
                 max_unique_urls,cached_urls,max_fresh_reads,excluded_recheck_links,
-                prepared_residual=query_policy==_RESIDUAL_QUERY_POLICY,prior_waves=waves)
+                prepared_residual=query_policy in _RESIDUAL_QUERY_POLICIES,prior_waves=waves)
             picked=routed["directives"];unresolved+=routed["unresolved_associations"]
         elif not query_plan["queries"]:
             unresolved+=query_plan["deferred_associations"]
@@ -405,7 +407,7 @@ def _prepare_with_projection(retained,request,validated,directives,temporary_que
                 lead_policy=lead_policy,direct_allocation=direct_allocation,body_index=body_index,
                 cached_urls=cached_urls,max_fresh_reads=max_fresh_reads,
                 retained_plan=retained_plan,retained_first=retained_first,excluded_recheck_links=excluded_recheck_links)
-    if query_plan is not None and query_plan.get("query_policy")==_RESIDUAL_QUERY_POLICY:
+    if query_plan is not None and query_plan.get("query_policy") in _RESIDUAL_QUERY_POLICIES:
         p["prepared_residual_plan_fingerprint"]=query_plan["query_plan_fingerprint"]
     if routed is not None:_defer_retained_search(p)
     return p
@@ -557,7 +559,7 @@ def start_active_source_refresh(request,waves,directives,*,expected_fingerprint,
 
 
 def _route_with_budget(current,qp,result,policy,per_assoc,total,cached_urls,fresh_budget,excluded_links=frozenset(),*,prior_waves=None,prepared_residual=False):
-    if policy==_RESIDUAL_QUERY_POLICY:
+    if policy in _RESIDUAL_QUERY_POLICIES:
         if prepared_residual:
             return _priority_route_checked_residual(current,qp,result,max_urls_per_association=per_assoc,max_unique_urls=total,
                 cached_urls=cached_urls,max_fresh_reads=fresh_budget,excluded_links=excluded_links)
@@ -587,7 +589,7 @@ def _assert_prepared_residual_plan(p):
     """Check private plan pins after callbacks, never trust a caller receipt."""
     _assert_prepared_request(p)
     qp=p["query_plan"];expected=p.get("prepared_residual_plan_fingerprint")
-    if (qp.get("query_policy")!=_RESIDUAL_QUERY_POLICY or not expected
+    if (qp.get("query_policy") not in _RESIDUAL_QUERY_POLICIES or not expected
             or qp["query_plan_fingerprint"]!=expected
             or _fingerprint({k:v for k,v in qp.items() if k!="query_plan_fingerprint"})!=expected
             or qp["residual_context"]["history_fingerprint"]!=_fingerprint(p["waves"])):
@@ -596,7 +598,7 @@ def _assert_prepared_residual_plan(p):
 
 def _search_prepared(p,*,reader,capture_origin,refresh_query_ids=()):
     qp=p["query_plan"]
-    if qp.get("query_policy")==_RESIDUAL_QUERY_POLICY:
+    if qp.get("query_policy") in _RESIDUAL_QUERY_POLICIES:
         _assert_prepared_residual_plan(p)
         return _search_checked_plan(p["current"],qp,reader=reader,capture_origin=capture_origin,refresh_query_ids=refresh_query_ids)
     return search(p["current"],qp,reader=reader,capture_origin=capture_origin,refresh_query_ids=refresh_query_ids,prior_waves=p["waves"])
@@ -734,7 +736,7 @@ def _attach_result(p,result,max_urls_per_association,max_unique_urls):
     qp=p["query_plan"]
     if not qp or not qp["queries"] or p["search_result"] is not None:
         raise ValueError("exact pending query receipt required")
-    prepared_residual=qp.get("query_policy")==_RESIDUAL_QUERY_POLICY
+    prepared_residual=qp.get("query_policy") in _RESIDUAL_QUERY_POLICIES
     if prepared_residual:_assert_prepared_residual_plan(p)
     routed=_route_with_budget(p["current"],qp,result,p["lead_policy"],max_urls_per_association,
         max_unique_urls,p["cached_urls"],p["max_fresh_reads"],p.get("excluded_recheck_links",frozenset()),

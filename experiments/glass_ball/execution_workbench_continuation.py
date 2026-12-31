@@ -11,7 +11,7 @@ from execution_workbench import build, _fields
 from execution_workbench_sources import prepare
 from execution_workbench_retention import _validate_history,_project_history
 from execution_workbench_cache import _retained_body_index, _pending_review_plan
-from execution_workbench_queries import _validated_route_candidates,_allocate_priority_coverage,_complete_lead_groups,_RESIDUAL_QUERY_POLICY,_check
+from execution_workbench_queries import _validated_route_candidates,_allocate_priority_coverage,_complete_lead_groups,_RESIDUAL_QUERY_POLICIES,_check
 from execution_workbench_round import (_covered_associations,_active_reviewed_links,_prepare,_cache_plan,_preview_prepared,_collect_prepared,
                                         _collect_retained_review_batch,_isolate,_complete,_session_status,_recover_session_round,
                                         _source_attempt_prerequisites,_collect_ready)
@@ -37,7 +37,7 @@ def _prior_leads(round_):
             sources=rows.setdefault((*key,url),[])
             if source not in sources:sources.append(source)
     qp=round_["query_plan"];sr=round_["search_result"]
-    if qp is not None and qp.get("query_policy")==_RESIDUAL_QUERY_POLICY:
+    if qp is not None and qp.get("query_policy") in _RESIDUAL_QUERY_POLICIES:
         skipped={(x["task_id"],x["alternative"]) for x in qp["skip_associations"]}
         hold_reasons={"EXPLICIT_RESEARCH_DEFERRAL_RETAINED","PRIOR_LEAD_BLOCKER_TEMPORARY_QUERY_HOLD",
             "EXACT_DISPUTED_QUERY_NEEDS_NEW_EVIDENCE","EXACT_EMPTY_QUERY_NEEDS_EXPLICIT_REFRESH_OR_NEW_EVIDENCE",
