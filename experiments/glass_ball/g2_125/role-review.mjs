@@ -1,0 +1,67 @@
+import {pathToFileURL} from 'node:url';
+import {resolve} from 'node:path';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+const path=resolve(process.argv[2]||'g2-124-owned/after/server/services/cash/figures.ts');
+const {readSettlementDays:read}=await import(pathToFileURL(path).href);
+const content = readFileSync(path);
+const sourceBlob=createHash('sha1').update('blob '+content.length+'\0').update(content).digest('hex');
+const cases=[
+['range dash','Payouts arrive in 7-14 days.',14],
+['range en dash','Payouts arrive in 7–14 days.',14],
+['range em dash','Payouts arrive in 7—14 days.',14],
+['range to','Payouts arrive in 7 to 14 days.',14],
+['range between and','Payouts arrive between 7 and 14 days.',14],
+['range weeks','Payouts arrive in 1–2 weeks.',14],
+['zero lower','Payouts arrive in 0–7 days.',7],
+['zero upper','Payouts arrive in 0–0 days.',0],
+['reversed','Payouts arrive in 14–7 days.',null],
+['unsafe upper','Payouts arrive in 7–3651 days.',null],
+['decimal lower','Payouts arrive in 0.5–7 days.',null],
+['decimal upper','Payouts arrive in 7–14.5 days.',null],
+['negative lower','Payouts arrive in -7–14 days.',null],
+['negative upper','Payouts arrive in 7–-14 days.',null],
+['open upper','Payouts arrive in 7–14+ days.',null],
+['ambiguous alternative','Payouts arrive in 7–14 days or later.',null],
+['mixed clocks','Payouts arrive in 7 business days to 14 calendar days.',null],
+['business bounds','Payouts arrive in 7–14 business days.',null],
+['month bounds','Payouts arrive in 1–2 months.',null],
+['other amount','Payouts of $7–14 days after a sale.',null],
+['other count','Payouts arrive in 7–14 calendar days.',14],
+['unrelated range','Fulfillment takes 1–2 weeks; payouts arrive in 14 days.',null],
+['ambiguous contrary terms','Payouts arrive in 7–14 days; payout may take longer.',null],
+['two different bounds','Payouts arrive in 7–14 days or 21–28 days.',null],
+['invoice clock','Payouts arrive in 7–14 days after invoice.',null],
+['after delivery unknown sale lag','Payouts arrive in 7–14 days after delivery.',null],
+['direct sale','Payouts arrive in 7–14 days after sale.',14],
+['direct receipt','Payouts arrive in 14 days.',14],
+['outgoing supplier','We pay suppliers within 7–14 days.',null],
+['refund paid','Refunds paid in 7–14 days.',null],
+['refund payments','Refund payments in 7–14 days.',null],
+['refund settlement','Credit card refund settlement in 7–14 days.',null],
+['outgoing first-person','We paid in 7–14 days.',null],
+['outgoing first-person payout','We pay out in 7–14 days.',null],
+['incoming first-person','We are paid in 7–14 days.',14],
+['incoming provider','Provider pays out in 7–14 days.',14],
+['owner role','We pay our suppliers within 7–14 days.',null],
+['not maximum','Payouts arrive after 7–14 days.',null],
+['approximate','Payouts around 7–14 days.',null],
+['expected not cap','Payouts expected in 7–14 days.',null],
+['conditional','Payouts arrive in 7–14 days if verification passes.',null],
+['held funds','Payouts arrive in 7–14 days; funds can be held.',null],
+['risk review','Payouts arrive in 7–14 days, subject to risk review.',null],
+['best not worst','Payouts arrive in 7–14 days at best.',null],
+['currency before','Payout USD 7–14 days after sale.',null],
+['prior actual work not sale','Payouts arrive in 7–14 days from completing delivery.',null],
+['scope alternatives','Payouts for new customers in 7–14 days; existing customers in 2 days.',null],
+['holiday exception','Payouts arrive in 7–14 days except on holidays.',null],
+['typical not cap','Payouts typically arrive in 7–14 days.',null],
+['alternative clock','Payouts arrive in 7–14 days or after review.',null],
+['historical Lugg','Lugg pays out at the end of every workday, plus tips.',1],
+['historical Lead Smart','Lead Smart pays monthly, around the 10th, for the previous month.',40],
+['historical invoice','Dispatch fees are invoiced weekly.',null],
+['historical buyer at checkout','Customer invoices are paid at checkout.',0],
+['historical supplier at checkout','Supplier invoices are paid at checkout.',null],
+];
+const rows=cases.map(([name,text,expected])=>({name,text,expected,actual:read(text)})).map(x=>({...x,pass:x.expected===x.actual}));
+console.log(JSON.stringify({classification:'CONTROLLED_DIAGNOSTIC; expected conservative bounds or unknown; historical literals only prior G2-124 receipts; no new receipts',sourceBlob,pass:rows.filter(x=>x.pass).length,total:rows.length,rows},null,2))

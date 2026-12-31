@@ -1,0 +1,43 @@
+{
+  "classification": "controlled diagnostic, expected worst stated calendar bound; not a real receipt or proof of settlement",
+  "rows": [
+    {
+      "text": "Payouts arrive in 7–14 days.",
+      "expectedUpperBound": 14,
+      "actual": 14,
+      "pass": true
+    },
+    {
+      "text": "Payouts arrive in 7-14 days.",
+      "expectedUpperBound": 14,
+      "actual": 14,
+      "pass": true
+    },
+    {
+      "text": "Payouts arrive in 7 to 14 days.",
+      "expectedUpperBound": 14,
+      "actual": 14,
+      "pass": true
+    },
+    {
+      "text": "Payouts arrive in 1–2 weeks.",
+      "expectedUpperBound": 14,
+      "actual": 14,
+      "pass": true
+    },
+    {
+      "text": "Payouts arrive in 0–7 days.",
+      "expectedUpperBound": 7,
+      "actual": 7,
+      "pass": true
+    },
+    {
+      "text": "Payouts arrive in 14 days.",
+      "expectedUpperBound": 14,
+      "actual": 14,
+      "pass": true
+    }
+  ],
+  "pass": 6,
+  "total": 6
+}

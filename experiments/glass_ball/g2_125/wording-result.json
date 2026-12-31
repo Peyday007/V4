@@ -1,0 +1,635 @@
+{
+  "classification": "controlled exact model/scope source-slice, no market proof, compare wording only",
+  "node": "v24.24.0",
+  "figuresBlob": "a7b89af523e24c7e371f3ee6252ad8d88e5bc65f",
+  "goalScenarioBlobs": {
+    "before": "ebbd95b9f5e55e58a5633822af69d4a1c9cbc129",
+    "after": "2577b0ce3ff250d97ff1acd9238e374e408c9fcf"
+  },
+  "before": {
+    "pass": 2,
+    "total": 11,
+    "rows": [
+      {
+        "name": "en-dash interval, EVIDENCE, inside",
+        "text": "Payouts arrive in 7–14 days.",
+        "kind": "EVIDENCE",
+        "objectiveDays": 10,
+        "model": {
+          "value": 14,
+          "low": 14,
+          "high": 14,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-source"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 0,
+          "inTime": 0
+        },
+        "evidence": 1,
+        "exclusion": "what it sells (\"controlled route\") takes 14 days to cash, after the 10 left",
+        "noteOkay": false,
+        "scopeOkay": false,
+        "pass": false
+      },
+      {
+        "name": "same interval, exact bound deadline",
+        "text": "Payouts arrive in 7–14 days.",
+        "kind": "EVIDENCE",
+        "objectiveDays": 14,
+        "model": {
+          "value": 14,
+          "low": 14,
+          "high": 14,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-source"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 0,
+          "inTime": 1
+        },
+        "evidence": 1,
+        "exclusion": null,
+        "noteOkay": false,
+        "scopeOkay": true,
+        "pass": false
+      },
+      {
+        "name": "same interval, late deadline",
+        "text": "Payouts arrive in 7–14 days.",
+        "kind": "EVIDENCE",
+        "objectiveDays": 20,
+        "model": {
+          "value": 14,
+          "low": 14,
+          "high": 14,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-source"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 6,
+          "inTime": 1
+        },
+        "evidence": 1,
+        "exclusion": null,
+        "noteOkay": false,
+        "scopeOkay": true,
+        "pass": false
+      },
+      {
+        "name": "zero-lower interval inside",
+        "text": "Payouts arrive in 0–7 days.",
+        "kind": "EVIDENCE",
+        "objectiveDays": 3,
+        "model": {
+          "value": 7,
+          "low": 7,
+          "high": 7,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-source"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 0,
+          "inTime": 0
+        },
+        "evidence": 1,
+        "exclusion": "what it sells (\"controlled route\") takes 7 days to cash, after the 3 left",
+        "noteOkay": false,
+        "scopeOkay": false,
+        "pass": false
+      },
+      {
+        "name": "person proposal, inside",
+        "text": "Payouts arrive in 7–14 days.",
+        "kind": "PERSON",
+        "objectiveDays": 10,
+        "model": {
+          "value": 14,
+          "low": 14,
+          "high": 14,
+          "provenance": "ASSUMPTION",
+          "source": {
+            "kind": "CARD_FACT",
+            "ref": "controlled-card",
+            "note": "a person said so"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 0,
+          "inTime": 0
+        },
+        "evidence": 0,
+        "exclusion": "what it sells (\"controlled route\") takes 14 days to cash, after the 10 left",
+        "noteOkay": false,
+        "scopeOkay": false,
+        "pass": false
+      },
+      {
+        "name": "Brain proposal, inside",
+        "text": "Payouts arrive in 7–14 days.",
+        "kind": "RECOMMENDATION",
+        "objectiveDays": 10,
+        "model": {
+          "value": 14,
+          "low": 14,
+          "high": 14,
+          "provenance": "ASSUMPTION",
+          "source": {
+            "kind": "CARD_FACT",
+            "ref": "controlled-card",
+            "note": "Brain's proposal"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 0,
+          "inTime": 0
+        },
+        "evidence": 0,
+        "exclusion": "what it sells (\"controlled route\") takes 14 days to cash, after the 10 left",
+        "noteOkay": false,
+        "scopeOkay": false,
+        "pass": false
+      },
+      {
+        "name": "held contradictory ranges",
+        "text": "Payouts arrive in 7–14 days or 21–28 days.",
+        "kind": "EVIDENCE",
+        "objectiveDays": 10,
+        "model": {
+          "value": null,
+          "low": 3,
+          "high": 60,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+        },
+        "deadline": {
+          "selling": 0.4298245614035088,
+          "inTime": 0.12280701754385964
+        },
+        "evidence": 0,
+        "exclusion": null,
+        "noteOkay": true,
+        "scopeOkay": true,
+        "pass": true
+      },
+      {
+        "name": "prior invoice hold",
+        "text": "Dispatch fees are invoiced weekly.",
+        "kind": "EVIDENCE",
+        "objectiveDays": 7,
+        "model": {
+          "value": null,
+          "low": 3,
+          "high": 60,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+        },
+        "deadline": {
+          "selling": 0.14035087719298245,
+          "inTime": 0.07017543859649122
+        },
+        "evidence": 0,
+        "exclusion": null,
+        "noteOkay": true,
+        "scopeOkay": true,
+        "pass": true
+      },
+      {
+        "name": "prior historical Lugg",
+        "text": "Lugg pays out at the end of every workday, plus tips.",
+        "kind": "EVIDENCE",
+        "objectiveDays": 7,
+        "model": {
+          "value": 1,
+          "low": 1,
+          "high": 1,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-source"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 6,
+          "inTime": 1
+        },
+        "evidence": 1,
+        "exclusion": null,
+        "noteOkay": false,
+        "scopeOkay": true,
+        "pass": false
+      },
+      {
+        "name": "prior historical Lead Smart",
+        "text": "Lead Smart pays monthly, around the 10th, for the previous month.",
+        "kind": "EVIDENCE",
+        "objectiveDays": 30,
+        "model": {
+          "value": 40,
+          "low": 40,
+          "high": 40,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-source"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 0,
+          "inTime": 0
+        },
+        "evidence": 1,
+        "exclusion": "what it sells (\"controlled route\") takes 40 days to cash, after the 30 left",
+        "noteOkay": false,
+        "scopeOkay": false,
+        "pass": false
+      },
+      {
+        "name": "prior customer checkout",
+        "text": "Customer invoices are paid at checkout.",
+        "kind": "EVIDENCE",
+        "objectiveDays": 1,
+        "model": {
+          "value": 0,
+          "low": 0,
+          "high": 0,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-source"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 1,
+          "inTime": 1
+        },
+        "evidence": 1,
+        "exclusion": null,
+        "noteOkay": false,
+        "scopeOkay": true,
+        "pass": false
+      }
+    ]
+  },
+  "after": {
+    "pass": 11,
+    "total": 11,
+    "rows": [
+      {
+        "name": "en-dash interval, EVIDENCE, inside",
+        "text": "Payouts arrive in 7–14 days.",
+        "kind": "EVIDENCE",
+        "objectiveDays": 10,
+        "model": {
+          "value": 14,
+          "low": 14,
+          "high": 14,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-source"
+          },
+          "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date"
+        },
+        "deadline": {
+          "selling": 0,
+          "inTime": 0
+        },
+        "evidence": 1,
+        "exclusion": "what it sells (\"controlled route\") has a modeled timing of 14 days to cash; receipt within the 10 days left is not established",
+        "noteOkay": true,
+        "scopeOkay": true,
+        "pass": true
+      },
+      {
+        "name": "same interval, exact bound deadline",
+        "text": "Payouts arrive in 7–14 days.",
+        "kind": "EVIDENCE",
+        "objectiveDays": 14,
+        "model": {
+          "value": 14,
+          "low": 14,
+          "high": 14,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-source"
+          },
+          "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date"
+        },
+        "deadline": {
+          "selling": 0,
+          "inTime": 1
+        },
+        "evidence": 1,
+        "exclusion": null,
+        "noteOkay": true,
+        "scopeOkay": true,
+        "pass": true
+      },
+      {
+        "name": "same interval, late deadline",
+        "text": "Payouts arrive in 7–14 days.",
+        "kind": "EVIDENCE",
+        "objectiveDays": 20,
+        "model": {
+          "value": 14,
+          "low": 14,
+          "high": 14,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-source"
+          },
+          "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date"
+        },
+        "deadline": {
+          "selling": 6,
+          "inTime": 1
+        },
+        "evidence": 1,
+        "exclusion": null,
+        "noteOkay": true,
+        "scopeOkay": true,
+        "pass": true
+      },
+      {
+        "name": "zero-lower interval inside",
+        "text": "Payouts arrive in 0–7 days.",
+        "kind": "EVIDENCE",
+        "objectiveDays": 3,
+        "model": {
+          "value": 7,
+          "low": 7,
+          "high": 7,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-source"
+          },
+          "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date"
+        },
+        "deadline": {
+          "selling": 0,
+          "inTime": 0
+        },
+        "evidence": 1,
+        "exclusion": "what it sells (\"controlled route\") has a modeled timing of 7 days to cash; receipt within the 3 days left is not established",
+        "noteOkay": true,
+        "scopeOkay": true,
+        "pass": true
+      },
+      {
+        "name": "person proposal, inside",
+        "text": "Payouts arrive in 7–14 days.",
+        "kind": "PERSON",
+        "objectiveDays": 10,
+        "model": {
+          "value": 14,
+          "low": 14,
+          "high": 14,
+          "provenance": "ASSUMPTION",
+          "source": {
+            "kind": "CARD_FACT",
+            "ref": "controlled-card",
+            "note": "a person said so"
+          },
+          "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date"
+        },
+        "deadline": {
+          "selling": 0,
+          "inTime": 0
+        },
+        "evidence": 0,
+        "exclusion": "what it sells (\"controlled route\") has a modeled timing of 14 days to cash; receipt within the 10 days left is not established",
+        "noteOkay": true,
+        "scopeOkay": true,
+        "pass": true
+      },
+      {
+        "name": "Brain proposal, inside",
+        "text": "Payouts arrive in 7–14 days.",
+        "kind": "RECOMMENDATION",
+        "objectiveDays": 10,
+        "model": {
+          "value": 14,
+          "low": 14,
+          "high": 14,
+          "provenance": "ASSUMPTION",
+          "source": {
+            "kind": "CARD_FACT",
+            "ref": "controlled-card",
+            "note": "Brain's proposal"
+          },
+          "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date"
+        },
+        "deadline": {
+          "selling": 0,
+          "inTime": 0
+        },
+        "evidence": 0,
+        "exclusion": "what it sells (\"controlled route\") has a modeled timing of 14 days to cash; receipt within the 10 days left is not established",
+        "noteOkay": true,
+        "scopeOkay": true,
+        "pass": true
+      },
+      {
+        "name": "held contradictory ranges",
+        "text": "Payouts arrive in 7–14 days or 21–28 days.",
+        "kind": "EVIDENCE",
+        "objectiveDays": 10,
+        "model": {
+          "value": null,
+          "low": 3,
+          "high": 60,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+        },
+        "deadline": {
+          "selling": 0.4298245614035088,
+          "inTime": 0.12280701754385964
+        },
+        "evidence": 0,
+        "exclusion": null,
+        "noteOkay": true,
+        "scopeOkay": true,
+        "pass": true
+      },
+      {
+        "name": "prior invoice hold",
+        "text": "Dispatch fees are invoiced weekly.",
+        "kind": "EVIDENCE",
+        "objectiveDays": 7,
+        "model": {
+          "value": null,
+          "low": 3,
+          "high": 60,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+        },
+        "deadline": {
+          "selling": 0.14035087719298245,
+          "inTime": 0.07017543859649122
+        },
+        "evidence": 0,
+        "exclusion": null,
+        "noteOkay": true,
+        "scopeOkay": true,
+        "pass": true
+      },
+      {
+        "name": "prior historical Lugg",
+        "text": "Lugg pays out at the end of every workday, plus tips.",
+        "kind": "EVIDENCE",
+        "objectiveDays": 7,
+        "model": {
+          "value": 1,
+          "low": 1,
+          "high": 1,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-source"
+          },
+          "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date"
+        },
+        "deadline": {
+          "selling": 6,
+          "inTime": 1
+        },
+        "evidence": 1,
+        "exclusion": null,
+        "noteOkay": true,
+        "scopeOkay": true,
+        "pass": true
+      },
+      {
+        "name": "prior historical Lead Smart",
+        "text": "Lead Smart pays monthly, around the 10th, for the previous month.",
+        "kind": "EVIDENCE",
+        "objectiveDays": 30,
+        "model": {
+          "value": 40,
+          "low": 40,
+          "high": 40,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-source"
+          },
+          "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date"
+        },
+        "deadline": {
+          "selling": 0,
+          "inTime": 0
+        },
+        "evidence": 1,
+        "exclusion": "what it sells (\"controlled route\") has a modeled timing of 40 days to cash; receipt within the 30 days left is not established",
+        "noteOkay": true,
+        "scopeOkay": true,
+        "pass": true
+      },
+      {
+        "name": "prior customer checkout",
+        "text": "Customer invoices are paid at checkout.",
+        "kind": "EVIDENCE",
+        "objectiveDays": 1,
+        "model": {
+          "value": 0,
+          "low": 0,
+          "high": 0,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "controlled-source"
+          },
+          "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date"
+        },
+        "deadline": {
+          "selling": 1,
+          "inTime": 1
+        },
+        "evidence": 1,
+        "exclusion": null,
+        "noteOkay": true,
+        "scopeOkay": true,
+        "pass": true
+      }
+    ]
+  },
+  "semanticParity": {
+    "pass": 11,
+    "total": 11,
+    "checks": [
+      {
+        "name": "en-dash interval, EVIDENCE, inside",
+        "pass": true
+      },
+      {
+        "name": "same interval, exact bound deadline",
+        "pass": true
+      },
+      {
+        "name": "same interval, late deadline",
+        "pass": true
+      },
+      {
+        "name": "zero-lower interval inside",
+        "pass": true
+      },
+      {
+        "name": "person proposal, inside",
+        "pass": true
+      },
+      {
+        "name": "Brain proposal, inside",
+        "pass": true
+      },
+      {
+        "name": "held contradictory ranges",
+        "pass": true
+      },
+      {
+        "name": "prior invoice hold",
+        "pass": true
+      },
+      {
+        "name": "prior historical Lugg",
+        "pass": true
+      },
+      {
+        "name": "prior historical Lead Smart",
+        "pass": true
+      },
+      {
+        "name": "prior customer checkout",
+        "pass": true
+      }
+    ]
+  }
+}

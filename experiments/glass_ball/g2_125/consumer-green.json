@@ -1,0 +1,1433 @@
+{
+  "classification": "controlled source-slice replay. Upper endpoint is conservative stated bound, not observed cash, point estimate or qualification. UNKNOWN sweep is model-only, not observed likelihood.",
+  "node": "v24.24.0",
+  "figuresBlob": "a7b89af523e24c7e371f3ee6252ad8d88e5bc65f",
+  "consumerBlob": "ccb26f2077b4bf030c548f8e6088663641dd9fa6",
+  "pass": 44,
+  "total": 44,
+  "rows": [
+    {
+      "name": "exact saved range probe en dash",
+      "text": "Payouts arrive in 7–14 days.",
+      "expected": 14,
+      "objectiveDays": 10,
+      "kind": "EVIDENCE",
+      "days": 14,
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source"
+        },
+        "note": "days from start to usable cash"
+      },
+      "deadline": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "count": 1,
+      "exclusion": "what it sells (\"controlled route\") takes 14 days to cash, after the 10 left",
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "exact saved range probe hyphen",
+      "text": "Payouts arrive in 7-14 days.",
+      "expected": 14,
+      "objectiveDays": 7,
+      "kind": "EVIDENCE",
+      "days": 14,
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source"
+        },
+        "note": "days from start to usable cash"
+      },
+      "deadline": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "count": 1,
+      "exclusion": "what it sells (\"controlled route\") takes 14 days to cash, after the 7 left",
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "exact saved range probe words",
+      "text": "Payouts arrive in 7 to 14 days.",
+      "expected": 14,
+      "objectiveDays": 10,
+      "kind": "EVIDENCE",
+      "days": 14,
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source"
+        },
+        "note": "days from start to usable cash"
+      },
+      "deadline": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "count": 1,
+      "exclusion": "what it sells (\"controlled route\") takes 14 days to cash, after the 10 left",
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "exact saved range probe weeks",
+      "text": "Payouts arrive in 1–2 weeks.",
+      "expected": 14,
+      "objectiveDays": 10,
+      "kind": "EVIDENCE",
+      "days": 14,
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source"
+        },
+        "note": "days from start to usable cash"
+      },
+      "deadline": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "count": 1,
+      "exclusion": "what it sells (\"controlled route\") takes 14 days to cash, after the 10 left",
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "exact saved range probe zero lower",
+      "text": "Payouts arrive in 0–7 days.",
+      "expected": 7,
+      "objectiveDays": 3,
+      "kind": "EVIDENCE",
+      "days": 7,
+      "model": {
+        "value": 7,
+        "low": 7,
+        "high": 7,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source"
+        },
+        "note": "days from start to usable cash"
+      },
+      "deadline": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "count": 1,
+      "exclusion": "what it sells (\"controlled route\") takes 7 days to cash, after the 3 left",
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "exact saved point probe",
+      "text": "Payouts arrive in 14 days.",
+      "expected": 14,
+      "objectiveDays": 7,
+      "kind": "EVIDENCE",
+      "days": 14,
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source"
+        },
+        "note": "days from start to usable cash"
+      },
+      "deadline": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "count": 1,
+      "exclusion": "what it sells (\"controlled route\") takes 14 days to cash, after the 7 left",
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "deadline exactly upper bound",
+      "text": "Payouts arrive in 7–14 days.",
+      "expected": 14,
+      "objectiveDays": 14,
+      "kind": "EVIDENCE",
+      "days": 14,
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source"
+        },
+        "note": "days from start to usable cash"
+      },
+      "deadline": {
+        "selling": 0,
+        "inTime": 1
+      },
+      "count": 1,
+      "exclusion": null,
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "deadline later than bound",
+      "text": "Payouts arrive in 7–14 days.",
+      "expected": 14,
+      "objectiveDays": 20,
+      "kind": "EVIDENCE",
+      "days": 14,
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source"
+        },
+        "note": "days from start to usable cash"
+      },
+      "deadline": {
+        "selling": 6,
+        "inTime": 1
+      },
+      "count": 1,
+      "exclusion": null,
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "em dash calendar range",
+      "text": "Payouts arrive in 7—14 calendar days.",
+      "expected": 14,
+      "objectiveDays": 10,
+      "kind": "EVIDENCE",
+      "days": 14,
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source"
+        },
+        "note": "days from start to usable cash"
+      },
+      "deadline": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "count": 1,
+      "exclusion": "what it sells (\"controlled route\") takes 14 days to cash, after the 10 left",
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "reversed range held",
+      "text": "Payouts arrive in 14–7 days.",
+      "expected": null,
+      "objectiveDays": 10,
+      "kind": "EVIDENCE",
+      "days": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "deadline": {
+        "selling": 0.4298245614035088,
+        "inTime": 0.12280701754385964
+      },
+      "count": 0,
+      "exclusion": null,
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "negative lower held",
+      "text": "Payouts arrive in -1–7 days.",
+      "expected": null,
+      "objectiveDays": 10,
+      "kind": "EVIDENCE",
+      "days": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "deadline": {
+        "selling": 0.4298245614035088,
+        "inTime": 0.12280701754385964
+      },
+      "count": 0,
+      "exclusion": null,
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "conflicting ranges held",
+      "text": "Payouts arrive in 7–14 days or 21–28 days.",
+      "expected": null,
+      "objectiveDays": 10,
+      "kind": "EVIDENCE",
+      "days": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "deadline": {
+        "selling": 0.4298245614035088,
+        "inTime": 0.12280701754385964
+      },
+      "count": 0,
+      "exclusion": null,
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "business day range held",
+      "text": "Payouts arrive in 7–14 business days.",
+      "expected": null,
+      "objectiveDays": 10,
+      "kind": "EVIDENCE",
+      "days": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "deadline": {
+        "selling": 0.4298245614035088,
+        "inTime": 0.12280701754385964
+      },
+      "count": 0,
+      "exclusion": null,
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "mixed units held",
+      "text": "Payouts arrive in 7 days to 2 weeks.",
+      "expected": null,
+      "objectiveDays": 10,
+      "kind": "EVIDENCE",
+      "days": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "deadline": {
+        "selling": 0.4298245614035088,
+        "inTime": 0.12280701754385964
+      },
+      "count": 0,
+      "exclusion": null,
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "open-end range held",
+      "text": "Payouts arrive in 7–14 days or longer.",
+      "expected": null,
+      "objectiveDays": 10,
+      "kind": "EVIDENCE",
+      "days": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "deadline": {
+        "selling": 0.4298245614035088,
+        "inTime": 0.12280701754385964
+      },
+      "count": 0,
+      "exclusion": null,
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "typical not bound",
+      "text": "Payouts typically arrive in 7–14 days.",
+      "expected": null,
+      "objectiveDays": 10,
+      "kind": "EVIDENCE",
+      "days": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "deadline": {
+        "selling": 0.4298245614035088,
+        "inTime": 0.12280701754385964
+      },
+      "count": 0,
+      "exclusion": null,
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "invoice historical negative",
+      "text": "Dispatch fees are invoiced weekly.",
+      "expected": null,
+      "objectiveDays": 7,
+      "kind": "EVIDENCE",
+      "days": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "deadline": {
+        "selling": 0.14035087719298245,
+        "inTime": 0.07017543859649122
+      },
+      "count": 0,
+      "exclusion": null,
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "supplier obligation not settlement",
+      "text": "Supplier invoices are paid at checkout.",
+      "expected": null,
+      "objectiveDays": 1,
+      "kind": "EVIDENCE",
+      "days": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "deadline": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "count": 0,
+      "exclusion": null,
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "invoice range not cash",
+      "text": "Invoices issued in 7–14 days.",
+      "expected": null,
+      "objectiveDays": 10,
+      "kind": "EVIDENCE",
+      "days": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "deadline": {
+        "selling": 0.4298245614035088,
+        "inTime": 0.12280701754385964
+      },
+      "count": 0,
+      "exclusion": null,
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "prior historical Lugg",
+      "text": "Lugg pays out at the end of every workday, plus tips.",
+      "expected": 1,
+      "objectiveDays": 7,
+      "kind": "EVIDENCE",
+      "days": 1,
+      "model": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source"
+        },
+        "note": "days from start to usable cash"
+      },
+      "deadline": {
+        "selling": 6,
+        "inTime": 1
+      },
+      "count": 1,
+      "exclusion": null,
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "prior historical Lead Smart",
+      "text": "Lead Smart pays monthly, around the 10th, for the previous month.",
+      "expected": 40,
+      "objectiveDays": 30,
+      "kind": "EVIDENCE",
+      "days": 40,
+      "model": {
+        "value": 40,
+        "low": 40,
+        "high": 40,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source"
+        },
+        "note": "days from start to usable cash"
+      },
+      "deadline": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "count": 1,
+      "exclusion": "what it sells (\"controlled route\") takes 40 days to cash, after the 30 left",
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "prior checkout",
+      "text": "Customer invoices are paid at checkout.",
+      "expected": 0,
+      "objectiveDays": 1,
+      "kind": "EVIDENCE",
+      "days": 0,
+      "model": {
+        "value": 0,
+        "low": 0,
+        "high": 0,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source"
+        },
+        "note": "days from start to usable cash"
+      },
+      "deadline": {
+        "selling": 1,
+        "inTime": 1
+      },
+      "count": 1,
+      "exclusion": null,
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "point day",
+      "text": "Payouts arrive in 14 days.",
+      "expected": 14,
+      "objectiveDays": 20,
+      "kind": "EVIDENCE",
+      "days": 14,
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source"
+        },
+        "note": "days from start to usable cash"
+      },
+      "deadline": {
+        "selling": 6,
+        "inTime": 1
+      },
+      "count": 1,
+      "exclusion": null,
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "prior explicit zero",
+      "text": "Payouts arrive in 0 days.",
+      "expected": 0,
+      "objectiveDays": 1,
+      "kind": "EVIDENCE",
+      "days": 0,
+      "model": {
+        "value": 0,
+        "low": 0,
+        "high": 0,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source"
+        },
+        "note": "days from start to usable cash"
+      },
+      "deadline": {
+        "selling": 1,
+        "inTime": 1
+      },
+      "count": 1,
+      "exclusion": null,
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "person estimate remains assumption",
+      "text": "Payouts arrive in 7–14 days.",
+      "expected": 14,
+      "objectiveDays": 10,
+      "kind": "PERSON",
+      "days": 14,
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "ASSUMPTION",
+        "source": {
+          "kind": "CARD_FACT",
+          "ref": "controlled-card",
+          "note": "a person said so"
+        },
+        "note": "days from start to usable cash"
+      },
+      "deadline": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "count": 0,
+      "exclusion": "what it sells (\"controlled route\") takes 14 days to cash, after the 10 left",
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "Brain proposal remains assumption",
+      "text": "Payouts arrive in 7–14 days.",
+      "expected": 14,
+      "objectiveDays": 10,
+      "kind": "RECOMMENDATION",
+      "days": 14,
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "ASSUMPTION",
+        "source": {
+          "kind": "CARD_FACT",
+          "ref": "controlled-card",
+          "note": "Brain's proposal"
+        },
+        "note": "days from start to usable cash"
+      },
+      "deadline": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "count": 0,
+      "exclusion": "what it sells (\"controlled route\") takes 14 days to cash, after the 10 left",
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "ambiguous person claim not upgraded",
+      "text": "Payouts typically arrive in 7–14 days.",
+      "expected": null,
+      "objectiveDays": 10,
+      "kind": "PERSON",
+      "days": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "deadline": {
+        "selling": 0.4298245614035088,
+        "inTime": 0.12280701754385964
+      },
+      "count": 0,
+      "exclusion": null,
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "ambiguous Brain proposal not upgraded",
+      "text": "Payouts arrive in 7–14 days or longer.",
+      "expected": null,
+      "objectiveDays": 10,
+      "kind": "RECOMMENDATION",
+      "days": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "deadline": {
+        "selling": 0.4298245614035088,
+        "inTime": 0.12280701754385964
+      },
+      "count": 0,
+      "exclusion": null,
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "conditional approval clock held",
+      "text": "Payouts arrive in 7–14 days if approved.",
+      "expected": null,
+      "objectiveDays": 10,
+      "kind": "EVIDENCE",
+      "days": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "deadline": {
+        "selling": 0.4298245614035088,
+        "inTime": 0.12280701754385964
+      },
+      "count": 0,
+      "exclusion": null,
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "review condition held",
+      "text": "Payouts arrive in 7–14 days subject to review.",
+      "expected": null,
+      "objectiveDays": 10,
+      "kind": "EVIDENCE",
+      "days": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "deadline": {
+        "selling": 0.4298245614035088,
+        "inTime": 0.12280701754385964
+      },
+      "count": 0,
+      "exclusion": null,
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "unbounded sales count clock held",
+      "text": "Payouts arrive in 7–14 days after 5 sales.",
+      "expected": null,
+      "objectiveDays": 10,
+      "kind": "EVIDENCE",
+      "days": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "deadline": {
+        "selling": 0.4298245614035088,
+        "inTime": 0.12280701754385964
+      },
+      "count": 0,
+      "exclusion": null,
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "account scope restriction held",
+      "text": "Payouts arrive in 7–14 days for established accounts only.",
+      "expected": null,
+      "objectiveDays": 10,
+      "kind": "EVIDENCE",
+      "days": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "deadline": {
+        "selling": 0.4298245614035088,
+        "inTime": 0.12280701754385964
+      },
+      "count": 0,
+      "exclusion": null,
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "additional processing clock held",
+      "text": "Payouts arrive in 7–14 days plus processing time.",
+      "expected": null,
+      "objectiveDays": 10,
+      "kind": "EVIDENCE",
+      "days": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "deadline": {
+        "selling": 0.4298245614035088,
+        "inTime": 0.12280701754385964
+      },
+      "count": 0,
+      "exclusion": null,
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "starting approval event unknown",
+      "text": "Payouts arrive in 7–14 days when approved.",
+      "expected": null,
+      "objectiveDays": 10,
+      "kind": "EVIDENCE",
+      "days": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "deadline": {
+        "selling": 0.4298245614035088,
+        "inTime": 0.12280701754385964
+      },
+      "count": 0,
+      "exclusion": null,
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "payment due is not receipt",
+      "text": "Payment is due in 7–14 days.",
+      "expected": null,
+      "objectiveDays": 10,
+      "kind": "EVIDENCE",
+      "days": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "deadline": {
+        "selling": 0.4298245614035088,
+        "inTime": 0.12280701754385964
+      },
+      "count": 0,
+      "exclusion": null,
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "explicit sale clock positive",
+      "text": "Payouts arrive in 7–14 days after the sale.",
+      "expected": 14,
+      "objectiveDays": 10,
+      "kind": "EVIDENCE",
+      "days": 14,
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source"
+        },
+        "note": "days from start to usable cash"
+      },
+      "deadline": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "count": 1,
+      "exclusion": "what it sells (\"controlled route\") takes 14 days to cash, after the 10 left",
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "explicit checkout clock positive",
+      "text": "Payouts within 7–14 calendar days from checkout.",
+      "expected": 14,
+      "objectiveDays": 10,
+      "kind": "EVIDENCE",
+      "days": 14,
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source"
+        },
+        "note": "days from start to usable cash"
+      },
+      "deadline": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "count": 1,
+      "exclusion": "what it sells (\"controlled route\") takes 14 days to cash, after the 10 left",
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "explicit no payout",
+      "text": "No payouts arrive in 7–14 days.",
+      "expected": null,
+      "objectiveDays": 10,
+      "kind": "EVIDENCE",
+      "days": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "deadline": {
+        "selling": 0.4298245614035088,
+        "inTime": 0.12280701754385964
+      },
+      "count": 0,
+      "exclusion": null,
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "explicit no payment",
+      "text": "No payment in 7–14 days.",
+      "expected": null,
+      "objectiveDays": 10,
+      "kind": "EVIDENCE",
+      "days": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "deadline": {
+        "selling": 0.4298245614035088,
+        "inTime": 0.12280701754385964
+      },
+      "count": 0,
+      "exclusion": null,
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "explicit absence",
+      "text": "Without payout in 7–14 days.",
+      "expected": null,
+      "objectiveDays": 10,
+      "kind": "EVIDENCE",
+      "days": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "deadline": {
+        "selling": 0.4298245614035088,
+        "inTime": 0.12280701754385964
+      },
+      "count": 0,
+      "exclusion": null,
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "refunds not incoming payout",
+      "text": "Refund payments arrive in 7–14 days.",
+      "expected": null,
+      "objectiveDays": 10,
+      "kind": "EVIDENCE",
+      "days": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "deadline": {
+        "selling": 0.4298245614035088,
+        "inTime": 0.12280701754385964
+      },
+      "count": 0,
+      "exclusion": null,
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "unconfirmed claim held",
+      "text": "Unconfirmed payout in 7–14 days.",
+      "expected": null,
+      "objectiveDays": 10,
+      "kind": "EVIDENCE",
+      "days": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "deadline": {
+        "selling": 0.4298245614035088,
+        "inTime": 0.12280701754385964
+      },
+      "count": 0,
+      "exclusion": null,
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "outgoing expenses held",
+      "text": "Our expense payments arrive in 7–14 days.",
+      "expected": null,
+      "objectiveDays": 10,
+      "kind": "EVIDENCE",
+      "days": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "deadline": {
+        "selling": 0.4298245614035088,
+        "inTime": 0.12280701754385964
+      },
+      "count": 0,
+      "exclusion": null,
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    },
+    {
+      "name": "incoming buyer payment retained",
+      "text": "Customer payments arrive in 7–14 days.",
+      "expected": 14,
+      "objectiveDays": 10,
+      "kind": "EVIDENCE",
+      "days": 14,
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source"
+        },
+        "note": "days from start to usable cash"
+      },
+      "deadline": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "count": 1,
+      "exclusion": "what it sells (\"controlled route\") takes 14 days to cash, after the 10 left",
+      "checks": {
+        "reader": true,
+        "model": true,
+        "source": true,
+        "evidenceCount": true,
+        "objectiveDeadline": true,
+        "scope": true
+      },
+      "pass": true
+    }
+  ]
+}

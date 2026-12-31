@@ -1,0 +1,270 @@
+{
+  "classification": "Controlled source-language diagnostics; no real receipt or opportunity",
+  "sourceBlob": "a7b89af523e24c7e371f3ee6252ad8d88e5bc65f",
+  "runtime": "v24.24.0",
+  "pass": 40,
+  "total": 40,
+  "rows": [
+    {
+      "input": "Fulfillment takes 7–14 days; payout timing undisclosed.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "input": "Payouts arrive after processing; delivery takes 7–14 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "input": "Payouts 7–14 days after customer approval.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "input": "Payouts not guaranteed within 7–14 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "input": "Pay supplier in 7–14 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "input": "Our suppliers are paid in 7–14 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "input": "Pay suppliers within 7–14 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "input": "Payouts arrive in 7–14 days. Additional bank settlement may apply.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "input": "Payouts arrive in 7–14 days, subject to approval.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "input": "Payouts arrive in 7–14 days after the sale is approved.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "input": "Payouts arrive in 7–14 days or 30 during holidays.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "input": "Payouts arrive in 7–14 days; time to usable cash is unknown.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "input": "Payouts arrive in 7–14 days for verified merchants only.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "input": "We receive payments in 7–14 days.",
+      "expected": 14,
+      "actual": 14,
+      "pass": true
+    },
+    {
+      "input": "Funds become available in 7–14 days.",
+      "expected": 14,
+      "actual": 14,
+      "pass": true
+    },
+    {
+      "input": "Buyer pays within 7–14 days.",
+      "expected": 14,
+      "actual": 14,
+      "pass": true
+    },
+    {
+      "input": "7–14 days",
+      "expected": 14,
+      "actual": 14,
+      "pass": true
+    },
+    {
+      "input": "Payouts arrive in 7–14 days if verification passes.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "input": "Payouts arrive in 7–14 days; funds can be held.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "input": "Payouts arrive in 7–14 days, subject to risk review.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "input": "Payouts arrive in 7–14 days at best.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "input": "Payout USD 7–14 days after sale.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "input": "Payouts arrive in 7–14 days expected.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "input": "Payouts arrive around 7–14 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "input": "Payouts arrive after 7–14 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "input": "Payouts arrive in 7–14 days after 5 sales.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "input": "Payouts arrive in 7–14 days for established accounts only.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "input": "Payouts arrive in 7–14 days plus processing time.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "input": "Payouts arrive in 7–14 days when approved.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "input": "Payment is due in 7–14 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "input": "Payouts arrive in 7–14 days after the sale.",
+      "expected": 14,
+      "actual": 14,
+      "pass": true
+    },
+    {
+      "input": "Payouts arrive in 7–14 days from checkout.",
+      "expected": 14,
+      "actual": 14,
+      "pass": true
+    },
+    {
+      "input": "7–14 days after purchase.",
+      "expected": 14,
+      "actual": 14,
+      "pass": true
+    },
+    {
+      "input": "Payouts arrive in 7 days to 14 days.",
+      "expected": 14,
+      "actual": 14,
+      "pass": true
+    },
+    {
+      "input": "Payouts arrive in 1 week to 2 weeks.",
+      "expected": 14,
+      "actual": 14,
+      "pass": true
+    },
+    {
+      "input": "Payouts arrive in 7 days to 2 weeks.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "input": "Payouts arrive in 7 days to unknown.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "input": "Payouts arrive in 0–0 days.",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "input": "Payouts arrive in 1–3650 weeks.",
+      "expected": 25550,
+      "actual": 25550,
+      "pass": true
+    },
+    {
+      "input": "Payouts arrive in 1–3651 weeks.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    }
+  ],
+  "sharedPass": 3,
+  "shared": [
+    {
+      "input": "7–14 days",
+      "expected": 7,
+      "actual": 7,
+      "pass": true
+    },
+    {
+      "input": "1–2 weeks",
+      "expected": 7,
+      "actual": 7,
+      "pass": true
+    },
+    {
+      "input": "0–7 days",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    }
+  ]
+}
