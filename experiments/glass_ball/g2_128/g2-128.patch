@@ -1,0 +1,42 @@
+diff --git a/server/services/cash/goalScenario.ts b/server/services/cash/goalScenario.ts
+index b95c78e..94cf0c2 100644
+--- a/server/services/cash/goalScenario.ts
++++ b/server/services/cash/goalScenario.ts
+@@ -2488,6 +2488,26 @@ function inferOr(knowledge: CashKnowledge | null, quantity: CashQuantity, opport
+   return estimateInput(est, scale, what);
+ }
+ 
++/** An explicit timing card that fails complete-clock admission is still an
++ * unresolved dependency. Evidence of other offers (even the same buyers)
++ * cannot resolve it. Preserve only this exact route's own completed ledger
++ * measurement, if the existing scoped reconstruction admits it. */
++function inferRejectedSettlement(knowledge: CashKnowledge | null, opportunity: InferenceTarget, now: Date, fallback: ModelInput): ModelInput {
++  if (!knowledge) return fallback;
++  const opening = knowledge.opportunities.get(opportunity.id);
++  const money = knowledge.routeMoney.get(opportunity.id);
++  if (!opening || opening.duplicateOfId || opening.mechanism !== opportunity.mechanism || opening.currency !== opportunity.currency ||
++      !money || money.routeKey !== opportunity.id) return fallback;
++  const stages = [money.daysLeadToCommitment, money.daysCommitmentToFunds, money.daysFundsToUsableCash];
++  if (stages.some(value => value === null || !Number.isFinite(value) || value < 0) ||
++      stages.reduce<number>((sum, value) => sum + (value ?? 0), 0) > 3650) return fallback;
++  // A memory-only restriction of the existing evidence reads; no new producer,
++  // cache mutation, or reinterpretation of ledger arithmetic.
++  const ownOnly: CashKnowledge = { ...knowledge, facts: [], routeMoney: new Map([[opportunity.id, money]]), estimates: new Map() };
++  const inferred = inferOr(ownOnly, 'daysToCash', opportunity, now, fallback);
++  return inferred.inferred?.tier === 'DIRECT' && inferred.source?.kind === 'LEDGER_ENTRY' && inferred.source.ref === opportunity.id ? inferred : fallback;
++}
++
+ /**
+  * The money an opening ties up, inferred only where its own mechanism speaks
+  * (F6, 2026-11-15). An inference resting on other mechanisms' openings (tier
+@@ -2822,7 +2842,9 @@ export async function modelOpportunity(
+   const daysToCash =
+     ttcDays !== null
+       ? known(ttcDays, kindToProvenance(ttc).provenance, kindToProvenance(ttc).source, 'stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date')
+-      : inferOr(knowledge, 'daysToCash', opportunity, now, unknown(3, 60, 'nobody has established when the money would settle; swept from 3 to 60 days'));
++      : ttc
++        ? inferRejectedSettlement(knowledge, opportunity, now, unknown(3, 60, 'the stated timing does not establish a complete usable-cash clock; swept from 3 to 60 days pending validation'))
++        : inferOr(knowledge, 'daysToCash', opportunity, now, unknown(3, 60, 'nobody has established when the money would settle; swept from 3 to 60 days'));
+ 
+   const costFact = fact('directCosts');
+   /*
