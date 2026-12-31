@@ -188,10 +188,19 @@ test('same-number PR evidence follows the verified repository and its production
     fs.appendFileSync(process.env.HOME+'/requests',req+'\\n');
     const merged=req==='repos/fixture/V4/pulls/12'||(req==='repos/fixture/V5/pulls/12'&&process.env.TARGET_MERGED==='1');
     console.log(JSON.stringify({number:12,state:merged?'closed':'open',merged_at:merged?'2026-01-01T00:00:00Z':null,
-      base:{ref:'production'},merge_commit_sha:'${f.head}'}));`,{mode:0o700});
+      base:{ref:'production'},merge_commit_sha:process.env.TARGET_MERGE_SHA||'${f.head}'}));`,{mode:0o700});
   const open=f.run('check');assert.equal(open.status,1,open.stdout+open.stderr);assert.deepEqual(f.claims(),[]);
   assert.match(fs.readFileSync(log,'utf8'),/^repos\/fixture\/V5\/pulls\/12$/m);
   f.env.TARGET_MERGED='1';
+  // The remote advanced after admission. The later merge is on production
+  // but absent from the assigned checkout, even with the same PR number.
+  const later=f.git('-c','user.name=Fixture','-c','user.email=fixture@example.invalid',
+    'commit-tree','HEAD^{tree}','-p',f.head,'-m','later merge');
+  f.git('update-ref','refs/remotes/origin/production',later);
+  f.env.TARGET_MERGE_SHA=later;
+  const wrong=f.run('check');assert.equal(wrong.status,1,wrong.stdout+wrong.stderr);
+  assert.deepEqual(f.claims(),[]);
+  delete f.env.TARGET_MERGE_SHA;
   const merged=f.run('check');assert.equal(merged.status,0,merged.stdout+merged.stderr);
   assert.equal(f.claims().length,1);assert.doesNotMatch(fs.readFileSync(log,'utf8'),/repos\/fixture\/V4\/pulls\/12/);
 });

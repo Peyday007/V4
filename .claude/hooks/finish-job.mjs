@@ -572,6 +572,13 @@ function verify(ev, l, g, done) {
     }
     case 'pr': {
       const pr = prFor(g, ev.pr);
+      // The remote can advance past a clean, pinned checkout. A different
+      // merge on that branch cannot prove this registered revision.
+      const scope = evidenceScope.getStore();
+      if (scope?.registered && pr?.merged_at &&
+          (!scope.head || g.head !== scope.head || pr.merge_commit_sha !== scope.head)) {
+        return { ok: false, detail: `PR #${ev.pr} did not merge at the assigned revision` };
+      }
       const ok = !!pr?.merged_at && pr.base?.ref === g.canonical && contains(pr.merge_commit_sha, g.canonicalHead);
       return { ok, detail: pr ? `PR #${ev.pr} ${pr.merged_at ? `merged into ${pr.base?.ref}` : pr.state}` : `PR #${ev.pr} unreadable` };
     }
