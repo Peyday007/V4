@@ -1,0 +1,821 @@
+{
+  "classification": "Historical source wording and controlled timing fixtures; held incomplete clocks do not imply commercial rejection or actual collection dates.",
+  "runtime": "v24.24.0",
+  "sourceBlob": "a7b89af523e24c7e371f3ee6252ad8d88e5bc65f",
+  "pass": 78,
+  "total": 116,
+  "rows": [
+    {
+      "label": "saved six",
+      "text": "Payouts arrive in 7–14 days.",
+      "expected": 14,
+      "actual": 14,
+      "pass": true
+    },
+    {
+      "label": "saved six",
+      "text": "Payouts arrive in 7-14 days.",
+      "expected": 14,
+      "actual": 14,
+      "pass": true
+    },
+    {
+      "label": "saved six",
+      "text": "Payouts arrive in 7 to 14 days.",
+      "expected": 14,
+      "actual": 14,
+      "pass": true
+    },
+    {
+      "label": "saved six",
+      "text": "Payouts arrive in 1–2 weeks.",
+      "expected": 14,
+      "actual": 14,
+      "pass": true
+    },
+    {
+      "label": "saved six",
+      "text": "Payouts arrive in 0–7 days.",
+      "expected": 7,
+      "actual": 7,
+      "pass": true
+    },
+    {
+      "label": "saved six",
+      "text": "Payouts arrive in 14 days.",
+      "expected": 14,
+      "actual": 14,
+      "pass": true
+    },
+    {
+      "label": "explicit calendar",
+      "text": "Payouts arrive in 7—14 calendar days.",
+      "expected": 14,
+      "actual": 14,
+      "pass": true
+    },
+    {
+      "label": "between and",
+      "text": "Payouts arrive between 7 and 14 days.",
+      "expected": 14,
+      "actual": 14,
+      "pass": true
+    },
+    {
+      "label": "bare explicit",
+      "text": "0–0 days",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "label": "bare explicit",
+      "text": "7–14 days",
+      "expected": 14,
+      "actual": 14,
+      "pass": true
+    },
+    {
+      "label": "sale clock",
+      "text": "Payouts arrive in 7–14 days after sale.",
+      "expected": 14,
+      "actual": 14,
+      "pass": true
+    },
+    {
+      "label": "direct receipt",
+      "text": "We receive payments in 7–14 days.",
+      "expected": 14,
+      "actual": 14,
+      "pass": true
+    },
+    {
+      "label": "direct receipt",
+      "text": "Funds become available in 7–14 days.",
+      "expected": 14,
+      "actual": 14,
+      "pass": true
+    },
+    {
+      "label": "direct receipt",
+      "text": "Buyer pays within 7–14 days.",
+      "expected": 14,
+      "actual": 14,
+      "pass": true
+    },
+    {
+      "label": "explicit weeks",
+      "text": "Payouts arrive in 7–14 calendar weeks after sale.",
+      "expected": 98,
+      "actual": 98,
+      "pass": true
+    },
+    {
+      "label": "reversed",
+      "text": "Payouts arrive in 14–7 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "out-of-domain",
+      "text": "Payouts arrive in 7–3651 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "fractional",
+      "text": "Payouts arrive in 0.5–7 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "fractional",
+      "text": "Payouts arrive in 7–14.5 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "negative",
+      "text": "Payouts arrive in -7–14 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "negative",
+      "text": "Payouts arrive in 7–-14 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "open-ended",
+      "text": "Payouts arrive in 7–14+ days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "open-ended",
+      "text": "Payouts arrive in 7–14 days or later.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "scope clock",
+      "text": "Payouts arrive in 7–14 business days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "scope clock",
+      "text": "Payouts arrive in 1–2 months.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "mixed units",
+      "text": "Payouts arrive in 7 business days to 14 calendar days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "incomplete clock",
+      "text": "Payouts arrive in 7–14 days after delivery.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "incomplete clock",
+      "text": "Payouts arrive in 7–14 days after invoice.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "incomplete clock",
+      "text": "Payouts arrive in 7–14 days after the sale is approved.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "conflict",
+      "text": "Payouts arrive in 7–14 days or 21–28 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "not bound",
+      "text": "Payouts typically arrive in 7–14 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "other duration",
+      "text": "Fulfillment takes 1–2 weeks; payouts arrive in 14 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "other duration",
+      "text": "Fulfillment takes 7–14 days; payout timing undisclosed.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "other duration",
+      "text": "Payouts arrive after processing; delivery takes 7–14 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "amount confusion",
+      "text": "Payouts of $7–14 days after a sale.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "amount confusion",
+      "text": "Payout USD 7–14 days after sale.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "wrong role",
+      "text": "Our suppliers are paid in 7–14 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "wrong role",
+      "text": "Pay suppliers within 7–14 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "qualification",
+      "text": "Payouts arrive in 7–14 days. Additional bank settlement may apply.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "qualification",
+      "text": "Payouts arrive in 7–14 days, subject to approval.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "qualification",
+      "text": "Payouts arrive in 7–14 days or 30 during holidays.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "qualification",
+      "text": "Payouts arrive in 7–14 days; time to usable cash is unknown.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "qualification",
+      "text": "Payouts arrive in 7–14 days for verified merchants only.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "wrong role",
+      "text": "Refunds paid in 7–14 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "wrong role",
+      "text": "Credit card refund settlement in 7–14 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "wrong role",
+      "text": "We paid in 7–14 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "wrong role",
+      "text": "Employee payroll payments arrive in 7–14 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "wrong role",
+      "text": "We owe payments in 7–14 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "wrong role",
+      "text": "We pay contractors in 7–14 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "wrong role",
+      "text": "We send payments in 7–14 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "open-ended",
+      "text": "Payouts arrive in 7 days or later.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "denied",
+      "text": "No payouts arrive in 7–14 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "denied",
+      "text": "No payment in 7–14 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "denied",
+      "text": "Without payout in 7–14 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "uncertain",
+      "text": "Unconfirmed payout in 7–14 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "wrong role",
+      "text": "Our expense payments arrive in 7–14 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "prior actual wording",
+      "text": "Dispatch fees are invoiced weekly.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "prior actual wording",
+      "text": "Lugg pays out at the end of every workday, plus tips.",
+      "expected": null,
+      "actual": 1,
+      "pass": false
+    },
+    {
+      "label": "prior actual wording",
+      "text": "Lead Smart pays monthly, around the 10th, for the previous month.",
+      "expected": null,
+      "actual": 40,
+      "pass": false
+    },
+    {
+      "label": "prior point",
+      "text": "Customer invoices are paid at checkout.",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "label": "prior point",
+      "text": "Supplier invoices are paid at checkout.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "prior point",
+      "text": "Payment in 0 days.",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "label": "historical source summary",
+      "text": "Ordinary dispatch is three business days after event end and US bank posting may add two to three business days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "historical source summary diagnostic",
+      "text": "Payouts dispatch 3 business days after event end, bank posting may take 2–3 business days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "cadence only",
+      "text": "Paid weekly.",
+      "expected": null,
+      "actual": 7,
+      "pass": false
+    },
+    {
+      "label": "cadence only",
+      "text": "Weekly payouts.",
+      "expected": null,
+      "actual": 7,
+      "pass": false
+    },
+    {
+      "label": "cadence only",
+      "text": "Paid every workday.",
+      "expected": null,
+      "actual": 1,
+      "pass": false
+    },
+    {
+      "label": "cadence only",
+      "text": "Paid monthly.",
+      "expected": null,
+      "actual": 30,
+      "pass": false
+    },
+    {
+      "label": "cadence only",
+      "text": "Payouts are sent monthly on the 10th.",
+      "expected": null,
+      "actual": 40,
+      "pass": false
+    },
+    {
+      "label": "cadence only",
+      "text": "Monthly payouts around the 10th, processing 3 days later.",
+      "expected": null,
+      "actual": 3,
+      "pass": false
+    },
+    {
+      "label": "cadence explicit sale clock",
+      "text": "Monthly payouts arrive in 7–14 days after sale.",
+      "expected": 14,
+      "actual": 14,
+      "pass": true
+    },
+    {
+      "label": "business days",
+      "text": "Payouts arrive in 5 business days.",
+      "expected": null,
+      "actual": 5,
+      "pass": false
+    },
+    {
+      "label": "working days",
+      "text": "Payouts arrive in 5 working days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "business days zero",
+      "text": "Payouts arrive in 0 business days.",
+      "expected": null,
+      "actual": 0,
+      "pass": false
+    },
+    {
+      "label": "calendar days",
+      "text": "Payouts arrive within 7 calendar days after sale.",
+      "expected": 7,
+      "actual": null,
+      "pass": false
+    },
+    {
+      "label": "calendar weeks",
+      "text": "Payouts arrive within 2 calendar weeks after sale.",
+      "expected": 14,
+      "actual": null,
+      "pass": false
+    },
+    {
+      "label": "calendar months",
+      "text": "Payouts arrive within 1 month after sale.",
+      "expected": null,
+      "actual": 30,
+      "pass": false
+    },
+    {
+      "label": "partial clock",
+      "text": "Payouts arrive in 3 days after delivery.",
+      "expected": null,
+      "actual": 3,
+      "pass": false
+    },
+    {
+      "label": "partial clock",
+      "text": "Payouts arrive in 3 days once approved.",
+      "expected": null,
+      "actual": 3,
+      "pass": false
+    },
+    {
+      "label": "partial clock",
+      "text": "Payouts arrive in 7 days after invoice.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "partial clock",
+      "text": "Payouts arrive in 3 days after processing.",
+      "expected": null,
+      "actual": 3,
+      "pass": false
+    },
+    {
+      "label": "estimated point",
+      "text": "Payouts arrive approximately 30 days after sale.",
+      "expected": null,
+      "actual": 30,
+      "pass": false
+    },
+    {
+      "label": "estimated point",
+      "text": "Payouts typically arrive in 7 days.",
+      "expected": null,
+      "actual": 7,
+      "pass": false
+    },
+    {
+      "label": "deadline not receipt",
+      "text": "Payment is due in 30 days.",
+      "expected": null,
+      "actual": 30,
+      "pass": false
+    },
+    {
+      "label": "role",
+      "text": "Supplier payments arrive in 7 days.",
+      "expected": null,
+      "actual": 7,
+      "pass": false
+    },
+    {
+      "label": "role",
+      "text": "We pay contractors in 7 days.",
+      "expected": null,
+      "actual": 7,
+      "pass": false
+    },
+    {
+      "label": "role",
+      "text": "Refunds paid in 7 days.",
+      "expected": null,
+      "actual": 7,
+      "pass": false
+    },
+    {
+      "label": "denial",
+      "text": "No payouts arrive in 3 days.",
+      "expected": null,
+      "actual": 3,
+      "pass": false
+    },
+    {
+      "label": "denial",
+      "text": "Not paid same day.",
+      "expected": null,
+      "actual": 0,
+      "pass": false
+    },
+    {
+      "label": "zero unrelated",
+      "text": "Supplier paid at checkout.",
+      "expected": null,
+      "actual": 0,
+      "pass": false
+    },
+    {
+      "label": "zero unrelated",
+      "text": "Refunds paid same day.",
+      "expected": null,
+      "actual": 0,
+      "pass": false
+    },
+    {
+      "label": "zero condition",
+      "text": "Paid same day if approved.",
+      "expected": null,
+      "actual": 0,
+      "pass": false
+    },
+    {
+      "label": "zero condition",
+      "text": "Paid at checkout after approval.",
+      "expected": null,
+      "actual": 0,
+      "pass": false
+    },
+    {
+      "label": "point valid",
+      "text": "Payouts arrive in 3 days after the sale.",
+      "expected": 3,
+      "actual": 3,
+      "pass": true
+    },
+    {
+      "label": "point valid",
+      "text": "7 days",
+      "expected": 7,
+      "actual": 7,
+      "pass": true
+    },
+    {
+      "label": "point valid",
+      "text": "Paid at checkout.",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "label": "point valid",
+      "text": "Same-day payment.",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "label": "point valid",
+      "text": "Cash paid in 30 days.",
+      "expected": 30,
+      "actual": 30,
+      "pass": true
+    },
+    {
+      "label": "point valid",
+      "text": "Customer invoices are paid at checkout.",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "label": "point valid prior lifecycle fixture",
+      "text": "Prepayment settles into the seller’s account within 10 days of first contact.",
+      "expected": 10,
+      "actual": 10,
+      "pass": true
+    },
+    {
+      "label": "point malformed",
+      "text": "Payouts arrive in -7 days.",
+      "expected": null,
+      "actual": 7,
+      "pass": false
+    },
+    {
+      "label": "point malformed",
+      "text": "Payouts arrive in 7.5 days.",
+      "expected": null,
+      "actual": 5,
+      "pass": false
+    },
+    {
+      "label": "point malformed",
+      "text": "Payouts arrive in 7 days plus 2 days posting.",
+      "expected": null,
+      "actual": 7,
+      "pass": false
+    },
+    {
+      "label": "point unsupported",
+      "text": "Payouts arrive in 7 days or later.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "wrong role",
+      "text": "Outgoing payments arrive in 7 days.",
+      "expected": null,
+      "actual": 7,
+      "pass": false
+    },
+    {
+      "label": "wrong role",
+      "text": "Subcontractor payments arrive in 7 days.",
+      "expected": null,
+      "actual": 7,
+      "pass": false
+    },
+    {
+      "label": "wrong role",
+      "text": "Subcontractor payments same-day.",
+      "expected": null,
+      "actual": 0,
+      "pass": false
+    },
+    {
+      "label": "wrong role",
+      "text": "Contractor payments arrive in 7 days.",
+      "expected": null,
+      "actual": 7,
+      "pass": false
+    },
+    {
+      "label": "wrong role",
+      "text": "Rent payments arrive in 7 days.",
+      "expected": null,
+      "actual": 7,
+      "pass": false
+    },
+    {
+      "label": "explicit collected receipt",
+      "text": "Buyer payments are collected at checkout.",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "label": "explicit collected receipt",
+      "text": "Cash is collected at checkout.",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "label": "explicit collected receipt",
+      "text": "Customer prepayment is collected at checkout.",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "label": "explicit collected receipt",
+      "text": "Customer pays in full at checkout.",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "label": "explicit collected receipt",
+      "text": "Buyer pays the seller at checkout.",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "label": "wrong role",
+      "text": "Outgoing payments arrive in 7–14 days.",
+      "expected": null,
+      "actual": 14,
+      "pass": false
+    },
+    {
+      "label": "explicit collected receipt",
+      "text": "Customer prepayment is collected within 7–14 days after sale.",
+      "expected": 14,
+      "actual": null,
+      "pass": false
+    }
+  ]
+}

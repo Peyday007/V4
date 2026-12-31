@@ -1,0 +1,238 @@
+{
+  "source_sha256": "9819db21b872ced1b59fbac0b6a378577f7781f0d6e68865e2ec5c28caf747be",
+  "pass": 33,
+  "total": 33,
+  "checks": [
+    {
+      "label": "historical research",
+      "input": "Dispatch fees are invoiced weekly.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "historical research",
+      "input": "Lugg pays out at the end of every workday, plus tips.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "historical research",
+      "input": "Lead Smart pays monthly, around the 10th, for the previous month.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "historical research",
+      "input": "Payment terms are not published.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "controlled invoice issue",
+      "input": "Dispatch fees are invoiced every 7 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "controlled invoice issue",
+      "input": "Dispatch fees are invoiced in 7 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "controlled invoice issue",
+      "input": "Invoices are issued every 7 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "controlled invoice issue",
+      "input": "We send invoices every 7 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "controlled invoice issue",
+      "input": "Weekly invoices.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "controlled mixed incomplete",
+      "input": "Dispatch fees are invoiced weekly and paid within 30 days of invoice.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "controlled mixed incomplete",
+      "input": "Dispatch fees are invoiced every 7 days and paid within 30 days of invoice.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "controlled incomplete invoice-relative",
+      "input": "Payment is due 30 days after invoice.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "controlled incomplete invoice-relative",
+      "input": "Invoices are payable within 30 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "controlled invoice issue",
+      "input": "Invoice every 2 weeks.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "controlled invoice issue",
+      "input": "The invoice is sent in 7 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "controlled mixed complete-looking",
+      "input": "Paid at checkout; invoices issued weekly.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "controlled explicit negation",
+      "input": "Invoices are not paid weekly.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "controlled unbound role and clock",
+      "input": "Invoices are paid weekly.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "controlled unbound role and clock",
+      "input": "Invoices paid every 7 days.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "controlled supplier role",
+      "input": "Supplier invoices are paid at checkout.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "controlled explicitly buyer-paid at sale",
+      "input": "Customer invoices are paid at checkout.",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "label": "controlled explicitly buyer-paid at sale",
+      "input": "Buyer invoices paid at the checkout.",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "label": "controlled unchanged",
+      "input": "7 days",
+      "expected": 7,
+      "actual": 7,
+      "pass": true
+    },
+    {
+      "label": "controlled unchanged",
+      "input": "Paid weekly.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "controlled unchanged",
+      "input": "Weekly payouts.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "controlled unchanged",
+      "input": "Paid at checkout.",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "label": "controlled unchanged",
+      "input": "Payment in 0 days.",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "label": "controlled unchanged",
+      "input": "Same-day payment.",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "label": "controlled unchanged",
+      "input": "Cash paid in 30 days.",
+      "expected": 30,
+      "actual": 30,
+      "pass": true
+    },
+    {
+      "label": "controlled unchanged",
+      "input": "Paid every workday.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "controlled unchanged",
+      "input": "Paid monthly.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "controlled unchanged",
+      "input": "Payment terms: up front.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    },
+    {
+      "label": "controlled unchanged",
+      "input": "Cash paid in advance.",
+      "expected": null,
+      "actual": null,
+      "pass": true
+    }
+  ]
+}

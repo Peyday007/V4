@@ -1,0 +1,29 @@
+# G2-126 — elapsed cash clock, not payout cadence
+Owner: existing Goal 2 isolated writer. Starting V4 G2 569cea63ef5aaf8de8b7fc4c353183772ba8907f, checkpoint 139e2654f646c86c90d61caad98df7dd8237af83. **NOT_PROVEN** commercial/independent acceptance.
+
+## Demonstrated failure and correction
+Exact protected V5 63515aad14ac5a2fa40a9b55f3544b6167cf998d historical decisive-10 test blob 27432245c2bede672eb2856158736c1b3f5ab39c (actual historical research wording, not observed transactions): Lead Smart pays monthly, around the 10th, for the previous month (old fixed 40 EVIDENCE); Lugg pays out at the end of every workday, plus tips (old fixed 1 EVIDENCE). Neither supplies the full elapsed calendar sale-to-usable-funds clock or hard endpoint. Previously accepted cadence controls are intentionally corrected; original wording and historical evidence preserved. Invoice-only negative remains unknown. The prior first-cash Eventbrite checkpoint source summary (ordinary dispatch after event, US posting additional business days) is replayed as an incomplete clock, not a new receipt or opportunity preference.
+- Remove only bare daily/weekly/monthly count conversion; independently explicit calendar bound still reads as stated. Points and explicit immediate receipt use same role, complete-clock and compatible calendar grammar as bounded ranges; preserve generic readDays. Reject unsupported business/working-day/month conversions, estimated points, incomplete trigger/approval/delivery/posting, malformed or conflicting numeric clocks, denial/obligation/refunds. Explicit collected buyer/cash terms and full seller-account first-contact clock remain admissible. Ambiguous role holds the field, not the opportunity; no unsupported value or commercial rejection.
+- Historical Lead Smart 30d model fixed40/source1/known-late prefilter -> UNKNOWN/source0/no exact exclusion; 40d objective no longer automatically inTime1. Lugg one-day fixed1/source1/inTime1 -> UNKNOWN, modeled inTime0; not actual impossibility. Controlled 5-business-day point fixed5 -> UNKNOWN; explicit 7-calendar-day payout newly read correctly. UNKNOWN sweep 3..60 is a model sensitivity, not observed probability. Screen misfit text now reports modeled timing and timely usable cash not established; no altered screening math. Prior G2-125 adverse modeled endpoint behavior preserved and wording cannot imply "no sooner than" actual settlement.
+- Final read-only challenges caught wrong-role outgoing point/range/immediate and explicit collected-cash false holds; expanded same parser to hold ambiguous roles and preserve properly direct incoming positives. No new producer, credential, authority or live action.
+
+## Exact patch order and blob identities
+Apply after G2-125 projected sources and tests (previous manifest); no current G3 change, supervisor sole protected integration. Forward/reverse byte parity in isolated git projection, native strip+syntax 4/4. No full app Vitest/PG/semantic typecheck in this environment.
+| Path | Before | After |
+|---|---|---|
+| server/services/cash/figures.ts | a7b89af523e24c7e371f3ee6252ad8d88e5bc65f | 1fccd4383e74c622e7de285ca4dbe112856374a9 |
+| server/services/cash/goalScenario.ts | 2577b0ce3ff250d97ff1acd9238e374e408c9fcf | b95c78e78453d7456b4a2aa5499dcc79aa1d3841 |
+| tests/decisiveReaders.test.ts | 62170b40de42a6b7522837ccdfd613639833e54b | 3442f836a5edf5309927123b2a3e1de1b63ef24e |
+| tests/settlementInvoiceScope.test.ts | 4ba915c90b0f17383bd970abe4ed79ebe0cb2942 | 420a29ca01ddfa9b425a3db14113e8e6cbdc7607 |
+
+## Reproduce (native Node 24.24.0, controlled source-slice replay)
+Use exact projected before/after files. No actual app/session/DB or model calls. All fixture sources/holders synthetic apart from historical literal and documented source-summary wording.
+- `node replay.mjs <figures.ts>` **78/116 red -> 116/116 green** (exit1/0; includes prior 62/62 with two revoked cadence values).
+- `node prior-124.cjs <after figures.ts>` **33/33**, six historical/controlled bare cadence expectations intentionally corrected.
+- `node consumer-replay.mjs <figures.ts> <goalScenario.ts> <towardTarget.ts>` **8/21 -> 21/21** exact native model/scope/variable/screen/reach; towardTarget projected G2-69 ec9ecf8a5bf8e243bbaf9341dc053e0b921c3e0c. Independent 21/21 on prior combined source before final role controls; final exact replay 21/21.
+- `node combined-challenge.mjs <after figures.ts> <after goalScenario.ts>` **80/80**, generic readDays 5/5, independent final-source challenge.
+- `node wording-check.mjs consumer-red.json wording-after.json` **21/21** semantic parity; wording-after uses original prior figures and new scenario, not final timing changes.
+- `node cadence-replay.mjs <figures.ts> <goalScenario.ts>` independent historical cadence-only red 14/28; final after receipt from combined candidate may also fix additional controls. Intermediate cadence-only 28/28 (source b76d47256d19a562769686a2cdb7bad868d1c5dd; generated by replacing cadence fallback with comment in G2-125, not separately deployed).
+
+## Residual gate and next action
+Independent actual GB2 candidate packets and authentic reviewer provenance still absent; no actual sale, settled cash, conversion probability, operational acceptance or market ranking. Native test additions proposed not executed. Existing G2/G3 handoff preserved; sole supervisor to compose/native review. New qualified packet takes precedence. Next separately pin a real source-bound scope/authority discrepancy (raw recommendation time in prefilter; do not change until material decision reproduced); inspect downstream timing language only if current shared revision causes a real problem. No duplicate work or protected mutation.

@@ -1,0 +1,696 @@
+{
+  "classification": "Native exact source-slice, historical original researcher strings with controlled card/claim/source/goal and additional diagnostic fixtures, not actual transaction/review/market receipts. UNKNOWN sweep is illustrative planning sensitivity, not empirical probability.",
+  "runtime": "v24.24.0",
+  "figuresBlob": "b76d47256d19a562769686a2cdb7bad868d1c5dd",
+  "scenarioBlob": "2577b0ce3ff250d97ff1acd9238e374e408c9fcf",
+  "pass": 28,
+  "total": 28,
+  "rows": [
+    {
+      "classification": "historical decisive-10 Lead Smart",
+      "text": "Lead Smart pays monthly, around the 10th, for the previous month.",
+      "kind": "EVIDENCE",
+      "expected": null,
+      "days": 30,
+      "value": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "count": 0,
+      "deadline": {
+        "selling": 6.394736842105263,
+        "inTime": 0.47368421052631576
+      },
+      "exclusion": null,
+      "pass": true
+    },
+    {
+      "classification": "historical decisive-10 Lead Smart, near alleged bound",
+      "text": "Lead Smart pays monthly, around the 10th, for the previous month.",
+      "kind": "EVIDENCE",
+      "expected": null,
+      "days": 40,
+      "value": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "count": 0,
+      "deadline": {
+        "selling": 12.008771929824562,
+        "inTime": 0.6491228070175439
+      },
+      "exclusion": null,
+      "pass": true
+    },
+    {
+      "classification": "historical decisive-10 Lugg",
+      "text": "Lugg pays out at the end of every workday, plus tips.",
+      "kind": "EVIDENCE",
+      "expected": null,
+      "days": 1,
+      "value": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "count": 0,
+      "deadline": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "exclusion": null,
+      "pass": true
+    },
+    {
+      "classification": "historical decisive-10 Dispatch",
+      "text": "Dispatch fees are invoiced weekly.",
+      "kind": "EVIDENCE",
+      "expected": null,
+      "days": 7,
+      "value": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "count": 0,
+      "deadline": {
+        "selling": 0.14035087719298245,
+        "inTime": 0.07017543859649122
+      },
+      "exclusion": null,
+      "pass": true
+    },
+    {
+      "classification": "historical decisive-10 unavailable",
+      "text": "Payment terms are not published.",
+      "kind": "EVIDENCE",
+      "expected": null,
+      "days": 7,
+      "value": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "count": 0,
+      "deadline": {
+        "selling": 0.14035087719298245,
+        "inTime": 0.07017543859649122
+      },
+      "exclusion": null,
+      "pass": true
+    },
+    {
+      "classification": "prior G2-124 positive now refuted clock",
+      "text": "Paid weekly.",
+      "kind": "EVIDENCE",
+      "expected": null,
+      "days": 7,
+      "value": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "count": 0,
+      "deadline": {
+        "selling": 0.14035087719298245,
+        "inTime": 0.07017543859649122
+      },
+      "exclusion": null,
+      "pass": true
+    },
+    {
+      "classification": "prior G2-124 positive now refuted clock",
+      "text": "Weekly payouts.",
+      "kind": "EVIDENCE",
+      "expected": null,
+      "days": 7,
+      "value": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "count": 0,
+      "deadline": {
+        "selling": 0.14035087719298245,
+        "inTime": 0.07017543859649122
+      },
+      "exclusion": null,
+      "pass": true
+    },
+    {
+      "classification": "controlled cadence",
+      "text": "Weekly payments.",
+      "kind": "EVIDENCE",
+      "expected": null,
+      "days": 7,
+      "value": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "count": 0,
+      "deadline": {
+        "selling": 0.14035087719298245,
+        "inTime": 0.07017543859649122
+      },
+      "exclusion": null,
+      "pass": true
+    },
+    {
+      "classification": "controlled cadence",
+      "text": "Daily payouts.",
+      "kind": "EVIDENCE",
+      "expected": null,
+      "days": 1,
+      "value": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "count": 0,
+      "deadline": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "exclusion": null,
+      "pass": true
+    },
+    {
+      "classification": "controlled cadence",
+      "text": "Pays out every business day.",
+      "kind": "EVIDENCE",
+      "expected": null,
+      "days": 1,
+      "value": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "count": 0,
+      "deadline": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "exclusion": null,
+      "pass": true
+    },
+    {
+      "classification": "controlled cadence",
+      "text": "Payments are monthly.",
+      "kind": "EVIDENCE",
+      "expected": null,
+      "days": 30,
+      "value": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "count": 0,
+      "deadline": {
+        "selling": 6.394736842105263,
+        "inTime": 0.47368421052631576
+      },
+      "exclusion": null,
+      "pass": true
+    },
+    {
+      "classification": "controlled cadence",
+      "text": "Monthly payouts by the 10th.",
+      "kind": "EVIDENCE",
+      "expected": null,
+      "days": 40,
+      "value": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "count": 0,
+      "deadline": {
+        "selling": 12.008771929824562,
+        "inTime": 0.6491228070175439
+      },
+      "exclusion": null,
+      "pass": true
+    },
+    {
+      "classification": "controlled cadence",
+      "text": "Monthly payouts on the 31st.",
+      "kind": "EVIDENCE",
+      "expected": null,
+      "days": 61,
+      "value": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "count": 0,
+      "deadline": {
+        "selling": 29.5,
+        "inTime": 1
+      },
+      "exclusion": null,
+      "pass": true
+    },
+    {
+      "classification": "controlled cadence",
+      "text": "Pays out once a month.",
+      "kind": "EVIDENCE",
+      "expected": null,
+      "days": 30,
+      "value": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "count": 0,
+      "deadline": {
+        "selling": 6.394736842105263,
+        "inTime": 0.47368421052631576
+      },
+      "exclusion": null,
+      "pass": true
+    },
+    {
+      "classification": "controlled cadence",
+      "text": "Paid monthly for the previous month.",
+      "kind": "EVIDENCE",
+      "expected": null,
+      "days": 30,
+      "value": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "count": 0,
+      "deadline": {
+        "selling": 6.394736842105263,
+        "inTime": 0.47368421052631576
+      },
+      "exclusion": null,
+      "pass": true
+    },
+    {
+      "classification": "controlled cadence",
+      "text": "Payouts are paid every calendar month.",
+      "kind": "EVIDENCE",
+      "expected": null,
+      "days": 30,
+      "value": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "count": 0,
+      "deadline": {
+        "selling": 6.394736842105263,
+        "inTime": 0.47368421052631576
+      },
+      "exclusion": null,
+      "pass": true
+    },
+    {
+      "classification": "calendar sale bound",
+      "text": "Funds become available in 14 days after sale.",
+      "kind": "EVIDENCE",
+      "expected": 14,
+      "days": 10,
+      "value": 14,
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "fixture-scope"
+        },
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date"
+      },
+      "count": 1,
+      "deadline": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "exclusion": "what it sells (\"controlled route\") has a modeled timing of 14 days to cash; receipt within the 10 days left is not established",
+      "pass": true
+    },
+    {
+      "classification": "calendar sale bound",
+      "text": "Monthly payouts arrive in 7–14 days after sale.",
+      "kind": "EVIDENCE",
+      "expected": 14,
+      "days": 10,
+      "value": 14,
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "fixture-scope"
+        },
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date"
+      },
+      "count": 1,
+      "deadline": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "exclusion": "what it sells (\"controlled route\") has a modeled timing of 14 days to cash; receipt within the 10 days left is not established",
+      "pass": true
+    },
+    {
+      "classification": "calendar sale bound",
+      "text": "Monthly payouts arrive in 14 days after sale.",
+      "kind": "EVIDENCE",
+      "expected": 14,
+      "days": 10,
+      "value": 14,
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "fixture-scope"
+        },
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date"
+      },
+      "count": 1,
+      "deadline": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "exclusion": "what it sells (\"controlled route\") has a modeled timing of 14 days to cash; receipt within the 10 days left is not established",
+      "pass": true
+    },
+    {
+      "classification": "retained explicit point",
+      "text": "Payouts arrive in 14 days.",
+      "kind": "EVIDENCE",
+      "expected": 14,
+      "days": 20,
+      "value": 14,
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "fixture-scope"
+        },
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date"
+      },
+      "count": 1,
+      "deadline": {
+        "selling": 6,
+        "inTime": 1
+      },
+      "exclusion": null,
+      "pass": true
+    },
+    {
+      "classification": "retained direct range",
+      "text": "Payouts arrive in 7–14 days.",
+      "kind": "EVIDENCE",
+      "expected": 14,
+      "days": 10,
+      "value": 14,
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "fixture-scope"
+        },
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date"
+      },
+      "count": 1,
+      "deadline": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "exclusion": "what it sells (\"controlled route\") has a modeled timing of 14 days to cash; receipt within the 10 days left is not established",
+      "pass": true
+    },
+    {
+      "classification": "retained direct range",
+      "text": "Payouts arrive in 1–2 weeks.",
+      "kind": "EVIDENCE",
+      "expected": 14,
+      "days": 14,
+      "value": 14,
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "fixture-scope"
+        },
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date"
+      },
+      "count": 1,
+      "deadline": {
+        "selling": 0,
+        "inTime": 1
+      },
+      "exclusion": null,
+      "pass": true
+    },
+    {
+      "classification": "retained explicit zero",
+      "text": "Payment in 0 days.",
+      "kind": "EVIDENCE",
+      "expected": 0,
+      "days": 1,
+      "value": 0,
+      "model": {
+        "value": 0,
+        "low": 0,
+        "high": 0,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "fixture-scope"
+        },
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date"
+      },
+      "count": 1,
+      "deadline": {
+        "selling": 1,
+        "inTime": 1
+      },
+      "exclusion": null,
+      "pass": true
+    },
+    {
+      "classification": "retained buyer checkout",
+      "text": "Customer invoices are paid at checkout.",
+      "kind": "EVIDENCE",
+      "expected": 0,
+      "days": 1,
+      "value": 0,
+      "model": {
+        "value": 0,
+        "low": 0,
+        "high": 0,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "fixture-scope"
+        },
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date"
+      },
+      "count": 1,
+      "deadline": {
+        "selling": 1,
+        "inTime": 1
+      },
+      "exclusion": null,
+      "pass": true
+    },
+    {
+      "classification": "retained supplier rejection",
+      "text": "Supplier invoices are paid at checkout.",
+      "kind": "EVIDENCE",
+      "expected": null,
+      "days": 1,
+      "value": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "count": 0,
+      "deadline": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "exclusion": null,
+      "pass": true
+    },
+    {
+      "classification": "retained business interval hold",
+      "text": "Payouts arrive in 7–14 business days.",
+      "kind": "EVIDENCE",
+      "expected": null,
+      "days": 14,
+      "value": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "count": 0,
+      "deadline": {
+        "selling": 1.0614035087719298,
+        "inTime": 0.19298245614035087
+      },
+      "exclusion": null,
+      "pass": true
+    },
+    {
+      "classification": "controlled personal estimate",
+      "text": "Lead Smart pays monthly, around the 10th, for the previous month.",
+      "kind": "PERSON",
+      "expected": null,
+      "days": 40,
+      "value": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "count": 0,
+      "deadline": {
+        "selling": 12.008771929824562,
+        "inTime": 0.6491228070175439
+      },
+      "exclusion": null,
+      "pass": true
+    },
+    {
+      "classification": "controlled proposal",
+      "text": "Paid weekly.",
+      "kind": "RECOMMENDATION",
+      "expected": null,
+      "days": 7,
+      "value": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "count": 0,
+      "deadline": {
+        "selling": 0.14035087719298245,
+        "inTime": 0.07017543859649122
+      },
+      "exclusion": null,
+      "pass": true
+    }
+  ],
+  "generic": [
+    {
+      "text": "4 days",
+      "value": 4
+    },
+    {
+      "text": "4 business days",
+      "value": 4
+    },
+    {
+      "text": "1–2 weeks",
+      "value": 7
+    },
+    {
+      "text": "1 month",
+      "value": 30
+    }
+  ]
+}

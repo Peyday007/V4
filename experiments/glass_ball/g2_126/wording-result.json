@@ -1,0 +1,222 @@
+{
+  "classification": "controlled exact projected screen wording only; constant reader and target arithmetic",
+  "beforeScenario": "2577b0ce3ff250d97ff1acd9238e374e408c9fcf",
+  "afterScenario": "b95c78e78453d7456b4a2aa5499dcc79aa1d3841",
+  "figuresBlob": "a7b89af523e24c7e371f3ee6252ad8d88e5bc65f",
+  "towardBlob": "ec9ecf8a5bf8e243bbaf9341dc053e0b921c3e0c",
+  "pass": 21,
+  "total": 21,
+  "changedMisfit": 4,
+  "rows": [
+    {
+      "name": "historical Lead Smart, 30d",
+      "semantic": true,
+      "wording": true,
+      "before": "its money settles no sooner than 40 days, after the 30 this goal has left",
+      "after": "its modeled cash timing is outside the remaining 30 days (modeled delay 40 days); timely usable cash is not established",
+      "screenValueBefore": 0,
+      "screenValueAfter": 0,
+      "pass": true
+    },
+    {
+      "name": "historical Lead Smart, 40d",
+      "semantic": true,
+      "wording": true,
+      "before": null,
+      "after": null,
+      "screenValueBefore": 1000,
+      "screenValueAfter": 1000,
+      "pass": true
+    },
+    {
+      "name": "historical Lugg schedule, 1d",
+      "semantic": true,
+      "wording": true,
+      "before": null,
+      "after": null,
+      "screenValueBefore": 1000,
+      "screenValueAfter": 1000,
+      "pass": true
+    },
+    {
+      "name": "business day point, 5d",
+      "semantic": true,
+      "wording": true,
+      "before": null,
+      "after": null,
+      "screenValueBefore": 1000,
+      "screenValueAfter": 1000,
+      "pass": true
+    },
+    {
+      "name": "business day point, 7d",
+      "semantic": true,
+      "wording": true,
+      "before": null,
+      "after": null,
+      "screenValueBefore": 1000,
+      "screenValueAfter": 1000,
+      "pass": true
+    },
+    {
+      "name": "working day point, 5d",
+      "semantic": true,
+      "wording": true,
+      "before": null,
+      "after": null,
+      "screenValueBefore": 35.08771929824561,
+      "screenValueAfter": 35.08771929824561,
+      "pass": true
+    },
+    {
+      "name": "calendar day point",
+      "semantic": true,
+      "wording": true,
+      "before": null,
+      "after": null,
+      "screenValueBefore": 70.17543859649122,
+      "screenValueAfter": 70.17543859649122,
+      "pass": true
+    },
+    {
+      "name": "approximate point",
+      "semantic": true,
+      "wording": true,
+      "before": null,
+      "after": null,
+      "screenValueBefore": 1000,
+      "screenValueAfter": 1000,
+      "pass": true
+    },
+    {
+      "name": "delivery clock",
+      "semantic": true,
+      "wording": true,
+      "before": null,
+      "after": null,
+      "screenValueBefore": 1000,
+      "screenValueAfter": 1000,
+      "pass": true
+    },
+    {
+      "name": "approval clock",
+      "semantic": true,
+      "wording": true,
+      "before": null,
+      "after": null,
+      "screenValueBefore": 1000,
+      "screenValueAfter": 1000,
+      "pass": true
+    },
+    {
+      "name": "due date not funds",
+      "semantic": true,
+      "wording": true,
+      "before": null,
+      "after": null,
+      "screenValueBefore": 1000,
+      "screenValueAfter": 1000,
+      "pass": true
+    },
+    {
+      "name": "denial not receipt",
+      "semantic": true,
+      "wording": true,
+      "before": null,
+      "after": null,
+      "screenValueBefore": 1000,
+      "screenValueAfter": 1000,
+      "pass": true
+    },
+    {
+      "name": "exact day point",
+      "semantic": true,
+      "wording": true,
+      "before": "its money settles no sooner than 14 days, after the 10 this goal has left",
+      "after": "its modeled cash timing is outside the remaining 10 days (modeled delay 14 days); timely usable cash is not established",
+      "screenValueBefore": 0,
+      "screenValueAfter": 0,
+      "pass": true
+    },
+    {
+      "name": "explicit sale to payout",
+      "semantic": true,
+      "wording": true,
+      "before": null,
+      "after": null,
+      "screenValueBefore": 1000,
+      "screenValueAfter": 1000,
+      "pass": true
+    },
+    {
+      "name": "prior range adverse",
+      "semantic": true,
+      "wording": true,
+      "before": "its money settles no sooner than 14 days, after the 10 this goal has left",
+      "after": "its modeled cash timing is outside the remaining 10 days (modeled delay 14 days); timely usable cash is not established",
+      "screenValueBefore": 0,
+      "screenValueAfter": 0,
+      "pass": true
+    },
+    {
+      "name": "prior range exact bound",
+      "semantic": true,
+      "wording": true,
+      "before": null,
+      "after": null,
+      "screenValueBefore": 1000,
+      "screenValueAfter": 1000,
+      "pass": true
+    },
+    {
+      "name": "prior invoice-only negative",
+      "semantic": true,
+      "wording": true,
+      "before": null,
+      "after": null,
+      "screenValueBefore": 70.17543859649122,
+      "screenValueAfter": 70.17543859649122,
+      "pass": true
+    },
+    {
+      "name": "unknown sweep earlier than lower bound",
+      "semantic": true,
+      "wording": true,
+      "before": "its money settles no sooner than 3 days, after the 1 this goal has left",
+      "after": "its modeled cash timing is outside the remaining 1 days (modeled delay 3 days); timely usable cash is not established",
+      "screenValueBefore": 0,
+      "screenValueAfter": 0,
+      "pass": true
+    },
+    {
+      "name": "prior checkout positive",
+      "semantic": true,
+      "wording": true,
+      "before": null,
+      "after": null,
+      "screenValueBefore": 1000,
+      "screenValueAfter": 1000,
+      "pass": true
+    },
+    {
+      "name": "business day person",
+      "semantic": true,
+      "wording": true,
+      "before": null,
+      "after": null,
+      "screenValueBefore": 1000,
+      "screenValueAfter": 1000,
+      "pass": true
+    },
+    {
+      "name": "approximate proposal",
+      "semantic": true,
+      "wording": true,
+      "before": null,
+      "after": null,
+      "screenValueBefore": 1000,
+      "screenValueAfter": 1000,
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+diff --git a/server/services/cash/figures.ts b/server/services/cash/figures.ts
+index a7b89af523e24c7e371f3ee6252ad8d88e5bc65f..1fccd4383e74c622e7de285ca4dbe112856374a9 100644
+--- a/server/services/cash/figures.ts
++++ b/server/services/cash/figures.ts
+@@ -320,13 +320,41 @@ function readSettlementRange(text: string): number | null | undefined {
+   // phrase. Do not choose a number from another clause, a conditional or
+   // estimated clock, an outgoing obligation, or later steps still unstated.
+   const bare = /^\s*(?:between\s+|within\s+)?$/i.test(before);
+-  const direct = /^\s*(?:(?:[\p{L}][\p{L}\p{N}'-]*\s+){0,5})?(?:settle(?:s|d|ment)?|payouts?|payments?|paid(?:\s+out)?|pays?\s+out|(?:buyer|customer)\s+pays?|funds|money|receipts?|cash|sale[- ]to[- ](?:cash|receipt))\b(?:\s+(?:arriv(?:e|es)|land(?:s)?|take(?:s)?|clear(?:s)?|settle(?:s)?|become(?:s)?|available|usable|deposited|received|paid|released|credited|are|is|will|be|out|time|timing|terms?|period|window|in|within|between|every|each)){0,8}\s*:?\s*$/iu.test(before);
+-  if ((!bare && !direct) ||
+-      /\b(?:supplier|vendor)s?\b|\b(?:no|without|unconfirmed|expenses?|costs?|fees?|refunds?|refunded|chargebacks?|employee(?:s)?|payroll|wages?|salar(?:y|ies)|owe[ds]?|send|sends|sent|issue[ds]?|delivery|fulfillment|shipment|approval|verification|processing|review|expected|estimate(?:d)?|around|about|typically|usually|generally|approximately|if|unless|except|depending|not|never|after|before|at least|up to|may|might|subject|pending|unknown|undisclosed)\b|\bwe\s+(?:pay|paid|make)\b/i.test(before) ||
+-      !/^\s*(?:(?:after|from|following)\s+(?:the\s+)?(?:sale|checkout|purchase))?\s*[.!]?\s*$/i.test(after)) return null;
++  const direct = /^\s*(?:(?:[\p{L}][\p{L}\p{N}'-]*\s+){0,5})?(?:settle(?:s|d|ment)?|payouts?|payments?|prepayments?|paid(?:\s+out)?|pays?\s+out|(?:buyer|customer)\s+pays?(?:\s+the\s+seller)?|funds|money|receipts?|cash|sale[- ]to[- ](?:cash|receipt))\b(?:\s+(?:arriv(?:e|es)|land(?:s)?|take(?:s)?|clear(?:s)?|settle(?:s)?|become(?:s)?|available|usable|deposited|received|collected|paid|released|credited|are|is|will|be|out|time|timing|terms?|period|window|in\s+full|in|within|between|every|each)){0,8}\s*:?\s*$/iu.test(before);
++  // An explicitly settled seller-account credit measured from first
++  // contact is a complete start-to-cash clock, not an approval or delivery clock.
++  const sellerAccount = /^\s*(?:prepayments?|payments?|payouts?|funds|money|receipts?|cash)\s+(?:settles?|clears?|is\s+credited|are\s+credited)\s+(?:into|in|to)\s+(?:the\s+)?(?:seller['’]s|our)\s+(?:bank\s+)?account\s+(?:in|within|between)?\s*$/i.test(before);
++  const saleClock = /^\s*(?:(?:after|from|following|of)\s+(?:the\s+)?(?:sale|checkout|purchase))?\s*[.!]?\s*$/i.test(after);
++  const contactClock = sellerAccount && /^\s*(?:after|from|following|of)\s+(?:the\s+)?first contact\s*[.!]?\s*$/i.test(after);
++  if ((!bare && !direct && !sellerAccount) ||
++      /\b(?:supplier|vendor)s?\b|\b(?:no|without|unconfirmed|expenses?|costs?|fees?|refunds?|refunded|chargebacks?|outgoing|contractors?|subcontractors?|rent|employee(?:s)?|payroll|wages?|salar(?:y|ies)|owe[ds]?|send|sends|sent|issue[ds]?|delivery|fulfillment|shipment|approval|verification|processing|review|expected|estimate(?:d)?|around|about|typically|usually|generally|approximately|if|unless|except|depending|not|never|after|before|at least|up to|may|might|subject|pending|unknown|undisclosed)\b|\bwe\s+(?:pay|paid|make)\b/i.test(before) ||
++      !saleClock && !contactClock) return null;
+   return /weeks?$/i.test(match[5]!) ? upper * 7 : upper;
+ }
+ 
++/** A stated point is a degenerate interval, with the same role/sale-clock rules.
++ * An explicit numeric clock outside those rules cannot fall through to cadence. */
++function readSettlementPoint(text: string): number | null | undefined {
++  const points = [...text.matchAll(/(?<![\w\d])((?:[+-]\s*)?\d+(?:[.,]\d+)?(?:\s*\+)?)\s*((?:(?:business|work(?:ing)?|calendar)\s+)?(?:days?|weeks?|months?))\b/gi)];
++  if (!points.length) return undefined;
++  if (points.length !== 1) return null;
++  const point = points[0]!;
++  if (!/^\d{1,4}$/.test(point[1]!)) return null;
++  return readSettlementRange(text.slice(0, point.index) + point[1] + '–' + point[1] + ' ' + point[2] + text.slice(point.index + point[0].length)) ?? null;
++}
++
++/** Explicit immediate cash uses the same incoming and complete-clock grammar.
++ * Never let an invalid immediate phrase reach the independent cadence reader. */
++function readImmediateSettlement(text: string): number | null | undefined {
++  const matches = [...text.matchAll(/\b(?:same[- ]day|(?:at|on)\s+(?:the\s+)?checkout|on the day of (?:the )?sale)\b/gi)];
++  if (!matches.length) return undefined;
++  if (matches.length !== 1) return null;
++  const match = matches[0]!;
++  // "Same-day payouts" is the ordinary stated term in a scoped timing card.
++  if (/^\s*same[- ]day\s+(?:payouts?|payments?|settlement|cash receipts?|customer payments?|buyer payments?)\s*[.!]?\s*$/i.test(text)) return 0;
++  return readSettlementRange(text.slice(0, match.index) + '0–0 days' + text.slice(match.index + match[0].length)) ?? null;
++}
++
+ /**
+  * The days until a sale's money is usable, as a settlement term states it, or null.
+  *
+@@ -347,24 +375,15 @@ export function readSettlementDays(text: string): number | null {
+       !/^\s*(?:customer|buyer) invoices?\s+(?:are\s+)?paid\s+at (?:the )?checkout\s*[.!]?\s*$/i.test(text)) return null;
+   const range = readSettlementRange(text);
+   if (range !== undefined) return range;
+-  const stated = readDays(text);
+-  if (stated !== null) return stated;
+-  if (/(?:^|[^\d.])0\s*(?:business\s*)?days?\b/i.test(text)) return 0;
+-  if (/\b(?:same[- ]day|paid (?:at|on) checkout|at (?:the )?checkout|on the day of (?:the )?sale)\b/i.test(text)) return 0;
+-  /*
+-   * A payout schedule stated by its period is a term (decisive-10, 2026-11-25):
+-   * "Lugg pays out at the end of every workday", "paid weekly", "monthly
+-   * payouts around the 10th". The longest wait the schedule allows is read —
+-   * a day for a daily payout, seven for a weekly one, and a month plus the
+-   * stated lag for a monthly one — because the unfavourable end is the one a
+-   * deadline must survive.
+-   */
+-  if (/\bpa(?:ys?|id|youts?)\b[^.;]{0,40}?\b(?:daily|every (?:work|business )?day|each (?:work|business )?day|end of (?:every|each) (?:work|business )?day|nightly)\b|\b(?:daily|nightly) (?:payouts?|payments?|pay)\b/i.test(text)) return 1;
+-  if (/\bpa(?:ys?|id|youts?)\b[^.;]{0,40}?\b(?:weekly|every week|each week)\b|\bweekly (?:payouts?|payments?|pay)\b/i.test(text)) return 7;
+-  if (/\bpa(?:ys?|id|youts?)\b[^.;]{0,40}?\b(?:monthly|every month|each month|once a month)\b|\bmonthly (?:payouts?|payments?)\b/i.test(text)) {
+-    const lag = /\b(?:around|by|on) the (\d{1,2})(?:st|nd|rd|th)\b/i.exec(text);
+-    return 30 + (lag ? Number(lag[1]) : 0);
+-  }
++  const point = readSettlementPoint(text);
++  if (point !== undefined) return point;
++  const immediate = readImmediateSettlement(text);
++  if (immediate !== undefined) return immediate;
++  // A payout cadence is not a bound from each sale to usable cash. The
++  // historical Lugg phrase names workdays, not elapsed days; weekly/monthly
++  // periods do not identify which sales are eligible in each release and
++  // Lead Smart's nominal "around the 10th" is not a deadline. Keep these
++  // source statements on their cards and ask for a complete settlement term.
+   return null;
+ }
+ 
+diff --git a/server/services/cash/goalScenario.ts b/server/services/cash/goalScenario.ts
+index 2577b0ce3ff250d97ff1acd9238e374e408c9fcf..b95c78e78453d7456b4a2aa5499dcc79aa1d3841 100644
+--- a/server/services/cash/goalScenario.ts
++++ b/server/services/cash/goalScenario.ts
+@@ -1798,7 +1798,7 @@ export function screenArrangement(
+   const hoursLow = one.hours.low ?? one.hours.value;
+   const misfit =
+     daysLow !== null && daysLow > input.daysLeft
+-      ? `its money settles no sooner than ${Math.round(daysLow)} days, after the ${input.daysLeft} this goal has left`
++      ? `its modeled cash timing is outside the remaining ${input.daysLeft} days (modeled delay ${Math.round(daysLow)} days); timely usable cash is not established`
+       : input.capital !== null && input.capital !== undefined && capitalFit <= 0
+         ? `it ties up ${capitalLow !== null && capitalLow > 0 ? `at least ${money(capitalLow)}` : `money (swept ${money(capitalLow ?? 0)}–${money(one.capital.high ?? one.capital.value ?? 0)})`} before money comes in, and this goal allows ${money(input.capital)}`
+         : input.hours !== null && input.hours !== undefined && hoursLow !== null && hoursLow > input.hours
+diff --git a/tests/decisiveReaders.test.ts b/tests/decisiveReaders.test.ts
+index 62170b40de42a6b7522837ccdfd613639833e54b..3442f836a5edf5309927123b2a3e1de1b63ef24e 100644
+--- a/tests/decisiveReaders.test.ts
++++ b/tests/decisiveReaders.test.ts
+@@ -23,10 +23,10 @@ describe('evidence the decisive-10 research filed reaches the plan', () => {
+     expect(readPriceEvidence('Lead Smart publishes top net publisher payouts per qualified lead of $122.50 for HVAC and $121.28 for plumbing.', { payer: 'home-service pay-per-call networks', title: 'qualified inbound homeowner calls' }).counts).toBe(true);
+   });
+ 
+-  it('reads a payout schedule as its longest wait', () => {
+-    expect(readSettlementDays('Lugg pays out at the end of every workday, plus tips.')).toBe(1);
++  it('does not invent an elapsed sale-to-usable-cash bound from payout cadence', () => {
++    expect(readSettlementDays('Lugg pays out at the end of every workday, plus tips.')).toBeNull();
+     expect(readSettlementDays('Dispatch fees are invoiced weekly.')).toBeNull();
+-    expect(readSettlementDays('Lead Smart pays monthly, around the 10th, for the previous month.')).toBe(40);
++    expect(readSettlementDays('Lead Smart pays monthly, around the 10th, for the previous month.')).toBeNull();
+     expect(readSettlementDays('Payment terms are not published.')).toBeNull();
+   });
+ 
+@@ -38,10 +38,11 @@ describe('evidence the decisive-10 research filed reaches the plan', () => {
+       'Dispatch fees are invoiced every 7 days and paid within 30 days of invoice.',
+       'Paid at checkout; invoices issued weekly.', 'Invoices are not paid weekly.',
+       'Invoices are paid weekly.', 'Invoices paid every 7 days.', 'Supplier invoices are paid at checkout.',
++      'Paid weekly.', 'Weekly payouts.', 'Paid every workday.', 'Paid monthly.',
+     ]) expect(readSettlementDays(text), text).toBeNull();
+     for (const [text, days] of [
+       ['Customer invoices are paid at checkout.', 0], ['Buyer invoices paid at the checkout.', 0],
+-      ['Paid weekly.', 7], ['Weekly payouts.', 7], ['Paid at checkout.', 0], ['Cash paid in 30 days.', 30],
++      ['Paid at checkout.', 0], ['Cash paid in 30 days.', 30],
+     ] as const) expect(readSettlementDays(text), text).toBe(days);
+   });
+ 
+@@ -78,6 +79,34 @@ describe('evidence the decisive-10 research filed reaches the plan', () => {
+     ]) expect(readSettlementDays(text), text).toBeNull();
+   });
+ 
++  it('requires a complete compatible elapsed cash clock for point durations and immediate payment', () => {
++    for (const text of [
++      'Payouts arrive in 5 business days.', 'Payouts arrive in 5 working days.', 'Payouts arrive in 0 business days.',
++      'Payouts arrive in 1 month after sale.', 'Payouts arrive in 3 days after delivery.',
++      'Payouts arrive in 3 days once approved.', 'Payouts arrive in 3 days after processing.',
++      'Payouts arrive approximately 30 days after sale.', 'Payouts typically arrive in 7 days.',
++      'Payment is due in 30 days.', 'Supplier payments arrive in 7 days.', 'We pay contractors in 7 days.',
++      'Refunds paid in 7 days.', 'No payouts arrive in 3 days.', 'Payouts arrive in -7 days.',
++      'Payouts arrive in 7.5 days.', 'Payouts arrive in 7 days plus 2 days posting.',
++      'Not paid same day.', 'Supplier paid at checkout.', 'Refunds paid same day.',
++      'Paid same day if approved.', 'Paid at checkout after approval.',
++      'Outgoing payments arrive in 7 days.', 'Outgoing payments arrive in 7–14 days.',
++      'Subcontractor payments same-day.', 'Contractor payments arrive in 7 days.', 'Rent payments arrive in 7 days.',
++      'Monthly payouts around the 10th, processing 3 days later.',
++      'Ordinary dispatch is three business days after event end and US bank posting may add two to three business days.',
++    ]) expect(readSettlementDays(text), text).toBeNull();
++    for (const [text, days] of [
++      ['Payouts arrive within 7 calendar days after sale.', 7],
++      ['Payouts arrive within 2 calendar weeks after sale.', 14],
++      ['Payouts arrive in 3 days after the sale.', 3], ['Same-day payment.', 0],
++      ['Monthly payouts arrive in 7–14 days after sale.', 14],
++      ['Prepayment settles into the seller’s account within 10 days of first contact.', 10],
++      ['Buyer payments are collected at checkout.', 0], ['Cash is collected at checkout.', 0],
++      ['Customer prepayment is collected at checkout.', 0], ['Customer pays in full at checkout.', 0],
++      ['Buyer pays the seller at checkout.', 0], ['Customer prepayment is collected within 7–14 days after sale.', 14],
++    ] as const) expect(readSettlementDays(text), text).toBe(days);
++  });
++
+   it('reads an explicit statement that taking part costs nothing, and nothing less explicit', () => {
+     expect(statesNoCost('Lugg charges fleets no lead fees and no bidding; jobs are first come, first served.')).toBe(true);
+     expect(statesNoCost('A free Limited Access registration; paid tiers cost $108 a year.')).toBe(false);
+diff --git a/tests/settlementInvoiceScope.test.ts b/tests/settlementInvoiceScope.test.ts
+index 4ba915c90b0f17383bd970abe4ed79ebe0cb2942..420a29ca01ddfa9b425a3db14113e8e6cbdc7607 100644
+--- a/tests/settlementInvoiceScope.test.ts
++++ b/tests/settlementInvoiceScope.test.ts
+@@ -18,8 +18,8 @@ describe('invoice scope through the actual card-to-model time-to-cash boundary',
+       ['Dispatch fees are invoiced weekly.', null],
+       ['Dispatch fees are invoiced every 7 days and paid within 30 days of invoice.', null],
+       ['Supplier invoices are paid at checkout.', null],
+-      ['Lugg pays out at the end of every workday, plus tips.', 1],
+-      ['Lead Smart pays monthly, around the 10th, for the previous month.', 40],
++      ['Lugg pays out at the end of every workday, plus tips.', null],
++      ['Lead Smart pays monthly, around the 10th, for the previous month.', null],
+       ['Customer invoices are paid at checkout.', 0],
+       ['Payouts arrive in 7–14 days.', 14],
+       ['Payouts arrive in 1–2 weeks.', 14],
+@@ -28,6 +28,13 @@ describe('invoice scope through the actual card-to-model time-to-cash boundary',
+       ['Payouts arrive in 7–14 days or later.', null],
+       ['Payouts arrive in 7–14 days after delivery.', null],
+       ['Fulfillment takes 7–14 days; payout timing undisclosed.', null],
++      ['Payouts arrive in 5 business days.', null],
++      ['Payouts arrive in 3 days after delivery.', null],
++      ['Payouts arrive approximately 30 days after sale.', null],
++      ['Payment is due in 30 days.', null],
++      ['Refunds paid same day.', null],
++      ['Payouts arrive within 7 calendar days after sale.', 7],
++      ['Prepayment settles into the seller’s account within 10 days of first contact.', 10],
+     ] as const) {
+       // Controlled card holder and claim ID; the historical literal is replayed,
+       // not a new commercial observation, source receipt or review.

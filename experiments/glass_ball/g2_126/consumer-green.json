@@ -1,0 +1,1208 @@
+{
+  "classification": "controlled exact source projection; UNKNOWN model sweep not observed probability, reach conditional not qualification; historical statements identify cadence, not transaction outcomes",
+  "runtime": "v24.24.0",
+  "figuresBlob": "1fccd4383e74c622e7de285ca4dbe112856374a9",
+  "scenarioBlob": "b95c78e78453d7456b4a2aa5499dcc79aa1d3841",
+  "towardBlob": "ec9ecf8a5bf8e243bbaf9341dc053e0b921c3e0c",
+  "pass": 21,
+  "total": 21,
+  "rows": [
+    {
+      "name": "historical Lead Smart, 30d",
+      "text": "Lead Smart pays monthly, around the 10th, for the previous month.",
+      "classification": "historical public test literal",
+      "expected": null,
+      "deadline": 30,
+      "kind": "EVIDENCE",
+      "reader": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "evidence": 0,
+      "timing": {
+        "selling": 6.394736842105263,
+        "inTime": 0.47368421052631576
+      },
+      "variable": {
+        "key": "settled",
+        "label": "Days to usable cash",
+        "unit": "days",
+        "provenance": "UNKNOWN",
+        "controllable": false,
+        "spec": {
+          "kind": "RANGE",
+          "min": 3,
+          "max": 60
+        },
+        "sources": [],
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "prefilter": null,
+      "screen": {
+        "value": 473.6842105263158,
+        "misfit": null,
+        "basis": "0.47 deal(s) in 30 days × 1000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for safe exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 1,000 allowed; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal"
+      },
+      "reach": 1000,
+      "checks": {
+        "reader": true,
+        "source": true,
+        "evidence": true,
+        "variable": true,
+        "modeledDeadline": true,
+        "prefilter": true,
+        "variableValue": true,
+        "screen": true,
+        "bestCaseReach": true
+      },
+      "pass": true
+    },
+    {
+      "name": "historical Lead Smart, 40d",
+      "text": "Lead Smart pays monthly, around the 10th, for the previous month.",
+      "classification": "historical public test literal",
+      "expected": null,
+      "deadline": 40,
+      "kind": "EVIDENCE",
+      "reader": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "evidence": 0,
+      "timing": {
+        "selling": 12.008771929824562,
+        "inTime": 0.6491228070175439
+      },
+      "variable": {
+        "key": "settled",
+        "label": "Days to usable cash",
+        "unit": "days",
+        "provenance": "UNKNOWN",
+        "controllable": false,
+        "spec": {
+          "kind": "RANGE",
+          "min": 3,
+          "max": 60
+        },
+        "sources": [],
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "prefilter": null,
+      "screen": {
+        "value": 649.1228070175439,
+        "misfit": null,
+        "basis": "0.65 deal(s) in 40 days × 1000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for safe exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 1,000 allowed; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal"
+      },
+      "reach": 1000,
+      "checks": {
+        "reader": true,
+        "source": true,
+        "evidence": true,
+        "variable": true,
+        "modeledDeadline": true,
+        "prefilter": true,
+        "variableValue": true,
+        "screen": true,
+        "bestCaseReach": true
+      },
+      "pass": true
+    },
+    {
+      "name": "historical Lugg schedule, 1d",
+      "text": "Lugg pays out at the end of every workday, plus tips.",
+      "classification": "historical public test literal; schedule only; current contract considers a term",
+      "expected": null,
+      "deadline": 1,
+      "kind": "EVIDENCE",
+      "reader": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "evidence": 0,
+      "timing": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "variable": {
+        "key": "settled",
+        "label": "Days to usable cash",
+        "unit": "days",
+        "provenance": "UNKNOWN",
+        "controllable": false,
+        "spec": {
+          "kind": "RANGE",
+          "min": 3,
+          "max": 60
+        },
+        "sources": [],
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "prefilter": null,
+      "screen": {
+        "value": 0,
+        "misfit": "its modeled cash timing is outside the remaining 1 days (modeled delay 3 days); timely usable cash is not established",
+        "basis": "0.00 deal(s) in 1 days × 1000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for safe exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 1,000 allowed; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal"
+      },
+      "reach": 1000,
+      "checks": {
+        "reader": true,
+        "source": true,
+        "evidence": true,
+        "variable": true,
+        "modeledDeadline": true,
+        "prefilter": true,
+        "variableValue": true,
+        "screen": true,
+        "bestCaseReach": true
+      },
+      "pass": true
+    },
+    {
+      "name": "business day point, 5d",
+      "text": "Payouts arrive in 5 business days.",
+      "classification": "controlled clock",
+      "expected": null,
+      "deadline": 5,
+      "kind": "EVIDENCE",
+      "reader": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "evidence": 0,
+      "timing": {
+        "selling": 0.03508771929824561,
+        "inTime": 0.03508771929824561
+      },
+      "variable": {
+        "key": "settled",
+        "label": "Days to usable cash",
+        "unit": "days",
+        "provenance": "UNKNOWN",
+        "controllable": false,
+        "spec": {
+          "kind": "RANGE",
+          "min": 3,
+          "max": 60
+        },
+        "sources": [],
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "prefilter": null,
+      "screen": {
+        "value": 35.08771929824561,
+        "misfit": null,
+        "basis": "0.04 deal(s) in 5 days × 1000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for safe exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 1,000 allowed; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal"
+      },
+      "reach": 1000,
+      "checks": {
+        "reader": true,
+        "source": true,
+        "evidence": true,
+        "variable": true,
+        "modeledDeadline": true,
+        "prefilter": true,
+        "variableValue": true,
+        "screen": true,
+        "bestCaseReach": true
+      },
+      "pass": true
+    },
+    {
+      "name": "business day point, 7d",
+      "text": "Payouts arrive in 5 business days.",
+      "classification": "controlled clock",
+      "expected": null,
+      "deadline": 7,
+      "kind": "EVIDENCE",
+      "reader": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "evidence": 0,
+      "timing": {
+        "selling": 0.14035087719298245,
+        "inTime": 0.07017543859649122
+      },
+      "variable": {
+        "key": "settled",
+        "label": "Days to usable cash",
+        "unit": "days",
+        "provenance": "UNKNOWN",
+        "controllable": false,
+        "spec": {
+          "kind": "RANGE",
+          "min": 3,
+          "max": 60
+        },
+        "sources": [],
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "prefilter": null,
+      "screen": {
+        "value": 70.17543859649122,
+        "misfit": null,
+        "basis": "0.07 deal(s) in 7 days × 1000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for safe exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 1,000 allowed; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal"
+      },
+      "reach": 1000,
+      "checks": {
+        "reader": true,
+        "source": true,
+        "evidence": true,
+        "variable": true,
+        "modeledDeadline": true,
+        "prefilter": true,
+        "variableValue": true,
+        "screen": true,
+        "bestCaseReach": true
+      },
+      "pass": true
+    },
+    {
+      "name": "working day point, 5d",
+      "text": "Payouts arrive in 5 working days.",
+      "classification": "controlled clock",
+      "expected": null,
+      "deadline": 5,
+      "kind": "EVIDENCE",
+      "reader": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "evidence": 0,
+      "timing": {
+        "selling": 0.03508771929824561,
+        "inTime": 0.03508771929824561
+      },
+      "variable": {
+        "key": "settled",
+        "label": "Days to usable cash",
+        "unit": "days",
+        "provenance": "UNKNOWN",
+        "controllable": false,
+        "spec": {
+          "kind": "RANGE",
+          "min": 3,
+          "max": 60
+        },
+        "sources": [],
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "prefilter": null,
+      "screen": {
+        "value": 35.08771929824561,
+        "misfit": null,
+        "basis": "0.04 deal(s) in 5 days × 1000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for safe exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 1,000 allowed; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal"
+      },
+      "reach": 1000,
+      "checks": {
+        "reader": true,
+        "source": true,
+        "evidence": true,
+        "variable": true,
+        "modeledDeadline": true,
+        "prefilter": true,
+        "variableValue": true,
+        "screen": true,
+        "bestCaseReach": true
+      },
+      "pass": true
+    },
+    {
+      "name": "calendar day point",
+      "text": "Payouts arrive within 7 calendar days after sale.",
+      "classification": "controlled explicit complete calendar clock",
+      "expected": 7,
+      "deadline": 7,
+      "kind": "EVIDENCE",
+      "reader": 7,
+      "model": {
+        "value": 7,
+        "low": 7,
+        "high": 7,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "fixture-source"
+        },
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date"
+      },
+      "evidence": 1,
+      "timing": {
+        "selling": 0,
+        "inTime": 1
+      },
+      "variable": {
+        "key": "settled",
+        "label": "Days to usable cash",
+        "unit": "days",
+        "provenance": "EVIDENCE",
+        "controllable": false,
+        "spec": {
+          "kind": "FIXED",
+          "value": 7
+        },
+        "sources": [
+          {
+            "kind": "CLAIM",
+            "ref": "fixture-source"
+          }
+        ],
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date"
+      },
+      "prefilter": null,
+      "screen": {
+        "value": 1000,
+        "misfit": null,
+        "basis": "1.00 deal(s) in 7 days × 1000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for safe exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 1,000 allowed; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal"
+      },
+      "reach": 1000,
+      "checks": {
+        "reader": true,
+        "source": true,
+        "evidence": true,
+        "variable": true,
+        "modeledDeadline": true,
+        "prefilter": true,
+        "variableValue": true,
+        "screen": true,
+        "bestCaseReach": true
+      },
+      "pass": true
+    },
+    {
+      "name": "approximate point",
+      "text": "Payouts arrive approximately 30 days after sale.",
+      "classification": "controlled clock",
+      "expected": null,
+      "deadline": 30,
+      "kind": "EVIDENCE",
+      "reader": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "evidence": 0,
+      "timing": {
+        "selling": 6.394736842105263,
+        "inTime": 0.47368421052631576
+      },
+      "variable": {
+        "key": "settled",
+        "label": "Days to usable cash",
+        "unit": "days",
+        "provenance": "UNKNOWN",
+        "controllable": false,
+        "spec": {
+          "kind": "RANGE",
+          "min": 3,
+          "max": 60
+        },
+        "sources": [],
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "prefilter": null,
+      "screen": {
+        "value": 473.6842105263158,
+        "misfit": null,
+        "basis": "0.47 deal(s) in 30 days × 1000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for safe exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 1,000 allowed; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal"
+      },
+      "reach": 1000,
+      "checks": {
+        "reader": true,
+        "source": true,
+        "evidence": true,
+        "variable": true,
+        "modeledDeadline": true,
+        "prefilter": true,
+        "variableValue": true,
+        "screen": true,
+        "bestCaseReach": true
+      },
+      "pass": true
+    },
+    {
+      "name": "delivery clock",
+      "text": "Payouts arrive in 3 days after delivery.",
+      "classification": "controlled unbounded stage",
+      "expected": null,
+      "deadline": 3,
+      "kind": "EVIDENCE",
+      "reader": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "evidence": 0,
+      "timing": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "variable": {
+        "key": "settled",
+        "label": "Days to usable cash",
+        "unit": "days",
+        "provenance": "UNKNOWN",
+        "controllable": false,
+        "spec": {
+          "kind": "RANGE",
+          "min": 3,
+          "max": 60
+        },
+        "sources": [],
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "prefilter": null,
+      "screen": {
+        "value": 0,
+        "misfit": null,
+        "basis": "0.00 deal(s) in 3 days × 1000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for safe exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 1,000 allowed; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal"
+      },
+      "reach": 1000,
+      "checks": {
+        "reader": true,
+        "source": true,
+        "evidence": true,
+        "variable": true,
+        "modeledDeadline": true,
+        "prefilter": true,
+        "variableValue": true,
+        "screen": true,
+        "bestCaseReach": true
+      },
+      "pass": true
+    },
+    {
+      "name": "approval clock",
+      "text": "Payouts arrive in 3 days once approved.",
+      "classification": "controlled unbounded stage",
+      "expected": null,
+      "deadline": 3,
+      "kind": "EVIDENCE",
+      "reader": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "evidence": 0,
+      "timing": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "variable": {
+        "key": "settled",
+        "label": "Days to usable cash",
+        "unit": "days",
+        "provenance": "UNKNOWN",
+        "controllable": false,
+        "spec": {
+          "kind": "RANGE",
+          "min": 3,
+          "max": 60
+        },
+        "sources": [],
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "prefilter": null,
+      "screen": {
+        "value": 0,
+        "misfit": null,
+        "basis": "0.00 deal(s) in 3 days × 1000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for safe exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 1,000 allowed; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal"
+      },
+      "reach": 1000,
+      "checks": {
+        "reader": true,
+        "source": true,
+        "evidence": true,
+        "variable": true,
+        "modeledDeadline": true,
+        "prefilter": true,
+        "variableValue": true,
+        "screen": true,
+        "bestCaseReach": true
+      },
+      "pass": true
+    },
+    {
+      "name": "due date not funds",
+      "text": "Payment is due in 30 days.",
+      "classification": "controlled role",
+      "expected": null,
+      "deadline": 30,
+      "kind": "EVIDENCE",
+      "reader": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "evidence": 0,
+      "timing": {
+        "selling": 6.394736842105263,
+        "inTime": 0.47368421052631576
+      },
+      "variable": {
+        "key": "settled",
+        "label": "Days to usable cash",
+        "unit": "days",
+        "provenance": "UNKNOWN",
+        "controllable": false,
+        "spec": {
+          "kind": "RANGE",
+          "min": 3,
+          "max": 60
+        },
+        "sources": [],
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "prefilter": null,
+      "screen": {
+        "value": 473.6842105263158,
+        "misfit": null,
+        "basis": "0.47 deal(s) in 30 days × 1000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for safe exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 1,000 allowed; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal"
+      },
+      "reach": 1000,
+      "checks": {
+        "reader": true,
+        "source": true,
+        "evidence": true,
+        "variable": true,
+        "modeledDeadline": true,
+        "prefilter": true,
+        "variableValue": true,
+        "screen": true,
+        "bestCaseReach": true
+      },
+      "pass": true
+    },
+    {
+      "name": "denial not receipt",
+      "text": "No payouts arrive in 3 days.",
+      "classification": "controlled denial",
+      "expected": null,
+      "deadline": 3,
+      "kind": "EVIDENCE",
+      "reader": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "evidence": 0,
+      "timing": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "variable": {
+        "key": "settled",
+        "label": "Days to usable cash",
+        "unit": "days",
+        "provenance": "UNKNOWN",
+        "controllable": false,
+        "spec": {
+          "kind": "RANGE",
+          "min": 3,
+          "max": 60
+        },
+        "sources": [],
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "prefilter": null,
+      "screen": {
+        "value": 0,
+        "misfit": null,
+        "basis": "0.00 deal(s) in 3 days × 1000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for safe exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 1,000 allowed; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal"
+      },
+      "reach": 1000,
+      "checks": {
+        "reader": true,
+        "source": true,
+        "evidence": true,
+        "variable": true,
+        "modeledDeadline": true,
+        "prefilter": true,
+        "variableValue": true,
+        "screen": true,
+        "bestCaseReach": true
+      },
+      "pass": true
+    },
+    {
+      "name": "exact day point",
+      "text": "Payouts arrive in 14 days.",
+      "classification": "controlled prior positive",
+      "expected": 14,
+      "deadline": 10,
+      "kind": "EVIDENCE",
+      "reader": 14,
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "fixture-source"
+        },
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date"
+      },
+      "evidence": 1,
+      "timing": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "variable": {
+        "key": "settled",
+        "label": "Days to usable cash",
+        "unit": "days",
+        "provenance": "EVIDENCE",
+        "controllable": false,
+        "spec": {
+          "kind": "FIXED",
+          "value": 14
+        },
+        "sources": [
+          {
+            "kind": "CLAIM",
+            "ref": "fixture-source"
+          }
+        ],
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date"
+      },
+      "prefilter": "what it sells (\"controlled route\") has a modeled timing of 14 days to cash; receipt within the 10 days left is not established",
+      "screen": {
+        "value": 0,
+        "misfit": "its modeled cash timing is outside the remaining 10 days (modeled delay 14 days); timely usable cash is not established",
+        "basis": "0.00 deal(s) in 10 days × 1000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for safe exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 1,000 allowed; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal"
+      },
+      "reach": 0,
+      "checks": {
+        "reader": true,
+        "source": true,
+        "evidence": true,
+        "variable": true,
+        "modeledDeadline": true,
+        "prefilter": true,
+        "variableValue": true,
+        "screen": true,
+        "bestCaseReach": true
+      },
+      "pass": true
+    },
+    {
+      "name": "explicit sale to payout",
+      "text": "Payouts arrive in 3 days after the sale.",
+      "classification": "controlled positive",
+      "expected": 3,
+      "deadline": 5,
+      "kind": "EVIDENCE",
+      "reader": 3,
+      "model": {
+        "value": 3,
+        "low": 3,
+        "high": 3,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "fixture-source"
+        },
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date"
+      },
+      "evidence": 1,
+      "timing": {
+        "selling": 2,
+        "inTime": 1
+      },
+      "variable": {
+        "key": "settled",
+        "label": "Days to usable cash",
+        "unit": "days",
+        "provenance": "EVIDENCE",
+        "controllable": false,
+        "spec": {
+          "kind": "FIXED",
+          "value": 3
+        },
+        "sources": [
+          {
+            "kind": "CLAIM",
+            "ref": "fixture-source"
+          }
+        ],
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date"
+      },
+      "prefilter": null,
+      "screen": {
+        "value": 1000,
+        "misfit": null,
+        "basis": "1.00 deal(s) in 5 days × 1000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for safe exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 1,000 allowed; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal"
+      },
+      "reach": 1000,
+      "checks": {
+        "reader": true,
+        "source": true,
+        "evidence": true,
+        "variable": true,
+        "modeledDeadline": true,
+        "prefilter": true,
+        "variableValue": true,
+        "screen": true,
+        "bestCaseReach": true
+      },
+      "pass": true
+    },
+    {
+      "name": "prior range adverse",
+      "text": "Payouts arrive in 7–14 days.",
+      "classification": "controlled prior G2-125",
+      "expected": 14,
+      "deadline": 10,
+      "kind": "EVIDENCE",
+      "reader": 14,
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "fixture-source"
+        },
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date"
+      },
+      "evidence": 1,
+      "timing": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "variable": {
+        "key": "settled",
+        "label": "Days to usable cash",
+        "unit": "days",
+        "provenance": "EVIDENCE",
+        "controllable": false,
+        "spec": {
+          "kind": "FIXED",
+          "value": 14
+        },
+        "sources": [
+          {
+            "kind": "CLAIM",
+            "ref": "fixture-source"
+          }
+        ],
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date"
+      },
+      "prefilter": "what it sells (\"controlled route\") has a modeled timing of 14 days to cash; receipt within the 10 days left is not established",
+      "screen": {
+        "value": 0,
+        "misfit": "its modeled cash timing is outside the remaining 10 days (modeled delay 14 days); timely usable cash is not established",
+        "basis": "0.00 deal(s) in 10 days × 1000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for safe exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 1,000 allowed; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal"
+      },
+      "reach": 0,
+      "checks": {
+        "reader": true,
+        "source": true,
+        "evidence": true,
+        "variable": true,
+        "modeledDeadline": true,
+        "prefilter": true,
+        "variableValue": true,
+        "screen": true,
+        "bestCaseReach": true
+      },
+      "pass": true
+    },
+    {
+      "name": "prior range exact bound",
+      "text": "Payouts arrive in 7–14 days.",
+      "classification": "controlled prior G2-125",
+      "expected": 14,
+      "deadline": 14,
+      "kind": "EVIDENCE",
+      "reader": 14,
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "fixture-source"
+        },
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date"
+      },
+      "evidence": 1,
+      "timing": {
+        "selling": 0,
+        "inTime": 1
+      },
+      "variable": {
+        "key": "settled",
+        "label": "Days to usable cash",
+        "unit": "days",
+        "provenance": "EVIDENCE",
+        "controllable": false,
+        "spec": {
+          "kind": "FIXED",
+          "value": 14
+        },
+        "sources": [
+          {
+            "kind": "CLAIM",
+            "ref": "fixture-source"
+          }
+        ],
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date"
+      },
+      "prefilter": null,
+      "screen": {
+        "value": 1000,
+        "misfit": null,
+        "basis": "1.00 deal(s) in 14 days × 1000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for safe exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 1,000 allowed; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal"
+      },
+      "reach": 1000,
+      "checks": {
+        "reader": true,
+        "source": true,
+        "evidence": true,
+        "variable": true,
+        "modeledDeadline": true,
+        "prefilter": true,
+        "variableValue": true,
+        "screen": true,
+        "bestCaseReach": true
+      },
+      "pass": true
+    },
+    {
+      "name": "prior invoice-only negative",
+      "text": "Dispatch fees are invoiced weekly.",
+      "classification": "historical public test literal",
+      "expected": null,
+      "deadline": 7,
+      "kind": "EVIDENCE",
+      "reader": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "evidence": 0,
+      "timing": {
+        "selling": 0.14035087719298245,
+        "inTime": 0.07017543859649122
+      },
+      "variable": {
+        "key": "settled",
+        "label": "Days to usable cash",
+        "unit": "days",
+        "provenance": "UNKNOWN",
+        "controllable": false,
+        "spec": {
+          "kind": "RANGE",
+          "min": 3,
+          "max": 60
+        },
+        "sources": [],
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "prefilter": null,
+      "screen": {
+        "value": 70.17543859649122,
+        "misfit": null,
+        "basis": "0.07 deal(s) in 7 days × 1000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for safe exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 1,000 allowed; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal"
+      },
+      "reach": 1000,
+      "checks": {
+        "reader": true,
+        "source": true,
+        "evidence": true,
+        "variable": true,
+        "modeledDeadline": true,
+        "prefilter": true,
+        "variableValue": true,
+        "screen": true,
+        "bestCaseReach": true
+      },
+      "pass": true
+    },
+    {
+      "name": "unknown sweep earlier than lower bound",
+      "text": "Payment terms are not published.",
+      "classification": "controlled unknown wording",
+      "expected": null,
+      "deadline": 1,
+      "kind": "EVIDENCE",
+      "reader": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "evidence": 0,
+      "timing": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "variable": {
+        "key": "settled",
+        "label": "Days to usable cash",
+        "unit": "days",
+        "provenance": "UNKNOWN",
+        "controllable": false,
+        "spec": {
+          "kind": "RANGE",
+          "min": 3,
+          "max": 60
+        },
+        "sources": [],
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "prefilter": null,
+      "screen": {
+        "value": 0,
+        "misfit": "its modeled cash timing is outside the remaining 1 days (modeled delay 3 days); timely usable cash is not established",
+        "basis": "0.00 deal(s) in 1 days × 1000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for safe exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 1,000 allowed; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal"
+      },
+      "reach": 1000,
+      "checks": {
+        "reader": true,
+        "source": true,
+        "evidence": true,
+        "variable": true,
+        "modeledDeadline": true,
+        "prefilter": true,
+        "variableValue": true,
+        "screen": true,
+        "bestCaseReach": true
+      },
+      "pass": true
+    },
+    {
+      "name": "prior checkout positive",
+      "text": "Customer invoices are paid at checkout.",
+      "classification": "controlled prior positive",
+      "expected": 0,
+      "deadline": 1,
+      "kind": "EVIDENCE",
+      "reader": 0,
+      "model": {
+        "value": 0,
+        "low": 0,
+        "high": 0,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "fixture-source"
+        },
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date"
+      },
+      "evidence": 1,
+      "timing": {
+        "selling": 1,
+        "inTime": 1
+      },
+      "variable": {
+        "key": "settled",
+        "label": "Days to usable cash",
+        "unit": "days",
+        "provenance": "EVIDENCE",
+        "controllable": false,
+        "spec": {
+          "kind": "FIXED",
+          "value": 0
+        },
+        "sources": [
+          {
+            "kind": "CLAIM",
+            "ref": "fixture-source"
+          }
+        ],
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date"
+      },
+      "prefilter": null,
+      "screen": {
+        "value": 1000,
+        "misfit": null,
+        "basis": "1.00 deal(s) in 1 days × 1000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for safe exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 1,000 allowed; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal"
+      },
+      "reach": 1000,
+      "checks": {
+        "reader": true,
+        "source": true,
+        "evidence": true,
+        "variable": true,
+        "modeledDeadline": true,
+        "prefilter": true,
+        "variableValue": true,
+        "screen": true,
+        "bestCaseReach": true
+      },
+      "pass": true
+    },
+    {
+      "name": "business day person",
+      "text": "Payouts arrive in 5 business days.",
+      "classification": "controlled authority",
+      "expected": null,
+      "deadline": 5,
+      "kind": "PERSON",
+      "reader": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "evidence": 0,
+      "timing": {
+        "selling": 0.03508771929824561,
+        "inTime": 0.03508771929824561
+      },
+      "variable": {
+        "key": "settled",
+        "label": "Days to usable cash",
+        "unit": "days",
+        "provenance": "UNKNOWN",
+        "controllable": false,
+        "spec": {
+          "kind": "RANGE",
+          "min": 3,
+          "max": 60
+        },
+        "sources": [],
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "prefilter": null,
+      "screen": {
+        "value": 35.08771929824561,
+        "misfit": null,
+        "basis": "0.04 deal(s) in 5 days × 1000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for safe exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 1,000 allowed; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal"
+      },
+      "reach": 1000,
+      "checks": {
+        "reader": true,
+        "source": true,
+        "evidence": true,
+        "variable": true,
+        "modeledDeadline": true,
+        "prefilter": true,
+        "variableValue": true,
+        "screen": true,
+        "bestCaseReach": true
+      },
+      "pass": true
+    },
+    {
+      "name": "approximate proposal",
+      "text": "Payouts arrive approximately 30 days after sale.",
+      "classification": "controlled authority",
+      "expected": null,
+      "deadline": 30,
+      "kind": "RECOMMENDATION",
+      "reader": null,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "evidence": 0,
+      "timing": {
+        "selling": 6.394736842105263,
+        "inTime": 0.47368421052631576
+      },
+      "variable": {
+        "key": "settled",
+        "label": "Days to usable cash",
+        "unit": "days",
+        "provenance": "UNKNOWN",
+        "controllable": false,
+        "spec": {
+          "kind": "RANGE",
+          "min": 3,
+          "max": 60
+        },
+        "sources": [],
+        "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+      },
+      "prefilter": null,
+      "screen": {
+        "value": 473.6842105263158,
+        "misfit": null,
+        "basis": "0.47 deal(s) in 30 days × 1000 (DIRECT: 100% of the way from p10 to p50) × 1.00 for safe exposure; unknown links at their 25th percentile; capital: 100% of its swept up-front money within the 1,000 allowed; owner hours: at most 40.0 deal(s) in 40 h at 1.0 h/deal"
+      },
+      "reach": 1000,
+      "checks": {
+        "reader": true,
+        "source": true,
+        "evidence": true,
+        "variable": true,
+        "modeledDeadline": true,
+        "prefilter": true,
+        "variableValue": true,
+        "screen": true,
+        "bestCaseReach": true
+      },
+      "pass": true
+    }
+  ]
+}
