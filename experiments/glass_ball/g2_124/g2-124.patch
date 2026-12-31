@@ -1,0 +1,110 @@
+diff --git a/server/services/cash/figures.ts b/server/services/cash/figures.ts
+index b954159de7ddf48d92c81c31751ea44d320b3200..597a91b9c8d1b87f9d8030733f8baea68a0df36c 100644
+--- a/server/services/cash/figures.ts
++++ b/server/services/cash/figures.ts
+@@ -301,6 +301,12 @@ export function readDays(text: string): number | null {
+  * unknown (invariant 39).
+  */
+ export function readSettlementDays(text: string): number | null {
++  // Issuing an invoice starts a billing clock, not a usable-cash clock.
++  // A term measured from an invoice leaves sale-to-invoice time unknown.
++  // Only a standalone buyer payment at checkout explicitly binds that clock
++  // to the sale; otherwise ask for the complete sale-to-receipt term.
++  if (/\binvoic(?:e|es|ed|ing)\b/i.test(text) &&
++      !/^\s*(?:customer|buyer) invoices?\s+(?:are\s+)?paid\s+at (?:the )?checkout\s*[.!]?\s*$/i.test(text)) return null;
+   const stated = readDays(text);
+   if (stated !== null) return stated;
+   if (/(?:^|[^\d.])0\s*(?:business\s*)?days?\b/i.test(text)) return 0;
+@@ -314,7 +320,7 @@ export function readSettlementDays(text: string): number | null {
+    * deadline must survive.
+    */
+   if (/\bpa(?:ys?|id|youts?)\b[^.;]{0,40}?\b(?:daily|every (?:work|business )?day|each (?:work|business )?day|end of (?:every|each) (?:work|business )?day|nightly)\b|\b(?:daily|nightly) (?:payouts?|payments?|pay)\b/i.test(text)) return 1;
+-  if (/\bpa(?:ys?|id|youts?)\b[^.;]{0,40}?\b(?:weekly|every week|each week)\b|\bweekly (?:payouts?|payments?|pay|invoic\w*)\b|\binvoiced weekly\b/i.test(text)) return 7;
++  if (/\bpa(?:ys?|id|youts?)\b[^.;]{0,40}?\b(?:weekly|every week|each week)\b|\bweekly (?:payouts?|payments?|pay)\b/i.test(text)) return 7;
+   if (/\bpa(?:ys?|id|youts?)\b[^.;]{0,40}?\b(?:monthly|every month|each month|once a month)\b|\bmonthly (?:payouts?|payments?)\b/i.test(text)) {
+     const lag = /\b(?:around|by|on) the (\d{1,2})(?:st|nd|rd|th)\b/i.exec(text);
+     return 30 + (lag ? Number(lag[1]) : 0);
+diff --git a/tests/decisiveReaders.test.ts b/tests/decisiveReaders.test.ts
+index 0c8998020774b0b300fcbaede6d94fc57412c9f3..878966cb23dccfc5f8fc0c739840d124ae605291 100644
+--- a/tests/decisiveReaders.test.ts
++++ b/tests/decisiveReaders.test.ts
+@@ -25,11 +25,26 @@ describe('evidence the decisive-10 research filed reaches the plan', () => {
+ 
+   it('reads a payout schedule as its longest wait', () => {
+     expect(readSettlementDays('Lugg pays out at the end of every workday, plus tips.')).toBe(1);
+-    expect(readSettlementDays('Dispatch fees are invoiced weekly.')).toBe(7);
++    expect(readSettlementDays('Dispatch fees are invoiced weekly.')).toBeNull();
+     expect(readSettlementDays('Lead Smart pays monthly, around the 10th, for the previous month.')).toBe(40);
+     expect(readSettlementDays('Payment terms are not published.')).toBeNull();
+   });
+ 
++  it('does not turn invoice issuance or invoice-relative terms into a sale-to-cash bound', () => {
++    for (const text of [
++      'Dispatch fees are invoiced every 7 days.', 'Invoices are issued every 7 days.', 'Invoice every 2 weeks.',
++      'The invoice is sent in 7 days.', 'Weekly invoices.', 'Payment is due 30 days after invoice.',
++      'Invoices are payable within 30 days.', 'Dispatch fees are invoiced weekly and paid within 30 days of invoice.',
++      'Dispatch fees are invoiced every 7 days and paid within 30 days of invoice.',
++      'Paid at checkout; invoices issued weekly.', 'Invoices are not paid weekly.',
++      'Invoices are paid weekly.', 'Invoices paid every 7 days.', 'Supplier invoices are paid at checkout.',
++    ]) expect(readSettlementDays(text), text).toBeNull();
++    for (const [text, days] of [
++      ['Customer invoices are paid at checkout.', 0], ['Buyer invoices paid at the checkout.', 0],
++      ['Paid weekly.', 7], ['Weekly payouts.', 7], ['Paid at checkout.', 0], ['Cash paid in 30 days.', 30],
++    ] as const) expect(readSettlementDays(text), text).toBe(days);
++  });
++
+   it('reads an explicit statement that taking part costs nothing, and nothing less explicit', () => {
+     expect(statesNoCost('Lugg charges fleets no lead fees and no bidding; jobs are first come, first served.')).toBe(true);
+     expect(statesNoCost('A free Limited Access registration; paid tiers cost $108 a year.')).toBe(false);
+diff --git a/tests/settlementInvoiceScope.test.ts b/tests/settlementInvoiceScope.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..b21a9057fce89c984eb5ed0531439c3f532f49eb
+--- /dev/null
++++ b/tests/settlementInvoiceScope.test.ts
+@@ -0,0 +1,46 @@
++import { describe, expect, it } from 'vitest';
++import { freshProject } from './helpers.ts';
++import { createUser } from '../server/repos/identity.ts';
++import { createOpportunity } from '../server/repos/cashPortfolio.ts';
++import { recordCardFact } from '../server/repos/cashCardFacts.ts';
++import { getCashMode } from '../server/repos/cashMode.ts';
++import { activate } from '../server/services/cash/lifecycle.ts';
++import { modelOpportunity } from '../server/services/cash/goalScenario.ts';
++
++describe('invoice scope through the actual card-to-model time-to-cash boundary', () => {
++  it('retains historical billing wording as unknown settlement while explicit payout remains sourced', async () => {
++    const projectId = (await freshProject()).project.id;
++    const email = 'settlement-' + Math.random().toString(36).slice(2, 10) + '@example.test';
++    const userId = (await createUser({ email, displayName: 'Owner', password: 'correct horse battery staple' })).id;
++    expect((await activate({ projectId, ownerUserId: userId, actorUserId: userId, objective: 'Collect 10000 dollars of settled cash within 30 days.' })).ok).toBe(true);
++    const mode = (await getCashMode(projectId))!;
++    for (const [value, expected] of [
++      ['Dispatch fees are invoiced weekly.', null],
++      ['Dispatch fees are invoiced every 7 days and paid within 30 days of invoice.', null],
++      ['Supplier invoices are paid at checkout.', null],
++      ['Lugg pays out at the end of every workday, plus tips.', 1],
++      ['Lead Smart pays monthly, around the 10th, for the previous month.', 40],
++      ['Customer invoices are paid at checkout.', 0],
++    ] as const) {
++      // Controlled card holder and claim ID; the historical literal is replayed,
++      // not a new commercial observation, source receipt or review.
++      const opportunity = await createOpportunity({
++        projectId, cashModeId: mode.id, ownerUserId: userId,
++        title: 'Controlled settlement timing check', mechanism: 'EXPLICIT_PAID_REQUEST',
++        currency: mode.currency, requiredCapabilities: [],
++      });
++      const claimId = 'clm_fixture_settlement_' + opportunity.id;
++      await recordCardFact({ projectId, opportunityId: opportunity.id, field: 'timeToFirstCash', kind: 'EVIDENCE', value, claimId, decidedBy: userId });
++      const modelled = await modelOpportunity({ ...opportunity, priceCents: 1_000_000 }, 0, 'A', mode.currency, [], null, new Date('2026-11-16T00:00:00.000Z'));
++      if ('reason' in modelled) throw new Error(modelled.reason);
++      expect(modelled.daysToCash.value, value).toBe(expected);
++      if (expected === null) {
++        expect(modelled.daysToCash.provenance, value).toBe('UNKNOWN');
++        expect(modelled.daysToCash.source, value).toBeNull();
++      } else {
++        expect(modelled.daysToCash.provenance, value).toBe('EVIDENCE');
++        expect(modelled.daysToCash.source?.ref, value).toBe(claimId);
++      }
++    }
++  });
++});

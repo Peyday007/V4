@@ -1,0 +1,898 @@
+{
+  "before": {
+    "pass": 9,
+    "total": 19,
+    "rows": [
+      {
+        "name": "Nov25 dispatch invoice only",
+        "text": "Dispatch fees are invoiced weekly.",
+        "actualHistorical": true,
+        "expected": null,
+        "days": 7,
+        "model": {
+          "value": 7,
+          "low": 7,
+          "high": 7,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture-source"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 0,
+          "inTime": 1
+        },
+        "count": 1,
+        "exclusion": null,
+        "pass": false
+      },
+      {
+        "name": "Nov25 Lugg payout",
+        "text": "Lugg pays out at the end of every workday, plus tips.",
+        "actualHistorical": true,
+        "expected": 1,
+        "days": 7,
+        "model": {
+          "value": 1,
+          "low": 1,
+          "high": 1,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture-source"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 6,
+          "inTime": 1
+        },
+        "count": 1,
+        "exclusion": null,
+        "pass": true
+      },
+      {
+        "name": "Nov25 Lead Smart payout",
+        "text": "Lead Smart pays monthly, around the 10th, for the previous month.",
+        "actualHistorical": true,
+        "expected": 40,
+        "days": 30,
+        "model": {
+          "value": 40,
+          "low": 40,
+          "high": 40,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture-source"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 0,
+          "inTime": 0
+        },
+        "count": 1,
+        "exclusion": "what it sells (\"controlled route\") takes 40 days to cash, after the 30 left",
+        "pass": true
+      },
+      {
+        "name": "terms not published",
+        "text": "Payment terms are not published.",
+        "actualHistorical": true,
+        "expected": null,
+        "days": 7,
+        "model": {
+          "value": null,
+          "low": 3,
+          "high": 60,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+        },
+        "deadline": {
+          "selling": 0.14035087719298245,
+          "inTime": 0.07017543859649122
+        },
+        "count": 0,
+        "exclusion": null,
+        "pass": true
+      },
+      {
+        "name": "controlled invoice schedule",
+        "text": "Weekly invoicing",
+        "expected": null,
+        "days": 7,
+        "model": {
+          "value": 7,
+          "low": 7,
+          "high": 7,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture-source"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 0,
+          "inTime": 1
+        },
+        "count": 1,
+        "exclusion": null,
+        "pass": false
+      },
+      {
+        "name": "controlled numbered invoice issue",
+        "text": "Dispatch fees are invoiced every 14 days.",
+        "expected": null,
+        "days": 14,
+        "model": {
+          "value": 14,
+          "low": 14,
+          "high": 14,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture-source"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 0,
+          "inTime": 1
+        },
+        "count": 1,
+        "exclusion": null,
+        "pass": false
+      },
+      {
+        "name": "controlled invoice relative lag",
+        "text": "Payment due 30 days after invoice.",
+        "expected": null,
+        "days": 30,
+        "model": {
+          "value": 30,
+          "low": 30,
+          "high": 30,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture-source"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 0,
+          "inTime": 1
+        },
+        "count": 1,
+        "exclusion": null,
+        "pass": false
+      },
+      {
+        "name": "controlled same day invoice issue",
+        "text": "Same-day invoices.",
+        "expected": null,
+        "days": 1,
+        "model": {
+          "value": 0,
+          "low": 0,
+          "high": 0,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture-source"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 1,
+          "inTime": 1
+        },
+        "count": 1,
+        "exclusion": null,
+        "pass": false
+      },
+      {
+        "name": "controlled instant invoice issue",
+        "text": "Invoices issued in 0 days.",
+        "expected": null,
+        "days": 1,
+        "model": {
+          "value": 0,
+          "low": 0,
+          "high": 0,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture-source"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 1,
+          "inTime": 1
+        },
+        "count": 1,
+        "exclusion": null,
+        "pass": false
+      },
+      {
+        "name": "controlled mixed timing",
+        "text": "Invoices issued every 7 days; payments due 30 days after invoice.",
+        "expected": null,
+        "days": 7,
+        "model": {
+          "value": 7,
+          "low": 7,
+          "high": 7,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture-source"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 0,
+          "inTime": 1
+        },
+        "count": 1,
+        "exclusion": null,
+        "pass": false
+      },
+      {
+        "name": "controlled settlement",
+        "text": "Paid weekly",
+        "expected": 7,
+        "days": 7,
+        "model": {
+          "value": 7,
+          "low": 7,
+          "high": 7,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture-source"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 0,
+          "inTime": 1
+        },
+        "count": 1,
+        "exclusion": null,
+        "pass": true
+      },
+      {
+        "name": "controlled explicit cash lag",
+        "text": "Payouts arrive in 14 days.",
+        "expected": 14,
+        "days": 7,
+        "model": {
+          "value": 14,
+          "low": 14,
+          "high": 14,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture-source"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 0,
+          "inTime": 0
+        },
+        "count": 1,
+        "exclusion": "what it sells (\"controlled route\") takes 14 days to cash, after the 7 left",
+        "pass": true
+      },
+      {
+        "name": "controlled same-day payment",
+        "text": "Paid at checkout.",
+        "expected": 0,
+        "days": 7,
+        "model": {
+          "value": 0,
+          "low": 0,
+          "high": 0,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture-source"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 7,
+          "inTime": 1
+        },
+        "count": 1,
+        "exclusion": null,
+        "pass": true
+      },
+      {
+        "name": "controlled scoped bare timing",
+        "text": "14 days",
+        "expected": 14,
+        "days": 7,
+        "model": {
+          "value": 14,
+          "low": 14,
+          "high": 14,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture-source"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 0,
+          "inTime": 0
+        },
+        "count": 1,
+        "exclusion": "what it sells (\"controlled route\") takes 14 days to cash, after the 7 left",
+        "pass": true
+      },
+      {
+        "name": "controlled evidence-positive payment schedule",
+        "text": "Weekly payments.",
+        "expected": 7,
+        "days": 7,
+        "model": {
+          "value": 7,
+          "low": 7,
+          "high": 7,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture-source"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 0,
+          "inTime": 1
+        },
+        "count": 1,
+        "exclusion": null,
+        "pass": true
+      },
+      {
+        "name": "controlled direct buyer checkout",
+        "text": "Customer invoices are paid at checkout.",
+        "expected": 0,
+        "days": 1,
+        "model": {
+          "value": 0,
+          "low": 0,
+          "high": 0,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture-source"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 1,
+          "inTime": 1
+        },
+        "count": 1,
+        "exclusion": null,
+        "pass": true
+      },
+      {
+        "name": "controlled direct supplier checkout",
+        "text": "Supplier invoices are paid at checkout.",
+        "expected": null,
+        "days": 1,
+        "model": {
+          "value": 0,
+          "low": 0,
+          "high": 0,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture-source"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 1,
+          "inTime": 1
+        },
+        "count": 1,
+        "exclusion": null,
+        "pass": false
+      },
+      {
+        "name": "controlled unspecified invoice checkout",
+        "text": "Invoices are paid at checkout.",
+        "expected": null,
+        "days": 1,
+        "model": {
+          "value": 0,
+          "low": 0,
+          "high": 0,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture-source"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 1,
+          "inTime": 1
+        },
+        "count": 1,
+        "exclusion": null,
+        "pass": false
+      },
+      {
+        "name": "controlled invoice payment cadence without sale-to-invoice time",
+        "text": "Customer invoices are paid weekly.",
+        "expected": null,
+        "days": 7,
+        "model": {
+          "value": 7,
+          "low": 7,
+          "high": 7,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture-source"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 0,
+          "inTime": 1
+        },
+        "count": 1,
+        "exclusion": null,
+        "pass": false
+      }
+    ]
+  },
+  "after": {
+    "pass": 19,
+    "total": 19,
+    "rows": [
+      {
+        "name": "Nov25 dispatch invoice only",
+        "text": "Dispatch fees are invoiced weekly.",
+        "actualHistorical": true,
+        "expected": null,
+        "days": 7,
+        "model": {
+          "value": null,
+          "low": 3,
+          "high": 60,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+        },
+        "deadline": {
+          "selling": 0.14035087719298245,
+          "inTime": 0.07017543859649122
+        },
+        "count": 0,
+        "exclusion": null,
+        "pass": true
+      },
+      {
+        "name": "Nov25 Lugg payout",
+        "text": "Lugg pays out at the end of every workday, plus tips.",
+        "actualHistorical": true,
+        "expected": 1,
+        "days": 7,
+        "model": {
+          "value": 1,
+          "low": 1,
+          "high": 1,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture-source"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 6,
+          "inTime": 1
+        },
+        "count": 1,
+        "exclusion": null,
+        "pass": true
+      },
+      {
+        "name": "Nov25 Lead Smart payout",
+        "text": "Lead Smart pays monthly, around the 10th, for the previous month.",
+        "actualHistorical": true,
+        "expected": 40,
+        "days": 30,
+        "model": {
+          "value": 40,
+          "low": 40,
+          "high": 40,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture-source"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 0,
+          "inTime": 0
+        },
+        "count": 1,
+        "exclusion": "what it sells (\"controlled route\") takes 40 days to cash, after the 30 left",
+        "pass": true
+      },
+      {
+        "name": "terms not published",
+        "text": "Payment terms are not published.",
+        "actualHistorical": true,
+        "expected": null,
+        "days": 7,
+        "model": {
+          "value": null,
+          "low": 3,
+          "high": 60,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+        },
+        "deadline": {
+          "selling": 0.14035087719298245,
+          "inTime": 0.07017543859649122
+        },
+        "count": 0,
+        "exclusion": null,
+        "pass": true
+      },
+      {
+        "name": "controlled invoice schedule",
+        "text": "Weekly invoicing",
+        "expected": null,
+        "days": 7,
+        "model": {
+          "value": null,
+          "low": 3,
+          "high": 60,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+        },
+        "deadline": {
+          "selling": 0.14035087719298245,
+          "inTime": 0.07017543859649122
+        },
+        "count": 0,
+        "exclusion": null,
+        "pass": true
+      },
+      {
+        "name": "controlled numbered invoice issue",
+        "text": "Dispatch fees are invoiced every 14 days.",
+        "expected": null,
+        "days": 14,
+        "model": {
+          "value": null,
+          "low": 3,
+          "high": 60,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+        },
+        "deadline": {
+          "selling": 1.0614035087719298,
+          "inTime": 0.19298245614035087
+        },
+        "count": 0,
+        "exclusion": null,
+        "pass": true
+      },
+      {
+        "name": "controlled invoice relative lag",
+        "text": "Payment due 30 days after invoice.",
+        "expected": null,
+        "days": 30,
+        "model": {
+          "value": null,
+          "low": 3,
+          "high": 60,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+        },
+        "deadline": {
+          "selling": 6.394736842105263,
+          "inTime": 0.47368421052631576
+        },
+        "count": 0,
+        "exclusion": null,
+        "pass": true
+      },
+      {
+        "name": "controlled same day invoice issue",
+        "text": "Same-day invoices.",
+        "expected": null,
+        "days": 1,
+        "model": {
+          "value": null,
+          "low": 3,
+          "high": 60,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+        },
+        "deadline": {
+          "selling": 0,
+          "inTime": 0
+        },
+        "count": 0,
+        "exclusion": null,
+        "pass": true
+      },
+      {
+        "name": "controlled instant invoice issue",
+        "text": "Invoices issued in 0 days.",
+        "expected": null,
+        "days": 1,
+        "model": {
+          "value": null,
+          "low": 3,
+          "high": 60,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+        },
+        "deadline": {
+          "selling": 0,
+          "inTime": 0
+        },
+        "count": 0,
+        "exclusion": null,
+        "pass": true
+      },
+      {
+        "name": "controlled mixed timing",
+        "text": "Invoices issued every 7 days; payments due 30 days after invoice.",
+        "expected": null,
+        "days": 7,
+        "model": {
+          "value": null,
+          "low": 3,
+          "high": 60,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+        },
+        "deadline": {
+          "selling": 0.14035087719298245,
+          "inTime": 0.07017543859649122
+        },
+        "count": 0,
+        "exclusion": null,
+        "pass": true
+      },
+      {
+        "name": "controlled settlement",
+        "text": "Paid weekly",
+        "expected": 7,
+        "days": 7,
+        "model": {
+          "value": 7,
+          "low": 7,
+          "high": 7,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture-source"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 0,
+          "inTime": 1
+        },
+        "count": 1,
+        "exclusion": null,
+        "pass": true
+      },
+      {
+        "name": "controlled explicit cash lag",
+        "text": "Payouts arrive in 14 days.",
+        "expected": 14,
+        "days": 7,
+        "model": {
+          "value": 14,
+          "low": 14,
+          "high": 14,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture-source"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 0,
+          "inTime": 0
+        },
+        "count": 1,
+        "exclusion": "what it sells (\"controlled route\") takes 14 days to cash, after the 7 left",
+        "pass": true
+      },
+      {
+        "name": "controlled same-day payment",
+        "text": "Paid at checkout.",
+        "expected": 0,
+        "days": 7,
+        "model": {
+          "value": 0,
+          "low": 0,
+          "high": 0,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture-source"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 7,
+          "inTime": 1
+        },
+        "count": 1,
+        "exclusion": null,
+        "pass": true
+      },
+      {
+        "name": "controlled scoped bare timing",
+        "text": "14 days",
+        "expected": 14,
+        "days": 7,
+        "model": {
+          "value": 14,
+          "low": 14,
+          "high": 14,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture-source"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 0,
+          "inTime": 0
+        },
+        "count": 1,
+        "exclusion": "what it sells (\"controlled route\") takes 14 days to cash, after the 7 left",
+        "pass": true
+      },
+      {
+        "name": "controlled evidence-positive payment schedule",
+        "text": "Weekly payments.",
+        "expected": 7,
+        "days": 7,
+        "model": {
+          "value": 7,
+          "low": 7,
+          "high": 7,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture-source"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 0,
+          "inTime": 1
+        },
+        "count": 1,
+        "exclusion": null,
+        "pass": true
+      },
+      {
+        "name": "controlled direct buyer checkout",
+        "text": "Customer invoices are paid at checkout.",
+        "expected": 0,
+        "days": 1,
+        "model": {
+          "value": 0,
+          "low": 0,
+          "high": 0,
+          "provenance": "EVIDENCE",
+          "source": {
+            "kind": "CLAIM",
+            "ref": "fixture-source"
+          },
+          "note": "days from start to usable cash"
+        },
+        "deadline": {
+          "selling": 1,
+          "inTime": 1
+        },
+        "count": 1,
+        "exclusion": null,
+        "pass": true
+      },
+      {
+        "name": "controlled direct supplier checkout",
+        "text": "Supplier invoices are paid at checkout.",
+        "expected": null,
+        "days": 1,
+        "model": {
+          "value": null,
+          "low": 3,
+          "high": 60,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+        },
+        "deadline": {
+          "selling": 0,
+          "inTime": 0
+        },
+        "count": 0,
+        "exclusion": null,
+        "pass": true
+      },
+      {
+        "name": "controlled unspecified invoice checkout",
+        "text": "Invoices are paid at checkout.",
+        "expected": null,
+        "days": 1,
+        "model": {
+          "value": null,
+          "low": 3,
+          "high": 60,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+        },
+        "deadline": {
+          "selling": 0,
+          "inTime": 0
+        },
+        "count": 0,
+        "exclusion": null,
+        "pass": true
+      },
+      {
+        "name": "controlled invoice payment cadence without sale-to-invoice time",
+        "text": "Customer invoices are paid weekly.",
+        "expected": null,
+        "days": 7,
+        "model": {
+          "value": null,
+          "low": 3,
+          "high": 60,
+          "provenance": "UNKNOWN",
+          "source": null,
+          "note": "nobody has established when the money would settle; swept from 3 to 60 days"
+        },
+        "deadline": {
+          "selling": 0.14035087719298245,
+          "inTime": 0.07017543859649122
+        },
+        "count": 0,
+        "exclusion": null,
+        "pass": true
+      }
+    ]
+  }
+}
