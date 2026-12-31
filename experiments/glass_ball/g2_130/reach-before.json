@@ -1,0 +1,137 @@
+{
+  "classification": "CONTROLLED_NATIVE_REACH_NOT_MARKET_PROOF",
+  "sources": {
+    "scenario": "b336f6c40cef0234778b043a72cec8a204a735c7",
+    "toward": "ec9ecf8a5bf8e243bbaf9341dc053e0b921c3e0c"
+  },
+  "passed": 12,
+  "total": 21,
+  "rows": [
+    {
+      "name": "assumed future delay",
+      "expected": 1000,
+      "actual": 0,
+      "pass": false
+    },
+    {
+      "name": "unknown sweep",
+      "expected": 1000,
+      "actual": 1000,
+      "pass": true
+    },
+    {
+      "name": "measured point late",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "name": "measured point at deadline",
+      "expected": 1000,
+      "actual": 1000,
+      "pass": true
+    },
+    {
+      "name": "measured favorable bound fits",
+      "expected": 1000,
+      "actual": 0,
+      "pass": false
+    },
+    {
+      "name": "adverse modeled scalar, source range fits",
+      "expected": 1000,
+      "actual": 0,
+      "pass": false
+    },
+    {
+      "name": "adverse scalar, source floor late",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "name": "reconstructed timing not certain late",
+      "expected": 1000,
+      "actual": 0,
+      "pass": false
+    },
+    {
+      "name": "contested timing not certain late",
+      "expected": 1000,
+      "actual": 0,
+      "pass": false
+    },
+    {
+      "name": "negative measured clock not authoritative",
+      "expected": 1000,
+      "actual": 1000,
+      "pass": true
+    },
+    {
+      "name": "award unknown stays unproven",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "name": "award assumption stays unproven",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "name": "award reconstructed stays unproven",
+      "expected": 0,
+      "actual": 1000,
+      "pass": false
+    },
+    {
+      "name": "award contested stays unproven",
+      "expected": 0,
+      "actual": 1000,
+      "pass": false
+    },
+    {
+      "name": "award complete timing fits",
+      "expected": 1000,
+      "actual": 1000,
+      "pass": true
+    },
+    {
+      "name": "award interval upper late not established",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "name": "award interval fully fits",
+      "expected": 1000,
+      "actual": 1000,
+      "pass": true
+    },
+    {
+      "name": "award malformed bounds held",
+      "expected": 0,
+      "actual": 1000,
+      "pass": false
+    },
+    {
+      "name": "net retains per deal cost",
+      "expected": 800,
+      "actual": 800,
+      "pass": true
+    },
+    {
+      "name": "net actual late",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "name": "agreement potential remains",
+      "expected": 80,
+      "actual": 0,
+      "pass": false
+    }
+  ]
+}

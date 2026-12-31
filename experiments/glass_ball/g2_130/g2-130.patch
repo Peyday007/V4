@@ -1,0 +1,229 @@
+diff --git a/server/services/cash/goalScenario.ts b/server/services/cash/goalScenario.ts
+index b336f6c..9085054 100644
+--- a/server/services/cash/goalScenario.ts
++++ b/server/services/cash/goalScenario.ts
+@@ -34,7 +34,7 @@ import { cardFactList, cardFactsForMany } from '../../repos/cashCardFacts.ts';
+ import { fulfillerIsATool, marketMismatch, offerShapeContradiction, sourceContradictions, type ContradictionScope, type SourceContradiction } from './sourceFit.ts';
+ import { foldSameOffering, offeringGroups, offeringRecordFoldable, offeringSurvivorFirst } from './duplicates.ts';
+ import { agreementsFor } from '../../repos/cashJourney.ts';
+-import { isOneTimeCost, perDealCostFigures, readMoneyFigures, readSettlementDays, withoutExampleBases } from './figures.ts';
++import { isOneTimeCost, perDealCostFigures, readMoneyFigures, readSettlementBounds, readSettlementDays, withoutExampleBases } from './figures.ts';
+ // The cost reader moved beside the figure reader so card readiness can share it (`engineCard.ts`); still exported here.
+ export { withoutExampleBases };
+ import { cashOutcomeLessons, INBOUND_MIN_VISITORS, LESSON_MIN_SAMPLE } from './journey/learning.ts';
+@@ -158,6 +158,9 @@ export interface ModelInput {
+   provenance: VariableProvenance;
+   source: SourceRef | null;
+   note: string;
++  /** Original admitted current settlement interval; value/low/high retain the adverse planning endpoint.
++   * Only the favorable-bound impossibility proof may use its low, never the conservative forecast. */
++  settlementBounds?: { low: number; high: number };
+   /** Structured audit identity only. Economic equivalence keys deliberately omit it. */
+   selectedEvidence?: SelectedObservationEvidence[];
+   /**
+@@ -1946,7 +1949,7 @@ export const populationMarket = (population: string) => `${ARRANGEMENT_ID_PREFIX
+  * risk, and the three took every design slot their buyers had.
+  */
+ export function modelledTwinKey(one: PlannedOpening): string {
+-  const input = (x: ModelInput | undefined) => (x ? { value: x.value, low: x.low, high: x.high, provenance: x.provenance, distribution: x.distribution ?? null, inferred: x.inferred ?? null, takeShare: x.takeShare ?? null } : null);
++  const input = (x: ModelInput | undefined) => (x ? { value: x.value, low: x.low, high: x.high, provenance: x.provenance, distribution: x.distribution ?? null, inferred: x.inferred ?? null, takeShare: x.takeShare ?? null, ...(x.settlementBounds ? { settlementBounds: x.settlementBounds } : {}) } : null);
+   const o = one.opportunity;
+   const { arrangementKey: _key, ...estimated } = one.estimated ?? ({ arrangementKey: '' } as NonNullable<ModelledOpportunity['estimated']>);
+   const pv = one.priceVariable;
+@@ -2860,9 +2863,14 @@ export async function modelOpportunity(
+ 
+   const ttc = fact('timeToFirstCash');
+   const ttcDays = admittedSettlementDays(ttc, contests, knowledge, now);
++  // Reuse the same bounded grammar only after current card/claim admission.
++  // A proposed or rejected clock cannot supply a measured favorable bound.
++  const statedBounds = ttcDays !== null && ttc?.kind === 'EVIDENCE' ? readSettlementBounds(ttc.value) : null;
++  const settlementBounds = statedBounds && statedBounds.high === ttcDays && statedBounds.low < statedBounds.high ? statedBounds : null;
+   const daysToCash =
+     ttcDays !== null
+-      ? known(ttcDays, kindToProvenance(ttc).provenance, kindToProvenance(ttc).source, 'stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date')
++      ? { ...known(ttcDays, kindToProvenance(ttc).provenance, kindToProvenance(ttc).source, 'stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date'),
++          ...(settlementBounds ? { settlementBounds } : {}) }
+       : ttc
+         ? inferRejectedSettlement(knowledge, opportunity, now, unknown(3, 60, 'the stated timing does not establish a current, uncontested complete usable-cash clock; swept from 3 to 60 days pending validation'))
+         : inferOr(knowledge, 'daysToCash', opportunity, now, unknown(3, 60, 'nobody has established when the money would settle; swept from 3 to 60 days'));
+@@ -3157,6 +3165,18 @@ export function buyersLeft(one: Pick<ModelledOpportunity, 'volume' | 'repeatable
+   return counted ? Math.max(0, one.volume.value - Math.min(one.agreedDeals, one.volume.value)) : one.volume.value;
+ }
+ 
++/** Exact current measured timing range for conditional reach, never a guessed clock.
++ * A separate source bound (when present) must agree with the adverse model scalar.
++ */
++export function measuredReachTimingBounds(input: ModelInput): { low: number; high: number } | null {
++  if ((input.provenance !== 'EVIDENCE' && input.provenance !== 'HISTORICAL') || input.inferred || input.contested) return null;
++  const bounds = input.settlementBounds;
++  if (bounds && (input.value !== bounds.high || input.low !== bounds.high || input.high !== bounds.high)) return null;
++  const low = bounds?.low ?? input.low ?? input.value;
++  const high = bounds?.high ?? input.high ?? input.value;
++  return low !== null && high !== null && Number.isFinite(low) && Number.isFinite(high) && low >= 0 && high >= low ? { low, high } : null;
++}
++
+ /**
+  * `established` counts a repeatable play's deals only up to the volume research
+  * established — one deal when nobody has — so a supported reach never rests on
+@@ -3164,11 +3184,12 @@ export function buyersLeft(one: Pick<ModelledOpportunity, 'volume' | 'repeatable
+  * could be worth if research confirms the volume.
+  */
+ export function bestCaseReach(one: ModelledOpportunity, remaining: number, daysLeft: number, established = false, net = false): number {
+-  const late = one.daysToCash.value !== null && one.daysToCash.provenance !== 'UNKNOWN' && one.daysToCash.value > daysLeft;
+-  if (late) return 0;
+-  // An award nobody has shown pays inside the window does not count as reach:
+-  // first it must be won, then delivered, then paid on the buyer's terms.
+-  if (one.competitiveAward && !(one.daysToCash.provenance === 'EVIDENCE' || one.daysToCash.provenance === 'HISTORICAL')) return 0;
++  const timing = measuredReachTimingBounds(one.daysToCash);
++  if (timing !== null && timing.low > daysLeft) return 0;
++  // No hard zero from an assumption or reconstructed/contested clock. This is
++  // conditional reach, not a forecast or permission. An award still needs
++  // established terms through payment inside the window (the adverse bound).
++  if (one.competitiveAward && (timing === null || timing.high > daysLeft)) return 0;
+   const price = one.price.high ?? one.price.value ?? 0;
+   // The best case on a net target is still net: each deal at its top price less its lowest cost.
+   const each = perDealToward(one, price, net, 'LOW');
+@@ -3306,13 +3327,47 @@ export function repeatsForRunRate(
+ /** A buyer's own purchase stated on a cadence: "each pays monthly", "they reorder every week". */
+ const REPEAT_PURCHASE = /\b(?:each|they|every one|all)\b[^.;]{0,40}?\b(?:pays?|paid|buys?|orders?|reorders?|renews?|subscribes?|purchases?|books?|retains?)\b|\b(?:pays?|buys?|orders?|reorders?|renews?|purchases?|books?)\s+(?:again\s+)?(?:monthly|weekly|quarterly|every|each|once a|twice a)\b|\b(?:repeat|recurring|retainer|subscription)\b/i;
+ 
++/**
++ * A hard preselection cut needs a current, binding lower bound of own money
++ * owed before receipt. The raw peak column can be a proposal (including the
++ * highest direct cost of a range), not a minimum. Keep uncertain amounts in
++ * the model's ordinary validation path; this does not certify affordability.
++ */
++function admittedArrangementCapital(opportunity: CashOpportunity, facts: readonly CashCardFact[], knowledge: CashKnowledge | null, now: Date): number | null {
++  const peak = opportunity.peakFundingCents;
++  if (peak === null || !Number.isSafeInteger(peak) || peak < 0 || !facts.some(f => f.field === 'exposure' && f.kind === 'EVIDENCE')) return null;
++  const { fact, contests } = contestedCard(facts, opportunity, now);
++  const exposure = fact('exposure');
++  if (exposure?.kind !== 'EVIDENCE' || contests.some(c => c.scope === 'OPENING' || c.field === 'exposure' || c.field === 'requiredCapital')) return null;
++  const figures = readMoneyFigures(exposure.value, opportunity.currency, true);
++  const figure = figures[0];
++  if (figures.length !== 1 || !figure || figure.perUnit || figure.cents !== peak) return null;
++  // Recognise only a stated requirement in this field, never an upper
++  // bound, estimate, price, rate, uncertain range or conditional amount.
++  const stated = exposure.value.replace(figure.text, '#').trim().replace(/[.!]$/, '');
++  const binding = /^(?:(?:minimum|required)\s+(?:own\s+)?(?:up[- ]?front|working)\s+capital\s*(?::|is)\s*#|(?:own\s+)?(?:up[- ]?front|working)\s+capital\s+(?:required|needed)\s*(?::|is)\s*#|(?:brain|seller|we|the seller)\s+must\s+pay\s+(?:at least\s+)?#\s+(?:up[- ]?front|before (?:the )?(?:buyer|customer) pays)|(?:at least\s+)?#\s+(?:is\s+)?(?:required|payable)\s+(?:up[- ]?front|before (?:the )?(?:buyer|customer) pays))$/i;
++  if (!binding.test(stated)) return null;
++  const required = fact('requiredCapital');
++  if (required?.kind === 'EVIDENCE') {
++    const amounts = readMoneyFigures(required.value, opportunity.currency, true);
++    if (amounts.length !== 1 || amounts[0]?.perUnit || amounts[0]?.cents !== peak) return null;
++  }
++  const source = exposure.claimId ? knowledge?.sources.get(exposure.claimId) : undefined;
++  if (source) {
++    const dated = { observedAt: source.sourceDate ?? exposure.createdAt, validUntil: source.validUntil };
++    if (source.invalidationMetAt || observationChronologyIssue(dated, now) ||
++        ageOf({ id: exposure.id, value: { kind: 'POINT', value: peak / 100 }, context: {}, lineage: [], source: { kind: 'CLAIM', ref: exposure.claimId! }, ...dated }, CASH_QUANTITIES.capitalShare.freshDays, now).pastDays > 0) return null;
++  }
++  return peak / 100;
++}
++
+ /** What the goal's scope reads of a held opening: its industry, whether its price recurs, and its own stated days to cash. */
+ export interface HeldTerms {
+   industry: string | null;
+   title: string;
+   recurring: boolean;
+   days: number | null;
+-  /** What its own card says one deal ties up before it pays (major units), or null. */
++  /** A binding lower bound of its own current up-front money (major units), or null. */
+   capital: number | null;
+ }
+ 
+@@ -3334,7 +3389,7 @@ export function arrangementOutOfScope(
+   if (daysLeft !== null && need?.days != null && need.days > daysLeft) return `what it sells ("${need.title.slice(0, 60)}") has a modeled timing of ${need.days} days to cash; receipt within the ${daysLeft} days left is not established`;
+   // Up-front money: a design in which Brain delivers that need itself buys what the need's own card says it ties up.
+   if (upFront !== null && need?.capital != null && need.capital > upFront && !STRUCTURES[arrangement.design.base].needsSupply) {
+-    return `delivering what it sells ("${need.title.slice(0, 60)}") ties up ${Math.round(need.capital)} before money comes in, more than the ${Math.round(upFront)} this goal allows`;
++    return `delivering what it sells ("${need.title.slice(0, 60)}") requires at least ${need.capital} before money comes in, more than the ${upFront} this goal allows`;
+   }
+   if (!scope) return null;
+   const sources = [arrangement.need, arrangement.demand, arrangement.supply].filter((p): p is NonNullable<typeof p> => !!p && p.from === 'OPENING').map((p) => openings.get(p.ref)).filter((o): o is NonNullable<typeof o> => !!o);
+@@ -3477,7 +3532,7 @@ export async function composeGoalModel(input: { goal: Workstream; target: Target
+     }
+     const recurring = repeatsForRunRate(opportunity, fact('price')?.value ?? null, fact('buyerVolume')?.value ?? null) ||
+       (scope?.recurring === 'MONTHLY' && rangePriceRepeats(opportunity, facts, target.currency, scopeNow));
+-    scoped.set(opportunity.id, { industry: opportunity.industry ?? null, title: opportunity.title, recurring, days, capital: opportunity.peakFundingCents !== null ? opportunity.peakFundingCents / 100 : null });
++    scoped.set(opportunity.id, { industry: opportunity.industry ?? null, title: opportunity.title, recurring, days, capital: admittedArrangementCapital(opportunity, facts, knowledge, scopeNow) });
+   }
+   for (const opportunity of ordered) {
+     const tier = tierOf.get(opportunity.id) ?? 'SIGNAL';
+diff --git a/server/services/goals/plan.ts b/server/services/goals/plan.ts
+index d709a4b..edb60c5 100644
+--- a/server/services/goals/plan.ts
++++ b/server/services/goals/plan.ts
+@@ -83,7 +83,7 @@ import { composeBuyerMessage } from '../cash/outreach.ts';
+ import { evidenceCard } from '../cash/card.ts';
+ import { agreedToward, costedDeals, costPerDeal, countsNet, perDealToward } from '../cash/towardTarget.ts';
+ import { sameBuyers, sameOffering } from '../cash/duplicates.ts';
+-import { ARRANGEMENT_ID_PREFIX, isArrangementId, bestCaseReach, buyersLeft, composeGoalModel, estimatedFromArrangement, inventedDesigner, planTrace, dealsForGoal, dealsFromOffers, measuredClose, priceSupported, volumeEstablished, wilson, type ModelInput, type ModelledOpportunity, type PriceVariable } from '../cash/goalScenario.ts';
++import { ARRANGEMENT_ID_PREFIX, isArrangementId, bestCaseReach, measuredReachTimingBounds, buyersLeft, composeGoalModel, estimatedFromArrangement, inventedDesigner, planTrace, dealsForGoal, dealsFromOffers, measuredClose, priceSupported, volumeEstablished, wilson, type ModelInput, type ModelledOpportunity, type PriceVariable } from '../cash/goalScenario.ts';
+ import { contactsWithin } from '../cash/volume.ts';
+ import { grounded, requiredProbabilityOf, type ContractTerms, type FinancialAcceptance, type PlanRevisionInput, type QuantitativeInference } from '../../domain/sessionPlanning.ts';
+ import { cachedCashKnowledge } from '../quant/knowledge.ts';
+@@ -1155,8 +1155,15 @@ export function economicsState(one: ModelledOpportunity, target: Pick<TargetRead
+ /** When the cash settles (Q2-7): a stated term on evidence, or an evidenced reconstruction whose p90 is inside the time left. */
+ function settlesState(one: ModelledOpportunity, target: TargetReading): { ok: boolean; basis: string } {
+   const days = one.daysToCash;
+-  const evidenced = days.provenance === 'EVIDENCE' || days.provenance === 'HISTORICAL';
+-  if (days.value !== null) return { ok: target.daysLeft !== null && days.value <= target.daysLeft && evidenced, basis: `${days.value} days to usable cash against ${target.daysLeft} left` };
++  if (days.value !== null) {
++    const measured = measuredReachTimingBounds(days);
++    const proven = measured !== null && Number.isFinite(days.value) && days.value >= 0;
++    const clock = `${days.value} days to usable cash against ${target.daysLeft} left`;
++    return {
++      ok: target.daysLeft !== null && measured !== null && Math.max(days.value, measured.high) <= target.daysLeft && proven,
++      basis: proven ? `modeled on stated terms: ${clock}` : `unestablished timing estimate: ${clock}; verify the full sale-to-usable-cash clock`,
++    };
++  }
+   const ev = inputEvidence(days, 'daysToCash');
+   if (ev.establishes && days.inferred) {
+     const ok = target.daysLeft !== null && days.inferred.p90 <= target.daysLeft;
+@@ -3343,12 +3350,12 @@ async function readGoalPlanUnscoped(input: { goalId: string; now?: Date; persist
+         const tied = lotsUnderCeiling(dealsTaken(one, deals) - one.agreedDeals + agreedLots(one), settles, target.daysLeft, one.capital.value, ceiling === null ? null : ceiling / 100).atOnce * one.capital.value;
+         if (ceiling !== null && tied > ceiling / 100) constraintsFailed.push(`"${one.opportunity.title.slice(0, 60)}" ties up ${Math.round(tied)} ${target.currency}, more than the ${ceiling / 100} the owner said this goal may commit, held at once`);
+       }
+-      if (one.daysToCash.value !== null && one.daysToCash.provenance !== 'UNKNOWN' && target.daysLeft !== null && one.daysToCash.value > target.daysLeft) {
+-        constraintsFailed.push(`"${one.opportunity.title.slice(0, 60)}" settles in ${one.daysToCash.value} days, after the ${target.daysLeft} left`);
+-      }
+-      // Reconstructed from comparable evidence (§79): nine worlds in ten settle too late.
+-      if (one.daysToCash.value === null && one.daysToCash.inferred?.justified && target.daysLeft !== null && one.daysToCash.inferred.p10 > target.daysLeft) {
+-        constraintsFailed.push(`"${one.opportunity.title.slice(0, 60)}" would settle in at least ${Math.round(one.daysToCash.inferred.p10)} days in nine of ten reconstructed cases (${one.daysToCash.inferred.tier.toLowerCase()} evidence, ${one.daysToCash.inferred.observations} observations), after the ${target.daysLeft} left`);
++      // A late assumed or transferred clock is an unresolved timing link (see
++      // settlesState), not a measured impossibility. Use only the established
++      // favourable floor here; the cautious scenario still uses the adverse clock.
++      const measuredDays = measuredReachTimingBounds(one.daysToCash)?.low ?? null;
++      if (measuredDays !== null && target.daysLeft !== null && measuredDays > target.daysLeft) {
++        constraintsFailed.push(`"${one.opportunity.title.slice(0, 60)}" settles no earlier than ${measuredDays} days on the stated terms, after the ${target.daysLeft} left`);
+       }
+       if (one.price.value !== null && one.directCost.value !== null && one.directCost.provenance !== 'UNKNOWN' && one.price.value <= one.directCost.value) {
+         constraintsFailed.push(`"${one.opportunity.title.slice(0, 60)}" costs at least what it pays`);
+@@ -3370,9 +3377,10 @@ async function readGoalPlanUnscoped(input: { goalId: string; now?: Date; persist
+     if (members.length > 0 && awaitingDive.length === members.length) awaitingResearch.set(spec.key, members.map(({ one }) => one));
+     const reachOf = (counting: ReadonlySet<ModelledOpportunity>) =>
+       members.reduce((sum, { one, deals }) => {
+-        const late = one.daysToCash.value !== null && one.daysToCash.provenance !== 'UNKNOWN' && target.daysLeft !== null && one.daysToCash.value > target.daysLeft;
++        const timing = measuredReachTimingBounds(one.daysToCash);
++        const late = timing !== null && target.daysLeft !== null && timing.low > target.daysLeft;
+         // An award not yet shown to pay in time is not reach: it must be won first.
+-        const unproven = one.competitiveAward && one.daysToCash.provenance !== 'EVIDENCE' && one.daysToCash.provenance !== 'HISTORICAL';
++        const unproven = one.competitiveAward && (timing === null || target.daysLeft === null || timing.high > target.daysLeft);
+         if (late) return sum;
+         // Agreed money is reach. New deals are reach only at a price buyers are
+         // shown to pay — never at a guessed or listed one.
+@@ -4849,6 +4857,13 @@ export function judgeFeasibility(input: {
+ 
+ function measuredHeldFloor(x: ModelInput): number | null {
+   if ((x.provenance !== 'EVIDENCE' && x.provenance !== 'HISTORICAL') || x.inferred || x.contested) return null;
++  // A direct interval is modeled at its adverse high, but that high is
++  // not proof that every settlement is late or that fewer lots can settle.
++  // A malformed/detached bound cannot support an impossibility conclusion.
++  if (x.settlementBounds) {
++    const { low, high } = x.settlementBounds;
++    return Number.isFinite(low) && Number.isFinite(high) && low >= 0 && high >= low && high === x.value && high === x.low && high === x.high ? low : null;
++  }
+   const low = x.low ?? x.value;
+   return low !== null && Number.isFinite(low) && low >= 0 ? low : null;
+ }

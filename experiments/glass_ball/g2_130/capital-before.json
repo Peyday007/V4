@@ -1,0 +1,684 @@
+{
+  "classification": "Controlled actual native compose scope assembly and arrangement preselection; source literals are history/control, not new market observations.",
+  "node": "v24.24.0",
+  "blob": {
+    "scenario": "b336f6c40cef0234778b043a72cec8a204a735c7",
+    "figures": "318024da4450372c4ce7fc28028730eae7411978",
+    "sourceFit": "c648ce9d17858301716cf7f5db7d9a374ed50109",
+    "pool": "3dec04eb7e9e4401750c9ea73714f61b45c77241",
+    "knowledge": "7e6cc1eebd4b7db87ec79f540e70449fa241e3c6",
+    "properties": "05da5acff639b9e1181a9548cf209772f75b98f0"
+  },
+  "pass": 8,
+  "total": 30,
+  "rows": [
+    {
+      "label": "historical Lugg no fee, controlled proposed funding",
+      "classification": "historical literal, controlled funding, holder and limits",
+      "kind": "RECOMMENDATION",
+      "value": "At most $1,500 out before the buyer pays — the highest direct cost the sources publish.",
+      "upFront": 1000,
+      "rawPeak": 150000,
+      "expectedCapital": null,
+      "capital": 1500,
+      "expectedInScope": true,
+      "inScope": false,
+      "contests": [],
+      "source": {
+        "provenance": "ASSUMPTION",
+        "source": {
+          "kind": "CARD_FACT",
+          "ref": "controlled-fact-0",
+          "note": "Brain's proposal"
+        }
+      },
+      "reason": "delivering what it sells (\"Records retrieval\") ties up 1500 before money comes in, more than the 1000 this goal allows",
+      "pass": false
+    },
+    {
+      "label": "native proposal producer literal",
+      "classification": "controlled fixture",
+      "kind": "RECOMMENDATION",
+      "value": "At most $1,500 out before the buyer pays — the highest direct cost the sources publish.",
+      "upFront": 1000,
+      "rawPeak": 150000,
+      "expectedCapital": null,
+      "capital": 1500,
+      "expectedInScope": true,
+      "inScope": false,
+      "contests": [],
+      "source": {
+        "provenance": "ASSUMPTION",
+        "source": {
+          "kind": "CARD_FACT",
+          "ref": "controlled-fact-0",
+          "note": "Brain's proposal"
+        }
+      },
+      "reason": "delivering what it sells (\"Records retrieval\") ties up 1500 before money comes in, more than the 1000 this goal allows",
+      "pass": false
+    },
+    {
+      "label": "person estimate",
+      "classification": "controlled fixture",
+      "kind": "PERSON",
+      "value": "Required upfront capital: $1,500.",
+      "upFront": 1000,
+      "rawPeak": 150000,
+      "expectedCapital": null,
+      "capital": 1500,
+      "expectedInScope": true,
+      "inScope": false,
+      "contests": [],
+      "source": {
+        "provenance": "ASSUMPTION",
+        "source": {
+          "kind": "CARD_FACT",
+          "ref": "controlled-fact-0",
+          "note": "a person said so"
+        }
+      },
+      "reason": "delivering what it sells (\"Records retrieval\") ties up 1500 before money comes in, more than the 1000 this goal allows",
+      "pass": false
+    },
+    {
+      "label": "raw peak without exposure fact",
+      "classification": "controlled fixture",
+      "kind": null,
+      "value": null,
+      "upFront": 1000,
+      "rawPeak": 150000,
+      "expectedCapital": null,
+      "capital": 1500,
+      "expectedInScope": true,
+      "inScope": false,
+      "contests": [],
+      "source": {
+        "provenance": "UNKNOWN",
+        "source": null
+      },
+      "reason": "delivering what it sells (\"Records retrieval\") ties up 1500 before money comes in, more than the 1000 this goal allows",
+      "pass": false
+    },
+    {
+      "label": "explicit true source-bound required amount",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Required upfront capital: $1,500.",
+      "upFront": 1000,
+      "rawPeak": 150000,
+      "expectedCapital": 1500,
+      "capital": 1500,
+      "expectedInScope": false,
+      "inScope": false,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": "delivering what it sells (\"Records retrieval\") ties up 1500 before money comes in, more than the 1000 this goal allows",
+      "pass": true
+    },
+    {
+      "label": "true source-bound at limit",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Required upfront capital: $1,500.",
+      "upFront": 1500,
+      "rawPeak": 150000,
+      "expectedCapital": 1500,
+      "capital": 1500,
+      "expectedInScope": true,
+      "inScope": true,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": null,
+      "pass": true
+    },
+    {
+      "label": "true source-bound below limit",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Required upfront capital: $1,500.",
+      "upFront": 1600,
+      "rawPeak": 150000,
+      "expectedCapital": 1500,
+      "capital": 1500,
+      "expectedInScope": true,
+      "inScope": true,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": null,
+      "pass": true
+    },
+    {
+      "label": "source-bound minimum",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Seller must pay at least $1,500 before the buyer pays.",
+      "upFront": 1000,
+      "rawPeak": 150000,
+      "expectedCapital": 1500,
+      "capital": 1500,
+      "expectedInScope": false,
+      "inScope": false,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": "delivering what it sells (\"Records retrieval\") ties up 1500 before money comes in, more than the 1000 this goal allows",
+      "pass": true
+    },
+    {
+      "label": "bare maximum not floor",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "At most $1,500 out before the buyer pays.",
+      "upFront": 1000,
+      "rawPeak": 150000,
+      "expectedCapital": null,
+      "capital": 1500,
+      "expectedInScope": true,
+      "inScope": false,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": "delivering what it sells (\"Records retrieval\") ties up 1500 before money comes in, more than the 1000 this goal allows",
+      "pass": false
+    },
+    {
+      "label": "amount range with both currencies",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Required upfront capital: $500-$1,500.",
+      "upFront": 1000,
+      "rawPeak": 150000,
+      "expectedCapital": null,
+      "capital": 1500,
+      "expectedInScope": true,
+      "inScope": false,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": "delivering what it sells (\"Records retrieval\") ties up 1500 before money comes in, more than the 1000 this goal allows",
+      "pass": false
+    },
+    {
+      "label": "amount range with unmarked lower end",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Required upfront capital: 500-$1,500.",
+      "upFront": 1000,
+      "rawPeak": 150000,
+      "expectedCapital": null,
+      "capital": 1500,
+      "expectedInScope": true,
+      "inScope": false,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": "delivering what it sells (\"Records retrieval\") ties up 1500 before money comes in, more than the 1000 this goal allows",
+      "pass": false
+    },
+    {
+      "label": "unmarked upper end",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Required upfront capital: $1,500–2000.",
+      "upFront": 1000,
+      "rawPeak": 150000,
+      "expectedCapital": null,
+      "capital": 1500,
+      "expectedInScope": true,
+      "inScope": false,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": "delivering what it sells (\"Records retrieval\") ties up 1500 before money comes in, more than the 1000 this goal allows",
+      "pass": false
+    },
+    {
+      "label": "wrong currency",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Required upfront capital: CAD 1,500.",
+      "upFront": 1000,
+      "rawPeak": 150000,
+      "expectedCapital": null,
+      "capital": 1500,
+      "expectedInScope": true,
+      "inScope": false,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": "delivering what it sells (\"Records retrieval\") ties up 1500 before money comes in, more than the 1000 this goal allows",
+      "pass": false
+    },
+    {
+      "label": "currency-bound amount mismatch",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Required upfront capital: $500.",
+      "upFront": 1000,
+      "rawPeak": 150000,
+      "expectedCapital": null,
+      "capital": 1500,
+      "expectedInScope": true,
+      "inScope": false,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": "delivering what it sells (\"Records retrieval\") ties up 1500 before money comes in, more than the 1000 this goal allows",
+      "pass": false
+    },
+    {
+      "label": "buyer payment not own funding",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Buyer pays $1,500 upfront.",
+      "upFront": 1000,
+      "rawPeak": 150000,
+      "expectedCapital": null,
+      "capital": 1500,
+      "expectedInScope": true,
+      "inScope": false,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": "delivering what it sells (\"Records retrieval\") ties up 1500 before money comes in, more than the 1000 this goal allows",
+      "pass": false
+    },
+    {
+      "label": "contingent amount",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "If no buyers prepay, seller must pay $1,500 upfront.",
+      "upFront": 1000,
+      "rawPeak": 150000,
+      "expectedCapital": null,
+      "capital": 1500,
+      "expectedInScope": true,
+      "inScope": false,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": "delivering what it sells (\"Records retrieval\") ties up 1500 before money comes in, more than the 1000 this goal allows",
+      "pass": false
+    },
+    {
+      "label": "negated point",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Seller must not pay $1,500 upfront.",
+      "upFront": 1000,
+      "rawPeak": 150000,
+      "expectedCapital": null,
+      "capital": 1500,
+      "expectedInScope": true,
+      "inScope": false,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": "delivering what it sells (\"Records retrieval\") ties up 1500 before money comes in, more than the 1000 this goal allows",
+      "pass": false
+    },
+    {
+      "label": "approximate point",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Required upfront capital: about $1,500.",
+      "upFront": 1000,
+      "rawPeak": 150000,
+      "expectedCapital": null,
+      "capital": 1500,
+      "expectedInScope": true,
+      "inScope": false,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": "delivering what it sells (\"Records retrieval\") ties up 1500 before money comes in, more than the 1000 this goal allows",
+      "pass": false
+    },
+    {
+      "label": "unit price not total funding",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Required upfront capital: $1,500 per hour.",
+      "upFront": 1000,
+      "rawPeak": 150000,
+      "expectedCapital": null,
+      "capital": 1500,
+      "expectedInScope": true,
+      "inScope": false,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": "delivering what it sells (\"Records retrieval\") ties up 1500 before money comes in, more than the 1000 this goal allows",
+      "pass": false
+    },
+    {
+      "label": "own-opening contradiction",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Required upfront capital: $1,500.",
+      "upFront": 1000,
+      "rawPeak": 150000,
+      "expectedCapital": null,
+      "capital": 1500,
+      "expectedInScope": true,
+      "inScope": false,
+      "contests": [
+        {
+          "field": "buyingEvidence",
+          "scope": "OPENING",
+          "quote": "The source does not match this request."
+        }
+      ],
+      "source": {
+        "provenance": "ASSUMPTION",
+        "source": {
+          "kind": "CARD_FACT",
+          "ref": "controlled-fact-0",
+          "note": "Brain's proposal"
+        }
+      },
+      "reason": "delivering what it sells (\"Records retrieval\") ties up 1500 before money comes in, more than the 1000 this goal allows",
+      "pass": false
+    },
+    {
+      "label": "required capital evidence differs",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Required upfront capital: $1,500.",
+      "upFront": 1000,
+      "rawPeak": 150000,
+      "expectedCapital": null,
+      "capital": 1500,
+      "expectedInScope": true,
+      "inScope": false,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": "delivering what it sells (\"Records retrieval\") ties up 1500 before money comes in, more than the 1000 this goal allows",
+      "pass": false
+    },
+    {
+      "label": "source invalidated",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Required upfront capital: $1,500.",
+      "upFront": 1000,
+      "rawPeak": 150000,
+      "expectedCapital": null,
+      "capital": 1500,
+      "expectedInScope": true,
+      "inScope": false,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": "delivering what it sells (\"Records retrieval\") ties up 1500 before money comes in, more than the 1000 this goal allows",
+      "pass": false
+    },
+    {
+      "label": "source future dated",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Required upfront capital: $1,500.",
+      "upFront": 1000,
+      "rawPeak": 150000,
+      "expectedCapital": null,
+      "capital": 1500,
+      "expectedInScope": true,
+      "inScope": false,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": "delivering what it sells (\"Records retrieval\") ties up 1500 before money comes in, more than the 1000 this goal allows",
+      "pass": false
+    },
+    {
+      "label": "source elapsed freshness",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Required upfront capital: $1,500.",
+      "upFront": 1000,
+      "rawPeak": 150000,
+      "expectedCapital": null,
+      "capital": 1500,
+      "expectedInScope": true,
+      "inScope": false,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": "delivering what it sells (\"Records retrieval\") ties up 1500 before money comes in, more than the 1000 this goal allows",
+      "pass": false
+    },
+    {
+      "label": "source explicitly expired",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Required upfront capital: $1,500.",
+      "upFront": 1000,
+      "rawPeak": 150000,
+      "expectedCapital": null,
+      "capital": 1500,
+      "expectedInScope": true,
+      "inScope": false,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": "delivering what it sells (\"Records retrieval\") ties up 1500 before money comes in, more than the 1000 this goal allows",
+      "pass": false
+    },
+    {
+      "label": "source currently valid",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Required upfront capital: $1,500.",
+      "upFront": 1000,
+      "rawPeak": 150000,
+      "expectedCapital": 1500,
+      "capital": 1500,
+      "expectedInScope": false,
+      "inScope": false,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": "delivering what it sells (\"Records retrieval\") ties up 1500 before money comes in, more than the 1000 this goal allows",
+      "pass": true
+    },
+    {
+      "label": "source-bound own funding zero",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Required upfront capital: $0.",
+      "upFront": 0,
+      "rawPeak": 0,
+      "expectedCapital": 0,
+      "capital": 0,
+      "expectedInScope": true,
+      "inScope": true,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": null,
+      "pass": true
+    },
+    {
+      "label": "source-bound exact cents",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Required upfront capital: $100.01.",
+      "upFront": 100,
+      "rawPeak": 10001,
+      "expectedCapital": 100.01,
+      "capital": 100.01,
+      "expectedInScope": false,
+      "inScope": false,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": "delivering what it sells (\"Records retrieval\") ties up 100 before money comes in, more than the 100 this goal allows",
+      "pass": true
+    },
+    {
+      "label": "supply design retained despite floor",
+      "classification": "controlled fixture",
+      "kind": "EVIDENCE",
+      "value": "Required upfront capital: $1,500.",
+      "upFront": 1000,
+      "rawPeak": 150000,
+      "expectedCapital": 1500,
+      "capital": 1500,
+      "expectedInScope": true,
+      "inScope": true,
+      "contests": [],
+      "source": {
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "controlled-source-0"
+        }
+      },
+      "reason": null,
+      "pass": true
+    },
+    {
+      "label": "apparent old proposal displaced by own measured required amount",
+      "classification": "controlled fixture",
+      "kind": "RECOMMENDATION",
+      "value": "At most $1,500 out before the buyer pays — the highest direct cost the sources publish.",
+      "upFront": 1000,
+      "rawPeak": 150000,
+      "expectedCapital": null,
+      "capital": 1500,
+      "expectedInScope": true,
+      "inScope": false,
+      "contests": [],
+      "source": {
+        "provenance": "ASSUMPTION",
+        "source": {
+          "kind": "CARD_FACT",
+          "ref": "controlled-fact-0",
+          "note": "Brain's proposal"
+        }
+      },
+      "reason": "delivering what it sells (\"Records retrieval\") ties up 1500 before money comes in, more than the 1000 this goal allows",
+      "pass": false
+    }
+  ]
+}

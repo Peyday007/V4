@@ -1,0 +1,756 @@
+{
+  "classification": "Controlled exact native production source-slice replay. No market receipts.",
+  "scenario": "90850541d965bf5fb26f29b810f4d4eb1b2cc000",
+  "plan": "edb60c524911eb524c6a31557599fa7d1d0c66c2",
+  "figures": "318024da4450372c4ce7fc28028730eae7411978",
+  "knowledge": "7e6cc1eebd4b7db87ec79f540e70449fa241e3c6",
+  "towardTarget": "ec9ecf8a5bf8e243bbaf9341dc053e0b921c3e0c",
+  "pass": 21,
+  "total": 21,
+  "rows": [
+    {
+      "name": "prior G2-125 saved interval may settle in 10-day goal",
+      "term": "Payouts arrive in 7–14 days.",
+      "classification": "CONTROLLED; retained grammar is not a real market outcome",
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "claim-current-clock"
+        },
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date",
+        "settlementBounds": {
+          "low": 7,
+          "high": 14
+        }
+      },
+      "ceiling": 10000,
+      "expectedCeiling": 10000,
+      "decision": null,
+      "expectedDecision": null,
+      "agreed": 0,
+      "expectedAgreed": 0,
+      "fixed": {
+        "kind": "FIXED",
+        "value": 14
+      },
+      "selling": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "checks": {
+        "sourceAdverse": true,
+        "envelope": true,
+        "adverseUnchanged": true,
+        "ceiling": true,
+        "verdict": true,
+        "agreed": true
+      },
+      "pass": true
+    },
+    {
+      "name": "same interval cannot settle in six-day goal",
+      "term": "Payouts arrive in 7–14 days.",
+      "classification": "CONTROLLED; retained grammar is not a real market outcome",
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "claim-current-clock"
+        },
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date",
+        "settlementBounds": {
+          "low": 7,
+          "high": 14
+        }
+      },
+      "ceiling": 0,
+      "expectedCeiling": 0,
+      "decision": "NOT_SUPPORTED",
+      "expectedDecision": "NOT_SUPPORTED",
+      "agreed": 0,
+      "expectedAgreed": 0,
+      "fixed": {
+        "kind": "FIXED",
+        "value": 14
+      },
+      "selling": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "checks": {
+        "sourceAdverse": true,
+        "envelope": true,
+        "adverseUnchanged": true,
+        "ceiling": true,
+        "verdict": true,
+        "agreed": true
+      },
+      "pass": true
+    },
+    {
+      "name": "same interval adverse endpoint in-window",
+      "term": "Payouts arrive in 7–14 days.",
+      "classification": "CONTROLLED; retained grammar is not a real market outcome",
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "claim-current-clock"
+        },
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date",
+        "settlementBounds": {
+          "low": 7,
+          "high": 14
+        }
+      },
+      "ceiling": 10000,
+      "expectedCeiling": 10000,
+      "decision": null,
+      "expectedDecision": null,
+      "agreed": 0,
+      "expectedAgreed": 0,
+      "fixed": {
+        "kind": "FIXED",
+        "value": 14
+      },
+      "selling": {
+        "selling": 0,
+        "inTime": 1
+      },
+      "checks": {
+        "sourceAdverse": true,
+        "envelope": true,
+        "adverseUnchanged": true,
+        "ceiling": true,
+        "verdict": true,
+        "agreed": true
+      },
+      "pass": true
+    },
+    {
+      "name": "zero-inclusive calendar interval",
+      "term": "Payouts arrive in 0–7 days.",
+      "classification": "CONTROLLED; retained grammar is not a real market outcome",
+      "model": {
+        "value": 7,
+        "low": 7,
+        "high": 7,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "claim-current-clock"
+        },
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date",
+        "settlementBounds": {
+          "low": 0,
+          "high": 7
+        }
+      },
+      "ceiling": 10000,
+      "expectedCeiling": 10000,
+      "decision": null,
+      "expectedDecision": null,
+      "agreed": 0,
+      "expectedAgreed": 0,
+      "fixed": {
+        "kind": "FIXED",
+        "value": 7
+      },
+      "selling": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "checks": {
+        "sourceAdverse": true,
+        "envelope": true,
+        "adverseUnchanged": true,
+        "ceiling": true,
+        "verdict": true,
+        "agreed": true
+      },
+      "pass": true
+    },
+    {
+      "name": "calendar weeks interval",
+      "term": "Payouts arrive in 1–2 weeks.",
+      "classification": "CONTROLLED; retained grammar is not a real market outcome",
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "claim-current-clock"
+        },
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date",
+        "settlementBounds": {
+          "low": 7,
+          "high": 14
+        }
+      },
+      "ceiling": 10000,
+      "expectedCeiling": 10000,
+      "decision": null,
+      "expectedDecision": null,
+      "agreed": 0,
+      "expectedAgreed": 0,
+      "fixed": {
+        "kind": "FIXED",
+        "value": 14
+      },
+      "selling": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "checks": {
+        "sourceAdverse": true,
+        "envelope": true,
+        "adverseUnchanged": true,
+        "ceiling": true,
+        "verdict": true,
+        "agreed": true
+      },
+      "pass": true
+    },
+    {
+      "name": "within implies zero lower floor",
+      "term": "Payouts arrive within 14 days.",
+      "classification": "CONTROLLED; retained grammar is not a real market outcome",
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "claim-current-clock"
+        },
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date",
+        "settlementBounds": {
+          "low": 0,
+          "high": 14
+        }
+      },
+      "ceiling": 10000,
+      "expectedCeiling": 10000,
+      "decision": null,
+      "expectedDecision": null,
+      "agreed": 0,
+      "expectedAgreed": 0,
+      "fixed": {
+        "kind": "FIXED",
+        "value": 14
+      },
+      "selling": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "checks": {
+        "sourceAdverse": true,
+        "envelope": true,
+        "adverseUnchanged": true,
+        "ceiling": true,
+        "verdict": true,
+        "agreed": true
+      },
+      "pass": true
+    },
+    {
+      "name": "exact fourteen-day term genuinely late",
+      "term": "Payouts arrive in 14 days.",
+      "classification": "CONTROLLED; retained grammar is not a real market outcome",
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "claim-current-clock"
+        },
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date"
+      },
+      "ceiling": 0,
+      "expectedCeiling": 0,
+      "decision": "NOT_SUPPORTED",
+      "expectedDecision": "NOT_SUPPORTED",
+      "agreed": 0,
+      "expectedAgreed": 0,
+      "fixed": {
+        "kind": "FIXED",
+        "value": 14
+      },
+      "selling": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "checks": {
+        "sourceAdverse": true,
+        "envelope": true,
+        "adverseUnchanged": true,
+        "ceiling": true,
+        "verdict": true,
+        "agreed": true
+      },
+      "pass": true
+    },
+    {
+      "name": "exact same-day receipt term",
+      "term": "Same-day payouts.",
+      "classification": "CONTROLLED; retained grammar is not a real market outcome",
+      "model": {
+        "value": 0,
+        "low": 0,
+        "high": 0,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "claim-current-clock"
+        },
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date"
+      },
+      "ceiling": 10000,
+      "expectedCeiling": 10000,
+      "decision": null,
+      "expectedDecision": null,
+      "agreed": 0,
+      "expectedAgreed": 0,
+      "fixed": {
+        "kind": "FIXED",
+        "value": 0
+      },
+      "selling": {
+        "selling": 1,
+        "inTime": 1
+      },
+      "checks": {
+        "sourceAdverse": true,
+        "envelope": true,
+        "adverseUnchanged": true,
+        "ceiling": true,
+        "verdict": true,
+        "agreed": true
+      },
+      "pass": true
+    },
+    {
+      "name": "capital recycling uses actual favorable time floor",
+      "term": "Payouts arrive in 2–14 days.",
+      "classification": "CONTROLLED; retained grammar is not a real market outcome",
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "claim-current-clock"
+        },
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date",
+        "settlementBounds": {
+          "low": 2,
+          "high": 14
+        }
+      },
+      "ceiling": 500,
+      "expectedCeiling": 500,
+      "decision": null,
+      "expectedDecision": null,
+      "agreed": 0,
+      "expectedAgreed": 0,
+      "fixed": {
+        "kind": "FIXED",
+        "value": 14
+      },
+      "selling": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "checks": {
+        "sourceAdverse": true,
+        "envelope": true,
+        "adverseUnchanged": true,
+        "ceiling": true,
+        "verdict": true,
+        "agreed": true
+      },
+      "pass": true
+    },
+    {
+      "name": "capital recycling genuine bound below target",
+      "term": "Payouts arrive in 2–14 days.",
+      "classification": "CONTROLLED; retained grammar is not a real market outcome",
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "claim-current-clock"
+        },
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date",
+        "settlementBounds": {
+          "low": 2,
+          "high": 14
+        }
+      },
+      "ceiling": 500,
+      "expectedCeiling": 500,
+      "decision": "NOT_SUPPORTED",
+      "expectedDecision": "NOT_SUPPORTED",
+      "agreed": 0,
+      "expectedAgreed": 0,
+      "fixed": {
+        "kind": "FIXED",
+        "value": 14
+      },
+      "selling": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "checks": {
+        "sourceAdverse": true,
+        "envelope": true,
+        "adverseUnchanged": true,
+        "ceiling": true,
+        "verdict": true,
+        "agreed": true
+      },
+      "pass": true
+    },
+    {
+      "name": "zero-floor interval must not divide by zero in lot bound",
+      "term": "Payouts arrive in 0–7 days.",
+      "classification": "CONTROLLED; retained grammar is not a real market outcome",
+      "model": {
+        "value": 7,
+        "low": 7,
+        "high": 7,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "claim-current-clock"
+        },
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date",
+        "settlementBounds": {
+          "low": 0,
+          "high": 7
+        }
+      },
+      "ceiling": 10000,
+      "expectedCeiling": 10000,
+      "decision": null,
+      "expectedDecision": null,
+      "agreed": 0,
+      "expectedAgreed": 0,
+      "fixed": {
+        "kind": "FIXED",
+        "value": 7
+      },
+      "selling": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "checks": {
+        "sourceAdverse": true,
+        "envelope": true,
+        "adverseUnchanged": true,
+        "ceiling": true,
+        "verdict": true,
+        "agreed": true
+      },
+      "pass": true
+    },
+    {
+      "name": "existing agreement on stated interval might settle",
+      "term": "Payouts arrive in 7–14 days.",
+      "classification": "CONTROLLED; retained grammar is not a real market outcome",
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "claim-current-clock"
+        },
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date",
+        "settlementBounds": {
+          "low": 7,
+          "high": 14
+        }
+      },
+      "ceiling": 10000,
+      "expectedCeiling": 10000,
+      "decision": null,
+      "expectedDecision": null,
+      "agreed": 1200,
+      "expectedAgreed": 1200,
+      "fixed": {
+        "kind": "FIXED",
+        "value": 14
+      },
+      "selling": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "checks": {
+        "sourceAdverse": true,
+        "envelope": true,
+        "adverseUnchanged": true,
+        "ceiling": true,
+        "verdict": true,
+        "agreed": true
+      },
+      "pass": true
+    },
+    {
+      "name": "existing agreement with definite late term cannot settle",
+      "term": "Payouts arrive in 14 days.",
+      "classification": "CONTROLLED; retained grammar is not a real market outcome",
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "claim-current-clock"
+        },
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date"
+      },
+      "ceiling": 0,
+      "expectedCeiling": 0,
+      "decision": "NOT_SUPPORTED",
+      "expectedDecision": "NOT_SUPPORTED",
+      "agreed": 0,
+      "expectedAgreed": 0,
+      "fixed": {
+        "kind": "FIXED",
+        "value": 14
+      },
+      "selling": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "checks": {
+        "sourceAdverse": true,
+        "envelope": true,
+        "adverseUnchanged": true,
+        "ceiling": true,
+        "verdict": true,
+        "agreed": true
+      },
+      "pass": true
+    },
+    {
+      "name": "proposed interval does not supply measured authority",
+      "term": "Payouts arrive in 7–14 days.",
+      "classification": "CONTROLLED; retained grammar is not a real market outcome",
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "ASSUMPTION",
+        "source": {
+          "kind": "CARD_FACT",
+          "ref": "current-clock",
+          "note": "Brain's proposal"
+        },
+        "note": "stated timing used for planning (adverse endpoint for bounded intervals); not an observed receipt date"
+      },
+      "ceiling": 10000,
+      "expectedCeiling": 10000,
+      "decision": null,
+      "expectedDecision": null,
+      "agreed": 0,
+      "expectedAgreed": 0,
+      "fixed": {
+        "kind": "FIXED",
+        "value": 14
+      },
+      "selling": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "checks": {
+        "sourceAdverse": true,
+        "envelope": true,
+        "adverseUnchanged": true,
+        "ceiling": true,
+        "verdict": true,
+        "agreed": true
+      },
+      "pass": true
+    },
+    {
+      "name": "invalidated interval holds unknown",
+      "term": "Payouts arrive in 7–14 days.",
+      "classification": "CONTROLLED; retained grammar is not a real market outcome",
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "the stated timing does not establish a current, uncontested complete usable-cash clock; swept from 3 to 60 days pending validation"
+      },
+      "ceiling": 10000,
+      "expectedCeiling": 10000,
+      "decision": null,
+      "expectedDecision": null,
+      "agreed": 0,
+      "expectedAgreed": 0,
+      "fixed": null,
+      "selling": {
+        "selling": 0.4298245614035088,
+        "inTime": 0.12280701754385964
+      },
+      "checks": {
+        "sourceAdverse": true,
+        "envelope": true,
+        "adverseUnchanged": true,
+        "ceiling": true,
+        "verdict": true,
+        "agreed": true
+      },
+      "pass": true
+    },
+    {
+      "name": "contradicted interval holds unknown",
+      "term": "Payouts arrive in 7–14 days.",
+      "classification": "CONTROLLED; retained grammar is not a real market outcome",
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "the stated timing does not establish a current, uncontested complete usable-cash clock; swept from 3 to 60 days pending validation"
+      },
+      "ceiling": 10000,
+      "expectedCeiling": 10000,
+      "decision": null,
+      "expectedDecision": null,
+      "agreed": 0,
+      "expectedAgreed": 0,
+      "fixed": null,
+      "selling": {
+        "selling": 0.4298245614035088,
+        "inTime": 0.12280701754385964
+      },
+      "checks": {
+        "sourceAdverse": true,
+        "envelope": true,
+        "adverseUnchanged": true,
+        "ceiling": true,
+        "verdict": true,
+        "agreed": true
+      },
+      "pass": true
+    },
+    {
+      "name": "incomplete business-day interval holds unknown",
+      "term": "Payouts arrive in 7–14 business days.",
+      "classification": "CONTROLLED; retained grammar is not a real market outcome",
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "note": "the stated timing does not establish a current, uncontested complete usable-cash clock; swept from 3 to 60 days pending validation"
+      },
+      "ceiling": 10000,
+      "expectedCeiling": 10000,
+      "decision": null,
+      "expectedDecision": null,
+      "agreed": 0,
+      "expectedAgreed": 0,
+      "fixed": null,
+      "selling": {
+        "selling": 0.4298245614035088,
+        "inTime": 0.12280701754385964
+      },
+      "checks": {
+        "sourceAdverse": true,
+        "envelope": true,
+        "adverseUnchanged": true,
+        "ceiling": true,
+        "verdict": true,
+        "agreed": true
+      },
+      "pass": true
+    },
+    {
+      "name": "same adverse endpoint/different lower bound not merged",
+      "pass": true
+    },
+    {
+      "name": "malformed source interval does not imply measured impossibility",
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": null,
+        "note": "CONTROLLED",
+        "settlementBounds": {
+          "low": -1,
+          "high": 14
+        }
+      },
+      "ceiling": 10000,
+      "expected": 10000,
+      "pass": true
+    },
+    {
+      "name": "detached source interval does not imply measured impossibility",
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": null,
+        "note": "CONTROLLED",
+        "settlementBounds": {
+          "low": 7,
+          "high": 15
+        }
+      },
+      "ceiling": 10000,
+      "expected": 10000,
+      "pass": true
+    },
+    {
+      "name": "mutated fixed envelope does not imply measured impossibility",
+      "model": {
+        "value": 14,
+        "low": 12,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": null,
+        "note": "CONTROLLED",
+        "settlementBounds": {
+          "low": 7,
+          "high": 14
+        }
+      },
+      "ceiling": 10000,
+      "expected": 10000,
+      "pass": true
+    }
+  ]
+}

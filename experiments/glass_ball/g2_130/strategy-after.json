@@ -1,0 +1,987 @@
+{
+  "classification": "CONTROLLED_NATIVE_STRATEGY_TIMING_REACH_NOT_COMMERCIAL_EVIDENCE",
+  "node": "v24.24.0",
+  "sources": {
+    "g2-130-owned/projection/server/services/goals/plan.ts": "edb60c524911eb524c6a31557599fa7d1d0c66c2",
+    "g2-130-owned/projection/server/services/cash/goalScenario.ts": "90850541d965bf5fb26f29b810f4d4eb1b2cc000",
+    "g2-70-owned/after/server/services/goals/portfolio.ts": "265e035d40c5a936db3af39741282adbd58aac15",
+    "g2-129-scope-readonly/towardTarget.ts": "ec9ecf8a5bf8e243bbaf9341dc053e0b921c3e0c",
+    "g2-127-owned/projection/server/services/cash/figures.ts": "318024da4450372c4ce7fc28028730eae7411978"
+  },
+  "passed": 30,
+  "total": 30,
+  "results": [
+    {
+      "name": "historical Lead Smart prior month cadence",
+      "literal": "Lead Smart pays monthly, around the 10th, for the previous month.",
+      "clock": {
+        "value": null,
+        "provenance": "UNKNOWN",
+        "low": 3,
+        "high": 60,
+        "source": null,
+        "note": "CONTROLLED"
+      },
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE",
+        "link": false
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE",
+        "link": false
+      },
+      "constraintsFailed": [],
+      "settlement": [
+        {
+          "ok": false,
+          "basis": "nobody has established when the money would settle"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "historical Lugg payout cadence",
+      "literal": "Lugg pays out at the end of every workday, plus tips.",
+      "clock": {
+        "value": null,
+        "provenance": "UNKNOWN",
+        "low": 3,
+        "high": 60,
+        "source": null,
+        "note": "CONTROLLED"
+      },
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE",
+        "link": false
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE",
+        "link": false
+      },
+      "constraintsFailed": [],
+      "settlement": [
+        {
+          "ok": false,
+          "basis": "nobody has established when the money would settle"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "historical weekly invoice",
+      "literal": "Dispatch fees are invoiced weekly.",
+      "clock": {
+        "value": null,
+        "provenance": "UNKNOWN",
+        "low": 3,
+        "high": 60,
+        "source": null,
+        "note": "CONTROLLED"
+      },
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE",
+        "link": false
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE",
+        "link": false
+      },
+      "constraintsFailed": [],
+      "settlement": [
+        {
+          "ok": false,
+          "basis": "nobody has established when the money would settle"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "recommendation late",
+      "literal": null,
+      "clock": {
+        "value": 14,
+        "provenance": "ASSUMPTION",
+        "low": 14,
+        "high": 14,
+        "source": null,
+        "note": "CONTROLLED"
+      },
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE",
+        "link": false
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE",
+        "link": false
+      },
+      "constraintsFailed": [],
+      "settlement": [
+        {
+          "ok": false,
+          "basis": "unestablished timing estimate: 14 days to usable cash against 10 left; verify the full sale-to-usable-cash clock"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "hypothetical late",
+      "literal": null,
+      "clock": {
+        "value": 30,
+        "provenance": "HYPOTHETICAL",
+        "low": 30,
+        "high": 30,
+        "source": null,
+        "note": "CONTROLLED"
+      },
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE",
+        "link": false
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE",
+        "link": false
+      },
+      "constraintsFailed": [],
+      "settlement": [
+        {
+          "ok": false,
+          "basis": "unestablished timing estimate: 30 days to usable cash against 10 left; verify the full sale-to-usable-cash clock"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "known late point",
+      "literal": null,
+      "clock": {
+        "value": 14,
+        "provenance": "EVIDENCE",
+        "low": 14,
+        "high": 14,
+        "source": null,
+        "note": "CONTROLLED"
+      },
+      "expected": {
+        "best": 0,
+        "verdict": "NOT_VIABLE",
+        "link": false
+      },
+      "actual": {
+        "best": 0,
+        "verdict": "NOT_VIABLE",
+        "link": false
+      },
+      "constraintsFailed": [
+        "\"controlled sale\" settles no earlier than 14 days on the stated terms, after the 10 left",
+        "cannot reach the 1000 USD still needed at prices buyers are shown to pay, even if every buyer it offers to agreed (at most 0)"
+      ],
+      "settlement": [
+        {
+          "ok": false,
+          "basis": "modeled on stated terms: 14 days to usable cash against 10 left"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "known point at deadline",
+      "literal": null,
+      "clock": {
+        "value": 10,
+        "provenance": "EVIDENCE",
+        "low": 10,
+        "high": 10,
+        "source": null,
+        "note": "CONTROLLED"
+      },
+      "expected": {
+        "best": 1000,
+        "verdict": "RECOMMENDABLE",
+        "link": true
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "RECOMMENDABLE",
+        "link": true
+      },
+      "constraintsFailed": [],
+      "settlement": [
+        {
+          "ok": true,
+          "basis": "modeled on stated terms: 10 days to usable cash against 10 left"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "known point inside",
+      "literal": null,
+      "clock": {
+        "value": 3,
+        "provenance": "EVIDENCE",
+        "low": 3,
+        "high": 3,
+        "source": null,
+        "note": "CONTROLLED"
+      },
+      "expected": {
+        "best": 1000,
+        "verdict": "RECOMMENDABLE",
+        "link": true
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "RECOMMENDABLE",
+        "link": true
+      },
+      "constraintsFailed": [],
+      "settlement": [
+        {
+          "ok": true,
+          "basis": "modeled on stated terms: 3 days to usable cash against 10 left"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "known immediate zero",
+      "literal": null,
+      "clock": {
+        "value": 0,
+        "provenance": "EVIDENCE",
+        "low": 0,
+        "high": 0,
+        "source": null,
+        "note": "CONTROLLED"
+      },
+      "expected": {
+        "best": 1000,
+        "verdict": "RECOMMENDABLE",
+        "link": true
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "RECOMMENDABLE",
+        "link": true
+      },
+      "constraintsFailed": [],
+      "settlement": [
+        {
+          "ok": true,
+          "basis": "modeled on stated terms: 0 days to usable cash against 10 left"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "historical measured late",
+      "literal": null,
+      "clock": {
+        "value": 14,
+        "provenance": "HISTORICAL",
+        "low": 14,
+        "high": 14,
+        "source": null,
+        "note": "CONTROLLED"
+      },
+      "expected": {
+        "best": 0,
+        "verdict": "NOT_VIABLE",
+        "link": false
+      },
+      "actual": {
+        "best": 0,
+        "verdict": "NOT_VIABLE",
+        "link": false
+      },
+      "constraintsFailed": [
+        "\"controlled sale\" settles no earlier than 14 days on the stated terms, after the 10 left",
+        "cannot reach the 1000 USD still needed at prices buyers are shown to pay, even if every buyer it offers to agreed (at most 0)"
+      ],
+      "settlement": [
+        {
+          "ok": false,
+          "basis": "modeled on stated terms: 14 days to usable cash against 10 left"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "range may fit",
+      "literal": "Payouts arrive in 7–14 days.",
+      "clock": {
+        "value": 14,
+        "provenance": "EVIDENCE",
+        "low": 7,
+        "high": 14,
+        "source": null,
+        "note": "CONTROLLED"
+      },
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE",
+        "link": false
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE",
+        "link": false
+      },
+      "constraintsFailed": [],
+      "settlement": [
+        {
+          "ok": false,
+          "basis": "modeled on stated terms: 14 days to usable cash against 10 left"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "range all late",
+      "literal": null,
+      "clock": {
+        "value": 20,
+        "provenance": "EVIDENCE",
+        "low": 11,
+        "high": 20,
+        "source": null,
+        "note": "CONTROLLED"
+      },
+      "expected": {
+        "best": 0,
+        "verdict": "NOT_VIABLE",
+        "link": false
+      },
+      "actual": {
+        "best": 0,
+        "verdict": "NOT_VIABLE",
+        "link": false
+      },
+      "constraintsFailed": [
+        "\"controlled sale\" settles no earlier than 11 days on the stated terms, after the 10 left",
+        "cannot reach the 1000 USD still needed at prices buyers are shown to pay, even if every buyer it offers to agreed (at most 0)"
+      ],
+      "settlement": [
+        {
+          "ok": false,
+          "basis": "modeled on stated terms: 20 days to usable cash against 10 left"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "range all inside",
+      "literal": null,
+      "clock": {
+        "value": 9,
+        "provenance": "EVIDENCE",
+        "low": 3,
+        "high": 9,
+        "source": null,
+        "note": "CONTROLLED"
+      },
+      "expected": {
+        "best": 1000,
+        "verdict": "RECOMMENDABLE",
+        "link": true
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "RECOMMENDABLE",
+        "link": true
+      },
+      "constraintsFailed": [],
+      "settlement": [
+        {
+          "ok": true,
+          "basis": "modeled on stated terms: 9 days to usable cash against 10 left"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "unknown clock",
+      "literal": null,
+      "clock": {
+        "value": null,
+        "provenance": "UNKNOWN",
+        "low": 3,
+        "high": 60,
+        "source": null,
+        "note": "CONTROLLED"
+      },
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE",
+        "link": false
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE",
+        "link": false
+      },
+      "constraintsFailed": [],
+      "settlement": [
+        {
+          "ok": false,
+          "basis": "nobody has established when the money would settle"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "assumed clock inside",
+      "literal": null,
+      "clock": {
+        "value": 3,
+        "provenance": "ASSUMPTION",
+        "low": 3,
+        "high": 3,
+        "source": null,
+        "note": "CONTROLLED"
+      },
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE",
+        "link": false
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE",
+        "link": false
+      },
+      "constraintsFailed": [],
+      "settlement": [
+        {
+          "ok": false,
+          "basis": "unestablished timing estimate: 3 days to usable cash against 10 left; verify the full sale-to-usable-cash clock"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "contested fixed late",
+      "literal": null,
+      "clock": {
+        "value": 14,
+        "provenance": "EVIDENCE",
+        "low": 14,
+        "high": 14,
+        "source": null,
+        "note": "CONTROLLED",
+        "contested": {
+          "card": 14,
+          "stated": 3
+        }
+      },
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE",
+        "link": false
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE",
+        "link": false
+      },
+      "constraintsFailed": [],
+      "settlement": [
+        {
+          "ok": false,
+          "basis": "unestablished timing estimate: 14 days to usable cash against 10 left; verify the full sale-to-usable-cash clock"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "contested fixed inside",
+      "literal": null,
+      "clock": {
+        "value": 3,
+        "provenance": "EVIDENCE",
+        "low": 3,
+        "high": 3,
+        "source": null,
+        "note": "CONTROLLED",
+        "contested": {
+          "card": 3,
+          "stated": 14
+        }
+      },
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE",
+        "link": false
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE",
+        "link": false
+      },
+      "constraintsFailed": [],
+      "settlement": [
+        {
+          "ok": false,
+          "basis": "unestablished timing estimate: 3 days to usable cash against 10 left; verify the full sale-to-usable-cash clock"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "inferred fixed late",
+      "literal": null,
+      "clock": {
+        "value": 14,
+        "provenance": "EVIDENCE",
+        "low": 14,
+        "high": 14,
+        "source": null,
+        "note": "CONTROLLED",
+        "inferred": {
+          "justified": true,
+          "p10": 3,
+          "p90": 20
+        }
+      },
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE",
+        "link": false
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE",
+        "link": false
+      },
+      "constraintsFailed": [],
+      "settlement": [
+        {
+          "ok": false,
+          "basis": "unestablished timing estimate: 14 days to usable cash against 10 left; verify the full sale-to-usable-cash clock"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "transferred late p10",
+      "literal": null,
+      "clock": {
+        "value": null,
+        "provenance": "EVIDENCE",
+        "low": 12,
+        "high": 20,
+        "source": null,
+        "note": "CONTROLLED",
+        "distribution": {
+          "kind": "LOGNORMAL"
+        },
+        "inferred": {
+          "tier": "COMPARABLE",
+          "p10": 12,
+          "p90": 20,
+          "justified": true,
+          "events": 100,
+          "populations": 2,
+          "sizedPopulations": 2,
+          "observations": 2
+        }
+      },
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE",
+        "link": false
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE",
+        "link": false
+      },
+      "constraintsFailed": [],
+      "settlement": [
+        {
+          "ok": false,
+          "basis": "TRANSFERRED: 20 days to usable cash at p90 (comparable, 2 sized population(s)) against 10 left"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "transferred p90 inside",
+      "literal": null,
+      "clock": {
+        "value": null,
+        "provenance": "EVIDENCE",
+        "low": 2,
+        "high": 9,
+        "source": null,
+        "note": "CONTROLLED",
+        "distribution": {
+          "kind": "LOGNORMAL"
+        },
+        "inferred": {
+          "tier": "COMPARABLE",
+          "p10": 2,
+          "p90": 9,
+          "justified": true,
+          "events": 100,
+          "populations": 2,
+          "sizedPopulations": 2,
+          "observations": 2
+        }
+      },
+      "expected": {
+        "best": 1000,
+        "verdict": "RECOMMENDABLE",
+        "link": true
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "RECOMMENDABLE",
+        "link": true
+      },
+      "constraintsFailed": [],
+      "settlement": [
+        {
+          "ok": true,
+          "basis": "TRANSFERRED: 9 days to usable cash at p90 (comparable, 2 sized population(s)) against 10 left"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "award timing unknown held",
+      "literal": null,
+      "clock": {
+        "value": null,
+        "provenance": "UNKNOWN",
+        "low": 3,
+        "high": 60,
+        "source": null,
+        "note": "CONTROLLED"
+      },
+      "expected": {
+        "best": 0,
+        "verdict": "NOT_VIABLE",
+        "link": false
+      },
+      "actual": {
+        "best": 0,
+        "verdict": "NOT_VIABLE",
+        "link": false
+      },
+      "constraintsFailed": [
+        "cannot reach the 1000 USD still needed at prices buyers are shown to pay, even if every buyer it offers to agreed (at most 0)"
+      ],
+      "settlement": [
+        {
+          "ok": false,
+          "basis": "nobody has established when the money would settle"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "award timing measured retained",
+      "literal": null,
+      "clock": {
+        "value": 3,
+        "provenance": "EVIDENCE",
+        "low": 3,
+        "high": 3,
+        "source": null,
+        "note": "CONTROLLED"
+      },
+      "expected": {
+        "best": 1000,
+        "verdict": "RECOMMENDABLE",
+        "link": true
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "RECOMMENDABLE",
+        "link": true
+      },
+      "constraintsFailed": [],
+      "settlement": [
+        {
+          "ok": true,
+          "basis": "modeled on stated terms: 3 days to usable cash against 10 left"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "award range not entirely timely",
+      "literal": null,
+      "clock": {
+        "value": 14,
+        "provenance": "EVIDENCE",
+        "low": 7,
+        "high": 14,
+        "source": null,
+        "note": "CONTROLLED"
+      },
+      "expected": {
+        "best": 0,
+        "verdict": "NOT_VIABLE",
+        "link": false
+      },
+      "actual": {
+        "best": 0,
+        "verdict": "NOT_VIABLE",
+        "link": false
+      },
+      "constraintsFailed": [
+        "cannot reach the 1000 USD still needed at prices buyers are shown to pay, even if every buyer it offers to agreed (at most 0)"
+      ],
+      "settlement": [
+        {
+          "ok": false,
+          "basis": "modeled on stated terms: 14 days to usable cash against 10 left"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "agreements assumed late",
+      "literal": null,
+      "clock": {
+        "value": 30,
+        "provenance": "ASSUMPTION",
+        "low": 30,
+        "high": 30,
+        "source": null,
+        "note": "CONTROLLED"
+      },
+      "expected": {
+        "best": 1200,
+        "verdict": "NEEDS_EVIDENCE",
+        "link": false
+      },
+      "actual": {
+        "best": 1200,
+        "verdict": "NEEDS_EVIDENCE",
+        "link": false
+      },
+      "constraintsFailed": [],
+      "settlement": [
+        {
+          "ok": false,
+          "basis": "unestablished timing estimate: 30 days to usable cash against 10 left; verify the full sale-to-usable-cash clock"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "agreements measured late",
+      "literal": null,
+      "clock": {
+        "value": 30,
+        "provenance": "EVIDENCE",
+        "low": 30,
+        "high": 30,
+        "source": null,
+        "note": "CONTROLLED"
+      },
+      "expected": {
+        "best": 0,
+        "verdict": "NOT_VIABLE",
+        "link": false
+      },
+      "actual": {
+        "best": 0,
+        "verdict": "NOT_VIABLE",
+        "link": false
+      },
+      "constraintsFailed": [
+        "\"controlled sale\" settles no earlier than 30 days on the stated terms, after the 10 left",
+        "cannot reach the 1000 USD still needed at prices buyers are shown to pay, even if every buyer it offers to agreed (at most 0)"
+      ],
+      "settlement": [
+        {
+          "ok": false,
+          "basis": "modeled on stated terms: 30 days to usable cash against 10 left"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "limited measured volume still short",
+      "literal": null,
+      "clock": {
+        "value": 20,
+        "provenance": "ASSUMPTION",
+        "low": 20,
+        "high": 20,
+        "source": null,
+        "note": "CONTROLLED"
+      },
+      "expected": {
+        "best": 200,
+        "verdict": "NOT_VIABLE",
+        "link": false
+      },
+      "actual": {
+        "best": 200,
+        "verdict": "NOT_VIABLE",
+        "link": false
+      },
+      "constraintsFailed": [
+        "cannot reach the 1000 USD still needed at prices buyers are shown to pay, even if every buyer it offers to agreed (at most 200)"
+      ],
+      "settlement": [
+        {
+          "ok": false,
+          "basis": "unestablished timing estimate: 20 days to usable cash against 10 left; verify the full sale-to-usable-cash clock"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "net retains measured cost",
+      "literal": null,
+      "clock": {
+        "value": 20,
+        "provenance": "ASSUMPTION",
+        "low": 20,
+        "high": 20,
+        "source": null,
+        "note": "CONTROLLED"
+      },
+      "expected": {
+        "best": 1080,
+        "verdict": "NEEDS_EVIDENCE",
+        "link": false
+      },
+      "actual": {
+        "best": 1080,
+        "verdict": "NEEDS_EVIDENCE",
+        "link": false
+      },
+      "constraintsFailed": [],
+      "settlement": [
+        {
+          "ok": false,
+          "basis": "unestablished timing estimate: 20 days to usable cash against 10 left; verify the full sale-to-usable-cash clock"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "adverse scalar original bound can fit",
+      "literal": null,
+      "clock": {
+        "value": 14,
+        "provenance": "EVIDENCE",
+        "low": 14,
+        "high": 14,
+        "source": null,
+        "note": "CONTROLLED",
+        "settlementBounds": {
+          "low": 7,
+          "high": 14
+        }
+      },
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE",
+        "link": false
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE",
+        "link": false
+      },
+      "constraintsFailed": [],
+      "settlement": [
+        {
+          "ok": false,
+          "basis": "modeled on stated terms: 14 days to usable cash against 10 left"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "adverse scalar original bound all late",
+      "literal": null,
+      "clock": {
+        "value": 20,
+        "provenance": "EVIDENCE",
+        "low": 20,
+        "high": 20,
+        "source": null,
+        "note": "CONTROLLED",
+        "settlementBounds": {
+          "low": 11,
+          "high": 20
+        }
+      },
+      "expected": {
+        "best": 0,
+        "verdict": "NOT_VIABLE",
+        "link": false
+      },
+      "actual": {
+        "best": 0,
+        "verdict": "NOT_VIABLE",
+        "link": false
+      },
+      "constraintsFailed": [
+        "\"controlled sale\" settles no earlier than 11 days on the stated terms, after the 10 left",
+        "cannot reach the 1000 USD still needed at prices buyers are shown to pay, even if every buyer it offers to agreed (at most 0)"
+      ],
+      "settlement": [
+        {
+          "ok": false,
+          "basis": "modeled on stated terms: 20 days to usable cash against 10 left"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "inconsistent original source bound held",
+      "literal": null,
+      "clock": {
+        "value": 7,
+        "provenance": "EVIDENCE",
+        "low": 7,
+        "high": 7,
+        "source": null,
+        "note": "CONTROLLED",
+        "settlementBounds": {
+          "low": 2,
+          "high": 20
+        }
+      },
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE",
+        "link": false
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE",
+        "link": false
+      },
+      "constraintsFailed": [],
+      "settlement": [
+        {
+          "ok": false,
+          "basis": "unestablished timing estimate: 7 days to usable cash against 10 left; verify the full sale-to-usable-cash clock"
+        }
+      ],
+      "pass": true
+    }
+  ]
+}
