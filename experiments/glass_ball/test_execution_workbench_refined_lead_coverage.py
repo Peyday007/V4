@@ -97,4 +97,103 @@ class RefinedLeadCoverageTests(unittest.TestCase):
             self.assertFalse(after["source_context_authenticated"])
 
 
+
+EXCHANGE="BOUNDED_PRIORITY_EXCHANGE_COMPLETE_TASK_COVERAGE"
+
+
+def exchange_lead_cases():
+    # Independently screened fixtures; exact incidence seed and three
+    # held-out scopes with actual cached/uncached round replay.
+    rng=random.Random(1309)
+    for i in range(45):
+        tasks={f"t{j:02}":dict(task_id=f"t{j:02}",alternatives=[f"A{j:02}_{x}" for x in range(rng.choice([2,2,3]))],
+            priority="BLOCKING" if i%3 else rng.choices(TIERS,[7,2,1])[0]) for j in range(12)}
+        pairs=[(t,a) for t,v in tasks.items() for a in v["alternatives"]]
+        urls=[f"u{j:02}" for j in range(18+i%3)]
+        values=[rng.sample(urls,rng.choice([1,2,2,3])) for _ in pairs]
+        cached=frozenset(urls[:3+i%4]);fresh=3+i%4;budget=6+i%3
+        if i in (13,15,16):
+            yield i,tasks,pairs,values,cached,fresh,budget
+
+
+class ExchangeLeadCoverageTests(unittest.TestCase):
+    def test_native_direct_and_returned_lead_with_retained_cache(self):
+        from execution_workbench import build
+        from test_execution_workbench_complete_lead_coverage import PREFIX
+        expected={13:((8,4,23),(9,4,23)),15:((4,4,21),(5,6,19)),16:((4,3,20),(5,3,20))}
+        for i,tasks,pairs,values,cached,fresh,budget in exchange_lead_cases():
+            with self.subTest(i=i):
+                seed=[f"C{j:02}" for j in range(len(cached))]
+                inc={a:v for (t,a),v in zip(pairs,values,strict=True)}
+                inc.update({a:[u] for a,u in zip(seed,sorted(cached),strict=True)})
+                data=[(t,v["priority"],v["alternatives"]) for t,v in tasks.items()]+[("seed","BLOCKING",seed)]
+                scope={13:"Synthetic reconciliation ledger",15:"Synthetic shipping exception",16:"Synthetic standards attestation"}[i]
+                q,a,s,b,d=fixture_with_leads((f"exchange-{i}",scope,budget,data,inc))
+                keys={t["key"]:t["task_id"] for t in build(q)["next_tasks"] if t.get("key")}
+                first=finish(start(q,[],[r for r in d if r["task_id"]==keys["seed"]],max_queries=0,
+                    max_urls_per_association=1,max_unique_urls=len(cached),anchors=[],source_reader=FixtureReader()))
+                rest=[r for r in d if r["task_id"]!=keys["seed"]]
+                a=[r for r in a if r["task_id"]!=keys["seed"]]
+                for direct in (True,False):
+                    metrics=[]
+                    for policy in (REFINED,EXCHANGE):
+                        class OrderedHits:
+                            def __init__(self):self.calls=[]
+                            def search(self,item):
+                                self.calls.append(item["phrase"])
+                                return [dict(kind="web",url=PREFIX+v) for token in item["phrase"].split() if token in inc for v in inc[token]]
+                        sr,rd=OrderedHits(),FixtureReader()
+                        r=start(q,first["waves"],rest if direct else [],max_queries=0 if direct else 36,
+                            max_urls_per_association=1,max_unique_urls=budget,max_fresh_reads=fresh,
+                            anchors=[] if direct else a,defer_associations=None if direct else s,
+                            lead_policy=policy,search_reader=sr,source_reader=rd)
+                        selected={p["url"].removeprefix(PREFIX) for p in r["collection"]["pages"]}
+                        ready={t.get("key") for t in finish(r)["workbench"]["review_queue"]}
+                        blocking=sum(t in ready and v["priority"]=="BLOCKING" for t,v in tasks.items())
+                        metrics.append((blocking,len(rd.calls),len(r["collection"]["review_items"])))
+                        self.assertLessEqual(len(selected),budget)
+                        self.assertLessEqual(len(selected-cached),fresh)
+                        self.assertLessEqual(len(rd.calls),fresh)
+                        self.assertFalse(r["execution_authorized"])
+                        if not direct:self.assertEqual(len(sr.calls),len(pairs))
+                    self.assertEqual(tuple(metrics),expected[i])
+
+    def test_standalone_route_exact_small_and_cli_parity(self):
+        from execution_workbench_queries import route_refined_complete_coverage,route_exchange_complete_coverage
+        for c in CASES:
+            q,a,s,b,d=fixture_with_leads(c);qp=plan(q,max_queries=36,anchors=a,skip_associations=s)
+            receipt=search(q,qp,reader=FixtureHits(c[4]));opts=dict(max_urls_per_association=1,max_unique_urls=b)
+            old=route_refined_complete_coverage(q,qp,receipt,**opts)
+            new=route_exchange_complete_coverage(q,qp,receipt,**opts)
+            self.assertEqual(old["directives"],new["directives"])
+            self.assertEqual(old["unresolved_associations"],new["unresolved_associations"])
+            self.assertEqual(new,dispatch(dict(operation="route_leads_exchange_complete_coverage",
+                request=q,query_plan=qp,search_result=receipt,**opts)))
+            self.assertTrue(new["first_cover_optimization"]["exact_first_cover_for_supplied_priority"])
+            self.assertNotIn("exchange_refinement",new["first_cover_optimization"])
+
+    def test_capacity_and_no_fresh_preserve_budget(self):
+        tasks={str(i):dict(task_id=str(i),alternatives=["x"],priority="BLOCKING") for i in range(36)}
+        pairs=[(t,"x") for t in tasks]
+        values=[[f"u{j:02}_{i:02}" for j in range(8)]+[f"u{j:02}_{(i-1)%36:02}" for j in range(8) if j%2==0] for i in range(36)]
+        for i in range(36):
+            for j in range(i+1,36):
+                if (i+j)%3==0:
+                    u=f"pair_{i}_{j}";values[i].append(u);values[j].append(u)
+        groups=_complete_lead_groups(pairs,tasks)
+        for fresh in (0,24):
+            opts=dict(bounded=True,cached_urls=frozenset(),max_fresh_reads=fresh,
+                complete_groups=groups,refine_complete=True)
+            old,m0,opt0=_allocate_priority_coverage(values,[0]*36,1,24,**opts)
+            new,m1,opt1=_allocate_priority_coverage(values,[0]*36,1,24,exchange_complete=True,**opts)
+            self.assertGreaterEqual(m1["priority_complete_score"],m0["priority_complete_score"])
+            self.assertLessEqual(m1["read_budget"]["fresh_urls"],fresh)
+            if fresh==0:self.assertFalse(any(new))
+            else:
+                meta=opt1["exchange_refinement"]
+                self.assertEqual(meta["candidates_considered"],meta["candidate_cap"])
+                self.assertFalse(meta["representative_coordinated_exchange_local_optimum_proven"])
+                self.assertEqual(opt1["initial_add_drop_swap_refinement"],opt0["refinement"])
+
+
 if __name__=="__main__":unittest.main()

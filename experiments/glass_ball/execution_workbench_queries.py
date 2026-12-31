@@ -724,6 +724,7 @@ def _ordered_route(request,query_plan,search_result,*,max_urls_per_association,m
 
 _FIRST_COVER_SUBSET_CAP=4096
 _LEAD_REFINEMENT_CAP=4096
+_LEAD_EXCHANGE_CAP=4096
 
 
 def _bounded_first_cover(by_url,tier,max_unique_urls,*,cached_urls=frozenset(),max_fresh_reads=None):
@@ -823,7 +824,7 @@ def _complete_lead_score(bits,groups):
     return tuple(score),complete
 
 
-def _bounded_complete_first_cover(by_url,tier,groups,max_unique_urls,*,cached_urls,max_fresh_reads,baseline,refine=False):
+def _bounded_complete_first_cover(by_url,tier,groups,max_unique_urls,*,cached_urls,max_fresh_reads,baseline,refine=False,exchange=False):
     """Exact incidence subset under both budgets, capped with honest fallback."""
     representatives={}
     source_masks={}
@@ -946,12 +947,49 @@ def _bounded_complete_first_cover(by_url,tier,groups,max_unique_urls,*,cached_ur
             refined_first_cover_unique_cost=-best_rank[2],
             candidate_cap_reached=considered==_LEAD_REFINEMENT_CAP,
             representative_add_drop_swap_local_optimum_proven=local_optimum)
+    exchange_refinement=None
+    if exchange and not exact:
+        initial_rank=best_rank;considered=0;evaluations=0;improvements=0;local_optimum=False
+        moves=((1,0),(1,1),(0,1),(2,2),(2,1),(1,2))
+        while considered<_LEAD_EXCHANGE_CAP:
+            present={u for u,_ in best}
+            outside=tuple(item for item in items if item[0] not in present)
+            winner=None;winner_rank=best_rank;winner_target=best_target;exhausted=False
+            # Unlike literal query groups, URL masks overlap. Re-evaluate the
+            # entire feasible union after each coordinated move; no subtraction
+            # of shared associations or change to either read budget.
+            for remove,insert in moves:
+                for outgoing in combinations(range(len(best)),remove):
+                    retained=tuple(item for j,item in enumerate(best) if j not in outgoing)
+                    for incoming in combinations(outside,insert):
+                        if considered==_LEAD_EXCHANGE_CAP:
+                            exhausted=True;break
+                        considered+=1;trial=retained+incoming
+                        if not feasible(trial):continue
+                        evaluations+=1;rank,target=evaluate(trial)
+                        if rank>winner_rank:
+                            winner,winner_rank,winner_target=trial,rank,target
+                    if exhausted:break
+                if exhausted:break
+            if winner is None:
+                local_optimum=not exhausted;break
+            best,best_rank,best_target=winner,winner_rank,winner_target;improvements+=1
+        exchange_refinement=dict(candidates_considered=considered,candidate_cap=_LEAD_EXCHANGE_CAP,
+            feasible_evaluations=evaluations,improving_moves=improvements,
+            initial_priority_complete_score=list(initial_rank[0]),
+            initial_first_cover_fresh_cost=-initial_rank[1],initial_first_cover_unique_cost=-initial_rank[2],
+            final_first_cover_fresh_cost=-best_rank[1],final_first_cover_unique_cost=-best_rank[2],
+            candidate_cap_reached=considered==_LEAD_EXCHANGE_CAP,
+            representative_coordinated_exchange_local_optimum_proven=local_optimum,
+            neighborhood="REPRESENTATIVE_ADD_DROP_ONE_FOR_ONE_TWO_FOR_TWO_TWO_FOR_ONE_ONE_FOR_TWO")
     return [u for u,_ in best],{i for i in range(len(tier)) if best_target&(1<<i)},dict(
         mode="EXACT_BOUNDED" if exact else "GREEDY_FALLBACK",distinct_incidence_masks=n,
         subsets_evaluated=evaluated,subset_cap=_FIRST_COVER_SUBSET_CAP,
         exact_first_cover_for_supplied_priority=exact,priority_complete_score=list(best_rank[0]),
         complete_coverage_basis="ALL_NAMED_TASK_ALTERNATIVE_SELECTED_LEAD_ASSOCIATIONS_NOT_EVIDENCE",
-        **({"refinement":refinement} if refinement is not None else {}))
+        **({("initial_add_drop_swap_refinement" if exchange else "refinement"):refinement}
+           if refinement is not None else {}),
+        **({"exchange_refinement":exchange_refinement} if exchange_refinement is not None else {}))
 
 
 def route_bounded_complete_coverage(request,query_plan,search_result,*,max_urls_per_association,max_unique_urls):
@@ -964,6 +1002,12 @@ def route_refined_complete_coverage(request,query_plan,search_result,*,max_urls_
     """Opt-in bounded refinement of complete named-alternative lead transport."""
     return _priority_route(request,query_plan,search_result,max_urls_per_association=max_urls_per_association,
         max_unique_urls=max_unique_urls,bounded=True,complete_tasks=True,refine_complete=True)
+
+
+def route_exchange_complete_coverage(request,query_plan,search_result,*,max_urls_per_association,max_unique_urls):
+    """Opt-in coordinated source-page exchange under exact declared read budgets."""
+    return _priority_route(request,query_plan,search_result,max_urls_per_association=max_urls_per_association,
+        max_unique_urls=max_unique_urls,bounded=True,complete_tasks=True,refine_complete=True,exchange_complete=True)
 
 
 def route_coverage(request,query_plan,search_result,*,max_urls_per_association,max_unique_urls):
@@ -1002,7 +1046,7 @@ def route_residual_coverage(request,query_plan,search_result,*,max_urls_per_asso
 
 
 def _priority_route(request,query_plan,search_result,*,max_urls_per_association,max_unique_urls,bounded,
-                    cached_urls=frozenset(),max_fresh_reads=None,excluded_links=frozenset(),complete_tasks=False,residual=False,prior_waves=None,refine_complete=False):
+                    cached_urls=frozenset(),max_fresh_reads=None,excluded_links=frozenset(),complete_tasks=False,residual=False,prior_waves=None,refine_complete=False,exchange_complete=False):
     """Coverage of returned safe leads only; no evidence relevance claim."""
     if residual!=(query_plan.get("query_policy")==_RESIDUAL_QUERY_POLICY):
         raise ValueError("residual query and lead allocation must use the same exact policy")
@@ -1010,7 +1054,7 @@ def _priority_route(request,query_plan,search_result,*,max_urls_per_association,
         max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,prior_waves=prior_waves)
     return _priority_route_candidates(request,query_plan,search_result,candidates,rejected,workbench,
         max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,bounded=bounded,
-        cached_urls=cached_urls,max_fresh_reads=max_fresh_reads,excluded_links=excluded_links,complete_tasks=complete_tasks,residual=residual,refine_complete=refine_complete)
+        cached_urls=cached_urls,max_fresh_reads=max_fresh_reads,excluded_links=excluded_links,complete_tasks=complete_tasks,residual=residual,refine_complete=refine_complete,exchange_complete=exchange_complete)
 
 
 def _priority_route_checked_residual(request,query_plan,search_result,*,max_urls_per_association,max_unique_urls,
@@ -1026,7 +1070,7 @@ def _priority_route_checked_residual(request,query_plan,search_result,*,max_urls
 
 
 def _priority_route_candidates(request,query_plan,search_result,candidates,rejected,workbench,*,
-        max_urls_per_association,max_unique_urls,bounded,cached_urls,max_fresh_reads,excluded_links,complete_tasks,residual,refine_complete=False):
+        max_urls_per_association,max_unique_urls,bounded,cached_urls,max_fresh_reads,excluded_links,complete_tasks,residual,refine_complete=False,exchange_complete=False):
     _exclude_reviewed_recheck_links(candidates,excluded_links)
     by_id={t["task_id"]:t for t in _query_associations(query_plan["workbench"],query_plan.get("recheck_associations")).values()}
     tiers=("BLOCKING","MATERIAL","LATER")
@@ -1042,7 +1086,7 @@ def _priority_route_candidates(request,query_plan,search_result,candidates,rejec
     groups=_complete_lead_groups([(c["association"]["task_id"],c["association"]["alternative"]) for c in candidates],scopes) if complete_tasks else None
     ordered,metrics,optimization=_allocate_priority_coverage([c["safe"] for c in candidates],tier,
         max_urls_per_association,max_unique_urls,bounded=bounded,cached_urls=cached_urls,max_fresh_reads=max_fresh_reads,
-        complete_groups=groups,refine_complete=refine_complete)
+        complete_groups=groups,refine_complete=refine_complete,exchange_complete=exchange_complete)
     result=_render_routing(request,query_plan,search_result,candidates,rejected,ordered,workbench)
     result["protocol"]="goal5_priority_coverage_lead_routing_v1"
     result["allocation_policy"]="PRIORITY_FIRST_COVER_SHARED_THEN_DEPTH"
@@ -1058,6 +1102,9 @@ def _priority_route_candidates(request,query_plan,search_result,candidates,rejec
     if refine_complete:
         result["protocol"]="goal5_bounded_refined_complete_task_coverage_routing_v1"
         result["allocation_policy"]=_REFINED_QUERY_POLICY
+    if exchange_complete:
+        result["protocol"]="goal5_bounded_exchange_complete_task_coverage_routing_v1"
+        result["allocation_policy"]=_EXCHANGE_QUERY_POLICY
     if residual:
         result["protocol"]="goal5_bounded_residual_task_coverage_routing_v1"
         result["allocation_policy"]=_RESIDUAL_QUERY_POLICY
@@ -1070,7 +1117,7 @@ def _priority_route_candidates(request,query_plan,search_result,candidates,rejec
 
 
 def _allocate_priority_coverage(url_lists,tier,max_urls_per_association,max_unique_urls,*,bounded,
-                                cached_urls=frozenset(),max_fresh_reads=None,complete_groups=None,refine_complete=False):
+                                cached_urls=frozenset(),max_fresh_reads=None,complete_groups=None,refine_complete=False,exchange_complete=False):
     """Shared allocation over validated public-lead lists and explicit tiers."""
     tiers=("BLOCKING","MATERIAL","LATER")
     by_url=defaultdict(list)
@@ -1110,7 +1157,7 @@ def _allocate_priority_coverage(url_lists,tier,max_urls_per_association,max_uniq
                 bounded=True,cached_urls=cached_urls,max_fresh_reads=max_fresh_reads)
             return list(dict.fromkeys(u for urls in old for u in urls))
         first_urls,target,optimization=_bounded_complete_first_cover(by_url,tier,complete_groups,max_unique_urls,
-            cached_urls=cached_urls,max_fresh_reads=max_fresh_reads,baseline=baseline,refine=refine_complete)
+            cached_urls=cached_urls,max_fresh_reads=max_fresh_reads,baseline=baseline,refine=refine_complete,exchange=exchange_complete)
     elif bounded:first_urls,target,optimization=_bounded_first_cover(by_url,tier,max_unique_urls,
         cached_urls=cached_urls,max_fresh_reads=max_fresh_reads)
     if first_urls is not None:
