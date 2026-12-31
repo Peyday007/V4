@@ -395,4 +395,94 @@ class ExhaustionReviewPreparation(unittest.TestCase):
             self.assertEqual(proof["status"],"MATCHED_RETAINED_FIXTURE_TRANSITION")
             self.assertEqual(proof["reconstructed_receipt"]["new_fixture_attempts"],0)
             self.assertEqual(path.read_bytes(),after)
+class UnitWithdrawal(unittest.TestCase):
+    def fixture(self,case,initial="NO_EFFECT"):
+        args,b,bs,_,_=_fixture(case);gate=dict.fromkeys(b["required_gates"],"FIXTURE_PASS")
+        one=dict(bs[0][0],event_id="fixture_initial",gates=gate,fixture_effect=initial)
+        if initial=="GATE_HOLD":
+            one=dict(one,fixture_effect="ACKNOWLEDGED",gates=dict(gate,not_suppressed="UNKNOWN"))
+        stop=dict(event_id="fixture_stop",unit_id=one["unit_id"],
+            fixture_unit_withdrawal=dict(operator_id="fixture_reviewer",reason="Synthetic explicit permanent unit withdrawal"))
+        later=dict(one,event_id="fixture_later_pass",gates=gate,fixture_effect="ACKNOWLEDGED")
+        scenario=lambda *events:dict(protocol=PROTOCOL,blueprint_fingerprint=b["blueprint_fingerprint"],events=list(events))
+        return args,scenario,one,stop,later
+
+    def test_withdrawal_dominates_fresh_pass_before_and_after_intent(self):
+        import execution_workbench_automation as a
+        for case in CASES:
+            for initial in ("NO_EFFECT","GATE_HOLD","NO_OWNER"):
+                with self.subTest(case=case[0],initial=initial),TemporaryDirectory() as tmp:
+                    args,s,one,stop,later=self.fixture(case,"NO_EFFECT" if initial=="NO_OWNER" else initial)
+                    path=Path(tmp)/"state.sqlite";prior=[] if initial=="NO_OWNER" else [one]
+                    baseline=rehearse_persisted(path,*args,s(*prior),initialize=True)
+                    # Ordinary reversible gate behavior is unchanged without withdrawal.
+                    self.assertEqual(rehearse(*args,s(*prior,later))["trace"][-1]["status"],"FIXTURE_ACKNOWLEDGED")
+                    committed=rehearse_persisted(path,*args,s(stop))
+                    self.assertEqual(committed["new_fixture_attempts"],0)
+                    self.assertEqual(committed["trace"][0]["status"],"FIXTURE_UNIT_WITHDRAWN")
+                    self.assertFalse(committed["current_fixture_recovery_worklist"])
+                    self.assertEqual(committed["fixture_unit_withdrawal_history"][0]["unit_id"],one["unit_id"])
+                    original=path.read_bytes()
+                    self.assertEqual(rehearse_persisted(path,*args,s(stop))["new_recorded_events"],0)
+                    self.assertEqual(path.read_bytes(),original)
+                    with self.assertRaises(ValueError):rehearse_persisted(path,*args,s(dict(stop,event_id="fixture_duplicate")))
+                    with self.assertRaises(ValueError):rehearse_persisted(path,*args,s(dict(stop,fixture_unit_withdrawal=dict(stop["fixture_unit_withdrawal"],reason="Changed"))))
+                    with self.assertRaises(ValueError):a.prepare_persisted_fixture_attempts(path,*args,[dict(request_id=one["request_id"],work_fingerprint="0"*64,event_id="fixture_no",gates=later["gates"],fixture_effect="ACKNOWLEDGED")])
+                    held=rehearse_persisted(path,*args,s(later,dict(later,event_id="fixture_other_request_attempt",request_id="fixture_different_request")))
+                    self.assertEqual(held["new_fixture_attempts"],0)
+                    self.assertTrue(all(not x["fixture_attempted"] for x in held["trace"]))
+                    self.assertEqual(held["fixture_attempts"],baseline["fixture_attempts"])
+                    self.assertEqual(held["fixture_unit_withdrawal_history"],committed["fixture_unit_withdrawal_history"])
+                    self.assertFalse(held["execution_authorized"])
+                    proof=a.verify_persisted_transition(path,*args,s(stop),before_event_count=baseline["recorded_event_count"],before_history_fingerprint=baseline["history_fingerprint"])
+                    self.assertEqual(proof["reconstructed_receipt"],committed)
+
+    def test_prior_ambiguity_and_exhaustion_retained_and_no_retry_after_reconciliation(self):
+        import execution_workbench_automation as a
+        for case in CASES:
+            args,s,one,stop,later=self.fixture(case,"AMBIGUOUS")
+            other=dict(one,event_id="fixture_other_ambiguous",request_id="fixture_other_request",unit_id="fixture_other_unit")
+            conflict=dict(one,event_id="fixture_conflict",request_id="fixture_conflict_request")
+            initial=rehearse(*args,s(one,other,conflict))
+            after=rehearse(*args,s(one,other,conflict,stop))
+            self.assertEqual(after["unadjudicated_fixture_conflict_worklist"],initial["unadjudicated_fixture_conflict_worklist"])
+            self.assertEqual(after["pending_ambiguous_reviews"][1],initial["pending_ambiguous_reviews"][1])
+            self.assertEqual(after["pending_ambiguous_reviews"][0],dict(initial["pending_ambiguous_reviews"][0],retry_possible_if_no_effect=False))
+            selection=dict(request_id=one["request_id"],ambiguous_event_fingerprint=_fingerprint(one),outcome="NO_EFFECT",event_id="fixture_reconcile")
+            prep=a.prepare_fixture_resolution(*args,s(one,other,conflict,stop),[selection])
+            final=rehearse(*args,s(one,other,conflict,stop,*prep["resolution_scenario"]["events"],later))
+            self.assertEqual(final["trace"][-1]["status"],"FIXTURE_UNIT_WITHDRAWN_HOLD")
+            self.assertEqual(final["fixture_attempts"],2)
+            self.assertEqual(final["pending_ambiguous_reviews"],[initial["pending_ambiguous_reviews"][1]])
+            no=dict(one,fixture_effect="NO_EFFECT")
+            exhausted=s(no,dict(no,event_id="fixture_second"))
+            retained=rehearse(*args,exhausted)["current_fixture_recovery_worklist"]
+            self.assertEqual(rehearse(*args,s(*exhausted["events"],stop))["current_fixture_recovery_worklist"],retained)
+
+    def test_prepared_overlap_holds_disjoint_preserves_and_bad_inputs_reject(self):
+        import execution_workbench_automation as a
+        for case in CASES:
+            args,s,one,stop,later=self.fixture(case,"GATE_HOLD")
+            for same in (True,False):
+                with TemporaryDirectory() as tmp:
+                    path=Path(tmp)/"fixture.sqlite"
+                    initial=rehearse_persisted(path,*args,s(one),initialize=True)
+                    work=initial["current_fixture_recovery_worklist"][0]
+                    selection=dict(request_id=one["request_id"],work_fingerprint=work["work_fingerprint"],event_id=later["event_id"],gates=later["gates"],fixture_effect=later["fixture_effect"])
+                    prep=a.prepare_persisted_fixture_attempts(path,*args,[selection])
+                    stop2=stop if same else dict(stop,unit_id="fixture_unrelated")
+                    after=rehearse_persisted(path,*args,s(stop2))
+                    if same:
+                        for disjoint in (False,True):
+                            with self.assertRaises(ValueError):a.append_prepared_fixture_attempts(path,*args,prep,expected_preparation_fingerprint=prep["preparation_fingerprint"],allow_disjoint_history=disjoint)
+                        self.assertEqual(a.inspect_persisted(path,*args)["history_fingerprint"],after["history_fingerprint"])
+                    else:
+                        out=a.append_prepared_fixture_attempts(path,*args,prep,expected_preparation_fingerprint=prep["preparation_fingerprint"],allow_disjoint_history=True)
+                        self.assertEqual(out["new_fixture_attempts"],1)
+                        self.assertEqual(out["fixture_unit_withdrawal_history"],after["fixture_unit_withdrawal_history"])
+                        proof=a.verify_prepared_fixture_attempts(path,*args,prep,expected_preparation_fingerprint=prep["preparation_fingerprint"],allow_disjoint_history=True)
+                        self.assertEqual(proof["native_verification"]["reconstructed_receipt"],out)
+            for bad in (dict(stop,unit_id="real"),dict(stop,gates=later["gates"]),dict(stop,fixture_unit_withdrawal=dict(stop["fixture_unit_withdrawal"],operator_id="real")),dict(stop,fixture_unit_withdrawal=dict(stop["fixture_unit_withdrawal"],reason="")),dict(stop,event_id=one["event_id"])):
+                with self.assertRaises(ValueError):rehearse(*args,s(one,bad))
+
 if __name__=="__main__":unittest.main()

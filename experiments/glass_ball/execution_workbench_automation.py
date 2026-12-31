@@ -296,7 +296,9 @@ def _rebase_disjoint_attempt_preparation(b,history,original,allow_disjoint_histo
     # recovery fingerprint unchanged. Do not treat those as disjoint.
     selected=original["attempt_scenario"]["events"]
     identities={k:{e[k] for e in selected} for k in ("event_id","request_id","unit_id")}
-    if any(e[k] in identities[k] for e in suffix for k in identities):
+    # A withdrawal is intentionally unit-scoped, without a request ID.
+    # Exact unit/event overlap still blocks stale reuse.
+    if any(e.get(k) in identities[k] for e in suffix for k in identities):
         raise ValueError("intervening fixture event overlaps selected request, unit, or event identity")
     current=_prepare_fixture_attempts(b,history,original["selections"])
     if any(_fingerprint(current[k])!=_fingerprint(original[k]) for k in ("attempt_scenario","preview_trace")):

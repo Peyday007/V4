@@ -385,3 +385,35 @@ response is lost, inspect exact review history or use the native
 `verify_automation_journal_transition` with the prepared scenario and
 before-count/digest when the original append prefix matches. Neither
 review nor recovered record authenticates human approval or a real outcome.
+
+### Explicit irreversible synthetic unit withdrawal
+
+A reversible `not_suppressed` gate observation is **not** a permanent
+withdrawal. To exercise a durable stop in a local generic fixture, use the
+existing exact `append_automation_journal` scenario with one explicit event
+(and the exact blueprint fingerprint). The event requires no accepted
+request or alternative:
+
+```json
+{"event_id":"fixture_explicit_stop","unit_id":"fixture_unit_a","fixture_unit_withdrawal":{"operator_id":"fixture_reviewer","reason":"Synthetic explicit permanent withdrawal"}}
+```
+
+Only opaque synthetic unit/operator/event identities are accepted. The
+append-only `fixture_unit_withdrawal_history` records the original event and
+reason, including any prior request identity. Exact event replay is inert;
+a different duplicate stop is refused. Subsequent raw PASS observations
+or new requests for that unit cannot attempt an effect or reclaim ownership.
+First/retry work drops from the active list; already observed ambiguity,
+exhaustion and conflicts remain reviewable. Reconciliation may record the
+earlier ambiguous outcome but cannot release the stopped unit for retry.
+Prior accepted effects and the two-attempt limit remain unchanged.
+
+Prepared attempts overlapping the stopped unit or event identity fail even
+with disjoint-history reuse enabled. A unit withdrawal unrelated to the
+selected work may pass that existing exact disjoint check; all normal
+preview and transaction checks still apply. Verify a lost append response
+using the existing exact `verify_automation_journal_transition` and original
+before-count/digest. This stop has no reopen operation and applies only to
+the exact synthetic blueprint journal, not real opt-out/eligibility data.
+Actual consent, suppression, review and execution permissions remain with
+the existing protected owners; neither PASS nor withdrawal is real authority.

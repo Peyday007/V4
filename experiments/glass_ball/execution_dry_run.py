@@ -154,6 +154,7 @@ def _reduce_fixture(p,scenario,*,gates_required,scenario_protocol,trace_protocol
     total_attempts = 0
     conflict_work=[];conflicts_by_id={};conflict_reviews=[];reviewed_work=set()
     exhaustion_reviews=[];reviewed_exhaustion=set()
+    withdrawn_units={}
     exhaustion_action="Review the exhausted fixture failure; no third attempt permitted."
 
     def owner_context(rid,roles):
@@ -178,6 +179,31 @@ def _reduce_fixture(p,scenario,*,gates_required,scenario_protocol,trace_protocol
         return dict(work,work_fingerprint=_fingerprint(work))
 
     for event in scenario["events"]:
+        # A caller-explicit, irreversible synthetic unit withdrawal is not
+        # an ordinary recheckable gate denial. It is blueprint-bound and can
+        # arrive before any accepted intent. No real suppression data or
+        # authorization is inferred, and prior effects are not erased.
+        if allow_fixture_resolution and isinstance(event,dict) and "fixture_unit_withdrawal" in event:
+            _exact_fields(event,("event_id","unit_id","fixture_unit_withdrawal"))
+            eid,unit=(_fixture_id(event[k]) for k in ("event_id","unit_id"))
+            withdrawal=event["fixture_unit_withdrawal"]
+            _exact_fields(withdrawal,("operator_id","reason"))
+            op=_fixture_id(withdrawal["operator_id"]);_text(withdrawal["reason"])
+            event_fp=_fingerprint(event)
+            if eid in seen:
+                if seen[eid][0]!=event_fp:raise ValueError("event identity reused with different content")
+                status="EXACT_EVENT_REPLAY"
+            else:
+                if unit in withdrawn_units:raise ValueError("synthetic unit already withdrawn; exact event replay only")
+                withdrawn_units[unit]=dict(event_id=eid,event_fingerprint=event_fp,unit_id=unit,
+                    operator_id=op,reason=withdrawal["reason"],request_id_at_withdrawal=units.get(unit),
+                    actual_receipts_authenticated=False,execution_authorized=False)
+                status="FIXTURE_UNIT_WITHDRAWN"
+                seen[eid]=(event_fp,False)
+            trace.append(dict(event_id=eid,request_id=None,unit_id=unit,alternative_id=None,
+                event_fingerprint=event_fp,held_gates=[],fixture_attempted=False,
+                human_review_required=False,execution_authorized=False,status=status))
+            continue
         # Record only acknowledgment of an exact terminal synthetic failure.
         # It changes neither accepted ownership, gate observation, effect nor
         # attempt count. A later changed work fingerprint remains actionable.
@@ -304,6 +330,10 @@ def _reduce_fixture(p,scenario,*,gates_required,scenario_protocol,trace_protocol
             elif owner is not None and owner != rid:
                 status = (cross_hold if requests[owner]["intent"][0] != aid
                           else "DUPLICATE_UNIT_HOLD")
+            elif unit in withdrawn_units:
+                # No claim of ownership and no replacement of earlier gate
+                # or outcome evidence. A later caller PASS cannot reopen it.
+                status = "FIXTURE_UNIT_WITHDRAWN_HOLD"
             else:
                 if rec is None:
                     rec = {"intent": intent, "attempts": 0, "effect": None}
@@ -376,7 +406,7 @@ def _reduce_fixture(p,scenario,*,gates_required,scenario_protocol,trace_protocol
                 review_work.append(dict(request_id=rid,operator_id=op,unit_id=unit,alternative_id=aid,
                     ambiguous_event_id=eid,ambiguous_event_fingerprint=fp,attempts=rec["attempts"],
                     allowed_simulated_outcomes=["ACKNOWLEDGED","NO_EFFECT"],selected_outcome=None,
-                    retry_possible_if_no_effect=rec["attempts"]<2,requires_all_gates_rechecked=True,
+                    retry_possible_if_no_effect=rec["attempts"]<2 and unit not in withdrawn_units,requires_all_gates_rechecked=True,
                     status="FIXTURE_RECONCILIATION_REQUIRED",execution_authorized=False))
                 status="FIXTURE_RECONCILIATION_REQUIRED"
                 action="Explicitly reconcile the exact original ambiguous fixture effect; no retry while unresolved."
@@ -389,6 +419,10 @@ def _reduce_fixture(p,scenario,*,gates_required,scenario_protocol,trace_protocol
             else:
                 status="FIXTURE_FIRST_ATTEMPT_GATE_REVIEW"
                 action="Review the denied or unknown gates and recheck every gate before any explicit first fixture attempt."
+            # Retain unresolved ambiguity/exhaustion review even when
+            # withdrawn; only no-longer-eligible first/retry work is removed.
+            if unit in withdrawn_units and status in ("FIXTURE_FIRST_ATTEMPT_GATE_REVIEW","FIXTURE_RETRY_GATE_REVIEW"):
+                continue
             recovery_work.append(current_recovery_row(rid,rec,status,action))
         current_exhaustion_fps={w["work_fingerprint"] for w in recovery_work if w["status"]=="FIXTURE_RETRY_EXHAUSTED_REVIEW"}
         for reviewed in exhaustion_reviews:
@@ -414,7 +448,8 @@ def _reduce_fixture(p,scenario,*,gates_required,scenario_protocol,trace_protocol
                 "current_recovery_scope":"Observed accepted fixture intents only; not evidence of whole-cohort completeness or real retry permission."}
                if allow_fixture_resolution else {}),
             **({"fixture_conflict_review_history":conflict_reviews} if conflict_reviews else {}),
-            **({"fixture_exhaustion_review_history":exhaustion_reviews} if exhaustion_reviews else {})}
+            **({"fixture_exhaustion_review_history":exhaustion_reviews} if exhaustion_reviews else {}),
+            **({"fixture_unit_withdrawal_history":list(withdrawn_units.values())} if withdrawn_units else {})}
 
 
 def main():
