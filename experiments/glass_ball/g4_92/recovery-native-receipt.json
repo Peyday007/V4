@@ -1,0 +1,160 @@
+{
+  "receipt_version": 1,
+  "recorded_at_utc": "2026-12-31T00:14:54Z",
+  "purpose": "Independent focused local native check of new V4 PR4 supervisor migration head; no operational activation or reviewer approval",
+  "scope": "controlled synthetic native recovery fixtures, not actual continuation/adoption or market qualification",
+  "repository": "Peyday007/V4",
+  "pr": 4,
+  "head": "284de70a4a15f7b194bd6dedc87650113c6c37a1",
+  "base": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+  "supervisor_handoff": "https://github.com/Peyday007/V4/issues/2#issuecomment-8238505033",
+  "source_hashes": [
+    {
+      "path": "tests/v4-supervisor.test.mjs",
+      "expected": "2ffeb97eeecb7d8054a2a2833d3521c5a6ed2aa2",
+      "actual": "2ffeb97eeecb7d8054a2a2833d3521c5a6ed2aa2",
+      "ok": true
+    },
+    {
+      "path": "tests/v4-supervisor-terminal.test.mjs",
+      "expected": "830e43f9822f30c7a27295d86e849e19587f0779",
+      "actual": "830e43f9822f30c7a27295d86e849e19587f0779",
+      "ok": true
+    },
+    {
+      "path": ".claude/hooks/finish-job.mjs",
+      "expected": "208c1fce984b9565d6c11487ff72f88977dd64fd",
+      "actual": "208c1fce984b9565d6c11487ff72f88977dd64fd",
+      "ok": true
+    },
+    {
+      "path": ".codex/hooks/finish-job.mjs",
+      "expected": "a0a690f76aae63cb26945bd1a4e1efcbe77b6205",
+      "actual": "a0a690f76aae63cb26945bd1a4e1efcbe77b6205",
+      "ok": true
+    },
+    {
+      "path": "scripts/engineering-trial.mts",
+      "expected": "92d4966237d1827fefde7cb429f5924119df7d7f",
+      "actual": "92d4966237d1827fefde7cb429f5924119df7d7f",
+      "ok": true
+    },
+    {
+      "path": ".claude/hooks/canonical.mjs",
+      "expected": "fe10bdabd367975e08f9b1d6c6cbdbbfae4ef187",
+      "actual": "fe10bdabd367975e08f9b1d6c6cbdbbfae4ef187",
+      "ok": true
+    },
+    {
+      "path": ".claude/hooks/restore-objective.mjs",
+      "expected": "34fc0dab89f54857ab25771e4d249389c21d7acb",
+      "actual": "34fc0dab89f54857ab25771e4d249389c21d7acb",
+      "ok": true
+    },
+    {
+      "path": "server/domain/deadlinePlan.mts",
+      "expected": "e7eddb9677a198aa2c76de9fb1ee95f5e3c18a13",
+      "actual": "e7eddb9677a198aa2c76de9fb1ee95f5e3c18a13",
+      "ok": true
+    },
+    {
+      "path": "scripts/merge-judge.mjs",
+      "expected": "780f9f6357cc4cb30da3699d0b1010fff1f35d8d",
+      "actual": "780f9f6357cc4cb30da3699d0b1010fff1f35d8d",
+      "ok": true
+    },
+    {
+      "path": "scripts/engineering-trial-destination.mjs",
+      "expected": "fe66775f249b6fa70fb1f8ae467c28ca5297cc37",
+      "actual": "fe66775f249b6fa70fb1f8ae467c28ca5297cc37",
+      "ok": true
+    },
+    {
+      "path": "server/domain/ownerAsk.mts",
+      "expected": "b9d1913ff38df87d3b8fbe1d152b69c8cc79f31e",
+      "actual": "b9d1913ff38df87d3b8fbe1d152b69c8cc79f31e",
+      "ok": true
+    },
+    {
+      "path": ".claude/hooks/engineering-guard.mjs",
+      "expected": "86c5f43c88363debddad4260c42c03ae2505169b",
+      "actual": "86c5f43c88363debddad4260c42c03ae2505169b",
+      "ok": true
+    },
+    {
+      "path": "scripts/engineering-trial-target.mjs",
+      "expected": "b22897209c4234b0bcddc67f5fc4897883c9dd66",
+      "actual": "b22897209c4234b0bcddc67f5fc4897883c9dd66",
+      "ok": true
+    },
+    {
+      "path": "server/domain/engineeringTrial.mts",
+      "expected": "e6366e5f0cfce29a27f5cadfe8e1e9b07d4230df",
+      "actual": "e6366e5f0cfce29a27f5cadfe8e1e9b07d4230df",
+      "ok": true
+    },
+    {
+      "path": "server/domain/instructionFidelity.mts",
+      "expected": "8cbed1f8f1c95c5727a2e95ea80324189c4668a4",
+      "actual": "8cbed1f8f1c95c5727a2e95ea80324189c4668a4",
+      "ok": true
+    }
+  ],
+  "execution": {
+    "node": "v24.24.0",
+    "command": "node --test tests/v4-supervisor.test.mjs tests/v4-supervisor-terminal.test.mjs",
+    "isolated_environment": "env -i with local HOME/PATH guarded service commands and GIT_ALLOW_PROTOCOL=file, native fixtures' mock gh and local Git/fixture stores; no private storage, GitHub/write auth, supervisor activation, live worker, release or external effects",
+    "exit": 0,
+    "pass": 19,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "duration_ms": 11588.644432,
+    "log_sha256": "e76069f57fb6fbc0036a25c20473c1c3b14c75d8b479a5d35b51f331f3e702d0"
+  },
+  "exact_pr_review_submissions": 0,
+  "exact_head_pr_actions": 0,
+  "known_dependencies": [
+    "trusted locator/checkout and session binding",
+    "exact authenticated independent review",
+    "actual native startup and protected continuation",
+    "all six adoption closure receipts"
+  ],
+  "decision": "Focused native code proof passes; no missed-transition or live recovery claim. Existing owner retains the named dependencies. No branch mutation of PR4; no approval.",
+  "g4": {
+    "starting_head": "899d787aa0ff39264010e8df7c79299aff2c7080",
+    "previous_checkpoint_blob": "3696cedd4b7915d94657cd0d1a3adc3ef17727db",
+    "g1": "16836a4980668ebac530c6e5f98ae55ac42b8fa8",
+    "v5_protected": "63515aad14ac5a2fa40a9b55f3544b6167cf998d",
+    "native_g4_91": "95/95 base, 94/95 old composition, 95/95 repaired five-file replacement on exact G1; no adoption yet",
+    "replacement_patch_sha256": "579bab59d3255d8c4636f0bbf56f764b9a545f0916ba3e213cf5f297d0d1765f",
+    "pr2079": {
+      "head": "7bd300673e038d3092a55fd7247a855422470352",
+      "state": "open/unmerged"
+    },
+    "pr2072": {
+      "head": "d116f8b18e8cebeab9b01abf3bf6c5cd7ccd9145",
+      "state": "open/unmerged"
+    },
+    "new_cheap_lane": {
+      "run_id": 52866849536,
+      "status": "in_progress",
+      "conclusion": null
+    },
+    "last_cheap_lane": {
+      "run_id": 52808478457,
+      "status": "completed",
+      "conclusion": "success",
+      "artifacts": 0
+    },
+    "most_recent_verified_targeted_closeout": {
+      "run_id": 52653920548,
+      "stored": 1,
+      "accepted": 0,
+      "missing": "mandatory demand"
+    },
+    "actual_gain": "NOT_PROVEN",
+    "next": "Existing G1 owner reviews exact repaired handoff; normal protected release owner only. On changed evidence compare matching targeted native item route/checker/source strict acceptance, latency and independently verified quality; no duplicate producer or reevaluation of unchanged native scope."
+  }
+}
