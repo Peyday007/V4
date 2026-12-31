@@ -267,3 +267,24 @@ The existing pipeline file runner publishes the exact partial receipt and exits
 other partial/held conditions exist). A clean empty raw list remains distinct.
 Use the native worksheet to proceed with useful available sources; do not repeat
 all searches simply because one observation failed.
+
+
+### Optional compatible common capture across assessment cutoffs
+
+By default, grouped native search demands still require exact origin, cutoff,
+kind and phrase; the existing manifest and intake protocol are unchanged.
+When multiple explicit cases have different assessment cutoffs but share a
+single asserted capture compatible with every eligible cutoff, opt in by
+adding `common_captured_at` (explicit UTC string) to the original grouped
+manifest case. A separate manifest protocol binds the exact asserted timestamp
+and preserves each consumer's original assessment cutoff. Only same origin,
+kind and phrase share a group. Each consumer still receives its native scoped
+receipt; no findings, pending questions or error/partial distinctions are lost.
+
+For combined intake retain the same `common_captured_at` and set
+`captured_at` to exactly the agreed timestamp. For the three-file reference
+route retain the original common-capture manifest case unchanged and put
+`captured_at` in the delta as before. A missing/changed capture agreement or
+timestamp later than any consumer cutoff is refused. This is an asserted
+offline snapshot timestamp, not authenticated freshness, actual acquisition,
+qualification or execution authority.

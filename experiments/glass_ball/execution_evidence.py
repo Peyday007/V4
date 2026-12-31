@@ -1086,7 +1086,9 @@ def main():
         try:
             limit=MAX_MANIFEST_BYTES+256
             _,original=_read_private_exact_json(args.case,args.case_sha256,label="original grouped search case",limit=limit)
-            _exact_fields(original,("operation","cases","expected_journal_fingerprint","prior","expected_prior_fingerprint","choices"))
+            fields=("operation","cases","expected_journal_fingerprint","prior","expected_prior_fingerprint","choices")
+            if isinstance(original,dict) and "common_captured_at" in original:fields+=("common_captured_at",)
+            _exact_fields(original,fields)
             if original["operation"]!="recovery_grouped_search_manifest":raise ValueError("exact original grouped search manifest case required")
             _,manifest=_read_private_exact_json(args.grouped_search_manifest_file,args.grouped_search_manifest_sha256,label="grouped search manifest",limit=limit)
             _,delta=_read_private_exact_json(args.grouped_search_delta_file,args.grouped_search_delta_sha256,label="grouped search delta",limit=limit)

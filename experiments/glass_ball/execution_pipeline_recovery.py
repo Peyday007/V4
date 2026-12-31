@@ -2070,20 +2070,25 @@ def expand_pipeline_recovery_compact_catalog_review(ledger_bytes,cases,journal,p
     return _expand_compact_catalog_review(state,prior,expected_prior_fingerprint,compact,expected_compact_catalog_review_fingerprint)
 
 
-def _grouped_search_manifest_from_next(prior_pin,nxt):
-    """Exact native search-import demands; never group distinct capture context."""
+def _grouped_search_manifest_from_next(prior_pin,nxt,*,common_captured_at=None):
+    """Exact native demands; optional single asserted capture compatible with all cutoffs."""
+    common_at=_time(common_captured_at) if common_captured_at is not None else None
     groups={};consumers=[]
     for row in nxt["cases"]:
         pv=row["preview"]
         if pv is None or pv["next_action"]!="IMPORT_EXACT_SEARCH_RESULT":continue
         if not nxt.get("retained_append_allowed",True):continue
         req=pv["active_request"]; qp=pv["query_plan"]
+        if common_at is not None and common_at>_time(req["as_of"]):
+            raise ValueError("common capture postdates assessment cutoff")
         for q in qp["queries"]:
-            identity=dict(origin=req["origin"],as_of=req["as_of"],kind=q["kind"],phrase=q["phrase"])
+            identity=(dict(origin=req["origin"],as_of=req["as_of"],kind=q["kind"],phrase=q["phrase"])
+                if common_at is None else dict(origin=req["origin"],common_captured_at=common_captured_at,kind=q["kind"],phrase=q["phrase"]))
             gid=_fingerprint(identity)
             g=groups.setdefault(gid,dict(group_id=gid,**identity,consumers=[]))
             consumer=dict(case_id=row["case_id"],preview_fingerprint=pv["preview_fingerprint"],
                 query_plan_fingerprint=qp["query_plan_fingerprint"],query=deepcopy(q))
+            if common_at is not None:consumer["assessment_as_of"]=req["as_of"]
             g["consumers"].append(consumer);consumers.append(consumer)
     out=dict(protocol="goal5_pinned_recovery_grouped_search_manifest_v1",prior_fingerprint=prior_pin,
         recovery_next_fingerprint=nxt["recovery_next_fingerprint"],journal_fingerprint=nxt["journal_fingerprint"],
@@ -2093,36 +2098,38 @@ def _grouped_search_manifest_from_next(prior_pin,nxt):
             pending_question_ids=deepcopy(row["pending_question_ids"])) for row in nxt["cases"]],
         source_reads=0,source_context_authenticated=False,search_freshness_authenticated=False,
         execution_authorized=False,authority=NOT_AUTHORIZED)
+    if common_at is not None:
+        out.update(protocol="goal5_pinned_recovery_grouped_common_capture_manifest_v1",common_captured_at=common_captured_at)
     return dict(out,grouped_search_manifest_fingerprint=_fingerprint(out))
 
 
 def prepare_pipeline_recovery_grouped_search_manifest(ledger_bytes,cases,journal,prior,choices,*,expected_ledger_sha256,
-        expected_journal_fingerprint,expected_prior_fingerprint):
+        expected_journal_fingerprint,expected_prior_fingerprint,common_captured_at=None):
     """Group only explicit identical origin/cutoff/kind/phrase native demands."""
     state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
-    return _prepare_grouped_search_manifest(state,prior,choices,expected_prior_fingerprint=expected_prior_fingerprint)
+    return _prepare_grouped_search_manifest(state,prior,choices,expected_prior_fingerprint=expected_prior_fingerprint,common_captured_at=common_captured_at)
 
 
-def _prepare_grouped_search_manifest(state,prior,choices,*,expected_prior_fingerprint):
+def _prepare_grouped_search_manifest(state,prior,choices,*,expected_prior_fingerprint,common_captured_at=None):
     exact,current,chain,overlays=_fresh_prior(state,prior,expected_prior_fingerprint)
     nxt=_native_next_from_replay(state,current,choices,chain=chain,overlays=overlays,retained_chain=exact)
-    return _grouped_search_manifest_from_next(expected_prior_fingerprint,nxt)
+    return _grouped_search_manifest_from_next(expected_prior_fingerprint,nxt,common_captured_at=common_captured_at)
 
 
 def apply_pipeline_recovery_grouped_search_snapshots(ledger_bytes,cases,journal,prior,choices,manifest,observations,*,
-        expected_ledger_sha256,expected_journal_fingerprint,expected_prior_fingerprint,expected_manifest_fingerprint,captured_at):
+        expected_ledger_sha256,expected_journal_fingerprint,expected_prior_fingerprint,expected_manifest_fingerprint,captured_at,common_captured_at=None):
     """Fan asserted literal observations into exact native untrusted search receipts and reroute."""
     state=_replay(ledger_bytes,cases,journal,expected_ledger_sha256,expected_journal_fingerprint)
     return _apply_grouped_search_snapshots(state,prior,choices,manifest,observations,expected_prior_fingerprint=expected_prior_fingerprint,
-            expected_manifest_fingerprint=expected_manifest_fingerprint,captured_at=captured_at)
+            expected_manifest_fingerprint=expected_manifest_fingerprint,captured_at=captured_at,common_captured_at=common_captured_at)
 
 
 def _apply_grouped_search_snapshots(state,prior,choices,manifest,observations,*,expected_prior_fingerprint,
-        expected_manifest_fingerprint,captured_at):
+        expected_manifest_fingerprint,captured_at,common_captured_at=None):
     from execution_workbench_queries import _normalized_search_row,_search_result_from_rows
     exact,current,chain,overlays=_fresh_prior(state,prior,expected_prior_fingerprint)
     nxt=_native_next_from_replay(state,current,choices,chain=chain,overlays=overlays,retained_chain=exact)
-    rebuilt=_grouped_search_manifest_from_next(expected_prior_fingerprint,nxt)
+    rebuilt=_grouped_search_manifest_from_next(expected_prior_fingerprint,nxt,common_captured_at=common_captured_at)
     if rebuilt!=manifest or rebuilt["grouped_search_manifest_fingerprint"]!=expected_manifest_fingerprint or not rebuilt["groups"]:
         raise ValueError("exact nonempty current grouped search manifest required")
     groups={g["group_id"]:g for g in rebuilt["groups"]}
@@ -2139,16 +2146,21 @@ def _apply_grouped_search_snapshots(state,prior,choices,manifest,observations,*,
                 raise ValueError("explicit bounded pre-normalized search diagnostic and raw row list required")
             normalized[gid]=(rows,error)
     at=_time(captured_at)
-    if any(at>_time(g["as_of"]) for g in groups.values()):raise ValueError("grouped search observation postdates assessment cutoff")
+    if common_captured_at is None:
+        if any(at>_time(g["as_of"]) for g in groups.values()):raise ValueError("grouped search observation postdates assessment cutoff")
+    else:
+        if captured_at!=common_captured_at:raise ValueError("exact agreed common capture timestamp required")
+        if any(at>_time(c["assessment_as_of"]) for g in groups.values() for c in g["consumers"]):
+            raise ValueError("grouped search observation postdates assessment cutoff")
     # One caller assertion for the physical capture batch. No transport,
     # provider acquisition, refresh credential, or qualification is minted.
-    lookup={(g["origin"],g["as_of"],g["kind"],g["phrase"]):gid for gid,g in groups.items()}
+    lookup={(g["origin"],g["as_of"] if common_captured_at is None else g["common_captured_at"],g["kind"],g["phrase"]):gid for gid,g in groups.items()}
     updated=deepcopy(choices); chosen={x["case_id"]:x for x in updated};receipts={}
     for row in nxt["cases"]:
         pv=row["preview"]
         if pv is None or pv["next_action"]!="IMPORT_EXACT_SEARCH_RESULT":continue
         req=pv["active_request"];qp=pv["query_plan"]
-        raw_rows=[_normalized_search_row(q,*normalized[lookup[(req["origin"],req["as_of"],q["kind"],q["phrase"])]]) for q in qp["queries"]]
+        raw_rows=[_normalized_search_row(q,*normalized[lookup[(req["origin"],req["as_of"] if common_captured_at is None else common_captured_at,q["kind"],q["phrase"])]]) for q in qp["queries"]]
         receipt=_search_result_from_rows(qp["query_plan_fingerprint"],raw_rows,captured_at,"IMPORTED_EXPLICIT_SEARCH_SNAPSHOT")
         receipts[row["case_id"]]=receipt;chosen[row["case_id"]]["round_options"]["search_result"]=receipt
     ready=_native_next_from_replay(state,current,updated,chain=chain,overlays=overlays,retained_chain=exact)

@@ -2378,3 +2378,34 @@ class RecoveryGroupedSearchSnapshots(unittest.TestCase):
         base={g["group_id"]:[] for g in m["groups"]};gid=m["groups"][0]["group_id"]
         for invalid in (None,{"rows":[]},{"rows":[],"error":""},{"rows":[],"error":"  "},{"rows":[],"error":"x"*181},{"rows":[],"error":3},{"rows":None,"error":"x"},{"rows":[],"error":"x","acquisition":{}},{"rows":[],"error":"x","unexpected":False}):
             with self.assertRaises(ValueError):r.apply_pipeline_recovery_grouped_search_snapshots(*pinned,m,dict(base,**{gid:invalid}),**kw,expected_manifest_fingerprint=pin,captured_at=NEW_DEADLINE)
+
+    def test_common_capture_opt_in_reuses_compatible_unequal_cutoffs(self):
+        import json
+        b,c,j,prior,choices,kw=self.fixture();dates=["2026-12-28T01:00:00Z","2026-12-28T02:00:00Z","2026-12-28T03:00:00Z"]
+        for ch,at in zip(choices,dates):ch["assessment_as_of"]=at
+        pinned=(b,c,j,prior,choices);common=dates[0]
+        old=r.prepare_pipeline_recovery_grouped_search_manifest(*pinned,**kw)
+        self.assertEqual((old["consumer_query_count"],old["physical_group_count"]),(6,6))
+        key=lambda g:(g["origin"],g["kind"],g["phrase"])
+        pool={k:[dict(kind="web",url=f"https://fixture.example/shared/{i}",title="Controlled fixture",snippet="Untrusted lead")] for i,k in enumerate(dict.fromkeys(key(g) for g in old["groups"]))}
+        raw={g["group_id"]:pool[key(g)] for g in old["groups"]}
+        before=r.apply_pipeline_recovery_grouped_search_snapshots(*pinned,old,raw,**kw,expected_manifest_fingerprint=old["grouped_search_manifest_fingerprint"],captured_at=common)
+        new=r.prepare_pipeline_recovery_grouped_search_manifest(*pinned,**kw,common_captured_at=common)
+        self.assertEqual((new["consumer_query_count"],new["physical_group_count"]),(6,2));self.assertEqual(new["common_captured_at"],common)
+        self.assertNotEqual(new["protocol"],old["protocol"]);self.assertEqual(new["case_dispositions"],old["case_dispositions"])
+        for g in new["groups"]:self.assertEqual({x["assessment_as_of"] for x in g["consumers"]},set(dates))
+        obs={g["group_id"]:pool[key(g)] for g in new["groups"]};pin=new["grouped_search_manifest_fingerprint"]
+        after=r.apply_pipeline_recovery_grouped_search_snapshots(*pinned,new,obs,**kw,expected_manifest_fingerprint=pin,captured_at=common,common_captured_at=common)
+        for k in ("native_receipts","choices","worksheet"):self.assertEqual(after[k],before[k])
+        self.assertEqual(len(after["native_receipts"]),3);self.assertEqual(sum(len(row["pending_question_ids"]) for row in after["worksheet"]["cases"]),15)
+        self.assertFalse(after["execution_authorized"]);self.assertFalse(after["search_freshness_authenticated"])
+        self.assertLess(len(json.dumps(obs)),len(json.dumps(raw)))
+        self.assertEqual(r.prepare_pipeline_recovery_grouped_search_manifest(*pinned,**kw),old)
+        with self.assertRaises(ValueError):r.prepare_pipeline_recovery_grouped_search_manifest(*pinned,**kw,common_captured_at="2026-12-28T01:00:01Z")
+        for at,committed in (("2026-12-28T00:59:59Z",common),("2026-12-28T01:00:01Z",common),(common,None),(common,"2026-12-28T00:59:59Z")):
+            with self.assertRaises(ValueError):r.apply_pipeline_recovery_grouped_search_snapshots(*pinned,new,obs,**kw,expected_manifest_fingerprint=pin,captured_at=at,common_captured_at=committed)
+        case=dict(operation="recovery_grouped_search_manifest",cases=c,prior=prior,expected_prior_fingerprint=kw["expected_prior_fingerprint"],expected_journal_fingerprint=kw["expected_journal_fingerprint"],choices=choices,common_captured_at=common)
+        self.assertEqual(p.dispatch_pipeline(b,case,j,expected_ledger_sha256=sha(b),as_of=j["as_of"])["recovery_artifact"],new)
+        intake=dict(case,operation="recovery_grouped_search_intake",manifest=new,observations=obs,expected_manifest_fingerprint=pin,captured_at=common)
+        self.assertEqual(p.dispatch_pipeline(b,intake,j,expected_ledger_sha256=sha(b),as_of=j["as_of"])["recovery_artifact"],after)
+
