@@ -37,6 +37,7 @@ from execution_workbench_automation import (prepare as prepare_automation, rehea
     prepare_fixture_resolution, prepare_persisted_fixture_resolution, rehearse_persisted as rehearse_automation_persisted,
     inspect_persisted as inspect_automation_persisted, verify_persisted_transition,
     prepare_fixture_conflict_review,prepare_persisted_fixture_conflict_review,
+    prepare_fixture_exhaustion_review,prepare_persisted_fixture_exhaustion_review,
     prepare_fixture_attempts,prepare_persisted_fixture_attempts,append_prepared_fixture_attempts,verify_prepared_fixture_attempts)
 from execution_workbench_tools import prepare_tool_choice, start_tool_choice, map_tool_choice_context, map_tool_choice_parent_counterevidence_context, compare_tool_terms, compare_tool_terms_compact, start_tool_choice_compact, expand_tool_receipt
 from execution_workbench_measurement import prepare_local_fixture, compare_local_fixture, review_local_fixture
@@ -101,8 +102,10 @@ def dispatch(envelope):
         if not isinstance(path,str) or not path.strip():
             raise ValueError("explicit local synthetic journal path required")
         return prepare_persisted_fixture_resolution(path,*(envelope[k] for k in keys))
-    if op in ("prepare_automation_conflict_review","prepare_persisted_automation_conflict_review"):
-        persisted=op=="prepare_persisted_automation_conflict_review"
+    if op in ("prepare_automation_conflict_review","prepare_persisted_automation_conflict_review",
+              "prepare_automation_exhaustion_review","prepare_persisted_automation_exhaustion_review"):
+        persisted=op.startswith("prepare_persisted_")
+        exhaustion=op in ("prepare_automation_exhaustion_review","prepare_persisted_automation_exhaustion_review")
         keys=("request","waves","task_id","criteria","mappings","action")
         _fields(envelope,("operation",)+keys+("selections",)+(("journal_path",) if persisted else ("history",)))
         args=[envelope[k] for k in keys]
@@ -110,8 +113,10 @@ def dispatch(envelope):
             path=envelope["journal_path"]
             if not isinstance(path,str) or not path.strip():
                 raise ValueError("explicit local synthetic journal path required")
-            return prepare_persisted_fixture_conflict_review(path,*args,envelope["selections"])
-        return prepare_fixture_conflict_review(*args,envelope["history"],envelope["selections"])
+            fn=prepare_persisted_fixture_exhaustion_review if exhaustion else prepare_persisted_fixture_conflict_review
+            return fn(path,*args,envelope["selections"])
+        fn=prepare_fixture_exhaustion_review if exhaustion else prepare_fixture_conflict_review
+        return fn(*args,envelope["history"],envelope["selections"])
     if op in ("prepare_automation_attempts","prepare_persisted_automation_attempts","append_prepared_automation_attempts","verify_prepared_automation_attempts"):
         keys=("request","waves","task_id","criteria","mappings","action")
         persisted=op!="prepare_automation_attempts"
@@ -1071,7 +1076,7 @@ def main():
         # preflight, including future read-only preparation operations.
         journal_command=("journal_path" in envelope or op in AUTOMATION_JOURNAL_COMMANDS
                          or op in ("prepare_persisted_automation_resolution","prepare_persisted_automation_conflict_review",
-                                   "verify_automation_journal_transition","prepare_persisted_automation_attempts","append_prepared_automation_attempts","verify_prepared_automation_attempts"))
+                                   "verify_automation_journal_transition","prepare_persisted_automation_attempts","append_prepared_automation_attempts","verify_prepared_automation_attempts","prepare_persisted_automation_exhaustion_review"))
         if journal_command:
             # An already occupied or aliased receipt path is a known failure,
             # not a reason to mutate a fixture journal before refusing it.

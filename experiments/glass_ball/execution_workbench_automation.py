@@ -161,6 +161,51 @@ def prepare_persisted_fixture_conflict_review(path,request,waves,task_id,criteri
     return _prepare_fixture_conflict_review(b,history,selections)
 
 
+def prepare_fixture_exhaustion_review(request,waves,task_id,criteria,mappings,action,history,selections):
+    """Prepare explicit acknowledgment of exact exhausted synthetic work."""
+    b=prepare(request,waves,task_id,criteria,mappings,action)
+    return _prepare_fixture_exhaustion_review(b,history,selections)
+
+
+def _prepare_fixture_exhaustion_review(b,history,selections):
+    previous=_replay_generic(b,history)
+    pending={w["request_id"]:w for w in previous["current_fixture_recovery_worklist"]
+             if w["status"]=="FIXTURE_RETRY_EXHAUSTED_REVIEW"}
+    if not isinstance(selections,list) or not selections or len(selections)>len(pending):
+        raise ValueError("explicit bounded exact exhausted fixture selections required")
+    seen={e["event_id"] for e in history["events"]};selected=set();events=[]
+    for choice in selections:
+        _fields(choice,("request_id","work_fingerprint","event_id","reviewer_id","disposition","reason"))
+        rid=_fixture_id(choice["request_id"]);eid=_fixture_id(choice["event_id"]);work=pending.get(rid)
+        if (work is None or rid in selected or eid in seen or work["work_fingerprint"]!=choice["work_fingerprint"]):
+            raise ValueError("unique exact current exhausted fixture work required")
+        seen.add(eid);selected.add(rid)
+        events.append(dict(event_id=eid,**{k:work[k] for k in ("request_id","operator_id","unit_id","alternative_id")},
+            fixture_exhaustion_review={k:choice[k] for k in ("work_fingerprint","reviewer_id","disposition","reason")}))
+    after=_replay_generic(b,{**history,"events":history["events"]+events})
+    if (after["fixture_attempts"]!=previous["fixture_attempts"]
+            or after["pending_ambiguous_reviews"]!=previous["pending_ambiguous_reviews"]
+            or after["unadjudicated_fixture_conflict_worklist"]!=previous["unadjudicated_fixture_conflict_worklist"]
+            or after["current_fixture_recovery_worklist"]!=[w for w in previous["current_fixture_recovery_worklist"] if w["request_id"] not in selected]):
+        raise ValueError("exhaustion review cannot alter accepted effects or other recovery")
+    out=dict(protocol="goal5_fixture_exhaustion_review_preparation_v1",blueprint_fingerprint=b["blueprint_fingerprint"],
+        before_event_count=len(history["events"]),before_history_fingerprint=_fingerprint(history["events"]),
+        history_scenario_fingerprint=_fingerprint(history),
+        review_scenario=dict(protocol=PROTOCOL,blueprint_fingerprint=b["blueprint_fingerprint"],events=events),
+        remaining_fixture_recovery_worklist=after["current_fixture_recovery_worklist"],
+        reviewed_exhaustions=after["fixture_exhaustion_review_history"][-len(events):],
+        fixture_attempts=0,external_effects=0,actual_receipts_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)
+    return dict(out,preparation_fingerprint=_fingerprint(out))
+
+
+def prepare_persisted_fixture_exhaustion_review(path,request,waves,task_id,criteria,mappings,action,selections):
+    """Read-only preparation; native append checks current exact work again."""
+    from execution_dry_state import _read_fixture_scenario
+    b=prepare(request,waves,task_id,criteria,mappings,action)
+    history=_read_fixture_scenario(path,b,state_protocol=STATE_PROTOCOL,scenario_protocol=PROTOCOL)
+    return _prepare_fixture_exhaustion_review(b,history,selections)
+
+
 ATTEMPT_PREPARATION_FIELDS=("protocol","blueprint_fingerprint","before_event_count","before_history_fingerprint",
     "history_scenario_fingerprint","selections","attempt_scenario","preview_trace","fixture_attempts",
     "external_effects","actual_receipts_authenticated","execution_authorized","authority","preparation_fingerprint")

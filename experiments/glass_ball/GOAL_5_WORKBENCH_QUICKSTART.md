@@ -352,3 +352,36 @@ sequence holds without a claimed match. Later history remains intact.
 This demonstrates retained synthetic consistency, not command occurrence,
 actual gate freshness, external effects or commercial authority. No new
 gate values are inferred; actual conditions are not authenticated.
+
+
+### Explicit synthetic terminal-exhaustion review
+
+When two synthetic no-effect attempts exhaust a request, the current
+`FIXTURE_RETRY_EXHAUSTED_REVIEW` work can be explicitly acknowledged without
+removing its failed attempt history or permitting any third attempt. This
+closes only the exact reviewed work fingerprint, never an entire business
+or unobserved population. Supply a selection with exact `request_id`,
+`work_fingerprint`, new fixture `event_id`, opaque fixture `reviewer_id`,
+`disposition` equal to `KEEP_EXHAUSTED` and an explicit `reason`.
+
+Use the normal pinned CLI with six blueprint arguments and exact selections:
+
+- `prepare_automation_exhaustion_review`: include exact `history`.
+- `prepare_persisted_automation_exhaustion_review`: include owner-private
+  existing `journal_path` (read only).
+
+Use the returned `review_scenario` as the existing
+`append_automation_journal` scenario. The native reducer checks the exact
+current accepted intent, terminal no-effect condition and work digest even
+after a competing append. The event never attempts an effect and cannot
+alter other pending ambiguity/conflict or first/retry work. The reviewed
+snapshot and reason are retained in `fixture_exhaustion_review_history`,
+and the exact already-reviewed item drops from the current actionable
+recovery worklist. A genuinely changed gate observation changes the work
+fingerprint and reopens the changed work; the earlier review remains
+historical. Exact event replay is idempotent, a different duplicate review
+of the same work is refused, and a third attempt remains held. If original
+response is lost, inspect exact review history or use the native
+`verify_automation_journal_transition` with the prepared scenario and
+before-count/digest when the original append prefix matches. Neither
+review nor recovered record authenticates human approval or a real outcome.

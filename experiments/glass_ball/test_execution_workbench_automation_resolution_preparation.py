@@ -294,4 +294,105 @@ class AttemptPreparation(unittest.TestCase):
             self.assertEqual(out["native_verification"]["reconstructed_receipt"]["trace"][0]["fixture_attempt_number"],1)
             self.assertEqual(receipt.stat().st_mode&0o777,0o600)
             self.assertEqual(path.read_bytes(),prior)
+
+class ExhaustionReviewPreparation(unittest.TestCase):
+    def fixture(self,case):
+        args,b,bs,_,_=_fixture(case);gate=dict.fromkeys(b["required_gates"],"FIXTURE_PASS")
+        one=dict(bs[0][0],event_id="fixture_first_no_effect",gates=gate,fixture_effect="NO_EFFECT")
+        two=dict(one,event_id="fixture_second_no_effect")
+        other=dict(one,event_id="fixture_other_ambiguous",request_id="fixture_other_request",unit_id="fixture_other_unit",fixture_effect="AMBIGUOUS")
+        conflict=dict(one,event_id="fixture_conflicted",request_id="fixture_rejected_request")
+        s=lambda *events:dict(protocol=PROTOCOL,blueprint_fingerprint=b["blueprint_fingerprint"],events=list(events))
+        history=s(one,two,other,conflict)
+        work=next(w for w in rehearse(*args,history)["current_fixture_recovery_worklist"] if w["status"]=="FIXTURE_RETRY_EXHAUSTED_REVIEW")
+        choose=dict(request_id=one["request_id"],work_fingerprint=work["work_fingerprint"],event_id="fixture_review_exhaustion",
+            reviewer_id="fixture_reviewer",disposition="KEEP_EXHAUSTED",reason="Synthetic reviewer retained terminal failure; no further attempt")
+        return args,s,one,two,other,conflict,history,choose
+    def test_four_mechanisms_review_deduplicates_only_terminal_work(self):
+        import execution_workbench_automation as a
+        for case in CASES:
+            with self.subTest(case=case[0]),TemporaryDirectory() as tmp:
+                args,s,one,two,other,conflict,history,choice=self.fixture(case);path=Path(tmp)/"fixture.sqlite"
+                initial=rehearse_persisted(path,*args,history,initialize=True)
+                orig=path.read_bytes()
+                prepared=a.prepare_persisted_fixture_exhaustion_review(path,*args,[choice])
+                self.assertEqual(prepared,a.prepare_fixture_exhaustion_review(*args,history,[choice]))
+                self.assertEqual(prepared["before_history_fingerprint"],initial["history_fingerprint"])
+                self.assertEqual(path.read_bytes(),orig)
+                scenario=prepared["review_scenario"]
+                self.assertEqual(scenario["events"][0]["fixture_exhaustion_review"]["work_fingerprint"],choice["work_fingerprint"])
+                receipt=rehearse_persisted(path,*args,scenario)
+                self.assertEqual(receipt["new_fixture_attempts"],0)
+                self.assertEqual(receipt["fixture_attempts"],initial["fixture_attempts"])
+                self.assertEqual(receipt["trace"][0]["status"],"FIXTURE_EXHAUSTION_REVIEWED_KEEP_EXHAUSTED")
+                self.assertEqual(receipt["pending_ambiguous_reviews"],initial["pending_ambiguous_reviews"])
+                self.assertEqual(receipt["unadjudicated_fixture_conflict_worklist"],initial["unadjudicated_fixture_conflict_worklist"])
+                self.assertTrue(receipt["fixture_exhaustion_review_history"][0]["matches_current_exhaustion"])
+                for _ in range(4):
+                    reread=a.inspect_persisted(path,*args)
+                    self.assertFalse(any(w["request_id"]==choice["request_id"] for w in reread["current_fixture_recovery_worklist"]))
+                    self.assertEqual(reread["fixture_exhaustion_review_history"],receipt["fixture_exhaustion_review_history"])
+                third=dict(two,event_id="fixture_blocked_third",fixture_effect="ACKNOWLEDGED")
+                blocked=rehearse_persisted(path,*args,s(third))
+                self.assertEqual(blocked["trace"][0]["status"],"RETRY_LIMIT_HOLD")
+                self.assertEqual(blocked["new_fixture_attempts"],0)
+                self.assertTrue(blocked["fixture_exhaustion_review_history"][0]["matches_current_exhaustion"])
+                again=rehearse_persisted(path,*args,scenario)
+                self.assertEqual(again["trace"][0]["status"],"EXACT_EVENT_REPLAY")
+                self.assertEqual(again["new_recorded_events"],0)
+                self.assertEqual(len(again["fixture_exhaustion_review_history"]),1)
+                forbidden=dict(scenario["events"][0],event_id="fixture_duplicate_review")
+                with self.assertRaises(ValueError):rehearse_persisted(path,*args,s(forbidden))
+                changed=dict(third,event_id="fixture_new_gate_observation",gates=dict(third["gates"],owner_action="UNKNOWN"))
+                reopened=rehearse_persisted(path,*args,s(changed))
+                self.assertEqual(reopened["new_fixture_attempts"],0)
+                work=next(w for w in reopened["current_fixture_recovery_worklist"] if w["request_id"]==choice["request_id"])
+                self.assertNotEqual(work["work_fingerprint"],choice["work_fingerprint"])
+                self.assertFalse(reopened["fixture_exhaustion_review_history"][0]["matches_current_exhaustion"])
+                with self.assertRaises(ValueError):rehearse_persisted(path,*args,s(forbidden))
+                fresh=dict(choice,event_id="fixture_second_review",work_fingerprint=work["work_fingerprint"])
+                newer=a.prepare_persisted_fixture_exhaustion_review(path,*args,[fresh])
+                final=rehearse_persisted(path,*args,newer["review_scenario"])
+                self.assertEqual([x["matches_current_exhaustion"] for x in final["fixture_exhaustion_review_history"]],[False,True])
+                self.assertEqual(final["fixture_attempts"],initial["fixture_attempts"])
+                self.assertFalse(final["execution_authorized"])
+    def test_wrong_work_stale_and_ineligible_states_refused(self):
+        import execution_workbench_automation as a
+        args,s,one,two,other,conflict,history,choice=self.fixture(CASES[0])
+        for bad in ([],[dict(choice,work_fingerprint="0"*64)],[dict(choice,request_id=other["request_id"])],
+                    [dict(choice,event_id=two["event_id"])],[dict(choice,disposition="RETRY")],[dict(choice,reviewer_id="real_person")],
+                    [choice,choice]):
+            with self.subTest(bad=bad),self.assertRaises(ValueError):a.prepare_fixture_exhaustion_review(*args,history,bad)
+        for h in (s(one),s(one,dict(two,fixture_effect="AMBIGUOUS")),s(one,dict(two,fixture_effect="ACKNOWLEDGED")),s(dict(one,gates=dict(one["gates"],owner_action="UNKNOWN")))):
+            with self.assertRaises(ValueError):a.prepare_fixture_exhaustion_review(*args,h,[choice])
+        prepared=a.prepare_fixture_exhaustion_review(*args,history,[choice])
+        event=prepared["review_scenario"]["events"][0]
+        for bad in (dict(event,operator_id="fixture_wrong"),dict(event,unit_id="fixture_wrong"),dict(event,alternative_id="fixture_wrong"),
+                    dict(event,fixture_exhaustion_review=dict(event["fixture_exhaustion_review"],disposition="ALLOW_RETRY"))):
+            with self.assertRaises(ValueError):rehearse(*args,s(*history["events"],bad))
+        changed=dict(two,event_id="fixture_changed",gates=dict(two["gates"],owner_action="UNKNOWN"))
+        with self.assertRaises(ValueError):rehearse(*args,s(*history["events"],changed,event))
+    def test_cli_lost_receipt_verified_and_history_retained(self):
+        import execution_workbench_automation as a
+        from test_execution_workbench_persisted_automation_cli import envelope,invoke
+        args,s,one,two,other,conflict,history,choice=self.fixture(CASES[2])
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp);path=root/"fixture.sqlite"
+            rehearse_persisted(path,*args,history,initialize=True)
+            original=path.read_bytes()
+            cmd=envelope("prepare_persisted_automation_exhaustion_review",path,args,selections=[choice])
+            proc,p,output=invoke(root,"prepare-exhaustion",cmd)
+            self.assertEqual(proc.returncode,0,proc.stderr)
+            self.assertEqual(path.read_bytes(),original)
+            self.assertEqual(output.stat().st_mode&0o777,0o600)
+            append=envelope("append_automation_journal",path,args,scenario=p["review_scenario"])
+            proc,_,lost=invoke(root,"lost-review",append,crash=True)
+            self.assertEqual(proc.returncode,37,proc.stderr);self.assertFalse(lost.exists())
+            after=path.read_bytes()
+            verify=envelope("verify_automation_journal_transition",path,args,scenario=p["review_scenario"],before_event_count=p["before_event_count"],before_history_fingerprint=p["before_history_fingerprint"])
+            proc,proof,_=invoke(root,"verify-review",verify)
+            self.assertEqual(proc.returncode,0,proc.stderr)
+            self.assertEqual(proof["status"],"MATCHED_RETAINED_FIXTURE_TRANSITION")
+            self.assertEqual(proof["reconstructed_receipt"]["new_fixture_attempts"],0)
+            self.assertEqual(path.read_bytes(),after)
 if __name__=="__main__":unittest.main()

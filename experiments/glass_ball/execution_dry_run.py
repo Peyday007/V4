@@ -153,6 +153,8 @@ def _reduce_fixture(p,scenario,*,gates_required,scenario_protocol,trace_protocol
     requests, units, seen, trace = {}, {}, {}, []
     total_attempts = 0
     conflict_work=[];conflicts_by_id={};conflict_reviews=[];reviewed_work=set()
+    exhaustion_reviews=[];reviewed_exhaustion=set()
+    exhaustion_action="Review the exhausted fixture failure; no third attempt permitted."
 
     def owner_context(rid,roles):
         rec=requests[rid];aid,unit,op=rec["intent"]
@@ -165,7 +167,51 @@ def _reduce_fixture(p,scenario,*,gates_required,scenario_protocol,trace_protocol
                                               for o in work["owners_at_rejection"]])
         return dict(row,work_fingerprint=_fingerprint(row))
 
+    def current_recovery_row(rid,rec,status,action):
+        aid,unit,op=rec["intent"]
+        possible=status in ("FIXTURE_FIRST_ATTEMPT_GATE_REVIEW","FIXTURE_RETRY_GATE_REVIEW")
+        work=dict(blueprint_fingerprint=p["blueprint_fingerprint"],request_id=rid,operator_id=op,
+            unit_id=unit,alternative_id=aid,attempts=rec["attempts"],status=status,
+            latest_gate_observation=rec["latest_gate_observation"],latest_effect_receipt=rec.get("latest_effect_receipt"),
+            fixture_attempt_possible_after_fresh_gates=possible,requires_all_gates_rechecked=True,
+            required_action=action,actual_receipts_authenticated=False,execution_authorized=False)
+        return dict(work,work_fingerprint=_fingerprint(work))
+
     for event in scenario["events"]:
+        # Record only acknowledgment of an exact terminal synthetic failure.
+        # It changes neither accepted ownership, gate observation, effect nor
+        # attempt count. A later changed work fingerprint remains actionable.
+        if allow_fixture_resolution and isinstance(event,dict) and "fixture_exhaustion_review" in event:
+            _exact_fields(event,("event_id","request_id","operator_id","unit_id","alternative_id","fixture_exhaustion_review"))
+            eid,rid,op,unit=(_fixture_id(event[k]) for k in ("event_id","request_id","operator_id","unit_id"))
+            aid=event["alternative_id"];disposition=event["fixture_exhaustion_review"]
+            _exact_fields(disposition,("work_fingerprint","reviewer_id","disposition","reason"))
+            _fixture_id(disposition["reviewer_id"]);_text(disposition["reason"])
+            if (not isinstance(aid,str) or aid not in alts or disposition["disposition"]!="KEEP_EXHAUSTED"
+                    or not isinstance(disposition["work_fingerprint"],str)):
+                raise ValueError("only explicit synthetic keep-exhausted review permitted")
+            event_fp=_fingerprint(event)
+            if eid in seen:
+                if seen[eid][0]!=event_fp:raise ValueError("event identity reused with different content")
+                status="EXACT_EVENT_REPLAY"
+            else:
+                rec=requests.get(rid)
+                if rec is None or rec["intent"]!=(aid,unit,op) or rec["attempts"]!=2 or rec["effect"]!="NO_EFFECT":
+                    raise ValueError("exact current terminal no-effect fixture work required")
+                work=current_recovery_row(rid,rec,"FIXTURE_RETRY_EXHAUSTED_REVIEW",exhaustion_action)
+                if (disposition["work_fingerprint"]!=work["work_fingerprint"]
+                        or work["work_fingerprint"] in reviewed_exhaustion):
+                    raise ValueError("unique review of current exact exhausted fixture work required")
+                reviewed_exhaustion.add(work["work_fingerprint"])
+                exhaustion_reviews.append(dict(event_id=eid,event_fingerprint=event_fp,
+                    reviewer_id=disposition["reviewer_id"],disposition=disposition["disposition"],reason=disposition["reason"],
+                    reviewed_work=work,actual_receipts_authenticated=False,execution_authorized=False))
+                status="FIXTURE_EXHAUSTION_REVIEWED_KEEP_EXHAUSTED"
+                seen[eid]=(event_fp,False)
+            trace.append(dict(event_id=eid,request_id=rid,unit_id=unit,alternative_id=aid,
+                event_fingerprint=event_fp,held_gates=[],fixture_attempted=False,human_review_required=False,
+                execution_authorized=False,status=status))
+            continue
         # Acknowledgment records review of a still-rejected synthetic intent.
         # It never changes unit ownership, gates, attempts or effect state.
         if allow_fixture_resolution and isinstance(event,dict) and "fixture_conflict_review" in event:
@@ -336,20 +382,19 @@ def _reduce_fixture(p,scenario,*,gates_required,scenario_protocol,trace_protocol
                 action="Explicitly reconcile the exact original ambiguous fixture effect; no retry while unresolved."
             elif rec["attempts"]>=2:
                 status="FIXTURE_RETRY_EXHAUSTED_REVIEW"
-                action="Review the exhausted fixture failure; no third attempt permitted."
+                action=exhaustion_action
             elif rec["effect"]=="NO_EFFECT":
                 status="FIXTURE_RETRY_GATE_REVIEW"
                 action="Review the exact confirmed no-effect and recheck every gate before an explicit bounded fixture retry."
             else:
                 status="FIXTURE_FIRST_ATTEMPT_GATE_REVIEW"
                 action="Review the denied or unknown gates and recheck every gate before any explicit first fixture attempt."
-            possible=status in ("FIXTURE_FIRST_ATTEMPT_GATE_REVIEW","FIXTURE_RETRY_GATE_REVIEW")
-            work=dict(blueprint_fingerprint=p["blueprint_fingerprint"],request_id=rid,operator_id=op,
-                unit_id=unit,alternative_id=aid,attempts=rec["attempts"],status=status,
-                latest_gate_observation=rec["latest_gate_observation"],latest_effect_receipt=rec.get("latest_effect_receipt"),
-                fixture_attempt_possible_after_fresh_gates=possible,requires_all_gates_rechecked=True,
-                required_action=action,actual_receipts_authenticated=False,execution_authorized=False)
-            recovery_work.append(dict(work,work_fingerprint=_fingerprint(work)))
+            recovery_work.append(current_recovery_row(rid,rec,status,action))
+        current_exhaustion_fps={w["work_fingerprint"] for w in recovery_work if w["status"]=="FIXTURE_RETRY_EXHAUSTED_REVIEW"}
+        for reviewed in exhaustion_reviews:
+            reviewed["matches_current_exhaustion"]=reviewed["reviewed_work"]["work_fingerprint"] in current_exhaustion_fps
+        recovery_work=[w for w in recovery_work if not (w["status"]=="FIXTURE_RETRY_EXHAUSTED_REVIEW"
+                         and w["work_fingerprint"] in reviewed_exhaustion)]
         # Original conflict review survives later accepted-owner transitions.
         # No automatic resolution or new authority; the current owner context
         # helps reviewers assess the same original immutable rejection.
@@ -368,7 +413,8 @@ def _reduce_fixture(p,scenario,*,gates_required,scenario_protocol,trace_protocol
                 "unadjudicated_fixture_conflict_worklist":conflict_work,
                 "current_recovery_scope":"Observed accepted fixture intents only; not evidence of whole-cohort completeness or real retry permission."}
                if allow_fixture_resolution else {}),
-            **({"fixture_conflict_review_history":conflict_reviews} if conflict_reviews else {})}
+            **({"fixture_conflict_review_history":conflict_reviews} if conflict_reviews else {}),
+            **({"fixture_exhaustion_review_history":exhaustion_reviews} if exhaustion_reviews else {})}
 
 
 def main():
