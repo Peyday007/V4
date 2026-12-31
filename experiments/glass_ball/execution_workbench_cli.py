@@ -176,6 +176,9 @@ def dispatch(envelope):
     if op in ("prepare_source_population","import_source_population_snapshots"):
         from execution_workbench_source_population import prepare_source_population,import_source_population_snapshots
         if op=="prepare_source_population":
+            if "common_captured_at" in envelope:
+                _fields(envelope,("operation","cases","common_captured_at"))
+                return prepare_source_population(envelope["cases"],common_captured_at=envelope["common_captured_at"])
             _fields(envelope,("operation","cases"))
             return prepare_source_population(envelope["cases"])
         _fields(envelope,("operation","cases","plan","snapshots","expected_plan_fingerprint","captured_at"))

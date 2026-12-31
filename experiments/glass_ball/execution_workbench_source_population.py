@@ -12,10 +12,27 @@ from execution_workbench_sources import prepare,_route,_page_digest
 
 MAX_CASES=32
 MAX_PROJECTED_BODY_BYTES=32*1024*1024
+_COMMON_CAPTURE_PROTOCOL="goal5_explicit_source_population_common_capture_plan_v1"
+_UNSET=object()
 
 
-def prepare_source_population(cases):
-    """Plan exact URL snapshot groups; keep each caller-defined work item."""
+def _group_identity(packet,url,common_captured_at=None):
+    # Exact origin and URL, never a semantic or alternative equivalence.
+    if common_captured_at is None:
+        return dict(origin=packet["origin"],as_of=packet["as_of"],url=url)
+    return dict(origin=packet["origin"],common_captured_at=common_captured_at,url=url)
+
+
+def prepare_source_population(cases,*,common_captured_at=_UNSET):
+    """Plan exact URL snapshots; optionally commit one shared capture time.
+
+    The legacy origin/cutoff/URL grouping is unchanged. The explicit common
+    capture may be reused across different cutoffs only if it did not
+    postdate any valid case cutoff. Every original scope stays distinct.
+    """
+    common=common_captured_at is not _UNSET
+    captured=_time(common_captured_at) if common else None
+    if not common:common_captured_at=None
     if not isinstance(cases,list) or not 1<=len(cases)<=MAX_CASES:
         raise ValueError("explicit source population of 1 to 32 cases required")
     if any(not isinstance(c,dict) or "case_id" not in c for c in cases):
@@ -35,22 +52,30 @@ def prepare_source_population(cases):
         except ValueError as exc:
             rows.append(dict(case_id=c["case_id"],status="INTAKE_ERROR",packet=None,error=str(exc)))
             continue
+        if common and captured>_time(packet["as_of"]):
+            raise ValueError("common source capture cannot postdate any valid case cutoff")
         rows.append(dict(case_id=c["case_id"],status="CONTEXT_ONLY",packet=packet,error=None))
         urls=set()
         for work in packet["work_items"]:
             for url in work["urls"]:
                 urls.add(url)
-                identity=dict(origin=packet["origin"],as_of=packet["as_of"],url=url)
+                identity=_group_identity(packet,url,common_captured_at)
                 key=_fingerprint(identity)
                 if key not in groups:
                     groups[key]=dict(group_id=key,**identity,consumers=[])
-                groups[key]["consumers"].append(dict(case_id=c["case_id"],
-                    scope_fingerprint=packet["scope_fingerprint"],work_fingerprint=packet["work_fingerprint"],
-                    work_id=work["work_id"],task_id=work["task_id"],alternative=work["alternative"]))
+                    if common:groups[key]["assessment_cutoffs"]=[]
+                consumer=dict(case_id=c["case_id"],scope_fingerprint=packet["scope_fingerprint"],
+                    work_fingerprint=packet["work_fingerprint"],work_id=work["work_id"],
+                    task_id=work["task_id"],alternative=work["alternative"])
+                if common:
+                    consumer["as_of"]=packet["as_of"]
+                    if packet["as_of"] not in groups[key]["assessment_cutoffs"]:
+                        groups[key]["assessment_cutoffs"].append(packet["as_of"])
+                groups[key]["consumers"].append(consumer)
                 requested+=1
         separate+=len(urls)
     count=sum(r["status"]=="CONTEXT_ONLY" for r in rows)
-    out=dict(protocol="goal5_explicit_source_population_plan_v1",case_count=len(rows),context_count=count,
+    out=dict(protocol=_COMMON_CAPTURE_PROTOCOL if common else "goal5_explicit_source_population_plan_v1",case_count=len(rows),context_count=count,
         intake_error_count=len(rows)-count,status=("CONTEXT_ONLY" if count==len(rows) else
             "PARTIAL_INTAKE" if count else "NO_CASE_CONTEXT"),
         cases=deepcopy(rows),groups=deepcopy(list(groups.values())),requested_context_count=requested,
@@ -59,6 +84,9 @@ def prepare_source_population(cases):
         source_context_authenticated=False,source_freshness_authenticated=False,execution_authorized=False,
         authority=NOT_AUTHORIZED,
         limitation="Grouping exact public URL, origin and assessment cutoff is for a single explicitly imported capture only; every case task needs independent scope review.")
+    if common:
+        out.update(common_captured_at=common_captured_at,
+            limitation="Grouping exact public URL and origin at one caller-asserted capture time at or before all valid original cutoffs; every individual case/alternative still needs independent scope review.")
     return dict(out,plan_fingerprint=_fingerprint(out))
 
 
@@ -69,12 +97,19 @@ def import_source_population_snapshots(cases,plan,snapshots,*,expected_plan_fing
     capture or independent proof. One shared capture timestamp is required;
     callers with different capture intervals must provide separate plans.
     """
-    rebuilt=prepare_source_population(cases)
-    if plan!=rebuilt or expected_plan_fingerprint!=rebuilt["plan_fingerprint"]:
+    common=isinstance(plan,dict) and plan.get("protocol")==_COMMON_CAPTURE_PROTOCOL
+    rebuilt=(prepare_source_population(cases,common_captured_at=plan.get("common_captured_at"))
+             if common else prepare_source_population(cases))
+    if (plan!=rebuilt or expected_plan_fingerprint!=rebuilt["plan_fingerprint"]
+            or common and _fingerprint(plan)!=_fingerprint(rebuilt)):
         raise ValueError("changed or out-of-scope source population plan")
     captured=_time(captured_at)
+    common_at=rebuilt["common_captured_at"] if common else None
+    if common and captured_at!=common_at:
+        raise ValueError("snapshot timestamp must equal exact planned common capture")
     groups={g["group_id"]:g for g in rebuilt["groups"]}
-    if any(captured>_time(g["as_of"]) for g in groups.values()):
+    if any(captured>_time(cutoff) for g in groups.values()
+           for cutoff in (g["assessment_cutoffs"] if common else [g["as_of"]])):
         raise ValueError("snapshot capture cannot postdate a scoped assessment cutoff")
     if not isinstance(snapshots,list) or len(snapshots)!=len(groups):
         raise ValueError("every planned source group requires one exact snapshot or unavailable disposition")
@@ -108,7 +143,7 @@ def import_source_population_snapshots(cases,plan,snapshots,*,expected_plan_fing
         urls=list(dict.fromkeys(u for w in packet["work_items"] for u in w["urls"]))
         pages=[];errors=[]
         for url in urls:
-            key=_fingerprint(dict(origin=packet["origin"],as_of=packet["as_of"],url=url))
+            key=_fingerprint(_group_identity(packet,url,common_at))
             snapshot=by_id[key]
             if snapshot["text"] is None:
                 errors.append(dict(url=url,error=snapshot["error"]))
@@ -153,12 +188,16 @@ def _rebuild_population_review(cases,plan,population,expected_population_fingerp
 def _worksheet_from_verified_population(plan,verified):
     """Only an internally constructed or independently rebuilt exact population."""
     expected_population_fingerprint=verified["population_fingerprint"]
+    common=plan["protocol"]==_COMMON_CAPTURE_PROTOCOL
+    common_at=plan["common_captured_at"] if common else None
     snapshots={r["group_id"]:r for r in verified["snapshot_results"]}
     groups={}
     for g in plan["groups"]:
         shot=snapshots[g["group_id"]]
-        groups[g["group_id"]]=dict(group_id=g["group_id"],origin=g["origin"],as_of=g["as_of"],url=g["url"],
+        identity=_group_identity(g,g["url"],common_at)
+        groups[g["group_id"]]=dict(group_id=g["group_id"],**identity,
             text=shot["text"],text_sha256=shot["text_sha256"],error=shot["error"],obligations=[])
+        if common:groups[g["group_id"]]["assessment_cutoffs"]=deepcopy(g["assessment_cutoffs"])
     rows=[];reviewed_slots=0;missing_slots=0;unassigned=0;case_pages=0;case_body_bytes=0
     for row in verified["cases"]:
         if row["status"]!="CONTEXT_ONLY":
@@ -170,11 +209,13 @@ def _worksheet_from_verified_population(plan,verified):
         jobs={w["work_id"]:w for w in c["work_items"]}
         for field,status in (("review_items","UNREVIEWED"),("missing_reads","MISSING_SOURCE")):
             for item in c[field]:
-                key=_fingerprint(dict(origin=c["origin"],as_of=c["as_of"],url=item["url"]))
+                key=_fingerprint(_group_identity(c,item["url"],common_at))
                 work=jobs[item["work_id"]]
-                groups[key]["obligations"].append(dict(case_id=row["case_id"],status=status,
+                obligation=dict(case_id=row["case_id"],status=status,
                     scope_fingerprint=c["scope_fingerprint"],collection_fingerprint=c["collection_fingerprint"],
-                    **deepcopy(item),**{k:work[k] for k in ("question","decision","evidence_needed")}))
+                    **deepcopy(item),**{k:work[k] for k in ("question","decision","evidence_needed")})
+                if common:obligation["as_of"]=c["as_of"]
+                groups[key]["obligations"].append(obligation)
         nr=len(c["review_items"]);nm=len(c["missing_reads"])
         reviewed_slots+=nr;missing_slots+=nm;unassigned+=len(c["unassigned_pending_tasks"])
         case_pages+=len(c["pages"]);case_body_bytes+=sum(len(x["text"].encode("utf-8")) for x in c["pages"])
@@ -184,7 +225,7 @@ def _worksheet_from_verified_population(plan,verified):
             unassigned_pending_tasks=deepcopy(c["unassigned_pending_tasks"])))
     body_count=sum(g["text"] is not None for g in groups.values())
     body_bytes=sum(len(g["text"].encode("utf-8")) for g in groups.values() if g["text"] is not None)
-    worksheet=dict(protocol="goal5_source_population_review_worksheet_v1",
+    worksheet=dict(protocol="goal5_source_population_common_capture_review_worksheet_v1" if common else "goal5_source_population_review_worksheet_v1",
         population_fingerprint=expected_population_fingerprint,case_count=len(rows),cases=rows,
         groups=list(groups.values()),shared_page_count=body_count,separate_case_page_count=case_pages,
         shared_page_body_bytes=body_bytes,separate_case_page_body_bytes=case_body_bytes,

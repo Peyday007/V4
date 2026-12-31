@@ -446,3 +446,31 @@ existing explicit research/recheck workflow if the caller decides more
 evidence is needed. The legacy flag-off priority path is unchanged. No
 source relevance, real terms, eligibility or actual commercial authority
 is established by this conditional review route.
+
+### Standalone source-page population at a common capture time
+
+`prepare_source_population` normally groups exact URL, origin and assessment
+cutoff. If the caller explicitly plans one **identical** capture timestamp
+for multiple separately scoped cases, it may supply `common_captured_at`
+(an exact UTC string) in the existing prepare envelope. The common-capture
+plan binds that timestamp and groups only identical origin and URL. Every
+valid case must have an original assessment cutoff at or after it; a
+postdated, malformed or null common time rejects. Different origins stay
+separate; invalid-case diagnostics are retained.
+
+Submit one exact snapshot or unavailable disposition per resulting group
+to `import_source_population_snapshots` with the original plan and pin.
+Its `captured_at` must exactly equal the planned common timestamp. Both
+manifest and group identity are recomputed from the original cases.
+Each native case collection still retains its original `as_of`, source
+scope, all associations, original missing dispositions and exact evidence
+routing. The review worksheet displays one body per common group, with every
+consumer/obligation's original cutoff. Use the usual
+`prepare_source_population_review` and `apply_source_population_review`;
+one review note or finding never stands for another case.
+
+Omitting the common-time field preserves the original grouping and output.
+The common time and captured body are caller assertions, not authenticated
+freshness, actual transport or evidence applicability. This reduces repeated
+snapshot/worksheet representation, not necessarily physical source reads
+versus a competent existing cache. No external action or authority.
