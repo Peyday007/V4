@@ -1,0 +1,1016 @@
+{
+  "scenarioBlob": "625ce4fd29df93197ee18bdd4090f6cc46783551",
+  "knowledgeBlob": "7e6cc1eebd4b7db87ec79f540e70449fa241e3c6",
+  "figuresBlob": "318024da4450372c4ce7fc28028730eae7411978",
+  "sourceFitBlob": "c648ce9d17858301716cf7f5db7d9a374ed50109",
+  "poolBlob": "3dec04eb7e9e4401750c9ea73714f61b45c77241",
+  "pass": 34,
+  "total": 34,
+  "fixtures": [
+    {
+      "label": "explicit rejected with lone valid peer",
+      "observations": [
+        {
+          "id": "fact:first",
+          "value": {
+            "kind": "POINT",
+            "value": 14
+          },
+          "source": {
+            "kind": "CLAIM",
+            "ref": "claim-first",
+            "note": "controlled first"
+          },
+          "context": {
+            "opportunity": "a",
+            "mechanism": "EXPLICIT_PAID_REQUEST",
+            "signal": "controlled",
+            "industry": "controlled",
+            "priceBand": "1e1"
+          }
+        }
+      ],
+      "pass": true,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "inferred": null
+      },
+      "unrestricted": {
+        "tier": "COMPARABLE",
+        "used": [
+          "fact:first"
+        ]
+      }
+    },
+    {
+      "label": "explicit rejected with two valid peers",
+      "observations": [
+        {
+          "id": "fact:first",
+          "value": {
+            "kind": "POINT",
+            "value": 14
+          },
+          "source": {
+            "kind": "CLAIM",
+            "ref": "claim-first",
+            "note": "controlled first"
+          },
+          "context": {
+            "opportunity": "a",
+            "mechanism": "EXPLICIT_PAID_REQUEST",
+            "signal": "controlled",
+            "industry": "controlled",
+            "priceBand": "1e1"
+          }
+        },
+        {
+          "id": "fact:second",
+          "value": {
+            "kind": "POINT",
+            "value": 10
+          },
+          "source": {
+            "kind": "CLAIM",
+            "ref": "claim-second",
+            "note": "controlled second"
+          },
+          "context": {
+            "opportunity": "b",
+            "mechanism": "EXPLICIT_PAID_REQUEST",
+            "signal": "controlled",
+            "industry": "controlled",
+            "priceBand": "1e1"
+          }
+        }
+      ],
+      "pass": true,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "inferred": null
+      },
+      "unrestricted": {
+        "tier": "COMPARABLE",
+        "used": [
+          "fact:first",
+          "fact:second"
+        ]
+      }
+    },
+    {
+      "label": "explicit rejected with same buyer valid peer",
+      "observations": [
+        {
+          "id": "fact:first",
+          "value": {
+            "kind": "POINT",
+            "value": 14
+          },
+          "source": {
+            "kind": "CLAIM",
+            "ref": "claim-first",
+            "note": "controlled first"
+          },
+          "context": {
+            "opportunity": "target",
+            "mechanism": "EXPLICIT_PAID_REQUEST",
+            "signal": "controlled",
+            "industry": "controlled",
+            "priceBand": "1e1"
+          }
+        }
+      ],
+      "pass": true,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "inferred": null
+      },
+      "unrestricted": {
+        "tier": "DIRECT",
+        "used": [
+          "fact:first"
+        ]
+      }
+    },
+    {
+      "label": "explicit rejected with foreign ledger",
+      "observations": [
+        {
+          "id": "ledger:daysToCash:a",
+          "value": {
+            "kind": "POINT",
+            "value": 6
+          },
+          "source": {
+            "kind": "LEDGER_ENTRY",
+            "ref": "a",
+            "note": "money ledger of \"Controlled timing card a\": spend customer-funded 1, self-funded 0; days lead→commitment 2, commitment→funds 3, funds→usable 1; supplier outlays 1 in 1 payment(s), owed 0; refunds/chargebacks 0, receivables 0, peak working capital 1; restricted 0, usable cash 5; identities gross_billings unknown, gross_margin unknown, net_profit unknown, settled_cash unknown, retained_cash unknown, owner_distributions unknown, enterprise_value unknown, borrowed_proceeds unknown, usable_cash unknown"
+          },
+          "context": {
+            "opportunity": "target",
+            "mechanism": "EXPLICIT_PAID_REQUEST",
+            "signal": "controlled",
+            "industry": "controlled",
+            "priceBand": "1e1"
+          }
+        }
+      ],
+      "pass": true,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "inferred": null
+      },
+      "unrestricted": {
+        "tier": "DIRECT",
+        "used": [
+          "ledger:daysToCash:a"
+        ]
+      }
+    },
+    {
+      "label": "explicit rejected with exact complete own ledger",
+      "observations": [
+        {
+          "id": "ledger:daysToCash:target",
+          "value": {
+            "kind": "POINT",
+            "value": 6
+          },
+          "source": {
+            "kind": "LEDGER_ENTRY",
+            "ref": "target",
+            "note": "money ledger of \"Controlled timing card target\": spend customer-funded 1, self-funded 0; days lead→commitment 2, commitment→funds 3, funds→usable 1; supplier outlays 1 in 1 payment(s), owed 0; refunds/chargebacks 0, receivables 0, peak working capital 1; restricted 0, usable cash 5; identities gross_billings unknown, gross_margin unknown, net_profit unknown, settled_cash unknown, retained_cash unknown, owner_distributions unknown, enterprise_value unknown, borrowed_proceeds unknown, usable_cash unknown"
+          },
+          "context": {
+            "opportunity": "target",
+            "mechanism": "EXPLICIT_PAID_REQUEST",
+            "signal": "controlled",
+            "industry": "controlled",
+            "priceBand": "1e1"
+          }
+        }
+      ],
+      "pass": true,
+      "model": {
+        "value": null,
+        "low": 5.089981058443268,
+        "high": 7.0727178719620465,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "LEDGER_ENTRY",
+          "ref": "target",
+          "note": "money ledger of \"Controlled timing card target\": spend customer-funded 1, self-funded 0; days lead→commitment 2, commitment→funds 3, funds→usable 1; supplier outlays 1 in 1 payment(s), owed 0; refunds/chargebacks 0, receivables 0, peak working capital 1; restricted 0, usable cash 5; identities gross_billings unknown, gross_margin unknown, net_profit unknown, settled_cash unknown, retained_cash unknown, owner_distributions unknown, enterprise_value unknown, borrowed_proceeds unknown, usable_cash unknown"
+        },
+        "inferred": {
+          "tier": "DIRECT",
+          "justified": true
+        }
+      },
+      "unrestricted": {
+        "tier": "DIRECT",
+        "used": [
+          "ledger:daysToCash:target"
+        ]
+      }
+    },
+    {
+      "label": "explicit rejected with own and two valid peers",
+      "observations": [
+        {
+          "id": "ledger:daysToCash:target",
+          "value": {
+            "kind": "POINT",
+            "value": 6
+          },
+          "source": {
+            "kind": "LEDGER_ENTRY",
+            "ref": "target",
+            "note": "money ledger of \"Controlled timing card target\": spend customer-funded 1, self-funded 0; days lead→commitment 2, commitment→funds 3, funds→usable 1; supplier outlays 1 in 1 payment(s), owed 0; refunds/chargebacks 0, receivables 0, peak working capital 1; restricted 0, usable cash 5; identities gross_billings unknown, gross_margin unknown, net_profit unknown, settled_cash unknown, retained_cash unknown, owner_distributions unknown, enterprise_value unknown, borrowed_proceeds unknown, usable_cash unknown"
+          },
+          "context": {
+            "opportunity": "target",
+            "mechanism": "EXPLICIT_PAID_REQUEST",
+            "signal": "controlled",
+            "industry": "controlled",
+            "priceBand": "1e1"
+          }
+        },
+        {
+          "id": "fact:first",
+          "value": {
+            "kind": "POINT",
+            "value": 14
+          },
+          "source": {
+            "kind": "CLAIM",
+            "ref": "claim-first",
+            "note": "controlled first"
+          },
+          "context": {
+            "opportunity": "a",
+            "mechanism": "EXPLICIT_PAID_REQUEST",
+            "signal": "controlled",
+            "industry": "controlled",
+            "priceBand": "1e1"
+          }
+        },
+        {
+          "id": "fact:second",
+          "value": {
+            "kind": "POINT",
+            "value": 10
+          },
+          "source": {
+            "kind": "CLAIM",
+            "ref": "claim-second",
+            "note": "controlled second"
+          },
+          "context": {
+            "opportunity": "b",
+            "mechanism": "EXPLICIT_PAID_REQUEST",
+            "signal": "controlled",
+            "industry": "controlled",
+            "priceBand": "1e1"
+          }
+        }
+      ],
+      "pass": true,
+      "model": {
+        "value": null,
+        "low": 5.089981058443268,
+        "high": 7.0727178719620465,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "LEDGER_ENTRY",
+          "ref": "target",
+          "note": "money ledger of \"Controlled timing card target\": spend customer-funded 1, self-funded 0; days lead→commitment 2, commitment→funds 3, funds→usable 1; supplier outlays 1 in 1 payment(s), owed 0; refunds/chargebacks 0, receivables 0, peak working capital 1; restricted 0, usable cash 5; identities gross_billings unknown, gross_margin unknown, net_profit unknown, settled_cash unknown, retained_cash unknown, owner_distributions unknown, enterprise_value unknown, borrowed_proceeds unknown, usable_cash unknown"
+        },
+        "inferred": {
+          "tier": "DIRECT",
+          "justified": true
+        }
+      },
+      "unrestricted": {
+        "tier": "DIRECT",
+        "used": [
+          "ledger:daysToCash:target"
+        ]
+      }
+    },
+    {
+      "label": "explicit rejected with incomplete own and foreign ledger",
+      "observations": [
+        {
+          "id": "ledger:daysToCash:a",
+          "value": {
+            "kind": "POINT",
+            "value": 6
+          },
+          "source": {
+            "kind": "LEDGER_ENTRY",
+            "ref": "a",
+            "note": "money ledger of \"Controlled timing card a\": spend customer-funded 1, self-funded 0; days lead→commitment 2, commitment→funds 3, funds→usable 1; supplier outlays 1 in 1 payment(s), owed 0; refunds/chargebacks 0, receivables 0, peak working capital 1; restricted 0, usable cash 5; identities gross_billings unknown, gross_margin unknown, net_profit unknown, settled_cash unknown, retained_cash unknown, owner_distributions unknown, enterprise_value unknown, borrowed_proceeds unknown, usable_cash unknown"
+          },
+          "context": {
+            "opportunity": "target",
+            "mechanism": "EXPLICIT_PAID_REQUEST",
+            "signal": "controlled",
+            "industry": "controlled",
+            "priceBand": "1e1"
+          }
+        }
+      ],
+      "pass": true,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "inferred": null
+      },
+      "unrestricted": {
+        "tier": "DIRECT",
+        "used": [
+          "ledger:daysToCash:a"
+        ]
+      }
+    },
+    {
+      "label": "explicit rejected with mismatched ledger route key",
+      "observations": [
+        {
+          "id": "ledger:daysToCash:target",
+          "value": {
+            "kind": "POINT",
+            "value": 6
+          },
+          "source": {
+            "kind": "LEDGER_ENTRY",
+            "ref": "target",
+            "note": "money ledger of \"Controlled timing card target\": spend customer-funded 1, self-funded 0; days lead→commitment 2, commitment→funds 3, funds→usable 1; supplier outlays 1 in 1 payment(s), owed 0; refunds/chargebacks 0, receivables 0, peak working capital 1; restricted 0, usable cash 5; identities gross_billings unknown, gross_margin unknown, net_profit unknown, settled_cash unknown, retained_cash unknown, owner_distributions unknown, enterprise_value unknown, borrowed_proceeds unknown, usable_cash unknown"
+          },
+          "context": {
+            "opportunity": "target",
+            "mechanism": "EXPLICIT_PAID_REQUEST",
+            "signal": "controlled",
+            "industry": "controlled",
+            "priceBand": "1e1"
+          }
+        }
+      ],
+      "pass": true,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "inferred": null
+      },
+      "unrestricted": {
+        "tier": "DIRECT",
+        "used": [
+          "ledger:daysToCash:target"
+        ]
+      }
+    },
+    {
+      "label": "explicit rejected with mismatched opening currency",
+      "observations": [
+        {
+          "id": "ledger:daysToCash:target",
+          "value": {
+            "kind": "POINT",
+            "value": 6
+          },
+          "source": {
+            "kind": "LEDGER_ENTRY",
+            "ref": "target",
+            "note": "money ledger of \"Controlled timing card target\": spend customer-funded 1, self-funded 0; days lead→commitment 2, commitment→funds 3, funds→usable 1; supplier outlays 1 in 1 payment(s), owed 0; refunds/chargebacks 0, receivables 0, peak working capital 1; restricted 0, usable cash 5; identities gross_billings unknown, gross_margin unknown, net_profit unknown, settled_cash unknown, retained_cash unknown, owner_distributions unknown, enterprise_value unknown, borrowed_proceeds unknown, usable_cash unknown"
+          },
+          "context": {
+            "opportunity": "target",
+            "mechanism": "EXPLICIT_PAID_REQUEST",
+            "signal": "controlled",
+            "industry": "controlled",
+            "priceBand": "1e1"
+          }
+        }
+      ],
+      "pass": true,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "inferred": null
+      },
+      "unrestricted": {
+        "tier": "DIRECT",
+        "used": [
+          "ledger:daysToCash:target"
+        ]
+      }
+    },
+    {
+      "label": "explicit rejected with negative own stage",
+      "observations": [
+        {
+          "id": "ledger:daysToCash:target",
+          "value": {
+            "kind": "POINT",
+            "value": 3
+          },
+          "source": {
+            "kind": "LEDGER_ENTRY",
+            "ref": "target",
+            "note": "money ledger of \"Controlled timing card target\": spend customer-funded 1, self-funded 0; days lead→commitment -1, commitment→funds 3, funds→usable 1; supplier outlays 1 in 1 payment(s), owed 0; refunds/chargebacks 0, receivables 0, peak working capital 1; restricted 0, usable cash 5; identities gross_billings unknown, gross_margin unknown, net_profit unknown, settled_cash unknown, retained_cash unknown, owner_distributions unknown, enterprise_value unknown, borrowed_proceeds unknown, usable_cash unknown"
+          },
+          "context": {
+            "opportunity": "target",
+            "mechanism": "EXPLICIT_PAID_REQUEST",
+            "signal": "controlled",
+            "industry": "controlled",
+            "priceBand": "1e1"
+          }
+        }
+      ],
+      "pass": true,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "inferred": null
+      },
+      "unrestricted": {
+        "tier": "DIRECT",
+        "used": [
+          "ledger:daysToCash:target"
+        ]
+      }
+    },
+    {
+      "label": "explicit rejected with nonfinite own stage",
+      "observations": [
+        {
+          "id": "ledger:daysToCash:target",
+          "value": {
+            "kind": "POINT",
+            "value": null
+          },
+          "source": {
+            "kind": "LEDGER_ENTRY",
+            "ref": "target",
+            "note": "money ledger of \"Controlled timing card target\": spend customer-funded 1, self-funded 0; days lead→commitment 2, commitment→funds unknown, funds→usable 1; supplier outlays 1 in 1 payment(s), owed 0; refunds/chargebacks 0, receivables 0, peak working capital 1; restricted 0, usable cash 5; identities gross_billings unknown, gross_margin unknown, net_profit unknown, settled_cash unknown, retained_cash unknown, owner_distributions unknown, enterprise_value unknown, borrowed_proceeds unknown, usable_cash unknown"
+          },
+          "context": {
+            "opportunity": "target",
+            "mechanism": "EXPLICIT_PAID_REQUEST",
+            "signal": "controlled",
+            "industry": "controlled",
+            "priceBand": "1e1"
+          }
+        }
+      ],
+      "pass": true,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "inferred": null
+      },
+      "unrestricted": null
+    },
+    {
+      "label": "explicit rejected with duplicated opening",
+      "observations": [],
+      "pass": true,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "inferred": null
+      },
+      "unrestricted": null
+    },
+    {
+      "label": "explicit rejected with mismatched opening mechanism",
+      "observations": [
+        {
+          "id": "ledger:daysToCash:target",
+          "value": {
+            "kind": "POINT",
+            "value": 6
+          },
+          "source": {
+            "kind": "LEDGER_ENTRY",
+            "ref": "target",
+            "note": "money ledger of \"Controlled timing card target\": spend customer-funded 1, self-funded 0; days lead→commitment 2, commitment→funds 3, funds→usable 1; supplier outlays 1 in 1 payment(s), owed 0; refunds/chargebacks 0, receivables 0, peak working capital 1; restricted 0, usable cash 5; identities gross_billings unknown, gross_margin unknown, net_profit unknown, settled_cash unknown, retained_cash unknown, owner_distributions unknown, enterprise_value unknown, borrowed_proceeds unknown, usable_cash unknown"
+          },
+          "context": {
+            "opportunity": "target",
+            "mechanism": "OTHER_MECHANISM",
+            "signal": "controlled",
+            "industry": "controlled",
+            "priceBand": "1e1"
+          }
+        }
+      ],
+      "pass": true,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "inferred": null
+      },
+      "unrestricted": {
+        "tier": "MECHANISM",
+        "used": [
+          "ledger:daysToCash:target"
+        ]
+      }
+    },
+    {
+      "label": "explicit rejected with overbound total timing",
+      "observations": [
+        {
+          "id": "ledger:daysToCash:target",
+          "value": {
+            "kind": "POINT",
+            "value": 4001
+          },
+          "source": {
+            "kind": "LEDGER_ENTRY",
+            "ref": "target",
+            "note": "money ledger of \"Controlled timing card target\": spend customer-funded 1, self-funded 0; days lead→commitment 2000, commitment→funds 2000, funds→usable 1; supplier outlays 1 in 1 payment(s), owed 0; refunds/chargebacks 0, receivables 0, peak working capital 1; restricted 0, usable cash 5; identities gross_billings unknown, gross_margin unknown, net_profit unknown, settled_cash unknown, retained_cash unknown, owner_distributions unknown, enterprise_value unknown, borrowed_proceeds unknown, usable_cash unknown"
+          },
+          "context": {
+            "opportunity": "target",
+            "mechanism": "EXPLICIT_PAID_REQUEST",
+            "signal": "controlled",
+            "industry": "controlled",
+            "priceBand": "1e1"
+          }
+        }
+      ],
+      "pass": true,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null,
+        "inferred": null
+      },
+      "unrestricted": {
+        "tier": "DIRECT",
+        "used": [
+          "ledger:daysToCash:target"
+        ]
+      }
+    },
+    {
+      "label": "no own card with two valid comparable terms",
+      "observations": [
+        {
+          "id": "fact:first",
+          "value": {
+            "kind": "POINT",
+            "value": 14
+          },
+          "source": {
+            "kind": "CLAIM",
+            "ref": "claim-first",
+            "note": "controlled first"
+          },
+          "context": {
+            "opportunity": "a",
+            "mechanism": "EXPLICIT_PAID_REQUEST",
+            "signal": "controlled",
+            "industry": "controlled",
+            "priceBand": "1e1"
+          }
+        },
+        {
+          "id": "fact:second",
+          "value": {
+            "kind": "POINT",
+            "value": 10
+          },
+          "source": {
+            "kind": "CLAIM",
+            "ref": "claim-second",
+            "note": "controlled second"
+          },
+          "context": {
+            "opportunity": "b",
+            "mechanism": "EXPLICIT_PAID_REQUEST",
+            "signal": "controlled",
+            "industry": "controlled",
+            "priceBand": "1e1"
+          }
+        }
+      ],
+      "pass": true,
+      "model": {
+        "value": null,
+        "low": 2.525917485416818,
+        "high": 51.767434571790865,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "claim-first",
+          "note": "controlled first"
+        },
+        "inferred": {
+          "tier": "COMPARABLE",
+          "justified": true
+        }
+      },
+      "unrestricted": {
+        "tier": "COMPARABLE",
+        "used": [
+          "fact:first",
+          "fact:second"
+        ]
+      }
+    },
+    {
+      "label": "no own card with one valid comparable term",
+      "observations": [
+        {
+          "id": "fact:first",
+          "value": {
+            "kind": "POINT",
+            "value": 14
+          },
+          "source": {
+            "kind": "CLAIM",
+            "ref": "claim-first",
+            "note": "controlled first"
+          },
+          "context": {
+            "opportunity": "a",
+            "mechanism": "EXPLICIT_PAID_REQUEST",
+            "signal": "controlled",
+            "industry": "controlled",
+            "priceBand": "1e1"
+          }
+        }
+      ],
+      "pass": true,
+      "model": {
+        "value": null,
+        "low": 6.780434425294924,
+        "high": 28.906702388980722,
+        "provenance": "UNKNOWN",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "claim-first",
+          "note": "controlled first"
+        },
+        "inferred": {
+          "tier": "COMPARABLE",
+          "justified": false
+        }
+      },
+      "unrestricted": {
+        "tier": "COMPARABLE",
+        "used": [
+          "fact:first"
+        ]
+      }
+    },
+    {
+      "label": "valid target direct interval remains adverse",
+      "observations": [],
+      "pass": true,
+      "model": {
+        "value": 14,
+        "low": 14,
+        "high": 14,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "claim-valid"
+        },
+        "inferred": null
+      },
+      "unrestricted": null
+    },
+    {
+      "label": "valid target zero direct remains immediate",
+      "observations": [],
+      "pass": true,
+      "model": {
+        "value": 0,
+        "low": 0,
+        "high": 0,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "claim-valid"
+        },
+        "inferred": null
+      },
+      "unrestricted": null
+    },
+    {
+      "label": "current EVIDENCE term",
+      "pass": true,
+      "model": {
+        "value": 3,
+        "low": 3,
+        "high": 3,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "claim-actual-clock"
+        }
+      },
+      "selling": {
+        "selling": 2,
+        "inTime": 1
+      },
+      "unrestricted": "DIRECT"
+    },
+    {
+      "label": "expired declared validity",
+      "pass": true,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null
+      },
+      "selling": {
+        "selling": 0.03508771929824561,
+        "inTime": 0.03508771929824561
+      },
+      "unrestricted": "DIRECT"
+    },
+    {
+      "label": "invalidated claim",
+      "pass": true,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null
+      },
+      "selling": {
+        "selling": 0.03508771929824561,
+        "inTime": 0.03508771929824561
+      }
+    },
+    {
+      "label": "stale default validity",
+      "pass": true,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null
+      },
+      "selling": {
+        "selling": 0.03508771929824561,
+        "inTime": 0.03508771929824561
+      },
+      "unrestricted": "DIRECT"
+    },
+    {
+      "label": "future source date",
+      "pass": true,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null
+      },
+      "selling": {
+        "selling": 0.03508771929824561,
+        "inTime": 0.03508771929824561
+      }
+    },
+    {
+      "label": "impossible chronology",
+      "pass": true,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null
+      },
+      "selling": {
+        "selling": 0.03508771929824561,
+        "inTime": 0.03508771929824561
+      }
+    },
+    {
+      "label": "malformed impossible date",
+      "pass": true,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null
+      },
+      "selling": {
+        "selling": 0.03508771929824561,
+        "inTime": 0.03508771929824561
+      },
+      "unrestricted": "DIRECT"
+    },
+    {
+      "label": "inclusive date-only eligibility",
+      "pass": true,
+      "model": {
+        "value": 3,
+        "low": 3,
+        "high": 3,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "claim-actual-clock"
+        }
+      },
+      "selling": {
+        "selling": 2,
+        "inTime": 1
+      },
+      "unrestricted": "DIRECT"
+    },
+    {
+      "label": "source metadata absent",
+      "pass": true,
+      "model": {
+        "value": 3,
+        "low": 3,
+        "high": 3,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "claim-actual-clock"
+        }
+      },
+      "selling": {
+        "selling": 2,
+        "inTime": 1
+      },
+      "unrestricted": "DIRECT"
+    },
+    {
+      "label": "knowledge unavailable",
+      "pass": true,
+      "model": {
+        "value": 3,
+        "low": 3,
+        "high": 3,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "CLAIM",
+          "ref": "claim-actual-clock"
+        }
+      },
+      "selling": {
+        "selling": 2,
+        "inTime": 1
+      },
+      "unrestricted": "DIRECT"
+    },
+    {
+      "label": "native N1 historical contradiction plus controlled clock",
+      "pass": true,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null
+      },
+      "selling": {
+        "selling": 0.03508771929824561,
+        "inTime": 0.03508771929824561
+      },
+      "unrestricted": "DIRECT"
+    },
+    {
+      "label": "historical expired date on request plus controlled clock",
+      "pass": true,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null
+      },
+      "selling": {
+        "selling": 0.03508771929824561,
+        "inTime": 0.03508771929824561
+      },
+      "unrestricted": "DIRECT"
+    },
+    {
+      "label": "recommendation assumption not contested",
+      "pass": true,
+      "model": {
+        "value": 3,
+        "low": 3,
+        "high": 3,
+        "provenance": "ASSUMPTION",
+        "source": {
+          "kind": "CARD_FACT",
+          "ref": "actual-clock",
+          "note": "Brain's proposal"
+        }
+      },
+      "selling": {
+        "selling": 2,
+        "inTime": 1
+      },
+      "unrestricted": "DIRECT"
+    },
+    {
+      "label": "valid current exact own ledger survives invalid clock",
+      "pass": true,
+      "model": {
+        "value": null,
+        "low": 5.089981058443268,
+        "high": 7.0727178719620465,
+        "provenance": "EVIDENCE",
+        "source": {
+          "kind": "LEDGER_ENTRY",
+          "ref": "target",
+          "note": "money ledger of \"Controlled timing card target\": spend customer-funded 1, self-funded 0; days lead→commitment 2, commitment→funds 3, funds→usable 1; supplier outlays 1 in 1 payment(s), owed 0; refunds/chargebacks 0, receivables 0, peak working capital 1; restricted 0, usable cash 5; identities gross_billings unknown, gross_margin unknown, net_profit unknown, settled_cash unknown, retained_cash unknown, owner_distributions unknown, enterprise_value unknown, borrowed_proceeds unknown, usable_cash unknown"
+        }
+      },
+      "selling": {
+        "selling": 0,
+        "inTime": 0
+      },
+      "unrestricted": "DIRECT"
+    },
+    {
+      "label": "historical Lead Smart nondeadline",
+      "pass": true,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null
+      },
+      "selling": {
+        "selling": 0.03508771929824561,
+        "inTime": 0.03508771929824561
+      }
+    },
+    {
+      "label": "historical Lugg cadence",
+      "pass": true,
+      "model": {
+        "value": null,
+        "low": 3,
+        "high": 60,
+        "provenance": "UNKNOWN",
+        "source": null
+      },
+      "selling": {
+        "selling": 0.03508771929824561,
+        "inTime": 0.03508771929824561
+      }
+    }
+  ]
+}

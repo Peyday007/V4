@@ -1,0 +1,64 @@
+{
+  "classification": "Controlled native lead, reuse and collection filter diagnostic; no actual market qualification. Conversion body mocked solely to detect unscoped recomputation; no claim of actual constructed clock.",
+  "scenario": "90850541d965bf5fb26f29b810f4d4eb1b2cc000",
+  "plan": "edb60c524911eb524c6a31557599fa7d1d0c66c2",
+  "pass": 6,
+  "total": 6,
+  "rows": [
+    {
+      "name": "current excluded opening has no lead",
+      "pass": true,
+      "got": null
+    },
+    {
+      "name": "naive scope allowance offers fallback lead with no candidate/portfolio",
+      "pass": true,
+      "got": {
+        "key": "fixture",
+        "demand": {
+          "name": "Law firms"
+        },
+        "need": {
+          "from": "OPENING",
+          "ref": "controlled-opening"
+        }
+      }
+    },
+    {
+      "name": "exact scoped conversion is reused",
+      "pass": true,
+      "got": {
+        "daysToCash": {
+          "value": 14,
+          "low": 14,
+          "high": 14,
+          "provenance": "ASSUMPTION"
+        }
+      }
+    },
+    {
+      "name": "absent conversion invokes unscoped model conversion",
+      "pass": true,
+      "got": {
+        "opportunity": {
+          "id": "arr_fixture"
+        },
+        "daysToCash": {
+          "value": null,
+          "low": 1,
+          "high": 6,
+          "provenance": "ASSUMPTION"
+        }
+      }
+    },
+    {
+      "name": "refused branch constructs plan steps without local deadline collection rejection",
+      "pass": true,
+      "got": true
+    },
+    {
+      "name": "existing generic deadline filter excludes explicit after-deadline collection only",
+      "pass": true
+    }
+  ]
+}

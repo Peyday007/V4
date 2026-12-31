@@ -1,0 +1,259 @@
+diff --git a/server/services/cash/goalScenario.ts b/server/services/cash/goalScenario.ts
+index 9085054..625ce4f 100644
+--- a/server/services/cash/goalScenario.ts
++++ b/server/services/cash/goalScenario.ts
+@@ -161,6 +161,8 @@ export interface ModelInput {
+   /** Original admitted current settlement interval; value/low/high retain the adverse planning endpoint.
+    * Only the favorable-bound impossibility proof may use its low, never the conservative forecast. */
+   settlementBounds?: { low: number; high: number };
++  /** Evidence of own minimum only; upper funding remains unestablished. */
++  fundingMinimum?: { amount: number; field: 'exposure' | 'requiredCapital'; sourceKind: 'CLAIM' | 'CARD_FACT'; sourceRef: string };
+   /** Structured audit identity only. Economic equivalence keys deliberately omit it. */
+   selectedEvidence?: SelectedObservationEvidence[];
+   /**
+@@ -1949,7 +1951,7 @@ export const populationMarket = (population: string) => `${ARRANGEMENT_ID_PREFIX
+  * risk, and the three took every design slot their buyers had.
+  */
+ export function modelledTwinKey(one: PlannedOpening): string {
+-  const input = (x: ModelInput | undefined) => (x ? { value: x.value, low: x.low, high: x.high, provenance: x.provenance, distribution: x.distribution ?? null, inferred: x.inferred ?? null, takeShare: x.takeShare ?? null, ...(x.settlementBounds ? { settlementBounds: x.settlementBounds } : {}) } : null);
++  const input = (x: ModelInput | undefined) => (x ? { value: x.value, low: x.low, high: x.high, provenance: x.provenance, distribution: x.distribution ?? null, inferred: x.inferred ?? null, takeShare: x.takeShare ?? null, ...(x.settlementBounds ? { settlementBounds: x.settlementBounds } : {}), ...(x.fundingMinimum !== undefined ? { fundingMinimum: x.fundingMinimum } : {}) } : null);
+   const o = one.opportunity;
+   const { arrangementKey: _key, ...estimated } = one.estimated ?? ({ arrangementKey: '' } as NonNullable<ModelledOpportunity['estimated']>);
+   const pv = one.priceVariable;
+@@ -2466,6 +2468,54 @@ function kindToProvenance(fact: CashCardFact | null): { provenance: VariableProv
+   return { provenance: 'ASSUMPTION', source: { kind: 'CARD_FACT', ref: fact.id, note: fact.kind === 'PERSON' ? 'a person said so' : "Brain's proposal" } };
+ }
+ 
++/** A numeric exposure fact is not necessarily own pre-collection funding. */
++function modelFundingFact(fact: CashCardFact | null, currency: string, contests: readonly CardContest[], knowledge: CashKnowledge | null, now: Date, top: number): ModelInput | null {
++  if (!fact || contests.some(c => c.scope === 'OPENING' || c.field === 'exposure' || c.field === 'requiredCapital')) return null;
++  const figures = readMoneyFigures(fact.value, currency, true);
++  if (figures.length < 1 || figures.length > 2 || figures.some(f => f.perUnit)) return null;
++  const value = figures[0]!.cents / 100;
++  const source = fact.kind === 'EVIDENCE' && fact.claimId ? knowledge?.sources.get(fact.claimId) : undefined;
++  if (source) {
++    const dated = { observedAt: source.sourceDate ?? fact.createdAt, validUntil: source.validUntil };
++    if (source.invalidationMetAt || observationChronologyIssue(dated, now) ||
++        ageOf({ id: fact.id, value: { kind: 'POINT', value }, context: {}, lineage: [], source: { kind: 'CLAIM', ref: fact.claimId! }, ...dated }, CASH_QUANTITIES.capitalShare.freshDays, now).pastDays > 0) return null;
++  }
++  const text = figures.reduce((t, f) => t.replace(f.text, '#'), fact.value).trim().replace(/[.!]$/, '');
++  const point = /^(?:(?:(?:minimum|required) )?(?:own )?(?:up[- ]?front|working) capital\s*(?::|is)\s*#|(?:own )?(?:up[- ]?front|working) capital (?:required|needed)\s*(?::|is)\s*#|(?:brain|seller|we|the seller) must pay (?:at least )?# (?:up[- ]?front|before (?:the )?(?:buyer|customer) pays)|(?:at least )?# (?:is )?(?:required|payable) (?:up[- ]?front|before (?:the )?(?:buyer|customer) pays)|# goes out before (?:the )?(?:buyer|customer) pays)$/i;
++  const max = /^(?:at most|up to|no more than) # (?:out|goes out) before (?:the )?(?:buyer|customer) pays(?: — the highest direct cost the sources publish)?$/i;
++  const interval = /^(?:required )?(?:own )?(?:up[- ]?front|working) capital\s*(?::|is)\s*#\s*(?:-|–|—|to|through)\s*#$/i;
++  const basis = kindToProvenance(fact);
++  if (figures.length === 1 && point.test(text)) {
++    if (!/\b(?:minimum|at least)\b/i.test(text))
++      return known(value, basis.provenance, basis.source, 'stated own money required before collection');
++    return { value: null, low: value, high: Math.max(value, top), provenance: 'ASSUMPTION', source: basis.source, ...(fact.kind === 'EVIDENCE' && (fact.field === 'exposure' || fact.field === 'requiredCapital') ? { fundingMinimum: { amount: value, field: fact.field, sourceKind: fact.claimId ? 'CLAIM' as const : 'CARD_FACT' as const, sourceRef: fact.claimId ?? fact.id } } : {}), note: 'stated lower requirement only; upper funding unestablished and swept at the price, not proof of affordability' };
++  }
++  if (figures.length === 1 && max.test(text))
++    return { value: null, low: 0, high: value, provenance: 'ASSUMPTION', source: basis.source, note: 'stated maximum/proposal only; actual pre-collection requirement unestablished' };
++  if (figures.length === 2 && interval.test(text) && figures[1]!.cents >= figures[0]!.cents)
++    return { value: null, low: value, high: figures[1]!.cents / 100, provenance: 'ASSUMPTION', source: basis.source, note: 'stated funding interval, not a measured complete requirement' };
++  return null;
++}
++
++/** An explicit bad source must not regain authority through generic inference. */
++function selectModelFunding(opportunity: CashOpportunity, currency: string, exposure: CashCardFact | null, required: CashCardFact | null, contests: readonly CardContest[], knowledge: CashKnowledge | null, now: Date, top: number): ModelInput | null {
++  const peak = opportunity.peakFundingCents;
++  const raw = peak !== null && Number.isSafeInteger(peak) && peak >= 0 ? peak / 100 : null;
++  const held = () => unknown(0, top, 'the recorded funding does not establish current own pre-collection capital; swept pending validation');
++  if (currency !== opportunity.currency || contests.some(c => c.scope === 'OPENING' || c.field === 'exposure' || c.field === 'requiredCapital')) return held();
++  const a = modelFundingFact(exposure, currency, contests, knowledge, now, top);
++  const b = modelFundingFact(required, currency, contests, knowledge, now, top);
++  if (exposure?.kind === 'EVIDENCE' && (!a || (raw !== null && raw !== a.value && raw !== a.low && raw !== a.high))) return held();
++  if (required?.kind === 'EVIDENCE' && !b) return held();
++  if (exposure?.kind === 'EVIDENCE' && required?.kind === 'EVIDENCE' &&
++      (a!.low !== b!.low || a!.high !== b!.high || a!.value !== b!.value || a!.fundingMinimum?.amount !== b!.fundingMinimum?.amount)) return held();
++  if (required?.kind === 'EVIDENCE' && b) return b;
++  if (a) return a;
++  if (b) return b;
++  if (exposure || required || (peak !== null && raw === null)) return held();
++  return raw !== null ? known(raw, 'ASSUMPTION', { kind: 'CASH_OPPORTUNITY', ref: opportunity.id }, 'unverified money tied up before it pays') : null;
++}
++
+ function known(value: number, provenance: VariableProvenance, source: SourceRef | null, note: string): ModelInput {
+   return { value, low: value, high: value, provenance, source, note };
+ }
+@@ -2838,18 +2888,8 @@ export async function modelOpportunity(
+   // Research answers "how much goes out before any comes back" as requiredCapital.
+   const capitalFact = fact('requiredCapital');
+   const capitalFigures = capitalFact ? readMoneyFigures(capitalFact.value, currency).filter((one) => !one.perUnit) : [];
+-  /*
+-   * A route's own capital figure is a hypothesis like its price: where no evidence stands behind the column and research
+-   * established how much goes out before any comes back, the researched figure is the capital (rehearsal, 2026-11-30:
+-   * "$0 goes out before the customer pays", verified, still read "money tied up is assumed").
+-   */
+-  const researchedCapital = kindToProvenance(exposure).provenance !== 'EVIDENCE' && capitalFact?.kind === 'EVIDENCE' && capitalFigures.length > 0;
+-  let capital: ModelInput =
+-    opportunity.peakFundingCents !== null && !researchedCapital
+-      ? known(opportunity.peakFundingCents / 100, kindToProvenance(exposure).provenance === 'UNKNOWN' ? 'ASSUMPTION' : kindToProvenance(exposure).provenance, kindToProvenance(exposure).source ?? ref, 'money tied up before it pays')
+-      : capitalFigures.length > 0
+-        ? known(Math.max(...capitalFigures.map((one) => one.cents)) / 100, kindToProvenance(capitalFact).provenance, kindToProvenance(capitalFact).source, 'the most that goes out before any comes back')
+-        : ownMechanismCapital(inferOr(knowledge, 'capitalShare', opportunity, now, unknown(0, top, 'nobody has established the money tied up; swept from nothing to the whole price'), top, ' as a share of the top price'), top);
++  let capital: ModelInput = selectModelFunding(opportunity, currency, exposure, capitalFact, contests, knowledge, now, top)
++    ?? ownMechanismCapital(inferOr(knowledge, 'capitalShare', opportunity, now, unknown(0, top, 'nobody has established the money tied up; swept from nothing to the whole price'), top, ' as a share of the top price'), top);
+ 
+   const hoursFact = fact('hours');
+   const fulfilmentStated = fact('fulfillment');
+diff --git a/server/services/goals/plan.ts b/server/services/goals/plan.ts
+index edb60c5..9940b13 100644
+--- a/server/services/goals/plan.ts
++++ b/server/services/goals/plan.ts
+@@ -3342,13 +3342,29 @@ async function readGoalPlanUnscoped(input: { goalId: string; now?: Date; persist
+       return { link, ok: checks.every((check) => check.ok), basis: checks.map((check) => check.basis).join(' | ') };
+     });
+     const constraintsFailed: string[] = [];
++    // A modeled breach remains a hold, but is not a measured impossibility.
++    // Keep the cautious model and the approval/chain gate, not the estimate
++    // as the owner's binding answer or the source's favourable floor.
++    const holdConstraint = (link: ChainLink, reason: string) => {
++      const check = links.find((one) => one.link === link);
++      if (check) { check.ok = false; check.basis += `; ${reason}`; }
++    };
+     for (const { one, deals } of members) {
+       if (one.capital.value !== null && one.capital.provenance !== 'UNKNOWN') {
+         const ceiling = target.capitalCeilingCents;
+         // Lots run one after another as their cash settles: the money held at once, never the sum of every lot.
+         const settles = one.daysToCash.value !== null && one.daysToCash.provenance !== 'UNKNOWN' ? one.daysToCash.value : null;
+-        const tied = lotsUnderCeiling(dealsTaken(one, deals) - one.agreedDeals + agreedLots(one), settles, target.daysLeft, one.capital.value, ceiling === null ? null : ceiling / 100).atOnce * one.capital.value;
+-        if (ceiling !== null && tied > ceiling / 100) constraintsFailed.push(`"${one.opportunity.title.slice(0, 60)}" ties up ${Math.round(tied)} ${target.currency}, more than the ${ceiling / 100} the owner said this goal may commit, held at once`);
++        const lots = dealsTaken(one, deals) - one.agreedDeals + agreedLots(one);
++        const tied = lotsUnderCeiling(lots, settles, target.daysLeft, one.capital.value, ceiling === null ? null : ceiling / 100).atOnce * one.capital.value;
++        if (ceiling !== null && tied > ceiling / 100) {
++          const floor = measuredHeldFloor(one.capital, true);
++          const measuredDays = measuredReachTimingBounds(one.daysToCash)?.low ?? null;
++          const minimum = floor === null || lots <= 0 ? null : measuredDays === null
++            ? floor * Math.min(1, lots)
++            : lotsUnderCeiling(lots, measuredDays, target.daysLeft, floor, ceiling / 100).atOnce * floor;
++          if (minimum !== null && minimum > ceiling / 100) constraintsFailed.push(`"${one.opportunity.title.slice(0, 60)}" ties up at least ${Math.round(minimum)} ${target.currency}, more than the ${ceiling / 100} the owner said this goal may commit, held at once`);
++          else holdConstraint('ECONOMICS', `the modeled capital for "${one.opportunity.title.slice(0, 60)}" exceeds the goal limit; establish its funding and recycling terms`);
++        }
+       }
+       // A late assumed or transferred clock is an unresolved timing link (see
+       // settlesState), not a measured impossibility. Use only the established
+@@ -3358,7 +3374,10 @@ async function readGoalPlanUnscoped(input: { goalId: string; now?: Date; persist
+         constraintsFailed.push(`"${one.opportunity.title.slice(0, 60)}" settles no earlier than ${measuredDays} days on the stated terms, after the ${target.daysLeft} left`);
+       }
+       if (one.price.value !== null && one.directCost.value !== null && one.directCost.provenance !== 'UNKNOWN' && one.price.value <= one.directCost.value) {
+-        constraintsFailed.push(`"${one.opportunity.title.slice(0, 60)}" costs at least what it pays`);
++        const floor = measuredHeldFloor(one.directCost);
++        const price = priceSupported(one) && !one.price.contested ? one.price.high ?? one.price.value : null;
++        if (floor !== null && price !== null && Number.isFinite(price) && price >= 0 && floor >= price) constraintsFailed.push(`"${one.opportunity.title.slice(0, 60)}" costs at least what it pays`);
++        else holdConstraint('ECONOMICS', `the modeled direct cost for "${one.opportunity.title.slice(0, 60)}" reaches or exceeds its price; establish both terms`);
+       }
+       if (one.opportunity.expiresAt && Date.parse(one.opportunity.expiresAt) < now.getTime()) constraintsFailed.push(`"${one.opportunity.title.slice(0, 60)}" closed on ${one.opportunity.expiresAt.slice(0, 10)}`);
+     }
+@@ -3389,7 +3408,8 @@ async function readGoalPlanUnscoped(input: { goalId: string; now?: Date; persist
+         const taken = volumeEstablished(one) && one.repeatable ? Math.min(deals, buyersLeft(one) ?? deals) : deals;
+         const fresh = unproven || !(priceSupported(one) || counting.has(one)) ? 0 : taken;
+         // On a net target the best case is net too: the top price less the lowest cost of each deal, agreed ones included.
+-        const kept = net ? agreedToward(one, true, 'LOW') - fresh * costPerDeal(one, 'LOW') : one.agreedValue;
++        const favourable = optimisticHeldCost(one);
++        const kept = net ? agreedToward(favourable, true, 'LOW') - fresh * costPerDeal(favourable, 'LOW') : one.agreedValue;
+         return sum + kept + fresh * (one.price.high ?? one.price.value ?? 0);
+       }, 0);
+     const best = reachOf(new Set());
+@@ -3438,7 +3458,9 @@ async function readGoalPlanUnscoped(input: { goalId: string; now?: Date; persist
+       const test = target.capitalBeforeProofCents / 100;
+       const starters = members.filter(({ one }) => !one.competitiveAward && !(one.capital.value !== null && one.capital.provenance !== 'UNKNOWN' && one.capital.value > test));
+       if (members.length > 0 && starters.length === 0 && !members.some(({ one }) => one.competitiveAward)) {
+-        constraintsFailed.push(`no step can start with ${test} ${target.currency} or less tied up, which is all the owner allows before money comes in`);
++        const minimumStarters = members.filter(({ one }) => !one.competitiveAward && !((measuredHeldFloor(one.capital, true) ?? 0) > test));
++        if (minimumStarters.length === 0) constraintsFailed.push(`no step can start with ${test} ${target.currency} or less tied up, which is all the owner allows before money comes in`);
++        else holdConstraint('ECONOMICS', `no modeled step fits the ${test} ${target.currency} before-proof limit; establish actual money tied up`);
+       }
+     }
+     const cons = conservative(members, target);
+@@ -3451,9 +3473,13 @@ async function readGoalPlanUnscoped(input: { goalId: string; now?: Date; persist
+     if (target.capitalCeilingCents !== null && cons.settled !== null && cons.settled < target.remainingCents / 100) {
+       const unconstrained = conservative(members, { ...target, capitalCeilingCents: null });
+       if (unconstrained.settled !== null && unconstrained.settled >= target.remainingCents / 100) {
+-        constraintsFailed.push(
+-          `run one after another inside the ${target.capitalCeilingCents / 100} ${target.currency} the owner said this goal may commit, the lots that settle before the deadline bring ${Math.round(cons.settled)} of the ${target.remainingCents / 100} still needed; the rest settle after the deadline`,
+-        );
++        // The cautious shortfall is not a measured ceiling. Reuse the
++        // held-market proof, whose favourable bounds can only overstate reach.
++        const limits = { capitalCeiling: target.capitalCeilingCents / 100, daysLeft: target.daysLeft };
++        const ceilings = members.map(({ one }) => heldCeiling(one, net, limits));
++        const ceiling = ceilings.reduce<number>((sum, bound) => sum + (bound ?? Infinity), 0);
++        if (ceiling < target.remainingCents / 100) constraintsFailed.push(`inside the ${limits.capitalCeiling} ${target.currency} the owner said this goal may commit, even the measured favourable lots bring at most ${Math.round(ceiling)} of the ${target.remainingCents / 100} still needed before the deadline`);
++        else holdConstraint('ECONOMICS', `the cautious capital-recycling model settles only ${Math.round(cons.settled)} inside the window; establish funding and timing`);
+       }
+     }
+     /*
+@@ -3464,18 +3490,37 @@ async function readGoalPlanUnscoped(input: { goalId: string; now?: Date; persist
+      */
+     if (target.hoursCeiling !== null) {
+       const agreedHours = members.reduce((sum, { one }) => sum + (one.hours.value !== null && one.hours.provenance !== 'UNKNOWN' ? one.agreedDeals * one.hours.value : 0), 0);
++      const minimumHours = members.reduce((sum, { one }) => sum + one.agreedDeals * (measuredHeldFloor(one.hours) ?? 0), 0);
+       if (agreedHours > target.hoursCeiling + 1e-9) {
+-        constraintsFailed.push(`the agreed deals need ${Math.round(agreedHours * 10) / 10} owner hours, more than the ${Math.round(target.hoursCeiling * 10) / 10} owner hours this goal has`);
++        if (minimumHours > target.hoursCeiling + 1e-9) constraintsFailed.push(`the agreed deals need at least ${Math.round(minimumHours * 10) / 10} owner hours, more than the ${Math.round(target.hoursCeiling * 10) / 10} owner hours this goal has`);
++        else holdConstraint('FULFILMENT', 'the modeled agreed work exceeds the owner hours limit; establish the actual performer and owner hours');
+       }
++      // A nonrepeatable strategy selects actual deals, not prospective offers.
++      // Its measured lot-hour minimum is binding. Repeatable conversion and
++      // unknown work are not counted as an unavoidable minimum here.
++      const chosenMinimum = minimumHours + members.reduce((sum, { one, deals }) => sum + (one.repeatable ? 0 : deals * (measuredHeldFloor(one.hours) ?? 0)), 0);
++      if (chosenMinimum > target.hoursCeiling + 1e-9) constraintsFailed.push('the selected nonrepeatable deals and agreed work exceed the measured owner hours limit');
+     }
+     if (sweep.infeasibleShare === 1) {
+       const run = result?.strategies.find((one) => one.key === spec.key);
+-      constraintsFailed.push(...everyCaseInfeasible(run?.violations, run?.evaluated ?? 0, members, target, { exposure: cons.exposure }));
++      const reasons = everyCaseInfeasible(run?.violations, run?.evaluated ?? 0, members, target, { exposure: cons.exposure });
++      // The tested worlds have finite modeled ranges; unanimity over those
++      // worlds does not prove an unknown input hard-bounded. Preserve the
++      // hold; direct measured limits above still supply hard failures.
++      if (reasons.length > 0) {
++        const hours = (run?.evaluated ?? 0) > 0 && (run?.violations?.hours ?? 0) >= run!.evaluated;
++        if (hours) holdConstraint('FULFILMENT', reasons.join('; '));
++        else holdConstraint('ECONOMICS', reasons.join('; '));
++      }
+     }
+     // Spread over the goal's life: the owner's weekly pace, over the weeks left.
+     if (target.capitalPerWeekCents !== null && cons.exposure !== null && target.daysLeft !== null) {
+       const room = (target.capitalPerWeekCents / 100) * Math.max(1, Math.ceil(target.daysLeft / 7));
+-      if (cons.exposure > room) constraintsFailed.push(`ties up ${Math.round(cons.exposure)} ${target.currency}, more than ${Math.round(room)} at the owner's weekly pace before the deadline`);
++      if (cons.exposure > room) {
++        const minimum = Math.max(0, ...members.map(({ one }) => measuredHeldFloor(one.capital, true) ?? 0));
++        if (minimum > room) constraintsFailed.push(`ties up at least ${Math.round(minimum)} ${target.currency}, more than ${Math.round(room)} at the owner's weekly pace before the deadline`);
++        else holdConstraint('ECONOMICS', `the modeled money tied up exceeds ${Math.round(room)} ${target.currency} at the owner's weekly pace; establish actual funding`);
++      }
+     }
+     const missing = links.find((one) => !one.ok);
+     let verdict: PlanVerdict;
+@@ -4855,7 +4900,14 @@ export function judgeFeasibility(input: {
+   return { reason, relax, headroomReach: r.headroom.reach, required: input.required, instantOnly };
+ }
+ 
+-function measuredHeldFloor(x: ModelInput): number | null {
++function measuredHeldFloor(x: ModelInput, funding = false): number | null {
++  // A source-bound minimum constrains favourable reach, not affordability.
++  if (x.fundingMinimum !== undefined) {
++    const { amount, field, sourceKind, sourceRef } = x.fundingMinimum;
++    return funding && !x.inferred && !x.contested && x.provenance === 'ASSUMPTION' && x.value === null &&
++      Number.isFinite(amount) && amount >= 0 && x.low === amount && (field === 'exposure' || field === 'requiredCapital') &&
++      (sourceKind === 'CLAIM' || sourceKind === 'CARD_FACT') && !!sourceRef && x.source?.kind === sourceKind && x.source.ref === sourceRef ? amount : null;
++  }
+   if ((x.provenance !== 'EVIDENCE' && x.provenance !== 'HISTORICAL') || x.inferred || x.contested) return null;
+   // A direct interval is modeled at its adverse high, but that high is
+   // not proof that every settlement is late or that fewer lots can settle.
+@@ -4930,7 +4982,7 @@ export function heldCeiling(one: ModelledOpportunity, net: boolean, limits: Held
+   if (limits) {
+     const days = measuredHeldFloor(one.daysToCash);
+     if (days !== null && limits.daysLeft !== null && days > limits.daysLeft) return 0;
+-    const capital = measuredHeldFloor(one.capital);
++    const capital = measuredHeldFloor(one.capital, true);
+     if (capital !== null && capital > 0 && limits.capitalCeiling !== null) {
+       if (capital > limits.capitalCeiling + 1e-9) return 0;
+       if (days !== null && days > 0 && limits.daysLeft !== null) {
+@@ -4980,7 +5032,7 @@ export function judgeHeldMarkets(input: { openings: ModelledOpportunity[]; remai
+   const relax: InfeasibleConclusion['relax'] = [];
+   if (!marketShort) {
+     if (limits.capitalCeiling !== null && total({ ...limits, capitalCeiling: null }) >= remaining - 0.5) {
+-      const steps = [...new Set(openings.flatMap((one) => { const cap = measuredHeldFloor(one.capital); return cap !== null && cap > 0 ? Array.from({ length: 200 }, (_, k) => (k + 1) * cap) : []; }))]
++      const steps = [...new Set(openings.flatMap((one) => { const cap = measuredHeldFloor(one.capital, true); return cap !== null && cap > 0 ? Array.from({ length: 200 }, (_, k) => (k + 1) * cap) : []; }))]
+         .filter((c) => c > limits.capitalCeiling! + 1e-9)
+         .sort((a, b) => a - b);
+       const enough = steps.find((c) => total({ ...limits, capitalCeiling: c }) >= remaining - 0.5);

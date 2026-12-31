@@ -1,0 +1,1032 @@
+{
+  "classification": "CONTROLLED_NATIVE_STRATEGY_HARD_LIMITS_NOT_MARKET_PROOF",
+  "node": "v24.24.0",
+  "sources": {
+    "g2-131-strategy-readonly/plan.before.ts": "edb60c524911eb524c6a31557599fa7d1d0c66c2",
+    "g2-130-owned/projection/server/services/cash/goalScenario.ts": "90850541d965bf5fb26f29b810f4d4eb1b2cc000",
+    "g2-69-owned/after/server/services/cash/towardTarget.ts": "ec9ecf8a5bf8e243bbaf9341dc053e0b921c3e0c"
+  },
+  "passed": 13,
+  "total": 32,
+  "rows": [
+    {
+      "name": "assumed capital limit",
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE"
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NOT_VIABLE"
+      },
+      "constraintsFailed": [
+        "\"controlled scoped sale\" ties up 6000 USD, more than the 1000 the owner said this goal may commit, held at once"
+      ],
+      "links": [
+        {
+          "link": "MARKET_VOLUME",
+          "ok": true,
+          "basis": "volume"
+        },
+        {
+          "link": "ECONOMICS",
+          "ok": true,
+          "basis": "cost"
+        },
+        {
+          "link": "FULFILMENT",
+          "ok": true,
+          "basis": "work"
+        }
+      ],
+      "pass": false
+    },
+    {
+      "name": "contested capital limit",
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE"
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NOT_VIABLE"
+      },
+      "constraintsFailed": [
+        "\"controlled scoped sale\" ties up 6000 USD, more than the 1000 the owner said this goal may commit, held at once"
+      ],
+      "links": [
+        {
+          "link": "MARKET_VOLUME",
+          "ok": true,
+          "basis": "volume"
+        },
+        {
+          "link": "ECONOMICS",
+          "ok": true,
+          "basis": "cost"
+        },
+        {
+          "link": "FULFILMENT",
+          "ok": true,
+          "basis": "work"
+        }
+      ],
+      "pass": false
+    },
+    {
+      "name": "inferred capital limit",
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE"
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NOT_VIABLE"
+      },
+      "constraintsFailed": [
+        "\"controlled scoped sale\" ties up 6000 USD, more than the 1000 the owner said this goal may commit, held at once"
+      ],
+      "links": [
+        {
+          "link": "MARKET_VOLUME",
+          "ok": true,
+          "basis": "volume"
+        },
+        {
+          "link": "ECONOMICS",
+          "ok": true,
+          "basis": "cost"
+        },
+        {
+          "link": "FULFILMENT",
+          "ok": true,
+          "basis": "work"
+        }
+      ],
+      "pass": false
+    },
+    {
+      "name": "capital range may fit",
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE"
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NOT_VIABLE"
+      },
+      "constraintsFailed": [
+        "\"controlled scoped sale\" ties up 6000 USD, more than the 1000 the owner said this goal may commit, held at once"
+      ],
+      "links": [
+        {
+          "link": "MARKET_VOLUME",
+          "ok": true,
+          "basis": "volume"
+        },
+        {
+          "link": "ECONOMICS",
+          "ok": true,
+          "basis": "cost"
+        },
+        {
+          "link": "FULFILMENT",
+          "ok": true,
+          "basis": "work"
+        }
+      ],
+      "pass": false
+    },
+    {
+      "name": "measured capital over limit",
+      "expected": {
+        "best": 1000,
+        "verdict": "NOT_VIABLE"
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NOT_VIABLE"
+      },
+      "constraintsFailed": [
+        "\"controlled scoped sale\" ties up 6000 USD, more than the 1000 the owner said this goal may commit, held at once"
+      ],
+      "links": [
+        {
+          "link": "MARKET_VOLUME",
+          "ok": true,
+          "basis": "volume"
+        },
+        {
+          "link": "ECONOMICS",
+          "ok": true,
+          "basis": "cost"
+        },
+        {
+          "link": "FULFILMENT",
+          "ok": true,
+          "basis": "work"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "measured capital fits",
+      "expected": {
+        "best": 1000,
+        "verdict": "RECOMMENDABLE"
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "RECOMMENDABLE"
+      },
+      "constraintsFailed": [],
+      "links": [
+        {
+          "link": "MARKET_VOLUME",
+          "ok": true,
+          "basis": "volume"
+        },
+        {
+          "link": "ECONOMICS",
+          "ok": true,
+          "basis": "cost"
+        },
+        {
+          "link": "FULFILMENT",
+          "ok": true,
+          "basis": "work"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "uncertain clock not simultaneous proof",
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE"
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NOT_VIABLE"
+      },
+      "constraintsFailed": [
+        "\"controlled scoped sale\" ties up 5000 USD, more than the 1000 the owner said this goal may commit, held at once"
+      ],
+      "links": [
+        {
+          "link": "MARKET_VOLUME",
+          "ok": true,
+          "basis": "volume"
+        },
+        {
+          "link": "ECONOMICS",
+          "ok": true,
+          "basis": "cost"
+        },
+        {
+          "link": "FULFILMENT",
+          "ok": true,
+          "basis": "work"
+        }
+      ],
+      "pass": false
+    },
+    {
+      "name": "assumed cost net",
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE"
+      },
+      "actual": {
+        "best": -200,
+        "verdict": "NOT_VIABLE"
+      },
+      "constraintsFailed": [
+        "\"controlled scoped sale\" costs at least what it pays",
+        "cannot reach the 1000 USD still needed (net of direct costs) at prices buyers are shown to pay, even if every buyer it offers to agreed (at most -200)"
+      ],
+      "links": [
+        {
+          "link": "MARKET_VOLUME",
+          "ok": true,
+          "basis": "volume"
+        },
+        {
+          "link": "ECONOMICS",
+          "ok": true,
+          "basis": "cost"
+        },
+        {
+          "link": "FULFILMENT",
+          "ok": true,
+          "basis": "work"
+        }
+      ],
+      "pass": false
+    },
+    {
+      "name": "contested cost net",
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE"
+      },
+      "actual": {
+        "best": -200,
+        "verdict": "NOT_VIABLE"
+      },
+      "constraintsFailed": [
+        "\"controlled scoped sale\" costs at least what it pays",
+        "cannot reach the 1000 USD still needed (net of direct costs) at prices buyers are shown to pay, even if every buyer it offers to agreed (at most -200)"
+      ],
+      "links": [
+        {
+          "link": "MARKET_VOLUME",
+          "ok": true,
+          "basis": "volume"
+        },
+        {
+          "link": "ECONOMICS",
+          "ok": true,
+          "basis": "cost"
+        },
+        {
+          "link": "FULFILMENT",
+          "ok": true,
+          "basis": "work"
+        }
+      ],
+      "pass": false
+    },
+    {
+      "name": "inferred cost net",
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE"
+      },
+      "actual": {
+        "best": -200,
+        "verdict": "NOT_VIABLE"
+      },
+      "constraintsFailed": [
+        "\"controlled scoped sale\" costs at least what it pays",
+        "cannot reach the 1000 USD still needed (net of direct costs) at prices buyers are shown to pay, even if every buyer it offers to agreed (at most -200)"
+      ],
+      "links": [
+        {
+          "link": "MARKET_VOLUME",
+          "ok": true,
+          "basis": "volume"
+        },
+        {
+          "link": "ECONOMICS",
+          "ok": true,
+          "basis": "cost"
+        },
+        {
+          "link": "FULFILMENT",
+          "ok": true,
+          "basis": "work"
+        }
+      ],
+      "pass": false
+    },
+    {
+      "name": "cost range may reach",
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE"
+      },
+      "actual": {
+        "best": -200,
+        "verdict": "NOT_VIABLE"
+      },
+      "constraintsFailed": [
+        "\"controlled scoped sale\" costs at least what it pays",
+        "cannot reach the 1000 USD still needed (net of direct costs) at prices buyers are shown to pay, even if every buyer it offers to agreed (at most -200)"
+      ],
+      "links": [
+        {
+          "link": "MARKET_VOLUME",
+          "ok": true,
+          "basis": "volume"
+        },
+        {
+          "link": "ECONOMICS",
+          "ok": true,
+          "basis": "cost"
+        },
+        {
+          "link": "FULFILMENT",
+          "ok": true,
+          "basis": "work"
+        }
+      ],
+      "pass": false
+    },
+    {
+      "name": "true measured loss",
+      "expected": {
+        "best": -200,
+        "verdict": "NOT_VIABLE"
+      },
+      "actual": {
+        "best": -200,
+        "verdict": "NOT_VIABLE"
+      },
+      "constraintsFailed": [
+        "\"controlled scoped sale\" costs at least what it pays",
+        "cannot reach the 1000 USD still needed (net of direct costs) at prices buyers are shown to pay, even if every buyer it offers to agreed (at most -200)"
+      ],
+      "links": [
+        {
+          "link": "MARKET_VOLUME",
+          "ok": true,
+          "basis": "volume"
+        },
+        {
+          "link": "ECONOMICS",
+          "ok": true,
+          "basis": "cost"
+        },
+        {
+          "link": "FULFILMENT",
+          "ok": true,
+          "basis": "work"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "assumed moderate cost conditional",
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE"
+      },
+      "actual": {
+        "best": 900,
+        "verdict": "NOT_VIABLE"
+      },
+      "constraintsFailed": [
+        "cannot reach the 1000 USD still needed (net of direct costs) at prices buyers are shown to pay, even if every buyer it offers to agreed (at most 900)"
+      ],
+      "links": [
+        {
+          "link": "MARKET_VOLUME",
+          "ok": true,
+          "basis": "volume"
+        },
+        {
+          "link": "ECONOMICS",
+          "ok": false,
+          "basis": "cost"
+        },
+        {
+          "link": "FULFILMENT",
+          "ok": true,
+          "basis": "work"
+        }
+      ],
+      "pass": false
+    },
+    {
+      "name": "known cost net shortfall",
+      "expected": {
+        "best": 900,
+        "verdict": "NOT_VIABLE"
+      },
+      "actual": {
+        "best": 900,
+        "verdict": "NOT_VIABLE"
+      },
+      "constraintsFailed": [
+        "cannot reach the 1000 USD still needed (net of direct costs) at prices buyers are shown to pay, even if every buyer it offers to agreed (at most 900)"
+      ],
+      "links": [
+        {
+          "link": "MARKET_VOLUME",
+          "ok": true,
+          "basis": "volume"
+        },
+        {
+          "link": "ECONOMICS",
+          "ok": true,
+          "basis": "cost"
+        },
+        {
+          "link": "FULFILMENT",
+          "ok": true,
+          "basis": "work"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "before proof assumed",
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE"
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NOT_VIABLE"
+      },
+      "constraintsFailed": [
+        "no step can start with 100 USD or less tied up, which is all the owner allows before money comes in"
+      ],
+      "links": [
+        {
+          "link": "MARKET_VOLUME",
+          "ok": true,
+          "basis": "volume"
+        },
+        {
+          "link": "ECONOMICS",
+          "ok": true,
+          "basis": "cost"
+        },
+        {
+          "link": "FULFILMENT",
+          "ok": true,
+          "basis": "work"
+        }
+      ],
+      "pass": false
+    },
+    {
+      "name": "before proof measured",
+      "expected": {
+        "best": 1000,
+        "verdict": "NOT_VIABLE"
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NOT_VIABLE"
+      },
+      "constraintsFailed": [
+        "no step can start with 100 USD or less tied up, which is all the owner allows before money comes in"
+      ],
+      "links": [
+        {
+          "link": "MARKET_VOLUME",
+          "ok": true,
+          "basis": "volume"
+        },
+        {
+          "link": "ECONOMICS",
+          "ok": true,
+          "basis": "cost"
+        },
+        {
+          "link": "FULFILMENT",
+          "ok": true,
+          "basis": "work"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "before proof range may fit",
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE"
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NOT_VIABLE"
+      },
+      "constraintsFailed": [
+        "no step can start with 100 USD or less tied up, which is all the owner allows before money comes in"
+      ],
+      "links": [
+        {
+          "link": "MARKET_VOLUME",
+          "ok": true,
+          "basis": "volume"
+        },
+        {
+          "link": "ECONOMICS",
+          "ok": true,
+          "basis": "cost"
+        },
+        {
+          "link": "FULFILMENT",
+          "ok": true,
+          "basis": "work"
+        }
+      ],
+      "pass": false
+    },
+    {
+      "name": "after proof control",
+      "expected": {
+        "best": 1000,
+        "verdict": "RECOMMENDABLE"
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "RECOMMENDABLE"
+      },
+      "constraintsFailed": [],
+      "links": [
+        {
+          "link": "MARKET_VOLUME",
+          "ok": true,
+          "basis": "volume"
+        },
+        {
+          "link": "ECONOMICS",
+          "ok": true,
+          "basis": "cost"
+        },
+        {
+          "link": "FULFILMENT",
+          "ok": true,
+          "basis": "work"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "agreed assumed hours",
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE"
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NOT_VIABLE"
+      },
+      "constraintsFailed": [
+        "the agreed deals need 60 owner hours, more than the 13 owner hours this goal has"
+      ],
+      "links": [
+        {
+          "link": "MARKET_VOLUME",
+          "ok": true,
+          "basis": "volume"
+        },
+        {
+          "link": "ECONOMICS",
+          "ok": true,
+          "basis": "cost"
+        },
+        {
+          "link": "FULFILMENT",
+          "ok": true,
+          "basis": "work"
+        }
+      ],
+      "pass": false
+    },
+    {
+      "name": "agreed measured hours",
+      "expected": {
+        "best": 1000,
+        "verdict": "NOT_VIABLE"
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NOT_VIABLE"
+      },
+      "constraintsFailed": [
+        "the agreed deals need 60 owner hours, more than the 13 owner hours this goal has"
+      ],
+      "links": [
+        {
+          "link": "MARKET_VOLUME",
+          "ok": true,
+          "basis": "volume"
+        },
+        {
+          "link": "ECONOMICS",
+          "ok": true,
+          "basis": "cost"
+        },
+        {
+          "link": "FULFILMENT",
+          "ok": true,
+          "basis": "work"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "agreed range hours",
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE"
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NOT_VIABLE"
+      },
+      "constraintsFailed": [
+        "the agreed deals need 60 owner hours, more than the 13 owner hours this goal has"
+      ],
+      "links": [
+        {
+          "link": "MARKET_VOLUME",
+          "ok": true,
+          "basis": "volume"
+        },
+        {
+          "link": "ECONOMICS",
+          "ok": true,
+          "basis": "cost"
+        },
+        {
+          "link": "FULFILMENT",
+          "ok": true,
+          "basis": "work"
+        }
+      ],
+      "pass": false
+    },
+    {
+      "name": "agreed hours fit",
+      "expected": {
+        "best": 1000,
+        "verdict": "RECOMMENDABLE"
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "RECOMMENDABLE"
+      },
+      "constraintsFailed": [],
+      "links": [
+        {
+          "link": "MARKET_VOLUME",
+          "ok": true,
+          "basis": "volume"
+        },
+        {
+          "link": "ECONOMICS",
+          "ok": true,
+          "basis": "cost"
+        },
+        {
+          "link": "FULFILMENT",
+          "ok": true,
+          "basis": "work"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "unknown total cost negative",
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE"
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE"
+      },
+      "constraintsFailed": [],
+      "links": [
+        {
+          "link": "MARKET_VOLUME",
+          "ok": true,
+          "basis": "volume"
+        },
+        {
+          "link": "ECONOMICS",
+          "ok": false,
+          "basis": "cost"
+        },
+        {
+          "link": "FULFILMENT",
+          "ok": true,
+          "basis": "work"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "weekly assumed exposure",
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE"
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NOT_VIABLE"
+      },
+      "constraintsFailed": [
+        "ties up 500 USD, more than 200 at the owner's weekly pace before the deadline"
+      ],
+      "links": [
+        {
+          "link": "MARKET_VOLUME",
+          "ok": true,
+          "basis": "volume"
+        },
+        {
+          "link": "ECONOMICS",
+          "ok": true,
+          "basis": "cost"
+        },
+        {
+          "link": "FULFILMENT",
+          "ok": true,
+          "basis": "work"
+        }
+      ],
+      "pass": false
+    },
+    {
+      "name": "weekly measured exposure",
+      "expected": {
+        "best": 1000,
+        "verdict": "NOT_VIABLE"
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NOT_VIABLE"
+      },
+      "constraintsFailed": [
+        "ties up 500 USD, more than 200 at the owner's weekly pace before the deadline"
+      ],
+      "links": [
+        {
+          "link": "MARKET_VOLUME",
+          "ok": true,
+          "basis": "volume"
+        },
+        {
+          "link": "ECONOMICS",
+          "ok": true,
+          "basis": "cost"
+        },
+        {
+          "link": "FULFILMENT",
+          "ok": true,
+          "basis": "work"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "weekly exposure fits",
+      "expected": {
+        "best": 1000,
+        "verdict": "RECOMMENDABLE"
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "RECOMMENDABLE"
+      },
+      "constraintsFailed": [],
+      "links": [
+        {
+          "link": "MARKET_VOLUME",
+          "ok": true,
+          "basis": "volume"
+        },
+        {
+          "link": "ECONOMICS",
+          "ok": true,
+          "basis": "cost"
+        },
+        {
+          "link": "FULFILMENT",
+          "ok": true,
+          "basis": "work"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "unanimous measured selected nonrepeatable hours",
+      "expected": {
+        "best": 1000,
+        "verdict": "NOT_VIABLE"
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NOT_VIABLE"
+      },
+      "constraintsFailed": [
+        "needs more owner hours than the 13 owner hours this goal has in every tested case"
+      ],
+      "links": [
+        {
+          "link": "MARKET_VOLUME",
+          "ok": true,
+          "basis": "volume"
+        },
+        {
+          "link": "ECONOMICS",
+          "ok": true,
+          "basis": "cost"
+        },
+        {
+          "link": "FULFILMENT",
+          "ok": true,
+          "basis": "work"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "unanimous uncertain selected nonrepeatable hours",
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE"
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NOT_VIABLE"
+      },
+      "constraintsFailed": [
+        "needs more owner hours than the 13 owner hours this goal has in every tested case"
+      ],
+      "links": [
+        {
+          "link": "MARKET_VOLUME",
+          "ok": true,
+          "basis": "volume"
+        },
+        {
+          "link": "ECONOMICS",
+          "ok": true,
+          "basis": "cost"
+        },
+        {
+          "link": "FULFILMENT",
+          "ok": true,
+          "basis": "work"
+        }
+      ],
+      "pass": false
+    },
+    {
+      "name": "unanimous modeled hours",
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE"
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NOT_VIABLE"
+      },
+      "constraintsFailed": [
+        "needs more owner hours than the 13 owner hours this goal has in every tested case"
+      ],
+      "links": [
+        {
+          "link": "MARKET_VOLUME",
+          "ok": true,
+          "basis": "volume"
+        },
+        {
+          "link": "ECONOMICS",
+          "ok": true,
+          "basis": "cost"
+        },
+        {
+          "link": "FULFILMENT",
+          "ok": true,
+          "basis": "work"
+        }
+      ],
+      "pass": false
+    },
+    {
+      "name": "unanimous modeled capital",
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE"
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NOT_VIABLE"
+      },
+      "constraintsFailed": [
+        "ties up more than the 1000 USD the owner said this goal may commit in every tested case"
+      ],
+      "links": [
+        {
+          "link": "MARKET_VOLUME",
+          "ok": true,
+          "basis": "volume"
+        },
+        {
+          "link": "ECONOMICS",
+          "ok": true,
+          "basis": "cost"
+        },
+        {
+          "link": "FULFILMENT",
+          "ok": true,
+          "basis": "work"
+        }
+      ],
+      "pass": false
+    },
+    {
+      "name": "recycling uncertain terms",
+      "expected": {
+        "best": 1000,
+        "verdict": "NEEDS_EVIDENCE"
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NOT_VIABLE"
+      },
+      "constraintsFailed": [
+        "run one after another inside the 1000 USD the owner said this goal may commit, the lots that settle before the deadline bring 300 of the 1000 still needed; the rest settle after the deadline"
+      ],
+      "links": [
+        {
+          "link": "MARKET_VOLUME",
+          "ok": true,
+          "basis": "volume"
+        },
+        {
+          "link": "ECONOMICS",
+          "ok": true,
+          "basis": "cost"
+        },
+        {
+          "link": "FULFILMENT",
+          "ok": true,
+          "basis": "work"
+        }
+      ],
+      "pass": false
+    },
+    {
+      "name": "recycling measured ceiling",
+      "expected": {
+        "best": 1000,
+        "verdict": "NOT_VIABLE"
+      },
+      "actual": {
+        "best": 1000,
+        "verdict": "NOT_VIABLE"
+      },
+      "constraintsFailed": [
+        "run one after another inside the 1000 USD the owner said this goal may commit, the lots that settle before the deadline bring 100 of the 1000 still needed; the rest settle after the deadline"
+      ],
+      "links": [
+        {
+          "link": "MARKET_VOLUME",
+          "ok": true,
+          "basis": "volume"
+        },
+        {
+          "link": "ECONOMICS",
+          "ok": true,
+          "basis": "cost"
+        },
+        {
+          "link": "FULFILMENT",
+          "ok": true,
+          "basis": "work"
+        }
+      ],
+      "pass": true
+    }
+  ]
+}
