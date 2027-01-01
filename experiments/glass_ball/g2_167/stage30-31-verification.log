@@ -1,0 +1,28 @@
+source-before git=784cfc40a2a0f409803ca3c766de21bba9ad2ff4 sha256=9680ff1166482f9898501c1979b49f4d3585cc226114f8bd4d917de223389044 bytes=32240
+source-after git=82af316b053d1964b2d9a45956e2275cada7e106 sha256=a7ffe82ead6e432b88ebc36b2d98490c607b10aa2e1e8e03da2ee5cf90978a58 bytes=33259
+test-before git=a242004747639ab0a626c0c646a72bd5e3302cee sha256=4f21936de622f19d8a062837517a4fea44c35dbdb1da1f8ed99b5977c5b6393b bytes=35551
+test-after git=8df751722a77be463b021e534f8291d87b1c55a7 sha256=0077e02a525686ba0d47c07d99a2597dd5354394a0bbb6f614d61b258d13b5cc bytes=42686
+timing-before git=65be46ec8bbcc37ed42982f67ce260f04fbe26c5 sha256=e35e442f053643661d85986a74950a5697e0cec7def3b39b3bb6f56f92e081f1 bytes=8216
+timing-after git=65be46ec8bbcc37ed42982f67ce260f04fbe26c5 sha256=e35e442f053643661d85986a74950a5697e0cec7def3b39b3bb6f56f92e081f1 bytes=8216
+source-patch git=9aad0d0205af65ffea56b2bd570984c632a65ecf sha256=0a3b31ac331b6746e0b3058745b54f067105c2612a250cb233ab79c776f581b9 bytes=3591
+test-patch git=58aead2af59221d668de20b68ffad8f919c699fe sha256=a2b9d78f8d4cc75a096109fabda628f2f9d97b39006ec3a291211023e05d2106 bytes=7372
+manifest git=a5dbda126d9e4cc5a0b5cd90fe58d326763a3d47 sha256=8b229b31da027bfebbee3a4c2050a92f433ee44def775e9cf8f9b5e09883c9e3 bytes=3492
+receiving git=a7d5aa76e32bda15d61e204131b8a9a64da22cde sha256=9691125be3cc7a98ab2aa5a5ae227a8da3f85945f123101d34dbb3e04ba769ce bytes=4493
+guard git=fdbc570f7e8c85b5ad578584572420cc97e4ec40 sha256=1d11c3b514ef4d67cbe8e6fd197a17028f5b16c6f6cf24d68994be079d028460 bytes=80649
+strict 13 held steps 8 last 29 gates {'complete_exact_native_checkout': False, 'authenticated_review': False, 'eligible_input_packet': False, 'protected_adoption': False, 'all_goal2_complete': False}
+held new steps 30 31 16 prev pins 16 full incoming requirements 16 16
+all preconditions exact; proposed-only, no gates true
+source forward exact 82af316b053d1964b2d9a45956e2275cada7e106
+source reverse exact 784cfc40a2a0f409803ca3c766de21bba9ad2ff4
+source reapply exact 82af316b053d1964b2d9a45956e2275cada7e106
+test forward exact 8df751722a77be463b021e534f8291d87b1c55a7
+test reverse exact a242004747639ab0a626c0c646a72bd5e3302cee
+test reapply exact 8df751722a77be463b021e534f8291d87b1c55a7
+V5 source timing unchanged byte exact (does not replace G2 held timing db3d27dd).
+v24.24.0
+source-before stripped TS syntax PASS
+source-after stripped TS syntax PASS
+test-before stripped TS syntax PASS
+test-after stripped TS syntax PASS
+Native DB/Vitest/PG NOT_RUN, no replay of unchanged scoped controlled logs.
+Static scope/economic review: exact two conditional terms × later-withdrawal/adverse-first = four proposed tests; original test bytes all preserved, role/negative scope controls, accepted-source checks, independent buyer prior supplier1700/combined0→buyer2200, readmitted/held, history and no-repeat/floor/refresh pending wake assertions. No full native execution or independent commercial review.

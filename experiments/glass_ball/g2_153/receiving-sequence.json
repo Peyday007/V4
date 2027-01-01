@@ -266,7 +266,7 @@
       }
     }
   ],
-  "application_rule": "Resolve and hash each exact pinned patch. Isolated native receiving tree only: execute order 1–13; before each outstanding step check exact before and every requires pin, git apply --check --include=<exact path>, git apply --include=<exact path>, then hash after; step12 additionally requires --unidiff-zero on check/apply/reverse for exact zero-context timing delta. Step3 must see original intermediate timing 1c9afd..., step4 original portfolio 53b30afc...; preserve steps1–6 including archived test restoration (before step5). Only after six and both G3 portfolio steps, restore native G3 test and update restructure and settlement test at steps9–11. Step12 requires final portfolio and both G3 native test pins prior to expanded append. Step13 is the single expanded append. Resume at the first outstanding legal step only. If a step appears already complete, accept skip only when the path exactly equals that step's after or a declared later descendant and the complete ordered prefix can be verified from all affected path pins: intermediate prerequisites that are also declared later descendants must have their required earlier pins proven in a recorded prior application or reconstructed in a disposable copy. Missing proof, unknown/mixed required hash, final parser with incomplete earlier forecast/reconstruction or G3 portfolio/test, final portfolio with missing step4 reconstruction, or final test with missing step12 timing STOP and reconcile via exact reverse/reapply in disposable scratch; do not silently bypass dependencies or apply original patches wholesale. New test only restored if absent; exact original or declared descendant may be accepted only by prefix verification, never overwrite unrelated tests. Keep exact intermediate pins, validate all final pins, native tests and independent review. No release/admission implied. G3-03dc receiving hold is not part of executable strict_apply_steps. Do not apply it as independent final candidate. Only promote ordered intermediate steps once the agreed G3 producer and native test successor pins are known, with all existing preconditions and successor present, verified, and review gates intact. G2-161 preserves 03dd/de stages16–19 as non-eligible held receipt after original 03dc stages14–15 and all 13 strict. Scoped role closure is not acceptance of later reopened multiple-term supplier issue; do not promote until G3 exact new successor/native test pins, full native/independent review gates. Separate G2-162 buyer alternative timing/test relative steps are held after agreed G3 successor; do not apply them early. Fill all pending exact G3 pins before executable promotion; revalidate affected native source/DB and grant gates. G2-163 supersedes prior pending exact G3 supplier-pin language: G3-03df exact producer/native test pins stages20–21 delivered and verified; resolved G2-162 exact held stages22–23 still non-eligible. Supervisor #8282116562 reopens standalone zero advance and pay later contradiction in timing29f52a24. Preserve all 13 strict and stages14–23; apply split-correction in order only after existing exact stage23; do not promote any receiving hold before complete trusted native composition, grant and review gates. G2-163 receives exact split timing/test as held24–25 after G2-162 held22–23; keep old intermediate pins, require G3 sole-owner native split-claim test successor when supplied and all other full native/grant/review gates. Strict13, result_blob_pins and approval state remain unchanged; no partial apply/adoption.",
+  "application_rule": "Resolve and hash each exact pinned patch. Isolated native receiving tree only: execute order 1–13; before each outstanding step check exact before and every requires pin, git apply --check --include=<exact path>, git apply --include=<exact path>, then hash after; step12 additionally requires --unidiff-zero on check/apply/reverse for exact zero-context timing delta. Step3 must see original intermediate timing 1c9afd..., step4 original portfolio 53b30afc...; preserve steps1–6 including archived test restoration (before step5). Only after six and both G3 portfolio steps, restore native G3 test and update restructure and settlement test at steps9–11. Step12 requires final portfolio and both G3 native test pins prior to expanded append. Step13 is the single expanded append. Resume at the first outstanding legal step only. If a step appears already complete, accept skip only when the path exactly equals that step's after or a declared later descendant and the complete ordered prefix can be verified from all affected path pins: intermediate prerequisites that are also declared later descendants must have their required earlier pins proven in a recorded prior application or reconstructed in a disposable copy. Missing proof, unknown/mixed required hash, final parser with incomplete earlier forecast/reconstruction or G3 portfolio/test, final portfolio with missing step4 reconstruction, or final test with missing step12 timing STOP and reconcile via exact reverse/reapply in disposable scratch; do not silently bypass dependencies or apply original patches wholesale. New test only restored if absent; exact original or declared descendant may be accepted only by prefix verification, never overwrite unrelated tests. Keep exact intermediate pins, validate all final pins, native tests and independent review. No release/admission implied. G3-03dc receiving hold is not part of executable strict_apply_steps. Do not apply it as independent final candidate. Only promote ordered intermediate steps once the agreed G3 producer and native test successor pins are known, with all existing preconditions and successor present, verified, and review gates intact. G2-161 preserves 03dd/de stages16–19 as non-eligible held receipt after original 03dc stages14–15 and all 13 strict. Scoped role closure is not acceptance of later reopened multiple-term supplier issue; do not promote until G3 exact new successor/native test pins, full native/independent review gates. Separate G2-162 buyer alternative timing/test relative steps are held after agreed G3 successor; do not apply them early. Fill all pending exact G3 pins before executable promotion; revalidate affected native source/DB and grant gates. G2-163 supersedes prior pending exact G3 supplier-pin language: G3-03df exact producer/native test pins stages20–21 delivered and verified; resolved G2-162 exact held stages22–23 still non-eligible. Supervisor #8282116562 reopens standalone zero advance and pay later contradiction in timing29f52a24. Preserve all 13 strict and stages14–23; apply split-correction in order only after existing exact stage23; do not promote any receiving hold before complete trusted native composition, grant and review gates. G2-163 receives exact split timing/test as held24–25 after G2-162 held22–23; keep old intermediate pins, require G3 sole-owner native split-claim test successor when supplied and all other full native/grant/review gates. Strict13, result_blob_pins and approval state remain unchanged; no partial apply/adoption. G2-167 exact G3-03di stages30/31 held after stage29; G3 sole source/native test patches. Stage30 use git apply --unidiff-zero --check --include=<exact path> and same flags during apply/reverse; stage31 exact path only. Preserve strict13, held14–29, original result_blob_pins and false gates. Supervisor #8286890259 reopens recorded invalidation; exact G3 successor pending before promotion. No G2 timing edits or independent partial application.",
   "test_artifact": {
     "path": "tests/revisionPaymentTerms.test.ts",
     "from_patch": "G2-54",
@@ -746,7 +746,7 @@
     "g2_after_g3": {
       "classification": "Distinct exact held timing/test stages22–26 after G3-03df stages20–21. G2 timing and native test22–25 preserved; G3 sole native regression stage26 received, producer unchanged. Held intermediates, no independent release/admission.",
       "eligible_to_apply": false,
-      "required_before": "Exact held29 successor received. Trusted full native integrated composition, migrated DB/plan, scoped uncapped CHECK/REVIEW/FINAL grant readback and fresh authenticated independent review remain. No independent partial application.",
+      "required_before": "Exact held30/31 received but supervisor #8286890259 reopened recorded claim invalidation, G3 sole successor pending. Trusted full native integrated composition, migrated DB/plan, scoped uncapped CHECK/REVIEW/FINAL grant readback and fresh authenticated independent review remain. No independent partial application.",
       "artifacts": [
         {
           "path": "experiments/glass_ball/g2_162/alternatives.patch",
@@ -882,6 +882,26 @@
           "path": "experiments/glass_ball/g2_165/stage29-verification.log",
           "git_blob": "9c15ba9966bfc05c6ebb6c9a98979ef1b6ba65a6",
           "sha256": "6663f2a92ab895cf9bf4a1acf50732487cb8df4de0bf6bb8a3ba4f79a725c6b2"
+        },
+        {
+          "path": "experiments/glass_ball/g2_167/supplier-restriction.patch",
+          "git_blob": "9aad0d0205af65ffea56b2bd570984c632a65ecf",
+          "sha256": "0a3b31ac331b6746e0b3058745b54f067105c2612a250cb233ab79c776f581b9"
+        },
+        {
+          "path": "experiments/glass_ball/g2_167/conditional-supplier-regression.patch",
+          "git_blob": "58aead2af59221d668de20b68ffad8f919c699fe",
+          "sha256": "a2b9d78f8d4cc75a096109fabda628f2f9d97b39006ec3a291211023e05d2106"
+        },
+        {
+          "path": "experiments/glass_ball/g2_167/G3-RECEIVING.json",
+          "git_blob": "a7d5aa76e32bda15d61e204131b8a9a64da22cde",
+          "sha256": "9691125be3cc7a98ab2aa5a5ae227a8da3f85945f123101d34dbb3e04ba769ce"
+        },
+        {
+          "path": "experiments/glass_ball/g2_167/stage30-31-verification.log",
+          "git_blob": "a6fc1acff4c025724b85a016d2588a34c290d27c",
+          "sha256": "f9750a716a1003b8e549ee2af956958ace02ff477990943ba3a3bb051c628e12"
         }
       ],
       "ordered_steps": [
@@ -1104,11 +1124,67 @@
             "server/services/goals/portfolioNeeds.ts": "784cfc40a2a0f409803ca3c766de21bba9ad2ff4"
           },
           "owner": "G3 sole native regression; G2 held receiving only"
+        },
+        {
+          "relative_sequence": 9,
+          "proposed_sequence": 30,
+          "path": "server/services/goals/portfolioNeeds.ts",
+          "before": "784cfc40a2a0f409803ca3c766de21bba9ad2ff4",
+          "after": "82af316b053d1964b2d9a45956e2275cada7e106",
+          "patch": "experiments/glass_ball/g2_167/supplier-restriction.patch",
+          "only_this_path": true,
+          "requires": {
+            "server/services/cash/paymentTiming.ts": "db3d27ddc614fd0969dea1739c8d2bce23ff88bc",
+            "server/services/cash/goalScenario.ts": "10f6fed0030fb1c77500ce31ab1de3eac0d81624",
+            "server/domain/paymentNature.ts": "b9cf9aa9438e573d3c0181222b14839a1bef033a",
+            "server/domain/sessionPlanning.ts": "a50361172ec98f96eb34baa1b679b6e0f5a5749e",
+            "server/services/planning/revisionModel.ts": "28b8a759efc4ee24f7ca734ec4a9090d95b9cdac",
+            "server/services/planning/revisionForecast.ts": "e0c951fa171c38f0a4f8f0b59f20bc943ce3cc01",
+            "server/services/planning/sessionPlanning.ts": "3b97e4cdd4b9a7d4df03933c7de06e938a5fb88c",
+            "tests/fixtures/revisionForecast.ts": "6a78217b6e61bf451115ac7ce8eb92fdfd6956b0",
+            "tests/revisionPaymentTerms.test.ts": "fe4d2869499efd369405ab5bcb614d767c98ef75",
+            "server/services/goals/reconstruction.ts": "517d999ca7d798d4a6421cfce6092a6d2303eb4e",
+            "server/services/goals/portfolio.ts": "b3c7f32dbce05b6b314b5e7fe37e3e85e1dd28b8",
+            "server/services/goals/evidenceAuthority.ts": "a67362e9e8f697971cc3eb568865412eceae7c22",
+            "server/services/goals/plan.ts": "ff7b2e9c9d1abbc775187f1dc9523b69afb99962",
+            "tests/goal3SettlementAdaptation.test.ts": "ede3dd7537021eace484cf8eeb37f9d5df0fba12",
+            "tests/restructureAnswerLands.test.ts": "a242004747639ab0a626c0c646a72bd5e3302cee",
+            "server/services/goals/portfolioNeeds.ts": "784cfc40a2a0f409803ca3c766de21bba9ad2ff4"
+          },
+          "owner": "G3 sole producer; G2 held receiving only"
+        },
+        {
+          "relative_sequence": 10,
+          "proposed_sequence": 31,
+          "path": "tests/restructureAnswerLands.test.ts",
+          "before": "a242004747639ab0a626c0c646a72bd5e3302cee",
+          "after": "8df751722a77be463b021e534f8291d87b1c55a7",
+          "patch": "experiments/glass_ball/g2_167/conditional-supplier-regression.patch",
+          "only_this_path": true,
+          "requires": {
+            "server/services/cash/paymentTiming.ts": "db3d27ddc614fd0969dea1739c8d2bce23ff88bc",
+            "server/services/cash/goalScenario.ts": "10f6fed0030fb1c77500ce31ab1de3eac0d81624",
+            "server/domain/paymentNature.ts": "b9cf9aa9438e573d3c0181222b14839a1bef033a",
+            "server/domain/sessionPlanning.ts": "a50361172ec98f96eb34baa1b679b6e0f5a5749e",
+            "server/services/planning/revisionModel.ts": "28b8a759efc4ee24f7ca734ec4a9090d95b9cdac",
+            "server/services/planning/revisionForecast.ts": "e0c951fa171c38f0a4f8f0b59f20bc943ce3cc01",
+            "server/services/planning/sessionPlanning.ts": "3b97e4cdd4b9a7d4df03933c7de06e938a5fb88c",
+            "tests/fixtures/revisionForecast.ts": "6a78217b6e61bf451115ac7ce8eb92fdfd6956b0",
+            "tests/revisionPaymentTerms.test.ts": "fe4d2869499efd369405ab5bcb614d767c98ef75",
+            "server/services/goals/reconstruction.ts": "517d999ca7d798d4a6421cfce6092a6d2303eb4e",
+            "server/services/goals/portfolio.ts": "b3c7f32dbce05b6b314b5e7fe37e3e85e1dd28b8",
+            "server/services/goals/evidenceAuthority.ts": "a67362e9e8f697971cc3eb568865412eceae7c22",
+            "server/services/goals/plan.ts": "ff7b2e9c9d1abbc775187f1dc9523b69afb99962",
+            "tests/goal3SettlementAdaptation.test.ts": "ede3dd7537021eace484cf8eeb37f9d5df0fba12",
+            "tests/restructureAnswerLands.test.ts": "a242004747639ab0a626c0c646a72bd5e3302cee",
+            "server/services/goals/portfolioNeeds.ts": "82af316b053d1964b2d9a45956e2275cada7e106"
+          },
+          "owner": "G3 sole native regression; G2 held receiving only"
         }
       ],
       "source_proof": "Actual native timing and modelledTiming on exact source and paymentNature b9cf9aa9438e573d3c0181222b14839a1bef033a; both 50/68→68/68, all41 prior controls retained, 27 new cases 9/27→27/27, native test patch syntax/forward/reverse/reapply, full native DB/Vitest/forecast NOT_RUN.",
       "g3_joint_compatibility": "Exact G3-03de existing source harness changed helper only, red65 green68 total68, log SHA25620d0384b42896d49b75b0fafc26fcb726c0d51dbfa985d548ae7929714585b85 byte-identical previous G3 log. No new proof actual outcomes or reopened G3 supplier successor. G3-03df new receipt #8281834339 98/98 on both helpers, exact log SHA25680c206661b038217240d0f29f8cfa96b7ed67cdef1250487264b297ed18d2198; split standalone terms issue reopened separately in #8282116562.",
-      "freshness": "Current G1 62170384, G3 2e8102f0, V5 protected 63515aad; no qualified packet or executed native PG gate. Full native trusted exact checkout #8272578435 outstanding.",
+      "freshness": "G3 exact bf892f94; G1 62170384; V5 protected63515aad; no qualified packet or native PG gate. New G3 recorded invalidation correction #8286890259; no G2 timing change. Trusted full exact native checkout #8272578435.",
       "split_source_proof": "G2-163 exact corrected supplier producer and timing only: green180/216→216/216, 36 corrected, 98 prior retained. Direct timingOfText and modelledTiming 78/86→86/86 each; prior68 retained. Separate worker direct explicit adverse-basis 6/18→18/18 and modelled10/18→18/18, native test patch exact syntax/forward/reverse/reapply. Full DB/Vitest/forecast NOT_RUN.",
       "held_result_pins": {
         "server/services/cash/paymentTiming.ts": "db3d27ddc614fd0969dea1739c8d2bce23ff88bc",
@@ -1125,8 +1201,8 @@
         "server/services/goals/evidenceAuthority.ts": "a67362e9e8f697971cc3eb568865412eceae7c22",
         "server/services/goals/plan.ts": "ff7b2e9c9d1abbc775187f1dc9523b69afb99962",
         "tests/goal3SettlementAdaptation.test.ts": "ede3dd7537021eace484cf8eeb37f9d5df0fba12",
-        "tests/restructureAnswerLands.test.ts": "a242004747639ab0a626c0c646a72bd5e3302cee",
-        "server/services/goals/portfolioNeeds.ts": "784cfc40a2a0f409803ca3c766de21bba9ad2ff4"
+        "tests/restructureAnswerLands.test.ts": "8df751722a77be463b021e534f8291d87b1c55a7",
+        "server/services/goals/portfolioNeeds.ts": "82af316b053d1964b2d9a45956e2275cada7e106"
       },
       "g3_split_receipt": {
         "handoff": 8282997772,
@@ -1168,6 +1244,41 @@
         "source_log_git_blob": "3f34fdee8e102af653a137dda3d284c23bb1458c",
         "source_patch": "Peyday007/V5@2e8102f0eb0840b0e79b3cd6c380acecb387adfa:docs/goal3/g3-03dh-zero-sentence/zero-sentence-regression.patch",
         "proof": "Independent exact10/10 remote Git blobs; unchanged producer byte identical; native stage29 forward/reverse/reapply, stripped syntax2/2; prior95/144→144/144 controlled fingerprint logs hash verified, not rerun. Native full Vitest/PG NOT_RUN; not actual outcome, adoption or authenticated review."
+      },
+      "g3_conditional_supplier_receipt": {
+        "handoff": 8286508461,
+        "supervisor_handoff": 8285691463,
+        "head": "bf892f94c29465b656756f0090a9c83f56f98421",
+        "source_before": "784cfc40a2a0f409803ca3c766de21bba9ad2ff4",
+        "source_after": "82af316b053d1964b2d9a45956e2275cada7e106",
+        "native_before": "a242004747639ab0a626c0c646a72bd5e3302cee",
+        "native_after": "8df751722a77be463b021e534f8291d87b1c55a7",
+        "manifest_git_blob": "a5dbda126d9e4cc5a0b5cd90fe58d326763a3d47",
+        "source_receiving_git_blob": "a7d5aa76e32bda15d61e204131b8a9a64da22cde",
+        "source_verification_git_blob": "688476db94095ad4e9184b869d9cfabedbb8ced2",
+        "source_patch_git_blob": "9aad0d0205af65ffea56b2bd570984c632a65ecf",
+        "source_patch_sha256": "0a3b31ac331b6746e0b3058745b54f067105c2612a250cb233ab79c776f581b9",
+        "test_patch_git_blob": "58aead2af59221d668de20b68ffad8f919c699fe",
+        "test_patch_sha256": "a2b9d78f8d4cc75a096109fabda628f2f9d97b39006ec3a291211023e05d2106",
+        "proof": "Exact independent receiving11/11 remote Git blobs, source/native patches forward/reverse/reapply exact, source and test syntax4/4, V5 timing unchanged, all16 requires each. Independent G3 source evidence log/harness10/10 exact; consumer377/432→432/432 (first324 rows byte-identical prior), wake71/120→120/120; no redundant runtime replay. Full native Vitest/PG NOT_RUN. Four native proposed tests; no real outcome/authenticated review/adoption.",
+        "consumer_git": "85955d20c71e9b297961140eeb2c3f22b17d73e0",
+        "consumer_sha256": "5cfdf90020052bb7626c0cb43e4b399990984a56a48fadf599172f78f7e1ed3b",
+        "wake_before_git": "fecef953e74e6133bb49d2b3583f25c3daad3bd0",
+        "wake_before_sha256": "271b20cf8c44a067fb2a09390490c52015e87c3f4100bb0f2aea55fd51cbd8d2",
+        "wake_after_git": "c65ed0febd50e57f26cff51dc2d77f6980617d3d",
+        "wake_after_sha256": "3a76724dc79a50d40d310933092c9e4b2f4bbcae2ed6f6a354d08cad75bda96b",
+        "additional_composition_proof": "Independent additional timing check reconstructed exact previously recorded held/strict source path stages1,2,5,12,22,24,27: 65be46ec→3e0dd3df→1c9afd06→c4488e04→94e0297b→29f52a24→fab71600→db3d27ddc614fd0969dea1739c8d2bce23ff88bc SHA25604e8f3b78cd89c9690663bd8c4c5d3cb814aac18687d4b017bd2400dbd806921, all expected hashes. Literal full source projection lines61–63,256,277–421/433 plus harness import; archived consumerce8b155216caa9f4c9bc6ac2b93bc5c44386f8bb SHA2562570033ffc978ad24ffc1894748e06f9a5a1926b46acb1ff393e5a77c2833840. Named pin hashes exact; no new timing source or suite rerun."
+      },
+      "g3_recorded_invalidation_reopen": {
+        "handoff": 8286890259,
+        "observed_source_head": "bf892f94c29465b656756f0090a9c83f56f98421",
+        "source_before": "82af316b053d1964b2d9a45956e2275cada7e106",
+        "supervisor_scratch_after": "52b5f2b46eb8e866df766db6f590d4f180f6cdec",
+        "native_before": "8df751722a77be463b021e534f8291d87b1c55a7",
+        "supervisor_scratch_test_after": "e3febf9893e02ed22f3c5684d2df984ec48973e1",
+        "classification": "Controlled supervisor only 14/32→32/32; recorded claim invalidation still funds despite retained accepted history. G3 sole source/test owner; wait exact verified successor; no G2 change or timing edit.",
+        "eligible_to_apply": false,
+        "verified_successor": null
       }
     },
     "prior_supplier_reopen": {
