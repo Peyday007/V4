@@ -1094,9 +1094,23 @@ def economics_of(state,name,m):
     try:return unit_economics.assess(record.get('model'),evidence) # recomputed on every read, never trusted from storage
     except (ValueError,TypeError,KeyError):return None
 
+def reviewed_probe(state,name,phase,result):
+    """After the model's search, cover a missing operator cost without changing its assessment."""
+    if phase.get('stage')!='TARGETED_EVIDENCE_CORRECTION' or 'service_unit_economics' not in phase['next_facets']:
+        return result
+    if not any(re.match(r'^service_unit_economics:\s*(missing|unknown|unverified) direct (operator )?costs?\b',gap,re.I)
+               for gap in phase.get('critical_unknowns',[]) if isinstance(gap,str)):
+        return result
+    previous=state.get('search_receipts',{}).get(decisive_search_key(name,result['question']))
+    if not previous or (previous.get('provider_errors') and not previous.get('lead_ids') and previous.get('attempts',1)<2):
+        return result
+    topic,_=public_discovery.transaction_topic(name,state.get('research_hypotheses',{}).get(name))
+    return dict(result,question=f'What direct costs does the operator pay per transaction for {topic}, excluding pass-through amounts?',
+                search_terms=f'{topic} direct operator costs per transaction')
+
 def decisive_question(state,name,m):
     result=economics_of(state,name,m)
-    return result.get('question') if result and result['verdict']=='UNRESOLVED' else None
+    return reviewed_probe(state,name,candidate_lifecycle(state,name,m),result)['question'] if result and result['verdict']=='UNRESOLVED' else None
 
 def model_economics(args,sources,target):
     state=state_at(args.state);m=commercial_model_maps(state,sources).get(target)
@@ -1361,6 +1375,7 @@ def search_decisive_action(args,name,sources):
     state=state_at(args.state);m=commercial_model_maps(state,sources).get(name)
     result=economics_of(state,name,m) if m else None
     if not result or result['verdict']!='UNRESOLVED':raise ValueError('no decisive unknown to search for')
+    result=reviewed_probe(state,name,candidate_lifecycle(state,name,m),result)
     facet=next(f for f in ('brokerage_spread','service_unit_economics') if f in m['facets'])
     topic,groups=public_discovery.transaction_topic(name,state.get('research_hypotheses',{}).get(name))
     known=set()
@@ -1548,9 +1563,10 @@ def mechanism_frontier(state, sources, *, autonomous=False):
     maps=commercial_model_maps(state,sources)
     phases={name:candidate_lifecycle(state,name,m) for name,m in maps.items()}
     economics={name:economics_of(state,name,m) for name,m in maps.items()} if autonomous else {}
-    deciding={name:e['question'] for name,e in economics.items() if e and e['verdict']=='UNRESOLVED'}
+    deciding={name:reviewed_probe(state,name,phases[name],e)['question'] for name,e in economics.items() if e and e['verdict']=='UNRESOLVED'}
     abandoned={name for name,e in economics.items() if e and e['verdict']=='LOSES_MONEY_ON_PUBLISHED_FIGURES' and name not in ESTABLISHED_MODELS}
-    def decides(r):return r.get('question') is not None and deciding.get(r.get('business_model'))==r['question']
+    def decides(r):return r.get('question') is not None and r.get('business_model') in deciding and r['question'] in (
+            deciding[r['business_model']],economics[r['business_model']]['question'])
     def available(r):
         if decides(r):return True
         phase=phases.get(r.get('business_model'),{})
