@@ -1,0 +1,16 @@
+--- a/tests/goal3SettlementAdaptation.test.ts
++++ b/tests/goal3SettlementAdaptation.test.ts
+@@ -61,3 +61,13 @@
+     expect(member.whatIf.find(a=>a.id==='controlled:prepaid')).toBeUndefined();
+   });
+ });
++
++const more=['paying up front is not mandatory','prepayment is not necessary','no need to pay upfront','you do not have to pay in advance','no need to prepay','customer does not need to pay up-front',"you don't have to prepay",'payment upfront is not necessary'];
++for(const terms of more){
++ it(terms+' settlement',()=>{const r=settlementOf(helper(terms),price);expect([r.invoicedAt,r.heldAgainstCents.status,r.heldAgainstCents.value]).toEqual([null,'UNKNOWN',null])});
++ it(terms+' graph',()=>{const m=causalOf([modeled(terms)],[],30)!.members[0]!;expect(m.route.freeCents.status).toBe('UNKNOWN');expect(m.whatIf.find(a=>a.id==='controlled:prepaid')).toBeDefined()});
++}
++for(const terms of ['prepayment is necessary','payment upfront is required','payment upfront is not optional','no need to pay shipping, 100% prepaid','no need to wait, prepaid','deposit is not refundable, 100% deposit']){
++ it(terms,()=>{const r=settlementOf(helper(terms),price);expect(r.heldAgainstCents.value).toBe(10000)});
++}
++it('no need to prepay, net 30',()=>{const r=settlementOf(helper('no need to prepay, net 30'),price);expect([r.collectedAt,r.heldAgainstCents.value]).toEqual(['2027-01-10',0])});

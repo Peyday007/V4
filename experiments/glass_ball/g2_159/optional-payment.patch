@@ -1,0 +1,7 @@
+--- a/server/services/cash/paymentTiming.ts
++++ b/server/services/cash/paymentTiming.ts
+@@ -97,0 +98 @@
++const OPTIONAL_PAYMENT = /\b(?:no need to|(?:do|does) not (?:have|need) to|(?:don|doesn)['’]t (?:have|need) to)\s+(?:pre-?pay|pay (?:in advance|up[- ]?front))\b|\b(?:pre-?payment|(?:paying|payment) (?:in advance|up[- ]?front)|up[- ]?front payment|advance payment|deposits?|retainers?)\s+(?:(?:is|are)\s+)?(?:not necessary|not mandatory|never required)\b/i;
+@@ -116 +117 @@
+-  if (before && (NON_BINDING_ADVANCE.test(t) || NEGATED_ADVANCE.test(t))) return after ? { timing: 'ARREARS', basis: `${basis} states payment after delivery ("${after[0]}") without established advance` } : { timing: 'UNKNOWN', basis: `${basis} does not establish a mandatory advance` };
++  if (before && (NON_BINDING_ADVANCE.test(t) || NEGATED_ADVANCE.test(t) || OPTIONAL_PAYMENT.test(t))) return after ? { timing: 'ARREARS', basis: `${basis} states payment after delivery ("${after[0]}") without established advance` } : { timing: 'UNKNOWN', basis: `${basis} does not establish a mandatory advance` };

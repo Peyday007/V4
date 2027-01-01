@@ -1,9 +1,11 @@
 {
-  "classification": "G2 receiving composition guard with negated-advance correction; exact archived deltas and controlled source replay, not full native testing or release",
+  "classification": "G2 receiving composition guard with G3 settlement/what-if and optional-payment correction; exact archived deltas and controlled source replay, not full native testing or release",
   "source_refs": {
     "g2": "Peyday007/V4@7e37f492fe7fa0916202cdfb047244d420361079",
     "g3": "Peyday007/V5@8f08d8a4616ca52c3890534f93bcd0573c60c46f",
-    "protected_v5": "Peyday007/V5@63515aad14ac5a2fa40a9b55f3544b6167cf998d"
+    "protected_v5": "Peyday007/V5@63515aad14ac5a2fa40a9b55f3544b6167cf998d",
+    "latest_g3": "Peyday007/V5@ee1f0df03c2bcfd350b1e55e57d3756f2b707bb7",
+    "owner_receiving_comment": 8279021105
   },
   "gates": {
     "complete_exact_native_checkout": false,
@@ -37,6 +39,50 @@
         8274028895,
         8278040889
       ]
+    },
+    "G3-03da-settlement": {
+      "path": "experiments/glass_ball/g2_159/settlement-portfolio.patch",
+      "git_blob": "9ac8458c82937561b4706615bd7a44699df2dac2",
+      "sha256": "cdbe24686379e33fead8c7d1768e8f800b12c70e3487add70c2e36e823c57c22",
+      "source": "Peyday007/V5@2dd21908d20dac7aac6b6dba3b2ff01d1954b819:docs/goal3/g3-03da-settlement/portfolio.patch"
+    },
+    "G3-03db-what-if": {
+      "path": "experiments/glass_ball/g2_159/what-if-portfolio.patch",
+      "git_blob": "c3c6d391340399fa8545a8e775f84cbdcdca0b84",
+      "sha256": "4285fa6da25b8b5191bf5f20cd12efab69c32c0d07d647a92686079becb31691",
+      "source": "Peyday007/V5@ee1f0df03c2bcfd350b1e55e57d3756f2b707bb7:docs/goal3/g3-03db-what-if/what-if.patch"
+    },
+    "G3-03da-test": {
+      "path": "experiments/glass_ball/g2_159/settlement-test-initial.patch",
+      "git_blob": "e34ce9bcd67de0424ae41f02e81ea082564dfbb7",
+      "sha256": "1c8e26784dd3b671ce1123e44419b931cdd43816e65d70e8d7c45c678243a28b",
+      "source": "V5 exact native test absent -> f27a580b1e10d6079db47ef53a7ea7f432e20d64"
+    },
+    "G3-03da-restructure-test": {
+      "path": "experiments/glass_ball/g2_159/restructure-test.patch",
+      "git_blob": "4c40601ee0dfe08578b2e7bc001cbff2f25185f0",
+      "sha256": "721e31d14c38fd98b8da8380d4c6f5d4bdfb9ed03336fec857804ee4e11bf9e5",
+      "source": "V5 exact native test 56206e50955475ad7c87df8d768b7a86345f4a6a -> dc3d0f0b5d18ed54d72d8cb9d62a42deeadeca69"
+    },
+    "G3-03db-test": {
+      "path": "experiments/glass_ball/g2_159/settlement-test-what-if.patch",
+      "git_blob": "36c1e39438921ee723f8101c96b8471f90558978",
+      "sha256": "23a165e75c36f58a6d00c9a2089b233cd8b4788a412a558dcf1c3a8d38d2b234",
+      "source": "V5 exact native test f27a580b1e10d6079db47ef53a7ea7f432e20d64 -> 658ff76b04c373e8296391248c2240297843c657"
+    },
+    "G2-159-optional-payment": {
+      "path": "experiments/glass_ball/g2_159/optional-payment.patch",
+      "git_blob": "3018b3dcd73295b9581811553975d1a95efbc767",
+      "sha256": "fbd6f4669dadd796a795b7a885a4838b5744998735e0f1cf37b79400f6aa6eaa",
+      "source_comment": 8279021105,
+      "apply_flag": "--unidiff-zero"
+    },
+    "G2-159-expanded-G3-test": {
+      "path": "experiments/glass_ball/g2_159/settlement-test-expanded.patch",
+      "git_blob": "e0f138f0b698ad48be6f5502ef02bc708db102df",
+      "sha256": "6afafcab0506e17ff5d554c069cbfaa5d55af0ad01f643021f690003fe2dd617",
+      "source_comment": 8279021105,
+      "note": "Exact 23 supervisor test bodies appended, only two non-runtime TS non-null assertions."
     }
   },
   "strict_apply_steps": [
@@ -108,9 +154,119 @@
         "server/services/planning/revisionForecast.ts": "e0c951fa171c38f0a4f8f0b59f20bc943ce3cc01",
         "server/services/goals/reconstruction.ts": "517d999ca7d798d4a6421cfce6092a6d2303eb4e"
       }
+    },
+    {
+      "sequence": 7,
+      "path": "server/services/goals/portfolio.ts",
+      "patch": "G3-03da-settlement",
+      "before": "53b30afc7c10d6f31178caba7f515250792896a2",
+      "after": "5962c0833bf6816dbc710c9601829b6210e5e8e6",
+      "only_this_path": true,
+      "requires": {
+        "server/services/planning/revisionForecast.ts": "e0c951fa171c38f0a4f8f0b59f20bc943ce3cc01",
+        "server/services/goals/reconstruction.ts": "517d999ca7d798d4a6421cfce6092a6d2303eb4e",
+        "tests/revisionPaymentTerms.test.ts": "4e9afb34cb6c47352afe5a713f99089803a77478",
+        "server/services/cash/paymentTiming.ts": "c4488e04f500e30ac70cd78df627a87f28ca3869"
+      }
+    },
+    {
+      "sequence": 8,
+      "path": "server/services/goals/portfolio.ts",
+      "patch": "G3-03db-what-if",
+      "before": "5962c0833bf6816dbc710c9601829b6210e5e8e6",
+      "after": "b3c7f32dbce05b6b314b5e7fe37e3e85e1dd28b8",
+      "only_this_path": true,
+      "requires": {
+        "server/services/planning/revisionForecast.ts": "e0c951fa171c38f0a4f8f0b59f20bc943ce3cc01",
+        "server/services/goals/reconstruction.ts": "517d999ca7d798d4a6421cfce6092a6d2303eb4e",
+        "tests/revisionPaymentTerms.test.ts": "4e9afb34cb6c47352afe5a713f99089803a77478",
+        "server/services/cash/paymentTiming.ts": "c4488e04f500e30ac70cd78df627a87f28ca3869"
+      }
+    },
+    {
+      "sequence": 9,
+      "path": "tests/goal3SettlementAdaptation.test.ts",
+      "patch": "G3-03da-test",
+      "before": "ABSENT",
+      "after": "f27a580b1e10d6079db47ef53a7ea7f432e20d64",
+      "only_this_path": true,
+      "requires": {
+        "server/services/planning/revisionForecast.ts": "e0c951fa171c38f0a4f8f0b59f20bc943ce3cc01",
+        "server/services/goals/reconstruction.ts": "517d999ca7d798d4a6421cfce6092a6d2303eb4e",
+        "tests/revisionPaymentTerms.test.ts": "4e9afb34cb6c47352afe5a713f99089803a77478",
+        "server/services/cash/paymentTiming.ts": "c4488e04f500e30ac70cd78df627a87f28ca3869",
+        "server/services/goals/portfolio.ts": "b3c7f32dbce05b6b314b5e7fe37e3e85e1dd28b8"
+      },
+      "restore_only_if_absent": true
+    },
+    {
+      "sequence": 10,
+      "path": "tests/restructureAnswerLands.test.ts",
+      "patch": "G3-03da-restructure-test",
+      "before": "56206e50955475ad7c87df8d768b7a86345f4a6a",
+      "after": "dc3d0f0b5d18ed54d72d8cb9d62a42deeadeca69",
+      "only_this_path": true,
+      "requires": {
+        "server/services/planning/revisionForecast.ts": "e0c951fa171c38f0a4f8f0b59f20bc943ce3cc01",
+        "server/services/goals/reconstruction.ts": "517d999ca7d798d4a6421cfce6092a6d2303eb4e",
+        "tests/revisionPaymentTerms.test.ts": "4e9afb34cb6c47352afe5a713f99089803a77478",
+        "server/services/cash/paymentTiming.ts": "c4488e04f500e30ac70cd78df627a87f28ca3869",
+        "server/services/goals/portfolio.ts": "b3c7f32dbce05b6b314b5e7fe37e3e85e1dd28b8",
+        "tests/goal3SettlementAdaptation.test.ts": "f27a580b1e10d6079db47ef53a7ea7f432e20d64"
+      }
+    },
+    {
+      "sequence": 11,
+      "path": "tests/goal3SettlementAdaptation.test.ts",
+      "patch": "G3-03db-test",
+      "before": "f27a580b1e10d6079db47ef53a7ea7f432e20d64",
+      "after": "658ff76b04c373e8296391248c2240297843c657",
+      "only_this_path": true,
+      "requires": {
+        "server/services/planning/revisionForecast.ts": "e0c951fa171c38f0a4f8f0b59f20bc943ce3cc01",
+        "server/services/goals/reconstruction.ts": "517d999ca7d798d4a6421cfce6092a6d2303eb4e",
+        "tests/revisionPaymentTerms.test.ts": "4e9afb34cb6c47352afe5a713f99089803a77478",
+        "server/services/cash/paymentTiming.ts": "c4488e04f500e30ac70cd78df627a87f28ca3869",
+        "server/services/goals/portfolio.ts": "b3c7f32dbce05b6b314b5e7fe37e3e85e1dd28b8",
+        "tests/restructureAnswerLands.test.ts": "dc3d0f0b5d18ed54d72d8cb9d62a42deeadeca69"
+      }
+    },
+    {
+      "sequence": 12,
+      "path": "server/services/cash/paymentTiming.ts",
+      "patch": "G2-159-optional-payment",
+      "before": "c4488e04f500e30ac70cd78df627a87f28ca3869",
+      "after": "94e0297b6dd375519853461c5abc6796efdca6c7",
+      "only_this_path": true,
+      "requires": {
+        "server/services/planning/revisionForecast.ts": "e0c951fa171c38f0a4f8f0b59f20bc943ce3cc01",
+        "server/services/goals/reconstruction.ts": "517d999ca7d798d4a6421cfce6092a6d2303eb4e",
+        "tests/revisionPaymentTerms.test.ts": "4e9afb34cb6c47352afe5a713f99089803a77478",
+        "server/services/goals/portfolio.ts": "b3c7f32dbce05b6b314b5e7fe37e3e85e1dd28b8",
+        "tests/goal3SettlementAdaptation.test.ts": "658ff76b04c373e8296391248c2240297843c657",
+        "tests/restructureAnswerLands.test.ts": "dc3d0f0b5d18ed54d72d8cb9d62a42deeadeca69",
+        "server/domain/paymentNature.ts": "b9cf9aa9438e573d3c0181222b14839a1bef033a"
+      },
+      "apply_flag": "--unidiff-zero"
+    },
+    {
+      "sequence": 13,
+      "path": "tests/goal3SettlementAdaptation.test.ts",
+      "patch": "G2-159-expanded-G3-test",
+      "before": "658ff76b04c373e8296391248c2240297843c657",
+      "after": "ede3dd7537021eace484cf8eeb37f9d5df0fba12",
+      "only_this_path": true,
+      "requires": {
+        "server/services/planning/revisionForecast.ts": "e0c951fa171c38f0a4f8f0b59f20bc943ce3cc01",
+        "server/services/goals/reconstruction.ts": "517d999ca7d798d4a6421cfce6092a6d2303eb4e",
+        "tests/revisionPaymentTerms.test.ts": "4e9afb34cb6c47352afe5a713f99089803a77478",
+        "server/services/cash/paymentTiming.ts": "94e0297b6dd375519853461c5abc6796efdca6c7",
+        "server/services/goals/portfolio.ts": "b3c7f32dbce05b6b314b5e7fe37e3e85e1dd28b8",
+        "tests/restructureAnswerLands.test.ts": "dc3d0f0b5d18ed54d72d8cb9d62a42deeadeca69"
+      }
     }
   ],
-  "application_rule": "Resolve exact patch bytes by pinned Git blob. Isolated native receiving tree only: check before and required hashes, git apply --check --include=<exact path>, git apply --include=<exact path>, hash after; reverse/reapply in disposable copy. Preserve steps 1–4 and step3's earlier timing precondition; then restore archived test if absent (exact 787420be), step 5 timing and step 6 test. G2-152 had steps 1–2 complete. G2-137 goalScenario and G2-146 v3 triad unchanged. Do not apply original patches wholesale or repeat other hunks. If a path is at final descendant skip earlier steps only when dependent final pins are confirmed: if timing is already c4488e04 but step3 forecast has not reached e0c951fa or step4 reconstruction has not reached 517d999c, STOP and reconcile in scratch, not silently bypass step3. Intermediate known hashes resume remaining ordered steps, unknown/mixed required hash stops. Step6 requires final timing and both dependent pins; a completed step5 may resume step6 on exact test preimage; completed test requires final timing/forecast/reconstruction. Validate full final pin set and current native tests and independent review; no release/admission implied.",
+  "application_rule": "Resolve and hash each exact pinned patch. Isolated native receiving tree only: execute order 1–13; before each outstanding step check exact before and every requires pin, git apply --check --include=<exact path>, git apply --include=<exact path>, then hash after; step12 additionally requires --unidiff-zero on check/apply/reverse for exact zero-context timing delta. Step3 must see original intermediate timing 1c9afd..., step4 original portfolio 53b30afc...; preserve steps1–6 including archived test restoration (before step5). Only after six and both G3 portfolio steps, restore native G3 test and update restructure and settlement test at steps9–11. Step12 requires final portfolio and both G3 native test pins prior to expanded append. Step13 is the single expanded append. Resume at the first outstanding legal step only. If a step appears already complete, accept skip only when the path exactly equals that step's after or a declared later descendant and the complete ordered prefix can be verified from all affected path pins: intermediate prerequisites that are also declared later descendants must have their required earlier pins proven in a recorded prior application or reconstructed in a disposable copy. Missing proof, unknown/mixed required hash, final parser with incomplete earlier forecast/reconstruction or G3 portfolio/test, final portfolio with missing step4 reconstruction, or final test with missing step12 timing STOP and reconcile via exact reverse/reapply in disposable scratch; do not silently bypass dependencies or apply original patches wholesale. New test only restored if absent; exact original or declared descendant may be accepted only by prefix verification, never overwrite unrelated tests. Keep exact intermediate pins, validate all final pins, native tests and independent review. No release/admission implied.",
   "test_artifact": {
     "path": "tests/revisionPaymentTerms.test.ts",
     "from_patch": "G2-54",
@@ -122,7 +278,7 @@
     "note": "Restore only archived test path after four guarded steps, if absent; apply exact regression after step5. Full native Vitest remains gated."
   },
   "result_blob_pins": {
-    "server/services/cash/paymentTiming.ts": "c4488e04f500e30ac70cd78df627a87f28ca3869",
+    "server/services/cash/paymentTiming.ts": "94e0297b6dd375519853461c5abc6796efdca6c7",
     "server/services/cash/goalScenario.ts": "10f6fed0030fb1c77500ce31ab1de3eac0d81624",
     "server/domain/paymentNature.ts": "b9cf9aa9438e573d3c0181222b14839a1bef033a",
     "server/domain/sessionPlanning.ts": "a50361172ec98f96eb34baa1b679b6e0f5a5749e",
@@ -132,12 +288,14 @@
     "tests/fixtures/revisionForecast.ts": "6a78217b6e61bf451115ac7ce8eb92fdfd6956b0",
     "tests/revisionPaymentTerms.test.ts": "4e9afb34cb6c47352afe5a713f99089803a77478",
     "server/services/goals/reconstruction.ts": "517d999ca7d798d4a6421cfce6092a6d2303eb4e",
-    "server/services/goals/portfolio.ts": "53b30afc7c10d6f31178caba7f515250792896a2",
+    "server/services/goals/portfolio.ts": "b3c7f32dbce05b6b314b5e7fe37e3e85e1dd28b8",
     "server/services/goals/evidenceAuthority.ts": "a67362e9e8f697971cc3eb568865412eceae7c22",
-    "server/services/goals/plan.ts": "ff7b2e9c9d1abbc775187f1dc9523b69afb99962"
+    "server/services/goals/plan.ts": "ff7b2e9c9d1abbc775187f1dc9523b69afb99962",
+    "tests/goal3SettlementAdaptation.test.ts": "ede3dd7537021eace484cf8eeb37f9d5df0fba12",
+    "tests/restructureAnswerLands.test.ts": "dc3d0f0b5d18ed54d72d8cb9d62a42deeadeca69"
   },
   "verified_policy": "exact-revision-forecast-v3-same-day-reserve",
-  "freshness_note": "Restores historical G2-54 gate in current unadopted v3 projection. Prior G2-146 receipt already distinguishes old quantitative basis from v3 and preserves nonforecast. No verified adopted/persisted G2 v3 approval; require sole reviewer to confirm prior v3 basis absent on target or stale/recheck before use, not assume matching token alone proves exact newly composed source. Negated-advance correction changes source without changing v3 token. At consistent trusted snapshot use uncapped scoped CHECK/REVIEW/FINAL join by exact check ID (#8274028895/#8273744722), revalidate prior quantitative or unresolved v3 grants by fresh check and independent review before reuse. No absence or live invalidation inferred.",
+  "freshness_note": "Restores historical G2-54 gate in current unadopted v3 projection. Prior G2-146 receipt already distinguishes old quantitative basis from v3 and preserves nonforecast. No verified adopted/persisted G2 v3 approval; require sole reviewer to confirm prior v3 basis absent on target or stale/recheck before use, not assume matching token alone proves exact newly composed source. Negated-advance correction changes source without changing v3 token. At consistent trusted snapshot use uncapped scoped CHECK/REVIEW/FINAL join by exact check ID (#8274028895/#8273744722), revalidate prior quantitative or unresolved v3 grants by fresh check and independent review before reuse. No absence or live invalidation inferred. G2-159 optional-payment and G3-03da/03db composition likewise changes quantitative facts/route despite retained v3 identifier; cannot reuse prior grants merely because version token matches. Fresh check + authenticated independent review at exact current snapshot required; no live mutation or absence inferred.",
   "replays": {
     "archive_test": {
       "before": {
@@ -198,6 +356,38 @@
         "full_native_vitest": "NOT_RUN; exact full checkout #8272578435, prior collected 0"
       },
       "independent_evaluator_readiness": "Exact composed forecast/domain/fixture/timing unavailable as remote blobs or exact local copies; earlier multi-patch and 18-file graph reconstruction required; reuse supervisor proof, no repeat broad hydration."
+    },
+    "optional_payment": {
+      "classification": "controlled direct native timing module and independent supervisor pure source settlement/causal graph evaluator, not actual buyer outcomes or full native suite",
+      "direct_native_timing": {
+        "node": "24.24.0",
+        "both_functions": [
+          "timingOfText",
+          "modelledTiming"
+        ],
+        "new_cases": "6/15 -> 15/15",
+        "prior_controls": "26/26 -> 26/26",
+        "combined": "32/41 -> 41/41",
+        "exit": 0,
+        "harness": "experiments/glass_ball/g2_159/replay-timing.mjs",
+        "harness_sha256": "728f7d711bed1e01e5a6ee23f29a515b03b155a54a2c8380110f67556dc70deb",
+        "log": "experiments/glass_ball/g2_159/replay-timing.log",
+        "log_sha256": "d584c75515263425e8dd917b8e989d90121fec62e1690c8fe8a8f20a1a4f69c1",
+        "exact_forward_reverse_reapply": true
+      },
+      "supervisor_independent_report": {
+        "comment": 8279021105,
+        "previous_35": "14 -> 33 -> 35",
+        "expanded_58": "41 -> 58",
+        "scope": "Node assertions on native test bodies, unused imports removed; not full native Vitest/DB"
+      },
+      "g3_receiving": {
+        "exact_forward_reverse_reapply": "6/6 deltas",
+        "node_syntax_after_type_strip": "8/8",
+        "classification": "byte and syntax verification; not execution of full native tests",
+        "expanded_test_sha256": "bc52f4ab3117c0325e7aef9854b2cc101f4b545b3f3b4b3a7333a100d30ee96e"
+      },
+      "full_native_vitest": "NOT_RUN; unchanged exact native checkout dependency #8272578435 (prior collection 0)"
     }
   },
   "artifacts_sha256": {
@@ -230,9 +420,26 @@
     "scope": "same partial composed tree, tsc --noEmit --pretty false, not whole-app compile; historical pre-amendment G2-153, not compiler result for steps 5–6"
   },
   "supersedes": {
-    "prior_guard_commit": "8a3865affc6fa509b34ac302bab1ef5b1ba04cb6",
-    "prior_guard_blob": "19f517fb667e8852f850ba64b6e067a7bd5b6c48",
-    "prior_guard_sha256": "8dd38ead6be4394c3889dc1bacd81fe77eaaf11b3aa570dea748db1142cacb22",
-    "reason": "05:35 amendment #8274028895 exposed ten negated/nonbinding advances accepted after previous four-step composition; receiving correction #8278040889."
-  }
+    "prior_guard_commit": "1aa498c37191bcc2d42cfacaa3efee147039fca1",
+    "prior_guard_blob": "c96545a703a7dbbffc29fa7159f80a52109bc26d",
+    "reason": "Owner #8279021105: optional payment language falsely treated as paid advance after G3 settlement/what-if corrections. Preserve original 6-step composition and extend."
+  },
+  "additional_test_artifacts": [
+    {
+      "path": "tests/goal3SettlementAdaptation.test.ts",
+      "restore_step": 9,
+      "original_git_blob": "f27a580b1e10d6079db47ef53a7ea7f432e20d64",
+      "updated_by_step": 11,
+      "intermediate_git_blob": "658ff76b04c373e8296391248c2240297843c657",
+      "expanded_after_step": 13,
+      "final_git_blob": "ede3dd7537021eace484cf8eeb37f9d5df0fba12",
+      "native_cases": 58
+    },
+    {
+      "path": "tests/restructureAnswerLands.test.ts",
+      "amended_by_step": 10,
+      "before_git_blob": "56206e50955475ad7c87df8d768b7a86345f4a6a",
+      "final_git_blob": "dc3d0f0b5d18ed54d72d8cb9d62a42deeadeca69"
+    }
+  ]
 }
