@@ -1,0 +1,145 @@
+{"name":"Buyers pay a 0% deposit at order. prior both admitted","got":["buyer","supplier"],"want":["buyer","supplier"],"ok":true}
+{"name":"Buyers pay a 0% deposit at order. ineligible controls unchanged","got":true,"want":true,"ok":true}
+{"name":"Buyers pay a 0% deposit at order. only independent supplier survives","got":["supplier"],"want":["supplier"],"ok":true}
+{"name":"Buyers pay a 0% deposit at order. only position11 changed","got":[11],"want":[11],"ok":true}
+{"name":"Buyers pay a 0% deposit at order. before floor","got":null,"want":null,"ok":true}
+{"name":"Buyers pay a 0% deposit at order. evidence wake","got":"EVIDENCE","want":"EVIDENCE","ok":true}
+{"name":"Buyers pay a 0% deposit at order. correction not suppressed at refresh","got":"REFRESH","want":"REFRESH","ok":true}
+{"name":"Buyers pay a 0% deposit at order. new correction during read remains pending","got":"EVIDENCE","want":"EVIDENCE","ok":true}
+{"name":"Buyers pay a 0% deposit at order. no repeat wake after read","got":null,"want":null,"ok":true}
+{"name":"Buyers pay a 0% deposit at order. repeated reordered adverse same funding fingerprint","got":true,"want":true,"ok":true}
+{"name":"Buyers pay a 0% deposit at order. adverse-first buyer-only remains held","got":[],"want":[],"ok":true}
+{"name":"Buyers pay a 0% deposit at order. no wake on contested buyer-only evidence","got":true,"want":true,"ok":true}
+{"name":"Buyers pay 0% deposit at order. prior both admitted","got":["buyer","supplier"],"want":["buyer","supplier"],"ok":true}
+{"name":"Buyers pay 0% deposit at order. ineligible controls unchanged","got":true,"want":true,"ok":true}
+{"name":"Buyers pay 0% deposit at order. only independent supplier survives","got":["supplier"],"want":["supplier"],"ok":true}
+{"name":"Buyers pay 0% deposit at order. only position11 changed","got":[11],"want":[11],"ok":true}
+{"name":"Buyers pay 0% deposit at order. before floor","got":null,"want":null,"ok":true}
+{"name":"Buyers pay 0% deposit at order. evidence wake","got":"EVIDENCE","want":"EVIDENCE","ok":true}
+{"name":"Buyers pay 0% deposit at order. correction not suppressed at refresh","got":"REFRESH","want":"REFRESH","ok":true}
+{"name":"Buyers pay 0% deposit at order. new correction during read remains pending","got":"EVIDENCE","want":"EVIDENCE","ok":true}
+{"name":"Buyers pay 0% deposit at order. no repeat wake after read","got":null,"want":null,"ok":true}
+{"name":"Buyers pay 0% deposit at order. repeated reordered adverse same funding fingerprint","got":true,"want":true,"ok":true}
+{"name":"Buyers pay 0% deposit at order. adverse-first buyer-only remains held","got":[],"want":[],"ok":true}
+{"name":"Buyers pay 0% deposit at order. no wake on contested buyer-only evidence","got":true,"want":true,"ok":true}
+{"name":"Customers pay a deposit of 0% at booking. prior both admitted","got":["buyer","supplier"],"want":["buyer","supplier"],"ok":true}
+{"name":"Customers pay a deposit of 0% at booking. ineligible controls unchanged","got":true,"want":true,"ok":true}
+{"name":"Customers pay a deposit of 0% at booking. only independent supplier survives","got":["supplier"],"want":["supplier"],"ok":true}
+{"name":"Customers pay a deposit of 0% at booking. only position11 changed","got":[11],"want":[11],"ok":true}
+{"name":"Customers pay a deposit of 0% at booking. before floor","got":null,"want":null,"ok":true}
+{"name":"Customers pay a deposit of 0% at booking. evidence wake","got":"EVIDENCE","want":"EVIDENCE","ok":true}
+{"name":"Customers pay a deposit of 0% at booking. correction not suppressed at refresh","got":"REFRESH","want":"REFRESH","ok":true}
+{"name":"Customers pay a deposit of 0% at booking. new correction during read remains pending","got":"EVIDENCE","want":"EVIDENCE","ok":true}
+{"name":"Customers pay a deposit of 0% at booking. no repeat wake after read","got":null,"want":null,"ok":true}
+{"name":"Customers pay a deposit of 0% at booking. repeated reordered adverse same funding fingerprint","got":true,"want":true,"ok":true}
+{"name":"Customers pay a deposit of 0% at booking. adverse-first buyer-only remains held","got":[],"want":[],"ok":true}
+{"name":"Customers pay a deposit of 0% at booking. no wake on contested buyer-only evidence","got":true,"want":true,"ok":true}
+{"name":"Clients pay a 0.00% retainer at signing. prior both admitted","got":["buyer","supplier"],"want":["buyer","supplier"],"ok":true}
+{"name":"Clients pay a 0.00% retainer at signing. ineligible controls unchanged","got":true,"want":true,"ok":true}
+{"name":"Clients pay a 0.00% retainer at signing. only independent supplier survives","got":["supplier"],"want":["supplier"],"ok":true}
+{"name":"Clients pay a 0.00% retainer at signing. only position11 changed","got":[11],"want":[11],"ok":true}
+{"name":"Clients pay a 0.00% retainer at signing. before floor","got":null,"want":null,"ok":true}
+{"name":"Clients pay a 0.00% retainer at signing. evidence wake","got":"EVIDENCE","want":"EVIDENCE","ok":true}
+{"name":"Clients pay a 0.00% retainer at signing. correction not suppressed at refresh","got":"REFRESH","want":"REFRESH","ok":true}
+{"name":"Clients pay a 0.00% retainer at signing. new correction during read remains pending","got":"EVIDENCE","want":"EVIDENCE","ok":true}
+{"name":"Clients pay a 0.00% retainer at signing. no repeat wake after read","got":null,"want":null,"ok":true}
+{"name":"Clients pay a 0.00% retainer at signing. repeated reordered adverse same funding fingerprint","got":true,"want":true,"ok":true}
+{"name":"Clients pay a 0.00% retainer at signing. adverse-first buyer-only remains held","got":[],"want":[],"ok":true}
+{"name":"Clients pay a 0.00% retainer at signing. no wake on contested buyer-only evidence","got":true,"want":true,"ok":true}
+{"name":"0 percent deposit at checkout prior both admitted","got":["buyer","supplier"],"want":["buyer","supplier"],"ok":true}
+{"name":"0 percent deposit at checkout ineligible controls unchanged","got":true,"want":true,"ok":true}
+{"name":"0 percent deposit at checkout only independent supplier survives","got":["supplier"],"want":["supplier"],"ok":true}
+{"name":"0 percent deposit at checkout only position11 changed","got":[11],"want":[11],"ok":true}
+{"name":"0 percent deposit at checkout before floor","got":null,"want":null,"ok":true}
+{"name":"0 percent deposit at checkout evidence wake","got":"EVIDENCE","want":"EVIDENCE","ok":true}
+{"name":"0 percent deposit at checkout correction not suppressed at refresh","got":"REFRESH","want":"REFRESH","ok":true}
+{"name":"0 percent deposit at checkout new correction during read remains pending","got":"EVIDENCE","want":"EVIDENCE","ok":true}
+{"name":"0 percent deposit at checkout no repeat wake after read","got":null,"want":null,"ok":true}
+{"name":"0 percent deposit at checkout repeated reordered adverse same funding fingerprint","got":true,"want":true,"ok":true}
+{"name":"0 percent deposit at checkout adverse-first buyer-only remains held","got":[],"want":[],"ok":true}
+{"name":"0 percent deposit at checkout no wake on contested buyer-only evidence","got":true,"want":true,"ok":true}
+{"name":"The deposit is 0% upfront. prior both admitted","got":["buyer","supplier"],"want":["buyer","supplier"],"ok":true}
+{"name":"The deposit is 0% upfront. ineligible controls unchanged","got":true,"want":true,"ok":true}
+{"name":"The deposit is 0% upfront. only independent supplier survives","got":["supplier"],"want":["supplier"],"ok":true}
+{"name":"The deposit is 0% upfront. only position11 changed","got":[11],"want":[11],"ok":true}
+{"name":"The deposit is 0% upfront. before floor","got":null,"want":null,"ok":true}
+{"name":"The deposit is 0% upfront. evidence wake","got":"EVIDENCE","want":"EVIDENCE","ok":true}
+{"name":"The deposit is 0% upfront. correction not suppressed at refresh","got":"REFRESH","want":"REFRESH","ok":true}
+{"name":"The deposit is 0% upfront. new correction during read remains pending","got":"EVIDENCE","want":"EVIDENCE","ok":true}
+{"name":"The deposit is 0% upfront. no repeat wake after read","got":null,"want":null,"ok":true}
+{"name":"The deposit is 0% upfront. repeated reordered adverse same funding fingerprint","got":true,"want":true,"ok":true}
+{"name":"The deposit is 0% upfront. adverse-first buyer-only remains held","got":[],"want":[],"ok":true}
+{"name":"The deposit is 0% upfront. no wake on contested buyer-only evidence","got":true,"want":true,"ok":true}
+{"name":"Buyers pay 0% of the price before delivery. prior both admitted","got":["buyer","supplier"],"want":["buyer","supplier"],"ok":true}
+{"name":"Buyers pay 0% of the price before delivery. ineligible controls unchanged","got":true,"want":true,"ok":true}
+{"name":"Buyers pay 0% of the price before delivery. only independent supplier survives","got":["supplier"],"want":["supplier"],"ok":true}
+{"name":"Buyers pay 0% of the price before delivery. only position11 changed","got":[11],"want":[11],"ok":true}
+{"name":"Buyers pay 0% of the price before delivery. before floor","got":null,"want":null,"ok":true}
+{"name":"Buyers pay 0% of the price before delivery. evidence wake","got":"EVIDENCE","want":"EVIDENCE","ok":true}
+{"name":"Buyers pay 0% of the price before delivery. correction not suppressed at refresh","got":"REFRESH","want":"REFRESH","ok":true}
+{"name":"Buyers pay 0% of the price before delivery. new correction during read remains pending","got":"EVIDENCE","want":"EVIDENCE","ok":true}
+{"name":"Buyers pay 0% of the price before delivery. no repeat wake after read","got":null,"want":null,"ok":true}
+{"name":"Buyers pay 0% of the price before delivery. repeated reordered adverse same funding fingerprint","got":true,"want":true,"ok":true}
+{"name":"Buyers pay 0% of the price before delivery. adverse-first buyer-only remains held","got":[],"want":[],"ok":true}
+{"name":"Buyers pay 0% of the price before delivery. no wake on contested buyer-only evidence","got":true,"want":true,"ok":true}
+{"name":"A prepayment of 0% is required. prior both admitted","got":["buyer","supplier"],"want":["buyer","supplier"],"ok":true}
+{"name":"A prepayment of 0% is required. ineligible controls unchanged","got":true,"want":true,"ok":true}
+{"name":"A prepayment of 0% is required. only independent supplier survives","got":["supplier"],"want":["supplier"],"ok":true}
+{"name":"A prepayment of 0% is required. only position11 changed","got":[11],"want":[11],"ok":true}
+{"name":"A prepayment of 0% is required. before floor","got":null,"want":null,"ok":true}
+{"name":"A prepayment of 0% is required. evidence wake","got":"EVIDENCE","want":"EVIDENCE","ok":true}
+{"name":"A prepayment of 0% is required. correction not suppressed at refresh","got":"REFRESH","want":"REFRESH","ok":true}
+{"name":"A prepayment of 0% is required. new correction during read remains pending","got":"EVIDENCE","want":"EVIDENCE","ok":true}
+{"name":"A prepayment of 0% is required. no repeat wake after read","got":null,"want":null,"ok":true}
+{"name":"A prepayment of 0% is required. repeated reordered adverse same funding fingerprint","got":true,"want":true,"ok":true}
+{"name":"A prepayment of 0% is required. adverse-first buyer-only remains held","got":[],"want":[],"ok":true}
+{"name":"A prepayment of 0% is required. no wake on contested buyer-only evidence","got":true,"want":true,"ok":true}
+{"name":"0% at order prior both admitted","got":["buyer","supplier"],"want":["buyer","supplier"],"ok":true}
+{"name":"0% at order ineligible controls unchanged","got":true,"want":true,"ok":true}
+{"name":"0% at order only independent supplier survives","got":["supplier"],"want":["supplier"],"ok":true}
+{"name":"0% at order only position11 changed","got":[11],"want":[11],"ok":true}
+{"name":"0% at order before floor","got":null,"want":null,"ok":true}
+{"name":"0% at order evidence wake","got":"EVIDENCE","want":"EVIDENCE","ok":true}
+{"name":"0% at order correction not suppressed at refresh","got":"REFRESH","want":"REFRESH","ok":true}
+{"name":"0% at order new correction during read remains pending","got":"EVIDENCE","want":"EVIDENCE","ok":true}
+{"name":"0% at order no repeat wake after read","got":null,"want":null,"ok":true}
+{"name":"0% at order repeated reordered adverse same funding fingerprint","got":true,"want":true,"ok":true}
+{"name":"0% at order adverse-first buyer-only remains held","got":[],"want":[],"ok":true}
+{"name":"0% at order no wake on contested buyer-only evidence","got":true,"want":true,"ok":true}
+{"name":"0% at checkout prior both admitted","got":["buyer","supplier"],"want":["buyer","supplier"],"ok":true}
+{"name":"0% at checkout ineligible controls unchanged","got":true,"want":true,"ok":true}
+{"name":"0% at checkout only independent supplier survives","got":["supplier"],"want":["supplier"],"ok":true}
+{"name":"0% at checkout only position11 changed","got":[11],"want":[11],"ok":true}
+{"name":"0% at checkout before floor","got":null,"want":null,"ok":true}
+{"name":"0% at checkout evidence wake","got":"EVIDENCE","want":"EVIDENCE","ok":true}
+{"name":"0% at checkout correction not suppressed at refresh","got":"REFRESH","want":"REFRESH","ok":true}
+{"name":"0% at checkout new correction during read remains pending","got":"EVIDENCE","want":"EVIDENCE","ok":true}
+{"name":"0% at checkout no repeat wake after read","got":null,"want":null,"ok":true}
+{"name":"0% at checkout repeated reordered adverse same funding fingerprint","got":true,"want":true,"ok":true}
+{"name":"0% at checkout adverse-first buyer-only remains held","got":[],"want":[],"ok":true}
+{"name":"0% at checkout no wake on contested buyer-only evidence","got":true,"want":true,"ok":true}
+{"name":"Customers pay 0% on booking. prior both admitted","got":["buyer","supplier"],"want":["buyer","supplier"],"ok":true}
+{"name":"Customers pay 0% on booking. ineligible controls unchanged","got":true,"want":true,"ok":true}
+{"name":"Customers pay 0% on booking. only independent supplier survives","got":["supplier"],"want":["supplier"],"ok":true}
+{"name":"Customers pay 0% on booking. only position11 changed","got":[11],"want":[11],"ok":true}
+{"name":"Customers pay 0% on booking. before floor","got":null,"want":null,"ok":true}
+{"name":"Customers pay 0% on booking. evidence wake","got":"EVIDENCE","want":"EVIDENCE","ok":true}
+{"name":"Customers pay 0% on booking. correction not suppressed at refresh","got":"REFRESH","want":"REFRESH","ok":true}
+{"name":"Customers pay 0% on booking. new correction during read remains pending","got":"EVIDENCE","want":"EVIDENCE","ok":true}
+{"name":"Customers pay 0% on booking. no repeat wake after read","got":null,"want":null,"ok":true}
+{"name":"Customers pay 0% on booking. repeated reordered adverse same funding fingerprint","got":true,"want":true,"ok":true}
+{"name":"Customers pay 0% on booking. adverse-first buyer-only remains held","got":[],"want":[],"ok":true}
+{"name":"Customers pay 0% on booking. no wake on contested buyer-only evidence","got":true,"want":true,"ok":true}
+{"name":"0% at signing prior both admitted","got":["buyer","supplier"],"want":["buyer","supplier"],"ok":true}
+{"name":"0% at signing ineligible controls unchanged","got":true,"want":true,"ok":true}
+{"name":"0% at signing only independent supplier survives","got":["supplier"],"want":["supplier"],"ok":true}
+{"name":"0% at signing only position11 changed","got":[11],"want":[11],"ok":true}
+{"name":"0% at signing before floor","got":null,"want":null,"ok":true}
+{"name":"0% at signing evidence wake","got":"EVIDENCE","want":"EVIDENCE","ok":true}
+{"name":"0% at signing correction not suppressed at refresh","got":"REFRESH","want":"REFRESH","ok":true}
+{"name":"0% at signing new correction during read remains pending","got":"EVIDENCE","want":"EVIDENCE","ok":true}
+{"name":"0% at signing no repeat wake after read","got":null,"want":null,"ok":true}
+{"name":"0% at signing repeated reordered adverse same funding fingerprint","got":true,"want":true,"ok":true}
+{"name":"0% at signing adverse-first buyer-only remains held","got":[],"want":[],"ok":true}
+{"name":"0% at signing no wake on contested buyer-only evidence","got":true,"want":true,"ok":true}
+{"pass":144,"total":144,"classification":"controlled exact current G3 producer and native plan fingerprint/wake projections with SQLite stub ledger; not full DB/PG or real outcomes"}

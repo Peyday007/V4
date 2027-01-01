@@ -1,0 +1,78 @@
+--- a/tests/revisionPaymentTerms.test.ts
++++ b/tests/revisionPaymentTerms.test.ts
+@@ -144,3 +144,75 @@
+     reject(excess, /prepayment/);
+   }
+ });
++
++it('invalidates a full-sentence zero buyer advance at order, booking, checkout or signing', () => {
++  // Controlled reproduction of the G3-03dg native test's 50-to-0 sentence mutation.
++  // Both the direct reader's adverse basis and the actual dated-cash forecast matter.
++  for (const terms of [
++    'Buyers pay a 0% deposit at order.',
++    'Buyers pay 0% deposit at order.',
++    'Customers pay a deposit of 0% at booking.',
++    'Clients pay a 0.00% retainer at signing.',
++    '0 percent deposit at checkout',
++    'The deposit is 0% upfront.',
++    'Buyers pay 0% of the price before delivery.',
++    'A prepayment of 0% is required.',
++    '0% at order',
++    '0% at checkout',
++    'Customers pay 0% on booking.',
++    '0% at signing',
++  ]) {
++    const f = fixture();
++    one(f).opportunity.paymentTerms = terms;
++    expect(timingOfText(terms, 'accepted buyer terms', false)).toEqual({
++      timing: 'UNKNOWN',
++      basis: 'accepted buyer terms does not establish a mandatory advance',
++    });
++    expect(modelledTiming(one(f)).timing).toBe('UNKNOWN');
++    expect(modelledTiming(one(f)).share).toBeUndefined();
++    reject(f, /payment terms|prepayment/);
++  }
++  for (const [terms, share, early] of [
++    ['Buyers pay a 50% deposit at order.', 0.5, 500000],
++    ['Buyers pay a 0.5% deposit at order.', 0.005, 5000],
++    ['0% interest with 10% deposit', 0.1, 100000],
++  ] as const) {
++    const supported = split(early), excess = split(early + 1);
++    one(supported).opportunity.paymentTerms = terms;
++    one(excess).opportunity.paymentTerms = terms;
++    expect(timingOfText(terms, 'accepted buyer terms', false)).toMatchObject({ timing: 'PREPAID', share });
++    expect(modelledTiming(one(supported))).toMatchObject({ timing: 'PREPAID', share });
++    expect(evaluate(supported).financial.status).toBe('ACCEPTED');
++    reject(excess, /prepayment/);
++  }
++});
++
++it('does not turn a zero deposit in a mixed sentence into a denial of another upfront obligation', () => {
++  // A zero deposit does not erase a distinct upfront obligation. The unquantified
++  // remaining obligation does not itself justify funding a full advance.
++  for (const terms of [
++    'full payment upfront plus a 0% deposit at order',
++    '0% deposit at order, full payment upfront',
++    // The timing reader is not the counterparty adjudicator; these other-scope
++    // and unrelated zero amounts must not become explicit adverse buyer evidence.
++    'A supplier charges a 0% deposit at order.',
++    'Buyers pay 0% interest at order.',
++  ]) {
++    const f = fixture();
++    one(f).opportunity.paymentTerms = terms;
++    const direct = timingOfText(terms, 'accepted buyer terms', false);
++    expect(direct).toMatchObject({ timing: 'PREPAID', share: null });
++    expect(direct.basis).not.toMatch(/does not establish a mandatory advance/);
++    expect(modelledTiming(one(f))).toMatchObject({ timing: 'PREPAID', share: null });
++    reject(f, /payment terms|prepayment/);
++  }
++  const explicit = fixture();
++  const terms = '100% upfront plus a 0% deposit at order';
++  one(explicit).opportunity.paymentTerms = terms;
++  expect(timingOfText(terms, 'accepted buyer terms', false)).toMatchObject({ timing: 'PREPAID', share: 1 });
++  expect(modelledTiming(one(explicit))).toMatchObject({ timing: 'PREPAID', share: 1 });
++  expect(evaluate(explicit).financial.status).toBe('ACCEPTED');
++  expect(timingOfText('0% late fee', 'other claim', false)).toEqual({
++    timing: 'UNKNOWN', basis: 'no payment terms are stated',
++  });
++});

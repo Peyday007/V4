@@ -448,7 +448,7 @@
     "original_handoff": 8279861083,
     "correction_required": 8280045832,
     "eligible_to_apply": false,
-    "reason": "Exact G3 multiple supplier terms scoped source/test receipt #8281834339, G2 standalone zero or deferral correction exact supervisor #8282116562, independently reproduced and verified. Preserve all exact held 14–25 and strict13. No final release or application authorization.",
+    "reason": "Strict13 and held14–26 preserved. Exact G2 #8283259406 correction once as held27/28; G3 sole native sentence successor required. No final application or release authorization.",
     "original_artifacts": {
       "G3-03dc-producer": {
         "path": "experiments/glass_ball/g2_160/contradicted-research.patch",
@@ -744,9 +744,9 @@
       }
     },
     "g2_after_g3": {
-      "classification": "Distinct G2-owned exact held timing/test stages22–25 after G3-03df stages20–21. G2-162 preserved as intermediate, standalone split buyer evidence correction receipt #8282116562 exact successor. No independent release/admission.",
+      "classification": "Distinct exact held timing/test stages22–26 after G3-03df stages20–21. G2 timing and native test22–25 preserved; G3 sole native regression stage26 received, producer unchanged. Held intermediates, no independent release/admission.",
       "eligible_to_apply": false,
-      "required_before": "Verified ordered 13 strict + 14–21 held; G2-162 exact22–23 then exact split24–25, all still held. G3 sole native regression successor for split accepted claims, native full DB/plan/uncapped grant and independent review gates remain.",
+      "required_before": "Verified ordered 13 strict + 14–26 held. Supervisor #8283259406 reopens sentence-embedded zero advance; G2 sole timing correction and native tests after 26. G3 producer unchanged and G3 native test sole-owner successor required if needed. Native full DB/plan/uncapped grant and independent review remain.",
       "artifacts": [
         {
           "path": "experiments/glass_ball/g2_162/alternatives.patch",
@@ -812,6 +812,66 @@
           "path": "experiments/glass_ball/g2_163/standalone-zero-native-replay.jsonl",
           "git_blob": "2ad406cd80bb256d912fd97446946bad6251f8d9",
           "sha256": "07902daba35d7f80262a695e0e0c65e3d76ed7f6188758f2e31f08900b708bfd"
+        },
+        {
+          "path": "experiments/glass_ball/g2_164/split-buyer-regression.patch",
+          "git_blob": "6a49dbae4ce3eaa6454ff1156cef65ca16cd70d6",
+          "sha256": "3366100b3e8f937fc23ae0ab62b4d4edf2ec3afdd5abd928717fdc9a8efec2ed"
+        },
+        {
+          "path": "experiments/glass_ball/g2_164/stage26-verification.log",
+          "git_blob": "7cb28fa8e3bb944c14befc799968ecb3b056cf04",
+          "sha256": "54bc3271983384685b65dd55a9126b8cee70db9c343d25323c8a84b31f5b1f2e"
+        },
+        {
+          "path": "experiments/glass_ball/g2_164/zero-deposit.patch",
+          "git_blob": "d2d024279d8a47de46fb4557b254910daefcd4ec",
+          "sha256": "0c091cea4553d4720ddd6c8d35990456eb0b33c9abb3fec7eda2a58c003cdfe4"
+        },
+        {
+          "path": "experiments/glass_ball/g2_164/zero-sentence-test.patch",
+          "git_blob": "b86e894788eb664cd61c16b501c039b516dd6335",
+          "sha256": "60c05da7f4574e2ba752093b14ea4b3da1b989244b4d03a0f1f39d4850961eda"
+        },
+        {
+          "path": "experiments/glass_ball/g2_164/replay-zero.mjs",
+          "git_blob": "d7c90a7b286c5c60df6f09aca5a7657df55d5854",
+          "sha256": "f0b919c5f4315ae3324cddcb2f7722b0ad92893668dc8fedeff20d9cf63c3bb6"
+        },
+        {
+          "path": "experiments/glass_ball/g2_164/replay-zero-fingerprint.ts",
+          "git_blob": "72f56006fe5219b37b27a819c5b790236c2733a3",
+          "sha256": "6e48eabd8cd049ba60553b5778e9a45f811d8df48b4a5d1997cecab8c1827847"
+        },
+        {
+          "path": "experiments/glass_ball/g2_164/replay-zero-standalone.mjs",
+          "git_blob": "a052b04bcbdfdebe68fa77c232758681d104ab2a",
+          "sha256": "acf5b1a0ce68c52c72fe954ecbb1e4e6f7555e3c8f06c7cac2d5d05c52869c3f"
+        },
+        {
+          "path": "experiments/glass_ball/g2_164/zero-consumer-before.log",
+          "git_blob": "96ec08363fa669f4e9963c2d5b1c95fd8ed7adf8",
+          "sha256": "3ecc2b6e88c9c88390faf11f7da23620104583a0c699d3a7f041fc1ba3c0a46c"
+        },
+        {
+          "path": "experiments/glass_ball/g2_164/zero-consumer-after.log",
+          "git_blob": "80665b788de89c3fb2cb4f60f57e711372838c5a",
+          "sha256": "d927e41c098b07ff5f8544fe1fc264c96c6df32e1c56c9eb0c5db9fdabf128b1"
+        },
+        {
+          "path": "experiments/glass_ball/g2_164/zero-fingerprint-before.log",
+          "git_blob": "f77723c7751d06b669d8ff09400d3bbfb0695bea",
+          "sha256": "66f0f483f6287d284981a231825a4336092269535172e85bbb3063a727ef3480"
+        },
+        {
+          "path": "experiments/glass_ball/g2_164/zero-fingerprint-after.log",
+          "git_blob": "3fbec0b2e21449253d5c0dfce74402d84432877a",
+          "sha256": "defbbfb1a5688041ea1d1579761acdd20a529b8b6d18d9e6c6caf132612f0d10"
+        },
+        {
+          "path": "experiments/glass_ball/g2_164/zero-direct.log",
+          "git_blob": "2f0a56529f562dd5163b2a3589d5fcbee9df8c7b",
+          "sha256": "a23b6603b11e17f70f0deda8eafc3f206ab041b4e89c8af3c2f6226be7f1e0a4"
         }
       ],
       "ordered_steps": [
@@ -922,14 +982,98 @@
             "tests/restructureAnswerLands.test.ts": "0f2279da88d78af2fba518fd450edeb34fc8c6c0",
             "server/services/goals/portfolioNeeds.ts": "784cfc40a2a0f409803ca3c766de21bba9ad2ff4"
           }
+        },
+        {
+          "relative_sequence": 5,
+          "proposed_sequence": 26,
+          "path": "tests/restructureAnswerLands.test.ts",
+          "before": "0f2279da88d78af2fba518fd450edeb34fc8c6c0",
+          "after": "c42acab186377e73486086651152923c1b75f287",
+          "patch": "experiments/glass_ball/g2_164/split-buyer-regression.patch",
+          "only_this_path": true,
+          "requires": {
+            "server/services/cash/paymentTiming.ts": "fab71600bc75f78031e5e81dd9ccea2b410abbd1",
+            "server/services/cash/goalScenario.ts": "10f6fed0030fb1c77500ce31ab1de3eac0d81624",
+            "server/domain/paymentNature.ts": "b9cf9aa9438e573d3c0181222b14839a1bef033a",
+            "server/domain/sessionPlanning.ts": "a50361172ec98f96eb34baa1b679b6e0f5a5749e",
+            "server/services/planning/revisionModel.ts": "28b8a759efc4ee24f7ca734ec4a9090d95b9cdac",
+            "server/services/planning/revisionForecast.ts": "e0c951fa171c38f0a4f8f0b59f20bc943ce3cc01",
+            "server/services/planning/sessionPlanning.ts": "3b97e4cdd4b9a7d4df03933c7de06e938a5fb88c",
+            "tests/fixtures/revisionForecast.ts": "6a78217b6e61bf451115ac7ce8eb92fdfd6956b0",
+            "tests/revisionPaymentTerms.test.ts": "ebb43c75aa00bf0a1ea58549db0c6fa849125838",
+            "server/services/goals/reconstruction.ts": "517d999ca7d798d4a6421cfce6092a6d2303eb4e",
+            "server/services/goals/portfolio.ts": "b3c7f32dbce05b6b314b5e7fe37e3e85e1dd28b8",
+            "server/services/goals/evidenceAuthority.ts": "a67362e9e8f697971cc3eb568865412eceae7c22",
+            "server/services/goals/plan.ts": "ff7b2e9c9d1abbc775187f1dc9523b69afb99962",
+            "tests/goal3SettlementAdaptation.test.ts": "ede3dd7537021eace484cf8eeb37f9d5df0fba12",
+            "tests/restructureAnswerLands.test.ts": "0f2279da88d78af2fba518fd450edeb34fc8c6c0",
+            "server/services/goals/portfolioNeeds.ts": "784cfc40a2a0f409803ca3c766de21bba9ad2ff4"
+          },
+          "owner": "G3 native regression, G2 held receiving only"
+        },
+        {
+          "relative_sequence": 6,
+          "proposed_sequence": 27,
+          "path": "server/services/cash/paymentTiming.ts",
+          "before": "fab71600bc75f78031e5e81dd9ccea2b410abbd1",
+          "after": "db3d27ddc614fd0969dea1739c8d2bce23ff88bc",
+          "patch": "experiments/glass_ball/g2_164/zero-deposit.patch",
+          "only_this_path": true,
+          "requires": {
+            "server/services/cash/paymentTiming.ts": "fab71600bc75f78031e5e81dd9ccea2b410abbd1",
+            "server/services/cash/goalScenario.ts": "10f6fed0030fb1c77500ce31ab1de3eac0d81624",
+            "server/domain/paymentNature.ts": "b9cf9aa9438e573d3c0181222b14839a1bef033a",
+            "server/domain/sessionPlanning.ts": "a50361172ec98f96eb34baa1b679b6e0f5a5749e",
+            "server/services/planning/revisionModel.ts": "28b8a759efc4ee24f7ca734ec4a9090d95b9cdac",
+            "server/services/planning/revisionForecast.ts": "e0c951fa171c38f0a4f8f0b59f20bc943ce3cc01",
+            "server/services/planning/sessionPlanning.ts": "3b97e4cdd4b9a7d4df03933c7de06e938a5fb88c",
+            "tests/fixtures/revisionForecast.ts": "6a78217b6e61bf451115ac7ce8eb92fdfd6956b0",
+            "tests/revisionPaymentTerms.test.ts": "ebb43c75aa00bf0a1ea58549db0c6fa849125838",
+            "server/services/goals/reconstruction.ts": "517d999ca7d798d4a6421cfce6092a6d2303eb4e",
+            "server/services/goals/portfolio.ts": "b3c7f32dbce05b6b314b5e7fe37e3e85e1dd28b8",
+            "server/services/goals/evidenceAuthority.ts": "a67362e9e8f697971cc3eb568865412eceae7c22",
+            "server/services/goals/plan.ts": "ff7b2e9c9d1abbc775187f1dc9523b69afb99962",
+            "tests/goal3SettlementAdaptation.test.ts": "ede3dd7537021eace484cf8eeb37f9d5df0fba12",
+            "tests/restructureAnswerLands.test.ts": "c42acab186377e73486086651152923c1b75f287",
+            "server/services/goals/portfolioNeeds.ts": "784cfc40a2a0f409803ca3c766de21bba9ad2ff4"
+          },
+          "owner": "G2 sole timing writer"
+        },
+        {
+          "relative_sequence": 7,
+          "proposed_sequence": 28,
+          "path": "tests/revisionPaymentTerms.test.ts",
+          "before": "ebb43c75aa00bf0a1ea58549db0c6fa849125838",
+          "after": "fe4d2869499efd369405ab5bcb614d767c98ef75",
+          "patch": "experiments/glass_ball/g2_164/zero-sentence-test.patch",
+          "only_this_path": true,
+          "requires": {
+            "server/services/cash/paymentTiming.ts": "db3d27ddc614fd0969dea1739c8d2bce23ff88bc",
+            "server/services/cash/goalScenario.ts": "10f6fed0030fb1c77500ce31ab1de3eac0d81624",
+            "server/domain/paymentNature.ts": "b9cf9aa9438e573d3c0181222b14839a1bef033a",
+            "server/domain/sessionPlanning.ts": "a50361172ec98f96eb34baa1b679b6e0f5a5749e",
+            "server/services/planning/revisionModel.ts": "28b8a759efc4ee24f7ca734ec4a9090d95b9cdac",
+            "server/services/planning/revisionForecast.ts": "e0c951fa171c38f0a4f8f0b59f20bc943ce3cc01",
+            "server/services/planning/sessionPlanning.ts": "3b97e4cdd4b9a7d4df03933c7de06e938a5fb88c",
+            "tests/fixtures/revisionForecast.ts": "6a78217b6e61bf451115ac7ce8eb92fdfd6956b0",
+            "tests/revisionPaymentTerms.test.ts": "ebb43c75aa00bf0a1ea58549db0c6fa849125838",
+            "server/services/goals/reconstruction.ts": "517d999ca7d798d4a6421cfce6092a6d2303eb4e",
+            "server/services/goals/portfolio.ts": "b3c7f32dbce05b6b314b5e7fe37e3e85e1dd28b8",
+            "server/services/goals/evidenceAuthority.ts": "a67362e9e8f697971cc3eb568865412eceae7c22",
+            "server/services/goals/plan.ts": "ff7b2e9c9d1abbc775187f1dc9523b69afb99962",
+            "tests/goal3SettlementAdaptation.test.ts": "ede3dd7537021eace484cf8eeb37f9d5df0fba12",
+            "tests/restructureAnswerLands.test.ts": "c42acab186377e73486086651152923c1b75f287",
+            "server/services/goals/portfolioNeeds.ts": "784cfc40a2a0f409803ca3c766de21bba9ad2ff4"
+          },
+          "owner": "G2 sole native regression writer"
         }
       ],
       "source_proof": "Actual native timing and modelledTiming on exact source and paymentNature b9cf9aa9438e573d3c0181222b14839a1bef033a; both 50/68→68/68, all41 prior controls retained, 27 new cases 9/27→27/27, native test patch syntax/forward/reverse/reapply, full native DB/Vitest/forecast NOT_RUN.",
       "g3_joint_compatibility": "Exact G3-03de existing source harness changed helper only, red65 green68 total68, log SHA25620d0384b42896d49b75b0fafc26fcb726c0d51dbfa985d548ae7929714585b85 byte-identical previous G3 log. No new proof actual outcomes or reopened G3 supplier successor. G3-03df new receipt #8281834339 98/98 on both helpers, exact log SHA25680c206661b038217240d0f29f8cfa96b7ed67cdef1250487264b297ed18d2198; split standalone terms issue reopened separately in #8282116562.",
-      "freshness": "Changing buyer advance basis can affect early receipt/working capital even same v3 policy token; scoped uncapped CHECK/REVIEW/FINAL and fresh authenticated independent review before reuse, no actual grant state inferred.",
+      "freshness": "G1 62170384, G3 a5810bc36, V5 protected 63515aad. No qualified packet. Trusted native exact checkout outstanding. Do not apply held stages independently.",
       "split_source_proof": "G2-163 exact corrected supplier producer and timing only: green180/216→216/216, 36 corrected, 98 prior retained. Direct timingOfText and modelledTiming 78/86→86/86 each; prior68 retained. Separate worker direct explicit adverse-basis 6/18→18/18 and modelled10/18→18/18, native test patch exact syntax/forward/reverse/reapply. Full DB/Vitest/forecast NOT_RUN.",
       "held_result_pins": {
-        "server/services/cash/paymentTiming.ts": "fab71600bc75f78031e5e81dd9ccea2b410abbd1",
+        "server/services/cash/paymentTiming.ts": "db3d27ddc614fd0969dea1739c8d2bce23ff88bc",
         "server/services/cash/goalScenario.ts": "10f6fed0030fb1c77500ce31ab1de3eac0d81624",
         "server/domain/paymentNature.ts": "b9cf9aa9438e573d3c0181222b14839a1bef033a",
         "server/domain/sessionPlanning.ts": "a50361172ec98f96eb34baa1b679b6e0f5a5749e",
@@ -937,14 +1081,44 @@
         "server/services/planning/revisionForecast.ts": "e0c951fa171c38f0a4f8f0b59f20bc943ce3cc01",
         "server/services/planning/sessionPlanning.ts": "3b97e4cdd4b9a7d4df03933c7de06e938a5fb88c",
         "tests/fixtures/revisionForecast.ts": "6a78217b6e61bf451115ac7ce8eb92fdfd6956b0",
-        "tests/revisionPaymentTerms.test.ts": "ebb43c75aa00bf0a1ea58549db0c6fa849125838",
+        "tests/revisionPaymentTerms.test.ts": "fe4d2869499efd369405ab5bcb614d767c98ef75",
         "server/services/goals/reconstruction.ts": "517d999ca7d798d4a6421cfce6092a6d2303eb4e",
         "server/services/goals/portfolio.ts": "b3c7f32dbce05b6b314b5e7fe37e3e85e1dd28b8",
         "server/services/goals/evidenceAuthority.ts": "a67362e9e8f697971cc3eb568865412eceae7c22",
         "server/services/goals/plan.ts": "ff7b2e9c9d1abbc775187f1dc9523b69afb99962",
         "tests/goal3SettlementAdaptation.test.ts": "ede3dd7537021eace484cf8eeb37f9d5df0fba12",
-        "tests/restructureAnswerLands.test.ts": "0f2279da88d78af2fba518fd450edeb34fc8c6c0",
+        "tests/restructureAnswerLands.test.ts": "c42acab186377e73486086651152923c1b75f287",
         "server/services/goals/portfolioNeeds.ts": "784cfc40a2a0f409803ca3c766de21bba9ad2ff4"
+      },
+      "g3_split_receipt": {
+        "handoff": 8282997772,
+        "head": "a5810bc36ca130c3d95bc76d8f641a49f3454584",
+        "producer": "784cfc40a2a0f409803ca3c766de21bba9ad2ff4",
+        "native_before": "0f2279da88d78af2fba518fd450edeb34fc8c6c0",
+        "native_after": "c42acab186377e73486086651152923c1b75f287",
+        "manifest_git_blob": "74cc7a1d1cf9cf9f7adc1a853795e4333480bdcc",
+        "manifest_sha256": "7263c002f43bd4b4eab8dcac862bfd21b63d5c59738bdc59f8bfa34070525aad",
+        "patch_source": "Peyday007/V5@a5810bc36ca130c3d95bc76d8f641a49f3454584:docs/goal3/g3-03dg-split-buyer/split-buyer-regression.patch",
+        "verified_proof": "Independent receiving: ten exact remote source/test/manifest/guard/projection/log reads matched git hashes; stage26 forward/reverse/reapply exact, stripped TS before/after syntax passed; six proposed native tests. Full native DB/Vitest/PG NOT_RUN. No actual outcome or adoption.",
+        "fingerprint_scope": "Previously reported exact source G3-03dg controlled SQLite stub downstream wake10/24→24/24; verified log hashes and harness/slice byte identities, did not rerun unchanged evidence; supervisor #8283259406 reopens sentence-embedded zero advance separately.",
+        "fingerprint_before_git_blob": "e12351bf5135bbffdc667396cfea1ef416ffa648",
+        "fingerprint_before_sha256": "d816e5da6d02da023a050ed262049b637e39dca1a924f0f0d95efa9ba7dc209c",
+        "fingerprint_after_git_blob": "b949a744f2d342bbdaace43925ebab39799eb45f",
+        "fingerprint_after_sha256": "da3fdae5f38c608617ea1e917a02e35264076273231e092ff7bfe23dc6439ae4",
+        "fingerprint_plan_slice_git_blob": "add8efa4af3479381d58577bfe00722a9d08c06a",
+        "fingerprint_replay_git_blob": "e414dcbb339baaa2f11619bc394435e71ae40563"
+      },
+      "zero_sentence_proof": {
+        "supervisor_handoff": 8283259406,
+        "preimage": "fab71600bc75f78031e5e81dd9ccea2b410abbd1",
+        "postimage": "db3d27ddc614fd0969dea1739c8d2bce23ff88bc",
+        "native_before": "ebb43c75aa00bf0a1ea58549db0c6fa849125838",
+        "native_after": "fe4d2869499efd369405ab5bcb614d767c98ef75",
+        "controlled_consumer": "303/324→324/324",
+        "controlled_fingerprint": "95/144→144/144; original 24/24 same log SHA256",
+        "direct_and_modelled": "91/98→98/98 each; previous86/86 retained",
+        "classification": "exact source/test reversal/reapply/stripped syntax; controlled Node24/SQLite stubs; full native Vitest/forecast/PG NOT_RUN; no actual outcomes or approval",
+        "next": "G3 sole native 50→0 sentence successor after28, trusted full native DB and uncapped exact CHECK/REVIEW/FINAL grant readback and authenticated review. All held."
       }
     },
     "prior_supplier_reopen": {

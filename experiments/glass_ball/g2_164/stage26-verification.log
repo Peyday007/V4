@@ -1,0 +1,14 @@
+2027-01-01T14:56:16Z
+v24.24.0
+7e80abf6c3d12cc5b305a1f55027ee7f02a79055
+74cc7a1d1cf9cf9f7adc1a853795e4333480bdcc
+6a49dbae4ce3eaa6454ff1156cef65ca16cd70d6
+0f2279da88d78af2fba518fd450edeb34fc8c6c0
+c42acab186377e73486086651152923c1b75f287
+784cfc40a2a0f409803ca3c766de21bba9ad2ff4
+3366100b3e8f937fc23ae0ab62b4d4edf2ec3afdd5abd928717fdc9a8efec2ed  split-buyer-regression.patch
+7263c002f43bd4b4eab8dcac862bfd21b63d5c59738bdc59f8bfa34070525aad  manifest.md
+forward exact PASS
+reverse exact PASS
+reapply exact PASS
+Raw TS node --check does not strip types; subsequent Node24 stripTypeScriptTypes + node --check before and after: PASS. Native full DB/Vitest/PG NOT_RUN.
