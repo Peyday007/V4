@@ -27,6 +27,57 @@ def fixture(name='equipment_rental_intermediation'):
     return {'claims':{'a':c},'cycles':[{'id':'old','source_url':row['url'],'research_question':row['question'],'money_knowledge_ids':['a']}]},[row]
 
 class ResearchPolicyTest(unittest.TestCase):
+    def test_award_question_uses_its_own_inline_snapshot(self):
+        import market_sources as market
+        import research_preflight as preflight
+
+        def post(url, payload):
+            phrase = payload['filters']['keywords'][0]
+            amount = 150 if changed and phrase == 'warehouse floors' else 100
+            return {'results': [{'generated_internal_id': 'C1', 'Award Amount': amount,
+                                 'Awarding Agency': 'Agency', 'Recipient Name': 'Supplier',
+                                 'Description': 'industrial cleaning services for warehouse floors',
+                                 'Award ID': 'C1', 'Start Date': '2026-01-01'}]}
+
+        for changed in (False, True):
+            for reverse in (False, True):
+                with self.subTest(changed=changed, reverse=reverse):
+                    phrases = ['industrial cleaning', 'warehouse floors']
+                    if reverse:
+                        phrases.reverse()
+                    queries = [dict(kind='contracts', phrase=p, candidates=[p], decision_target='rate')
+                               for p in phrases]
+                    plan = dict(queries=queries, candidates=[dict(name=q['phrase'], queries=[q]) for q in queries])
+                    bundle = preflight.collect(plan, market.Sources(post=post), None)
+                    hits = [row['hits'][0] for row in bundle['search_cache']]
+                    self.assertEqual(hits[0]['url'], hits[1]['url'])
+                    hashes = [hashlib.sha256(h['text'].encode()).hexdigest() for h in hits]
+                    self.assertEqual(len(bundle['pages']), 2 if changed else 1)
+                    receipts = {r['phrase']: r for r in bundle['question_screen_receipts']}
+                    self.assertEqual([receipts[p]['text_sha256'] for p in phrases], hashes)
+                    loaded = market.Sources(prepared=bundle)
+                    self.assertIsNone(loaded.prepared_page(dict(kind='contracts', url=hits[0]['url'])))
+                    for q, hit in zip(queries, hits):
+                        self.assertEqual(loaded.read(loaded.search(q)[0], None), hit['text'])
+
+                    # Exercise the real validator, including a saved pre-fix bundle
+                    # that wrongly attributed the first snapshot to both questions.
+                    second = receipts[phrases[1]]
+                    def validate(i):
+                        decision = dict(second, text_sha256=hashes[i], quote=hits[i]['text'],
+                                        decision='ANSWERS_QUESTION', reason='Controlled source binding test only')
+                        response = dict(protocol='gb2_decision_preflight_review_v1',
+                                        bundle_fingerprint=preflight.fingerprint(bundle), decisions=[decision])
+                        return preflight.validate_decision_readiness(bundle, response)
+                    self.assertEqual(validate(1), 1)
+                    if changed:
+                        with self.assertRaises(ValueError):
+                            validate(0)
+                        second['text_sha256'] = hashes[0]
+                        bundle['pages'] = [p for p in bundle['pages'] if p['text_sha256'] == hashes[0]]
+                        with self.assertRaises(ValueError):
+                            validate(0)
+
     def test_last_decision_gate_outranks_routine_candidate_rank(self):
         a=action('direct_deep','incumbent',commercial_signal=2);a['missing_count']=5
         b=action('direct_probe','challenger');b['missing_count']=1
@@ -121,7 +172,7 @@ class ResearchPolicyTest(unittest.TestCase):
             self.assertNotIn('cash_timing',runtime.commercial_model_maps(after,rows)[name]['facets'])
 
     def test_public_result_parser_filters_private_and_known(self):
-        raw=b'<rss><item><title>Rental operator prices and costs</title><link>https://operator.example.org/prices</link></item><item><title>Rental operator costs</title><link>https://127.0.0.1/</link></item></rss>'
+        raw=b'<rss version="2.0"><channel><item><title>Rental operator prices and costs</title><link>https://operator.example.org/prices</link></item><item><title>Rental operator costs</title><link>https://127.0.0.1/</link></item></channel></rss>'
         result=discovery.find_leads('rental operator prices costs',set(),fetcher=lambda u:raw)
         self.assertEqual([x['url'] for x in result['leads']],['https://operator.example.org/prices'])
         self.assertFalse(discovery.public_url('https://localhost/'))
@@ -131,6 +182,99 @@ class ResearchPolicyTest(unittest.TestCase):
         def unavailable(u):raise OSError('provider denied')
         res=discovery.find_leads('rental operator prices costs',set(),fetcher=unavailable,filings=('rental',))
         self.assertEqual(len(res['provider_errors']),2);self.assertEqual(res['leads'],[])
+
+    def test_sitemap_location_does_not_prove_a_complete_response(self):
+        import market_sources as market
+        good = b'<urlset><url><loc>https://example.org/coffee</loc></url></urlset>'
+        other = good.replace(b'/coffee', b'/coffee-beans')
+        rss = b'<rss><channel><item><title>coffee</title><link>https://example.org/coffee2</link></item></channel></rss>'
+        for name, raw, partial in (
+            ('encoding', b'<?xml version="1.0" encoding="x-user-defined"?>' + other, False),
+            ('truncated', other[:-9], True),
+            ('gateway', other.replace(b'urlset', b'html'), False),
+            ('invalid address', other.replace(b'example.org', b'[bad'), False),
+            ('missing address', other.replace(b'https://example.org/coffee-beans', b''), False),
+            ('invalid port', other.replace(b'example.org', b'example.org:bad'), False),
+            ('corrupt gzip', b'\x1f\x8b\x08\x00' + bytes(6) + b'\x07' + bytes(12), False),
+        ):
+            with self.subTest(name=name):
+                def fetch(url, **kwargs):
+                    return {'bad': raw, 'good': good}.get(url, rss)
+                index = market.Index(fetch, ['bad', 'good'])
+                sources = market.Sources(index=index, fetch=fetch)
+                query = {'kind': 'web', 'phrase': 'coffee'}
+                urls = {r['url'] for r in sources.search_preflight(query)}
+                self.assertEqual([e['sitemap'] for e in index.errors], ['bad'])
+                self.assertEqual(index.retry_attempts, 0)
+                expected = {'https://example.org/coffee', 'https://example.org/coffee2'}
+                if partial:
+                    expected.add('https://example.org/coffee-beans')
+                self.assertEqual(urls, expected)
+                receipt = sources.web_search_observation(query)
+                self.assertEqual(receipt['status'], 'INCOMPLETE')
+                self.assertEqual(receipt['providers'], {'publisher_index': 'FAILED', 'public_web': 'RETURNED'})
+                self.assertNotIn(('web', 'coffee'), sources.cache)
+
+    def test_sitemap_reads_declared_text_and_ignores_extension_locations(self):
+        import market_sources as market
+        raw = ('<s:urlset xmlns:s="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="urn:image">'
+               '<s:url><s:loc>https://example.org/coffee?a=1&amp;b=2</s:loc>'
+               '<image:image><image:loc>https://example.org/photo</image:loc></image:image>'
+               '</s:url></s:urlset>').encode('utf-16')
+        index = market.Index(lambda *a, **kw: raw, ['good'])
+        self.assertEqual(index.errors, [])
+        self.assertEqual([url for url, _ in index.pages], ['https://example.org/coffee?a=1&b=2'])
+
+    def test_unrecognized_sitemap_encoding_keeps_other_publishers_and_web(self):
+        import market_sources as market
+        def fetch(url, **kwargs):
+            if url == 'bad':
+                return b'<?xml version="1.0" encoding="x-user-defined"?><html/>'
+            if url == 'good':
+                return b'<urlset><url><loc>https://example.org/coffee</loc></url></urlset>'
+            self.assertTrue(url.startswith('https://www.bing.com/search?'))
+            return b'<rss><channel><item><title>coffee</title><link>https://example.org/coffee2</link></item></channel></rss>'
+        index = market.Index(fetch, ['bad', 'good'])
+        self.assertEqual([e['sitemap'] for e in index.errors], ['bad'])
+        self.assertEqual(index.retry_attempts, 0)
+        sources = market.Sources(index=index, fetch=fetch)
+        query = {'kind': 'web', 'phrase': 'coffee'}
+        self.assertEqual([r['url'] for r in sources.search_preflight(query)],
+                         ['https://example.org/coffee', 'https://example.org/coffee2'])
+        receipt = sources.web_search_observation(query)
+        self.assertEqual(receipt['status'], 'INCOMPLETE')
+        self.assertEqual(receipt['providers'], {'publisher_index': 'FAILED', 'public_web': 'RETURNED'})
+        self.assertNotIn(('web', 'coffee'), sources.cache)
+
+    def test_unrecognized_rss_encoding_preserves_publisher_leads(self):
+        import market_sources as market
+        raw = b'<?xml version="1.0" encoding="x-user-defined"?><rss><channel/></rss>'
+        def fetch(url, **kwargs):
+            if url == 'good':
+                return b'<urlset><url><loc>https://example.org/coffee</loc></url></urlset>'
+            self.assertTrue(url.startswith('https://www.bing.com/search?'))
+            return raw
+        sources = market.Sources(index=market.Index(fetch, ['good']), fetch=fetch)
+        query = {'kind': 'web', 'phrase': 'coffee'}
+        self.assertEqual([r['url'] for r in sources.search_preflight(query)],
+                         ['https://example.org/coffee'])
+        receipt = sources.web_search_observation(query)
+        self.assertEqual(receipt['status'], 'INCOMPLETE')
+        self.assertEqual(receipt['providers'], {'publisher_index': 'RETURNED', 'public_web': 'FAILED'})
+        self.assertNotIn(('web', 'coffee'), sources.cache)
+        result = discovery.find_leads('coffee prices', set(), fetcher=fetch)
+        self.assertEqual([e['provider'] for e in result['provider_errors']], ['bing_rss'])
+
+    def test_missing_rss_channel_is_provider_error_not_empty_success(self):
+        raw=b'<rss><item><title>Rental operator prices and costs</title><link>https://operator.example.org/prices</link></item></rss>'
+        result=discovery.find_leads('rental operator prices costs',set(),fetcher=lambda u:raw)
+        self.assertEqual(result['leads'],[])
+        self.assertEqual(len(result['provider_errors']),1)
+        self.assertEqual(result['provider_errors'][0]['provider'],'bing_rss')
+        self.assertIn('RSS channel',result['provider_errors'][0]['error'])
+        valid=discovery.find_leads('rental operator prices costs',set(),fetcher=lambda u:b'<rss version="2.0"><channel/></rss>')
+        self.assertEqual(valid['leads'],[])
+        self.assertEqual(valid['provider_errors'],[])
 
     @staticmethod
     def proposal():

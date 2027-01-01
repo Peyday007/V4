@@ -51,8 +51,24 @@ def fetch(url,timeout=12,source=False):
     if len(raw)>MAX_BYTES:raise ValueError('search page exceeds bounded bytes')
     return raw
 
+def provider_xml(raw):
+    # ElementTree reports an unknown declared encoding as LookupError.
+    # Treat it like other malformed provider responses at the parser boundary.
+    try:
+        return ET.fromstring(raw)
+    except LookupError as exc:
+        raise ValueError('unsupported provider XML encoding') from exc
+
+def rss_document(raw):
+    doc=provider_xml(raw)
+    # A syntactically valid challenge/error page is not a successful empty
+    # RSS response. The adapters here request Bing's RSS 2.0 channel.
+    if doc.tag != 'rss' or doc.find('channel') is None:
+        raise ValueError('public search response missing RSS channel')
+    return doc
+
 def parse_rss(raw):
-    doc=ET.fromstring(raw)
+    doc=rss_document(raw)
     return [{'url':i.findtext('link',''),'title':i.findtext('title','')} for i in doc.findall('.//item')][:MAX_RESULTS]
 
 # Domain anchors describe the real transaction, not an internal category label.
@@ -184,14 +200,40 @@ def filing_query(topic,extra=''):
     phrase='"'+' '.join(found[:size])+'"'
     return (phrase+' '+extra,phrase) if extra else (phrase,)
 
+class IncompleteSearchResponse(ValueError):
+    """Provider returned an incomplete response; its leads retain no evidence authority."""
+    def __init__(self, message, leads):
+        super().__init__(message)
+        self.leads = leads
+
 def parse_filings(raw):
     doc=json.loads(raw);rows=[];companies=set()
-    for hit in (doc.get('hits') or {}).get('hits',[]):
-        src=hit.get('_source') or {};adsh,_,name=str(hit.get('_id','')).partition(':');cik=str((src.get('ciks') or [''])[0]).lstrip('0')
+    if not isinstance(doc,dict) or not isinstance(doc.get('hits'),dict):
+        raise ValueError('SEC response missing hits envelope')
+    envelope=doc['hits']; hits=envelope.get('hits')
+    if not isinstance(hits,list):
+        raise ValueError('SEC response missing valid hits list')
+    total=envelope.get('total')
+    if isinstance(total,dict):total=total.get('value')
+    shards=doc.get('_shards')
+    partial=bool(doc.get('error') or doc.get('timed_out') or
+                 (isinstance(shards,dict) and shards.get('failed')) or
+                 (not hits and isinstance(total,int) and total>0))
+    for hit in hits:
+        if not isinstance(hit,dict):
+            partial=True
+            continue
+        src=hit.get('_source') or {}
+        if not isinstance(src,dict) or any(k in src and not isinstance(src[k],list) for k in ('ciks','display_names')):
+            partial=True
+            continue
+        adsh,_,name=str(hit.get('_id','')).partition(':');cik=str((src.get('ciks') or [''])[0]).lstrip('0')
         if not re.fullmatch(r'\d{10}-\d{2}-\d{6}',adsh) or not re.fullmatch(r'[\w.-]+\.html?',name) or not cik.isdigit() or cik in companies:continue
         companies.add(cik) # one filing per company: another year's copy of the same report is not another source
         who=re.sub(r'\s*\(CIK.*','',str((src.get('display_names') or [''])[0]))
         rows.append({'url':f'https://www.sec.gov/Archives/edgar/data/{cik}/{adsh.replace("-","")}/{name}','title':f'{who} {src.get("form","")} {src.get("file_date","")}'})
+    if partial:
+        raise IncompleteSearchResponse('SEC search response incomplete',rows[:MAX_RESULTS])
     return rows[:MAX_RESULTS]
 
 def lead_eligible(provider,url,title,groups):
@@ -205,9 +247,9 @@ def find_leads(query,known,*,fetcher=fetch,limit=2,topic_groups=None,filings=Non
     q=urlencode({'q':query})
     providers=[('bing_rss','https://www.bing.com/search?'+q+'&format=rss',parse_rss)]
     for f in filings or ():providers.append(('sec_full_text','https://efts.sec.gov/LATEST/search-index?'+urlencode({'q':f,'forms':'10-K,S-1'}),parse_filings))
-    errors=[];found={};seen=set(known);target=words(query)
+    errors=[];found={};seen=set(known);target=words(query);sec_complete=False
     for provider,url,parse in providers:
-        if provider=='sec_full_text' and found.get(provider):continue # the narrower query already answered
+        if provider=='sec_full_text' and sec_complete and found.get(provider):continue # the narrower query already answered
         try:
             # SEC full-text search answers a share of good requests with a 500 and the next one normally.
             for attempt in range(3 if provider=='sec_full_text' else 1):
@@ -216,6 +258,12 @@ def find_leads(query,known,*,fetcher=fetch,limit=2,topic_groups=None,filings=Non
                     if exc.code!=500 or attempt==2:raise
                     time.sleep(1.5)
             rows=parse(raw)
+            if provider=='sec_full_text':sec_complete=True
+        except IncompleteSearchResponse as exc:
+            # Preserve actual untrusted lead rows from an incomplete provider,
+            # while keeping the failed search visible to the caller.
+            errors.append({'provider':provider,'error':str(exc)[:160]})
+            rows=exc.leads
         except (OSError,ValueError,ET.ParseError) as exc:
             errors.append({'provider':provider,'error':str(exc)[:160]});continue
         candidates=found.setdefault(provider,[])
