@@ -1,0 +1,12 @@
+PASS zero exact partitions: 0 rows; 15 exact statements
+PASS source-pinned reducer: 1 row, peak42, exact source render
+PASS 524 controlled rows, full bag and all boundaries: boundary, future, duplicate, null, wrong-case, missing slash, wrong event
+PASS pressure query is a different surface: 500 pressure rows/0 runpod; actual capacity 1/peak42; old proof cannot cover failure
+PASS candidate omission denied: full bag detects omitted row
+PASS equal-count ranked top tie reorder denied: unchanged bag, changed rendered order; held
+PASS read-only mock client success boundary: 15 SELECTs, read-only repeatable read + local timeouts + rollback; mock only
+PASS injected 57014 at SELECT 1: no retry, no success marker, rollback
+PASS injected 57014 at SELECT 2: no retry, no success marker, rollback
+PASS injected 57014 at SELECT 15: no retry, no success marker, rollback
+PASS invalid cutoff refused before any query: no BEGIN/SELECT
+CONTROLLED_DIAGNOSTIC_RESULT 11/11; native PG snapshot/plan/parity/latency NOT_RUN; no real outcome or speed claim
