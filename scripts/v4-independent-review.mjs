@@ -49,9 +49,15 @@ function changedPaths(baseSha, headSha) {
     throw new Error('Supply full base and head commit IDs');
   }
   // A rename is a deletion plus an addition. Check both paths.
-  const names = execFileSync('git', ['diff', '--no-ext-diff', '--no-textconv', '--no-renames',
-    '--name-only', '-z', baseSha + '...' + headSha, '--'], { encoding: 'utf8', stdio: 'pipe' });
-  return names.split('\0').slice(0, -1);
+  try {
+    // Local diff settings must not hide paths outside the current directory or gitlinks.
+    const names = execFileSync('git', ['diff', '--no-ext-diff', '--no-textconv', '--no-renames',
+      '--no-relative', '--ignore-submodules=none', '--name-only', '-z', baseSha + '...' + headSha, '--'],
+      { encoding: 'utf8', stdio: 'pipe' });
+    return names.split('\0').slice(0, -1);
+  } catch {
+    throw new Error('Git path inventory unavailable');
+  }
 }
 
 export function verify({ pr, files, actor, permission, number, head, decision, evidence }) {

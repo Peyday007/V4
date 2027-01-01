@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { submit } from '../scripts/v4-independent-review.mjs';
@@ -149,7 +149,7 @@ test('a reviewer without write access fails before any diff or model call', asyn
   assert.equal(seen.length, 2);
 });
 
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { reason } from '../scripts/v4-review-webhook.mjs';
 
 test('configured replacement must match the host and cannot be author bot or owner', () => {
@@ -183,11 +183,13 @@ test('case variants cannot make the author independent', async () => {
   await assert.rejects(fixture({ author: 'TonyCapeCod' }).run('APPROVE'), /independence/);
 });
 
-test('GitHub diagnostics stay private in both reviewer commands', { skip: process.platform === 'win32' }, t => {
+test('Git and GitHub diagnostics stay private in reviewer commands', { skip: process.platform === 'win32' }, t => {
   const dir = mkdtempSync(join(tmpdir(), 'v4-review-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   writeFileSync(join(dir, 'gh'), '#!/bin/sh\necho diagnostic-canary >&2\nexit 1\n', { mode: 0o700 });
+  writeFileSync(join(dir, 'git'), '#!/bin/sh\necho diagnostic-canary >&2\nexit 1\n', { mode: 0o700 });
   for (const [args, expected] of [
+    [['scripts/v4-independent-review.mjs', '--plan', head, head], 'Git path inventory unavailable'],
     [['scripts/v4-review-webhook.mjs', '--check-reviewer'], 'review_unavailable'],
     [['scripts/v4-independent-review.mjs', '12', head, 'APPROVE', 'fixture'], 'GitHub reviewer API unavailable'],
   ]) {
@@ -222,4 +224,35 @@ for (const [name, author, paths, permission, expected] of [
 
 test('preflight rejects an empty path list', async () => {
   await assert.rejects(planReview(null, 'author', []), /inventory/);
+});
+
+test('plan includes the old oversight path from a subdirectory with diff.relative', { skip: process.platform === 'win32' }, t => {
+  const dir = mkdtempSync(join(tmpdir(), 'v4-plan-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const env = { HOME: dir, PATH: process.env.PATH, GIT_CONFIG_NOSYSTEM: '1' };
+  const git = (...args) => execFileSync('git', args, { cwd: dir, env, encoding: 'utf8' }).trim();
+  git('init', '-q');
+  git('config', 'user.name', 'fixture');
+  git('config', 'user.email', 'fixture@example.invalid');
+  git('config', 'diff.relative', 'true');
+  mkdirSync(join(dir, '.github'));
+  mkdirSync(join(dir, 'src'));
+  writeFileSync(join(dir, '.github/check.yml'), 'fixture');
+  git('add', '.github/check.yml');
+  git('commit', '-qm', 'base');
+  const base = git('rev-parse', 'HEAD');
+  git('mv', '.github/check.yml', 'src/check.yml');
+  git('commit', '-qm', 'rename');
+  const tip = git('rev-parse', 'HEAD');
+  writeFileSync(join(dir, 'gh'), `#!/bin/sh
+case "$4" in
+  user) echo '{"login":"fixture"}' ;;
+  *) echo '{"permission":"write"}' ;;
+esac
+`, { mode: 0o700 });
+  const script = join(process.cwd(), 'scripts/v4-independent-review.mjs');
+  const output = execFileSync(process.execPath, [script, '--plan', base, tip], {
+    cwd: join(dir, 'src'), env: { ...env, PATH: dir + ':' + env.PATH }, encoding: 'utf8',
+  });
+  assert.deepEqual(JSON.parse(output), { route: 'owner-review', reason: 'oversight' });
 });
