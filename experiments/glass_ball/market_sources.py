@@ -15,6 +15,7 @@ Everything returned is an untrusted lead until its page is read. A site whose ro
 import gzip
 import hashlib
 import html
+import io
 import json
 import math
 import re
@@ -22,7 +23,8 @@ import threading
 import time
 import urllib.robotparser
 import xml.etree.ElementTree as ET
-from concurrent.futures import Future, ThreadPoolExecutor, Future
+import zlib
+from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, build_opener
@@ -88,25 +90,43 @@ class Index:
         sitemaps = tuple(sitemaps)
 
         def read(url):
+            locs = []
             try:
                 raw = fetch(url, timeout=60, source=True)
                 raw = gzip.decompress(raw) if raw[:2] == b'\x1f\x8b' else raw
-                locs = re.findall(r'<loc>\s*(?:<!\[CDATA\[)?\s*(.*?)\s*(?:\]\]>)?\s*</loc>', raw.decode('utf8', 'replace'))
-                if not locs:
-                    # A valid empty sitemap is different from an HTML gateway
-                    # or truncated/malformed response masquerading as no hits.
-                    root = web.provider_xml(raw)
-                    if root.tag.rsplit('}', 1)[-1] not in ('urlset', 'sitemapindex'):
-                        raise ValueError('not a sitemap document')
+                # Source reads are bounded. A complete location before a cut
+                # is still a lead, but only a closed document can clear errors.
+                events = ET.iterparse(io.BytesIO(raw), events=('start', 'end'))
+                _, root = next(events)
+                namespace, _, tag = root.tag.rpartition('}')
+                if tag not in ('urlset', 'sitemapindex'):
+                    raise ValueError('not a sitemap document')
+                location = (namespace + '}' if namespace else '') + 'loc'
+                malformed = False
+                for event, node in events:
+                    if event == 'end':
+                        if node.tag == location:
+                            target = (node.text or '').strip()
+                            try:
+                                parsed = urlsplit(target)
+                                if not parsed.hostname or parsed.port == 0:
+                                    raise ValueError('invalid sitemap address')
+                            except ValueError:
+                                malformed = True
+                            else:
+                                locs.append(target)
+                        node.clear()
+                if malformed:
+                    raise ValueError('invalid sitemap URL')
                 return locs, None, False
-            except (OSError, ValueError, EOFError, ET.ParseError) as exc:
+            except (OSError, ValueError, EOFError, ET.ParseError, LookupError, zlib.error) as exc:
                 # Retry the exact failed transport once. Do not hammer a
                 # rate-limited/denied/absent host or a malformed body. A
                 # timeout/temporary network error may recover without
                 # discarding the pages from successful publishers.
                 retryable = (isinstance(exc, (OSError, EOFError)) and
                              (not isinstance(exc, web.HTTPError) or exc.code in (500, 502, 504)))
-                return [], {'sitemap': url, 'error': str(exc)[:160]}, retryable
+                return locs, {'sitemap': url, 'error': str(exc)[:160]}, retryable
         with ThreadPoolExecutor(6) as pool:
             results = list(pool.map(read, sitemaps))
             retries = [i for i, (_, error, retryable) in enumerate(results) if error and retryable]

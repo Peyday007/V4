@@ -132,6 +132,48 @@ class ResearchPolicyTest(unittest.TestCase):
         res=discovery.find_leads('rental operator prices costs',set(),fetcher=unavailable,filings=('rental',))
         self.assertEqual(len(res['provider_errors']),2);self.assertEqual(res['leads'],[])
 
+    def test_sitemap_location_does_not_prove_a_complete_response(self):
+        import market_sources as market
+        good = b'<urlset><url><loc>https://example.org/coffee</loc></url></urlset>'
+        other = good.replace(b'/coffee', b'/coffee-beans')
+        rss = b'<rss><channel><item><title>coffee</title><link>https://example.org/coffee2</link></item></channel></rss>'
+        for name, raw, partial in (
+            ('encoding', b'<?xml version="1.0" encoding="x-user-defined"?>' + other, False),
+            ('truncated', other[:-9], True),
+            ('gateway', other.replace(b'urlset', b'html'), False),
+            ('invalid address', other.replace(b'example.org', b'[bad'), False),
+            ('missing address', other.replace(b'https://example.org/coffee-beans', b''), False),
+            ('invalid port', other.replace(b'example.org', b'example.org:bad'), False),
+            ('corrupt gzip', b'\x1f\x8b\x08\x00' + bytes(6) + b'\x07' + bytes(12), False),
+        ):
+            with self.subTest(name=name):
+                def fetch(url, **kwargs):
+                    return {'bad': raw, 'good': good}.get(url, rss)
+                index = market.Index(fetch, ['bad', 'good'])
+                sources = market.Sources(index=index, fetch=fetch)
+                query = {'kind': 'web', 'phrase': 'coffee'}
+                urls = {r['url'] for r in sources.search_preflight(query)}
+                self.assertEqual([e['sitemap'] for e in index.errors], ['bad'])
+                self.assertEqual(index.retry_attempts, 0)
+                expected = {'https://example.org/coffee', 'https://example.org/coffee2'}
+                if partial:
+                    expected.add('https://example.org/coffee-beans')
+                self.assertEqual(urls, expected)
+                receipt = sources.web_search_observation(query)
+                self.assertEqual(receipt['status'], 'INCOMPLETE')
+                self.assertEqual(receipt['providers'], {'publisher_index': 'FAILED', 'public_web': 'RETURNED'})
+                self.assertNotIn(('web', 'coffee'), sources.cache)
+
+    def test_sitemap_reads_declared_text_and_ignores_extension_locations(self):
+        import market_sources as market
+        raw = ('<s:urlset xmlns:s="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="urn:image">'
+               '<s:url><s:loc>https://example.org/coffee?a=1&amp;b=2</s:loc>'
+               '<image:image><image:loc>https://example.org/photo</image:loc></image:image>'
+               '</s:url></s:urlset>').encode('utf-16')
+        index = market.Index(lambda *a, **kw: raw, ['good'])
+        self.assertEqual(index.errors, [])
+        self.assertEqual([url for url, _ in index.pages], ['https://example.org/coffee?a=1&b=2'])
+
     def test_unrecognized_sitemap_encoding_keeps_other_publishers_and_web(self):
         import market_sources as market
         def fetch(url, **kwargs):
