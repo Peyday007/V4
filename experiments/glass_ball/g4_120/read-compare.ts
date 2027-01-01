@@ -89,3 +89,4 @@ export async function compareTrustedPg(client: {query(sql: string, params?: (str
     return {status:'HOLD_NOT_PROVEN',sqlstate:typeof (e as any)?.code==='string' && /^[0-9A-Z]{5}$/.test((e as any).code)?(e as any).code:null};
   } finally { if(begun) await client.query('ROLLBACK'); }
 }
+
