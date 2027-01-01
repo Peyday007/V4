@@ -1,0 +1,18 @@
+
+ RUN  v2.1.9 /workspace/scratch/89a5d07a9bea/g2-154-archived-native-readonly/app
+
+ ❯ tests/revisionPaymentTerms.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/revisionPaymentTerms.test.ts [ tests/revisionPaymentTerms.test.ts ]
+Error: Failed to load url ../cheap/modelBench.ts (resolved id: ../cheap/modelBench.ts) in /workspace/scratch/89a5d07a9bea/g2-154-archived-native-readonly/app/server/services/operator/decisions.ts. Does the file exist?
+ ❯ loadAndTransform ../../../7abed3c67d91/V5/node_modules/vitest/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  00:55:01
+   Duration  1.40s (transform 854ms, setup 0ms, collect 0ms, tests 0ms, environment 0ms, prepare 92ms)
+
