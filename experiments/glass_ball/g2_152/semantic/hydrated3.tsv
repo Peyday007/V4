@@ -1,0 +1,8 @@
+server/services/quant/fallbacks.ts	c853b167828c3dfe45288b02bfb8376c101f1227
+server/domain/decision.ts	d45c8a71893d54af6685f11894159be324ad95ae
+server/domain/operator.ts	706c14811776007fde93d040f1dcc3b8766fe551
+server/services/quant/fallbackPriority.ts	7ee3b50074b198b595a68c8e4d2fcf2de71cfb1a
+server/services/cash/journey/position.ts	1d4a4620bd928b06de752658f0506c885f55c9aa
+server/services/operator/run.ts	5b46aaf1ec83cc1688c4113862d25b2f3d30e63f
+server/services/quant/fallbackSwitch.ts	16a3c1dee023ddb466ca14e83eb9f1e30fcf6cab
+server/services/operator/decisions.ts	799d924afee527cfeadb1189aade91aee5b61ea3

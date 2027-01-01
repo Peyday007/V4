@@ -1,0 +1,29 @@
+{
+  "classification": "Exact companion source restoration to partial composed local G2 source; not a native target acceptance",
+  "before": {
+    "lines": 549,
+    "diagnostics": 489,
+    "missing_modules": 224,
+    "normalized_sorted_sha256": "1aee8421b0b7b7cb12ec5785b4f5c46d2a2a1afd34552036910e85f0b1fdd9bd"
+  },
+  "after": {
+    "lines": 548,
+    "diagnostics": 488,
+    "missing_modules": 224,
+    "normalized_sorted_sha256": "773bae23b4dd00d41ddbd43d891ece871bbf3694a92c43f7f7c7080e443be667"
+  },
+  "removed": [
+    "server/services/cash/goalScenario.ts(49,29): error TS2724: '\"./paymentTiming.ts\"' has no exported member named 'isCompetitiveAward'. Did you mean 'COMPETITIVE_AWARD'?"
+  ],
+  "added": [],
+  "compiler_exit": 2,
+  "historical_replay_passed": 27,
+  "historical_replay_total": 27,
+  "replay_exit": 0,
+  "raw_logs": {
+    "hydrated3-tsc.log": "9469b1bc624dbc25d18c6d995d4d7fda343bfd088bf3b0b3a56df55d64f340ac",
+    "corrected-tsc.log": "41a6c9158189a142ea572ca3c871d453433b844dc8cd461984a3ba8d6d7eac74",
+    "current-replay-green.json": "8c63f8c6e7006761d77b5c0d0611c74cdf19c6afba2e5f48788f29eac2befb8e",
+    "SUMMARY.json": "a6ab3d9939299810bcf9f1edf257d51eb5936d68f72185413855496ab65ef09a"
+  }
+}

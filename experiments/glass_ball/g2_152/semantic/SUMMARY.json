@@ -1,0 +1,337 @@
+{
+  "classification": "exact source dependency hydration on partial composed G2 tree; no product source changes, no native full app/test/adoption claim",
+  "command": "node_modules/.bin/tsc -p tsconfig.json --pretty false",
+  "hydrated": [
+    {
+      "actual": "65be46ec8bbcc37ed42982f67ce260f04fbe26c5",
+      "expected": "65be46ec8bbcc37ed42982f67ce260f04fbe26c5",
+      "matches": true,
+      "path": "server/services/cash/paymentTiming.ts",
+      "step": 1
+    },
+    {
+      "actual": "b62d929e250f616ede6ba62a1d9d4852f8bf2544",
+      "expected": "b62d929e250f616ede6ba62a1d9d4852f8bf2544",
+      "matches": true,
+      "path": "server/services/goals/acquisitionLevers.ts",
+      "step": 1
+    },
+    {
+      "actual": "4303e93bbb7f1437b04dad6140a87e45142a8aa4",
+      "expected": "4303e93bbb7f1437b04dad6140a87e45142a8aa4",
+      "matches": true,
+      "path": "server/services/goals/fulfilment.ts",
+      "step": 1
+    },
+    {
+      "actual": "392a949233901336ecad0395ba486c6056baf509",
+      "expected": "392a949233901336ecad0395ba486c6056baf509",
+      "matches": true,
+      "path": "server/services/goals/goalWork.ts",
+      "step": 1
+    },
+    {
+      "actual": "ed6d7d8a5f6069f3fdbdee89968ac84576d93c53",
+      "expected": "ed6d7d8a5f6069f3fdbdee89968ac84576d93c53",
+      "matches": true,
+      "path": "server/services/goals/reasoning/variables.ts",
+      "step": 1
+    },
+    {
+      "actual": "7f42bf9f510ae36b767b09222dcbe8e0ebfc1f80",
+      "expected": "7f42bf9f510ae36b767b09222dcbe8e0ebfc1f80",
+      "matches": true,
+      "path": "server/services/quant/decompose.ts",
+      "step": 1
+    },
+    {
+      "actual": "f69fd0e6b06136d0401d047947072bd8dafe844d",
+      "expected": "f69fd0e6b06136d0401d047947072bd8dafe844d",
+      "matches": true,
+      "path": "server/services/quant/graph.ts",
+      "step": 1
+    },
+    {
+      "actual": "ea96c3ee2d4f98f66f9f68c86fbfcb9c34d3e3c0",
+      "expected": "ea96c3ee2d4f98f66f9f68c86fbfcb9c34d3e3c0",
+      "matches": true,
+      "path": "server/services/quant/needs.ts",
+      "step": 1
+    },
+    {
+      "actual": "ebf76d04a5ccc431f03d1ac92cbbc4869598b817",
+      "expected": "ebf76d04a5ccc431f03d1ac92cbbc4869598b817",
+      "matches": true,
+      "path": "server/domain/cashOutcomeReasons.ts",
+      "step": 2
+    },
+    {
+      "actual": "68a315ecafd9fac5a5f536a6d6b53f1331a8f672",
+      "expected": "68a315ecafd9fac5a5f536a6d6b53f1331a8f672",
+      "matches": true,
+      "path": "server/repos/improvement.ts",
+      "step": 2
+    },
+    {
+      "actual": "a12245b5d2d862ec397a810d2d85bac4af6436e3",
+      "expected": "a12245b5d2d862ec397a810d2d85bac4af6436e3",
+      "matches": true,
+      "path": "server/services/cash/journey/learning.ts",
+      "step": 2
+    },
+    {
+      "actual": "d5a306053f3d4693921e31c5037fdff8874fa826",
+      "expected": "d5a306053f3d4693921e31c5037fdff8874fa826",
+      "matches": true,
+      "path": "server/services/quant/challenge.ts",
+      "step": 2
+    },
+    {
+      "actual": "ee33975491a017784a699619b55192c1a103fb52",
+      "expected": "ee33975491a017784a699619b55192c1a103fb52",
+      "matches": true,
+      "path": "server/services/quant/fallbackApply.ts",
+      "step": 2
+    },
+    {
+      "actual": "5235e41d1675a3b8867bd0e84bc1aca61ee37c22",
+      "expected": "5235e41d1675a3b8867bd0e84bc1aca61ee37c22",
+      "matches": true,
+      "path": "server/services/quant/fallbackIndependence.ts",
+      "step": 2
+    },
+    {
+      "actual": "a4839a20ef4460569457f913d2925176f473dafd",
+      "expected": "a4839a20ef4460569457f913d2925176f473dafd",
+      "matches": true,
+      "path": "server/services/quant/fallbackPlanReading.ts",
+      "step": 2
+    },
+    {
+      "actual": "25950431fe76a636784b644226a1b2d18f5a46eb",
+      "expected": "25950431fe76a636784b644226a1b2d18f5a46eb",
+      "matches": true,
+      "path": "server/services/quant/fallbackPreparation.ts",
+      "step": 2
+    },
+    {
+      "actual": "f54905561aea6ace9f08f7a4f34e0ed0922aba4d",
+      "expected": "f54905561aea6ace9f08f7a4f34e0ed0922aba4d",
+      "matches": true,
+      "path": "server/services/quant/fallbackWatch.ts",
+      "step": 2
+    },
+    {
+      "actual": "35a2ca67c8e6eba950a58a2ec1b27a654dd66efd",
+      "expected": "35a2ca67c8e6eba950a58a2ec1b27a654dd66efd",
+      "matches": true,
+      "path": "server/services/quant/learning.ts",
+      "step": 2
+    },
+    {
+      "actual": "0e989207ae6769293ef79858fb5bd0de34ebb014",
+      "expected": "0e989207ae6769293ef79858fb5bd0de34ebb014",
+      "matches": true,
+      "path": "server/services/quant/mathToolkit.ts",
+      "step": 2
+    },
+    {
+      "actual": "5729e5f7310725fdf77e434fb82ceada5d657346",
+      "expected": "5729e5f7310725fdf77e434fb82ceada5d657346",
+      "matches": true,
+      "path": "server/services/quant/modelChallenge.ts",
+      "step": 2
+    },
+    {
+      "actual": "d45c8a71893d54af6685f11894159be324ad95ae",
+      "expected": "d45c8a71893d54af6685f11894159be324ad95ae",
+      "matches": true,
+      "path": "server/domain/decision.ts",
+      "step": 3
+    },
+    {
+      "actual": "706c14811776007fde93d040f1dcc3b8766fe551",
+      "expected": "706c14811776007fde93d040f1dcc3b8766fe551",
+      "matches": true,
+      "path": "server/domain/operator.ts",
+      "step": 3
+    },
+    {
+      "actual": "1d4a4620bd928b06de752658f0506c885f55c9aa",
+      "expected": "1d4a4620bd928b06de752658f0506c885f55c9aa",
+      "matches": true,
+      "path": "server/services/cash/journey/position.ts",
+      "step": 3
+    },
+    {
+      "actual": "799d924afee527cfeadb1189aade91aee5b61ea3",
+      "expected": "799d924afee527cfeadb1189aade91aee5b61ea3",
+      "matches": true,
+      "path": "server/services/operator/decisions.ts",
+      "step": 3
+    },
+    {
+      "actual": "5b46aaf1ec83cc1688c4113862d25b2f3d30e63f",
+      "expected": "5b46aaf1ec83cc1688c4113862d25b2f3d30e63f",
+      "matches": true,
+      "path": "server/services/operator/run.ts",
+      "step": 3
+    },
+    {
+      "actual": "7ee3b50074b198b595a68c8e4d2fcf2de71cfb1a",
+      "expected": "7ee3b50074b198b595a68c8e4d2fcf2de71cfb1a",
+      "matches": true,
+      "path": "server/services/quant/fallbackPriority.ts",
+      "step": 3
+    },
+    {
+      "actual": "16a3c1dee023ddb466ca14e83eb9f1e30fcf6cab",
+      "expected": "16a3c1dee023ddb466ca14e83eb9f1e30fcf6cab",
+      "matches": true,
+      "path": "server/services/quant/fallbackSwitch.ts",
+      "step": 3
+    },
+    {
+      "actual": "c853b167828c3dfe45288b02bfb8376c101f1227",
+      "expected": "c853b167828c3dfe45288b02bfb8376c101f1227",
+      "matches": true,
+      "path": "server/services/quant/fallbacks.ts",
+      "step": 3
+    }
+  ],
+  "native_source_ref": "7ad9fd930a0c3abd9ad5d3c63e48131ae8c2329e",
+  "original_files": 909,
+  "prior_changed": [],
+  "stages": [
+    {
+      "diagnostics": 547,
+      "exit": 2,
+      "focus": {
+        "server/services/cash/goalScenario.ts": 6,
+        "server/services/goals/plan.ts": 0,
+        "server/services/goals/planSet.ts": 0,
+        "server/services/goals/portfolio.ts": 17,
+        "server/services/goals/portfolioNeeds.ts": 3,
+        "server/services/goals/reconstruction.ts": 8,
+        "server/services/planning/contactAdmission.ts": 0,
+        "server/services/planning/revisionForecast.ts": 0,
+        "server/services/planning/revisionModel.ts": 0,
+        "server/services/planning/sessionPlanning.ts": 0,
+        "server/services/quant/knowledge.ts": 32,
+        "server/services/quant/ledger.ts": 5,
+        "server/services/quant/portfolio.ts": 8
+      },
+      "focus_diagnostics": 79,
+      "lines": 606,
+      "log": "stage18-tsc.log",
+      "missing_modules": 252,
+      "normalized_diff_from_previous": null,
+      "normalized_sorted_sha256": "fcb6fe005c535392ebe2b7f4821b22462e02a61bd2c7b76a4e91083e147a69f2",
+      "raw_sha256": "1726f5a310d1074881235814d3ced58541dfeb907719bfd25e79974ed4c57306"
+    },
+    {
+      "diagnostics": 505,
+      "exit": 2,
+      "focus": {
+        "server/services/cash/goalScenario.ts": 6,
+        "server/services/goals/plan.ts": 0,
+        "server/services/goals/planSet.ts": 0,
+        "server/services/goals/portfolio.ts": 0,
+        "server/services/goals/portfolioNeeds.ts": 0,
+        "server/services/goals/reconstruction.ts": 0,
+        "server/services/planning/contactAdmission.ts": 0,
+        "server/services/planning/revisionForecast.ts": 0,
+        "server/services/planning/revisionModel.ts": 0,
+        "server/services/planning/sessionPlanning.ts": 0,
+        "server/services/quant/knowledge.ts": 32,
+        "server/services/quant/ledger.ts": 5,
+        "server/services/quant/portfolio.ts": 8
+      },
+      "focus_diagnostics": 51,
+      "lines": 563,
+      "log": "hydrated-tsc.log",
+      "missing_modules": 231,
+      "normalized_diff_from_previous": {
+        "added_lines": 1,
+        "removed_lines": 44
+      },
+      "normalized_sorted_sha256": "146583eec8e556ff433d17274f6114f9ec508aac80ac68ac357482c5596eea78",
+      "raw_sha256": "14e95d84d308e4b9b0b1cfb3f705efdb231c8781384a3479b371dd2a932bbd22"
+    },
+    {
+      "diagnostics": 508,
+      "exit": 2,
+      "focus": {
+        "server/services/cash/goalScenario.ts": 4,
+        "server/services/goals/plan.ts": 0,
+        "server/services/goals/planSet.ts": 0,
+        "server/services/goals/portfolio.ts": 0,
+        "server/services/goals/portfolioNeeds.ts": 0,
+        "server/services/goals/reconstruction.ts": 0,
+        "server/services/planning/contactAdmission.ts": 0,
+        "server/services/planning/revisionForecast.ts": 0,
+        "server/services/planning/revisionModel.ts": 0,
+        "server/services/planning/sessionPlanning.ts": 0,
+        "server/services/quant/knowledge.ts": 0,
+        "server/services/quant/ledger.ts": 0,
+        "server/services/quant/portfolio.ts": 0
+      },
+      "focus_diagnostics": 4,
+      "lines": 566,
+      "log": "hydrated2-tsc.log",
+      "missing_modules": 231,
+      "normalized_diff_from_previous": {
+        "added_lines": 52,
+        "removed_lines": 49
+      },
+      "normalized_sorted_sha256": "fd8773d5cffaa340eb3cc389ac3c8d66ce9ee8ed4991e2deea17bc12a333343a",
+      "raw_sha256": "357252c5bc0bc5ed8c9fbb4bf12a088c27d6ff6c0ee5255b230464de5911c275"
+    },
+    {
+      "diagnostics": 489,
+      "exit": 2,
+      "focus": {
+        "server/services/cash/goalScenario.ts": 4,
+        "server/services/goals/plan.ts": 0,
+        "server/services/goals/planSet.ts": 0,
+        "server/services/goals/portfolio.ts": 0,
+        "server/services/goals/portfolioNeeds.ts": 0,
+        "server/services/goals/reconstruction.ts": 0,
+        "server/services/planning/contactAdmission.ts": 0,
+        "server/services/planning/revisionForecast.ts": 0,
+        "server/services/planning/revisionModel.ts": 0,
+        "server/services/planning/sessionPlanning.ts": 0,
+        "server/services/quant/knowledge.ts": 0,
+        "server/services/quant/ledger.ts": 0,
+        "server/services/quant/portfolio.ts": 0
+      },
+      "focus_diagnostics": 4,
+      "lines": 549,
+      "log": "hydrated3-tsc.log",
+      "missing_modules": 224,
+      "normalized_diff_from_previous": {
+        "added_lines": 47,
+        "removed_lines": 64
+      },
+      "normalized_sorted_sha256": "1aee8421b0b7b7cb12ec5785b4f5c46d2a2a1afd34552036910e85f0b1fdd9bd",
+      "raw_sha256": "9469b1bc624dbc25d18c6d995d4d7fda343bfd088bf3b0b3a56df55d64f340ac"
+    }
+  ],
+  "starting_g2": "21090b2d9c016f63f185a9367aa4ff3eb9982053",
+  "target_hashes": {
+    "server/services/cash/goalScenario.ts": "10f6fed0030fb1c77500ce31ab1de3eac0d81624",
+    "server/services/goals/plan.ts": "ff7b2e9c9d1abbc775187f1dc9523b69afb99962",
+    "server/services/goals/planSet.ts": "afbeb326224d330fc524563240446ab997f8a38b",
+    "server/services/goals/portfolio.ts": "53b30afc7c10d6f31178caba7f515250792896a2",
+    "server/services/goals/portfolioNeeds.ts": "34a0b1e8e062b9105b707d9852de347ac01ffdba",
+    "server/services/goals/reconstruction.ts": "1c5207e984c167dc244288e2e460dd729aa6961d",
+    "server/services/planning/contactAdmission.ts": "22c4c68608ffe993df7bf744b6cecd4b9ba37ef1",
+    "server/services/planning/revisionForecast.ts": "561db8162edf2c39edf3221fe98836becd446ddb",
+    "server/services/planning/revisionModel.ts": "28b8a759efc4ee24f7ca734ec4a9090d95b9cdac",
+    "server/services/planning/sessionPlanning.ts": "3b97e4cdd4b9a7d4df03933c7de06e938a5fb88c",
+    "server/services/quant/knowledge.ts": "a720e7c91e96cf65b0e14339a9fb7c2a39a8da3e",
+    "server/services/quant/ledger.ts": "e92a825c1d77b1d52d980d00002a82fb83dda5b3",
+    "server/services/quant/portfolio.ts": "b297de9bda3f08a705e1b7b69dfc4c575d457141"
+  },
+  "tsconfig_sha256": "697b3139bb7af90fa80dc6b8eb3ab236b25dae6276187b635ad9f9d182086f6d"
+}
