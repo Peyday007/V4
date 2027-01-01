@@ -1,0 +1,21 @@
+
+ RUN  v2.1.9 /workspace/scratch/89a5d07a9bea/g2-152-deadline-owned/app
+
+ ✓ tests/goal2-pure-deadline.test.ts > estimates come from measured history > budgets p80 of successes times the attempts the failure rate implies
+ ✓ tests/goal2-pure-deadline.test.ts > estimates come from measured history > flags an unmeasured kind and costs it pessimistically instead of passing a guess off as history
+ ✓ tests/goal2-pure-deadline.test.ts > estimates come from measured history > widens a kind with fewer than five samples
+ ✓ tests/goal2-pure-deadline.test.ts > work is not elapsed time, and staffing follows the work > sixteen independent one-hour tasks in eight hours need at least two workers
+ ✓ tests/goal2-pure-deadline.test.ts > work is not elapsed time, and staffing follows the work > commits four when four finish sooner and four are authorized
+ ✓ tests/goal2-pure-deadline.test.ts > work is not elapsed time, and staffing follows the work > preserves dependencies: a chain is not shortened by workers
+ ✓ tests/goal2-pure-deadline.test.ts > work is not elapsed time, and staffing follows the work > an exclusive resource serializes the tasks that share it, whatever the worker count
+ ✓ tests/goal2-pure-deadline.test.ts > replay: the GPU-readiness deadline of 2026-11-17 > escalates at acceptance, with the limiting chain and the earliest completion, instead of at 19:00
+ ✓ tests/goal2-pure-deadline.test.ts > replay: the GPU-readiness deadline of 2026-11-17 > names the failure patterns that cost the day
+ ✓ tests/goal2-pure-deadline.test.ts > replay: the GPU-readiness deadline of 2026-11-17 > the corrected plan — parallel diagnosis, a free report before the paid window, one pipeline — is shorter and lint-clean on those patterns
+ ✓ tests/goal2-pure-deadline.test.ts > replay: the GPU-readiness deadline of 2026-11-17 > detects the slip mid-run and says what to do
+ ✓ tests/goal2-pure-deadline.test.ts > every deadline teaches the next estimate > a finished task becomes a sample, and an unmeasured kind becomes measured
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  22:57:23
+   Duration  479ms (transform 115ms, setup 0ms, collect 134ms, tests 27ms, environment 0ms, prepare 91ms)
+
