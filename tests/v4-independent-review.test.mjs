@@ -62,7 +62,7 @@ import { createHmac } from 'node:crypto';
 import { authenticate, reviewEvent } from '../scripts/v4-review-webhook.mjs';
 
 function unattended({ stale = false, decision = 'APPROVE', mismatch = false,
-  alreadyReviewed = false, truncation = false } = {}) {
+  alreadyReviewed = false, priorBase, truncation = false } = {}) {
   const base = 'b'.repeat(40);
   const posts = [];
   const event = { action: 'synchronize', repository: repo, pull_request: {
@@ -73,9 +73,9 @@ function unattended({ stale = false, decision = 'APPROVE', mismatch = false,
     if (endpoint === 'user') return { login: 'tonycapecod' };
     if (endpoint.endsWith('/permission')) return { permission: 'write' };
     if (endpoint.includes('/files?')) return [{ filename: 'app.py', patch: '@@ -0,0 +1 @@\n+x', additions: truncation ? 2 : 1, deletions: 0 }];
-    if (endpoint.includes('/reviews?')) return alreadyReviewed ? [{
+    if (endpoint.includes('/reviews?')) return (alreadyReviewed || priorBase) ? [{
       user: { login: 'tonycapecod' }, state: 'APPROVED', commit_id: head,
-      body: 'V4 autonomous review base ' + base + '\n\nExisting decision',
+      body: 'V4 autonomous review base ' + (priorBase ?? base) + '\n\nExisting decision',
     }] : [];
     if (body) {
       posts.push(body);
@@ -125,4 +125,13 @@ test('webhook verifies raw payload and rejects tampering', () => {
   const signature = 'sha256=' + createHmac('sha256', 'test').update(raw).digest('hex');
   assert.equal(authenticate('test', raw, signature), true);
   assert.equal(authenticate('test', Buffer.from('changed'), signature), false);
+});
+
+test('unattended re-submits after reviewed base changes with unchanged PR head', async () => {
+  const f = unattended({ priorBase: 'd'.repeat(40) });
+  await f.run();
+  assert.equal(f.modelCalls(), 1);
+  assert.equal(f.posts.length, 1);
+  assert.equal(f.posts[0].commit_id, head);
+  assert.match(f.posts[0].body, /^V4 autonomous review base b{40}\n/);
 });

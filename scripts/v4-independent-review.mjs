@@ -44,7 +44,8 @@ export async function submit({ api, number, head, decision, evidence, baseSha })
   const current = await api(root);
   verify({ pr: current, files, actor, permission, number, head, decision, evidence });
   if (current.base.sha !== before.base.sha) throw new Error('Base advanced during review');
-  if (last?.commit_id === head && last.state === state) return { duplicate: true };
+  const sameReviewedBase = !baseSha || last?.body?.split('\n', 1)[0] === `V4 autonomous review base ${baseSha}`;
+  if (last?.commit_id === head && last.state === state && sameReviewedBase) return { duplicate: true };
   const result = await api(`${root}/reviews`, {
     body: { commit_id: head, event: decision, body: evidence },
   });
