@@ -1,0 +1,20 @@
+--- a/app/server/services/planning/sessionPlanning.ts
++++ b/app/server/services/planning/sessionPlanning.ts
+@@ -2338,7 +2338,7 @@
+       if (final.qualification.qualifies) {
+         const refused = await refusedPasses(goalId);
+         const active = checkedIndependentReviews(reviews, current, currentCheck, refused);
+-        const publishedReviewExists = reviews.some((r) => r.revisionId === final.revisionId && r.reviewer.id === final.review.reviewer.id && r.at === final.review.at && r.checkId === final.review.checkId && !reviewCheckProblem(r, current, currentCheck) && !refused.has(`${r.revisionId}|${r.at}`));
++        const publishedReviewExists = reviews.some((r) => r.revisionId === final.revisionId && r.reviewer.id === final.review.reviewer.id && r.reviewer.kind === final.review.reviewer.kind && r.author.id === final.review.author.id && r.author.kind === final.review.author.kind && r.at === final.review.at && r.checkId === final.review.checkId && !reviewCheckProblem(r, current, currentCheck) && !refused.has(`${r.revisionId}|${r.at}`));
+         if (reviewCheckProblem(final.review, current, currentCheck) || !publishedReviewExists || !active.some((r) => r.verdict === 'PASS') || active.some((r) => r.verdict === 'REVISE')) changed.push('the published qualifying plan lacks a current independent PASS of its exact saved check; review and publish again');
+       }
+     }
+@@ -2384,7 +2384,7 @@
+           // A repeat valid PASS can supersede the active timestamp without erasing the
+           // exact publication receipt. Require that receipt separately, as above.
+           const publishedReviewExists = freshReviews.some((r) => r.revisionId === final.revisionId &&
+-            r.reviewer.id === final.review.reviewer.id && r.at === final.review.at && r.checkId === final.review.checkId &&
++            r.reviewer.id === final.review.reviewer.id && r.reviewer.kind === final.review.reviewer.kind && r.author.id === final.review.author.id && r.author.kind === final.review.author.kind && r.at === final.review.at && r.checkId === final.review.checkId &&
+             !reviewCheckProblem(r, current, freshCheck) && !freshRefused.has(`${r.revisionId}|${r.at}`));
+           latePlanningStateUnverified ||= reviewCheckProblem(final.review, current, freshCheck) !== null ||
+             !publishedReviewExists || !active.some((r) => r.verdict === 'PASS') || active.some((r) => r.verdict === 'REVISE');
