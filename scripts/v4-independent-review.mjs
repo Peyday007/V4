@@ -79,10 +79,17 @@ export function api(endpoint, { paginate, body } = {}) {
   const args = ['api', '--hostname', 'github.com', endpoint];
   if (paginate) args.push('--paginate', '--slurp');
   if (body) args.push('--method', 'POST', '--input', '-');
-  const result = JSON.parse(execFileSync('gh', args, {
-    input: body && JSON.stringify(body), encoding: 'utf8', timeout: 15_000, maxBuffer: 32 * 1024 * 1024,
-  }));
-  return paginate ? result.flat() : result;
+  try {
+    // Implicit execFileSync stderr is forwarded even when the caller catches the error.
+    const result = JSON.parse(execFileSync('gh', args, {
+      stdio: 'pipe', input: body && JSON.stringify(body), encoding: 'utf8',
+      timeout: 15_000, maxBuffer: 32 * 1024 * 1024,
+    }));
+    return paginate ? result.flat() : result;
+  } catch {
+    // The CLI also prints error.message, which can include the child's stderr.
+    throw new Error('GitHub reviewer API unavailable');
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

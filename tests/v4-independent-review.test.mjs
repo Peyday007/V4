@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { submit } from '../scripts/v4-independent-review.mjs';
 
 const head = 'a'.repeat(40);
@@ -178,4 +181,19 @@ test('classifies failures without disclosing arbitrary errors', () => {
 
 test('case variants cannot make the author independent', async () => {
   await assert.rejects(fixture({ author: 'TonyCapeCod' }).run('APPROVE'), /independence/);
+});
+
+test('GitHub diagnostics stay private in both reviewer commands', { skip: process.platform === 'win32' }, t => {
+  const dir = mkdtempSync(join(tmpdir(), 'v4-review-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(join(dir, 'gh'), '#!/bin/sh\necho diagnostic-canary >&2\nexit 1\n', { mode: 0o700 });
+  for (const [args, expected] of [
+    [['scripts/v4-review-webhook.mjs', '--check-reviewer'], 'review_unavailable'],
+    [['scripts/v4-independent-review.mjs', '12', head, 'APPROVE', 'fixture'], 'GitHub reviewer API unavailable'],
+  ]) {
+    const child = spawnSync(process.execPath, args, { encoding: 'utf8', env: { PATH: dir } });
+    assert.equal(child.status, 1);
+    assert.equal(child.stdout, '');
+    assert.equal(child.stderr.trim(), expected);
+  }
 });
