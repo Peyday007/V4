@@ -1,0 +1,9 @@
+{"name":"empty","rows":0,"slices":14,"idle":0,"result":"PARITY"}
+{"name":"cutoff inclusive, prior excluded, future preserved","rows":2,"slices":14,"idle":1,"result":"PARITY"}
+{"name":"recent cap over 500","rows":500,"slices":1,"idle":0,"result":"PARITY"}
+{"name":"multi-day cap with sparse recent","rows":500,"slices":3,"idle":0,"result":"PARITY"}
+{"name":"exact day boundaries, unrelated rows, malformed measures","rows":15,"slices":14,"idle":15,"result":"PARITY"}
+{"name":"ties within and across cap, exact fixture comparison","rows":500,"slices":1,"idle":0,"result":"PARITY"}
+{"name":"exact cancellation fails closed, no retry, rollback","result":{"status":"HOLD_NOT_PROVEN","sqlstate":"57014"}}
+{"name":"window bound","result":"REJECT"}
+{"checks":8,"scope":"controlled SQLite and fake PG cancellation only, no real PG plan/latency"}
