@@ -1,0 +1,46 @@
+{"case":"does not equate the actual Nov23 arrears defect or unknown/partial terms with full prepayment","kind":"toBe","passed":false,"actual":"ACCEPTED","expected":"CANDIDATE_ONLY"}
+{"case":"does not equate the actual Nov23 arrears defect or unknown/partial terms with full prepayment","kind":"toBeNull","passed":false,"actual":["o"],"expected":null}
+{"case":"does not equate the actual Nov23 arrears defect or unknown/partial terms with full prepayment","kind":"toMatch","passed":false,"actual":"","expected":"/payment terms|prepayment/"}
+{"case":"does not equate the actual Nov23 arrears defect or unknown/partial terms with full prepayment","kind":"toBe","passed":false,"actual":"ACCEPTED","expected":"CANDIDATE_ONLY"}
+{"case":"does not equate the actual Nov23 arrears defect or unknown/partial terms with full prepayment","kind":"toBeNull","passed":false,"actual":["o"],"expected":null}
+{"case":"does not equate the actual Nov23 arrears defect or unknown/partial terms with full prepayment","kind":"toMatch","passed":false,"actual":"","expected":"/payment terms|prepayment/"}
+{"case":"does not equate the actual Nov23 arrears defect or unknown/partial terms with full prepayment","kind":"toBe","passed":false,"actual":"ACCEPTED","expected":"CANDIDATE_ONLY"}
+{"case":"does not equate the actual Nov23 arrears defect or unknown/partial terms with full prepayment","kind":"toBeNull","passed":false,"actual":["o"],"expected":null}
+{"case":"does not equate the actual Nov23 arrears defect or unknown/partial terms with full prepayment","kind":"toMatch","passed":false,"actual":"","expected":"/payment terms|prepayment/"}
+{"case":"does not equate the actual Nov23 arrears defect or unknown/partial terms with full prepayment","kind":"toBe","passed":false,"actual":"ACCEPTED","expected":"CANDIDATE_ONLY"}
+{"case":"does not equate the actual Nov23 arrears defect or unknown/partial terms with full prepayment","kind":"toBeNull","passed":false,"actual":["o"],"expected":null}
+{"case":"does not equate the actual Nov23 arrears defect or unknown/partial terms with full prepayment","kind":"toMatch","passed":false,"actual":"","expected":"/payment terms|prepayment/"}
+{"case":"does not equate the actual Nov23 arrears defect or unknown/partial terms with full prepayment","kind":"toBe","passed":false,"actual":"ACCEPTED","expected":"CANDIDATE_ONLY"}
+{"case":"does not equate the actual Nov23 arrears defect or unknown/partial terms with full prepayment","kind":"toBeNull","passed":false,"actual":["o"],"expected":null}
+{"case":"does not equate the actual Nov23 arrears defect or unknown/partial terms with full prepayment","kind":"toMatch","passed":false,"actual":"","expected":"/payment terms|prepayment/"}
+{"case":"does not equate the actual Nov23 arrears defect or unknown/partial terms with full prepayment","kind":"toBe","passed":false,"actual":"ACCEPTED","expected":"CANDIDATE_ONLY"}
+{"case":"does not equate the actual Nov23 arrears defect or unknown/partial terms with full prepayment","kind":"toBeNull","passed":false,"actual":["o"],"expected":null}
+{"case":"does not equate the actual Nov23 arrears defect or unknown/partial terms with full prepayment","kind":"toMatch","passed":false,"actual":"","expected":"/payment terms|prepayment/"}
+{"case":"does not equate the actual Nov23 arrears defect or unknown/partial terms with full prepayment","kind":"toBe","passed":false,"actual":"ACCEPTED","expected":"CANDIDATE_ONLY"}
+{"case":"does not equate the actual Nov23 arrears defect or unknown/partial terms with full prepayment","kind":"toBeNull","passed":false,"actual":["o"],"expected":null}
+{"case":"does not equate the actual Nov23 arrears defect or unknown/partial terms with full prepayment","kind":"toMatch","passed":false,"actual":"","expected":"/payment terms|prepayment/"}
+{"case":"does not equate the actual Nov23 arrears defect or unknown/partial terms with full prepayment","kind":"toBe","passed":true,"actual":"ACCEPTED","expected":"ACCEPTED"}
+{"case":"does not equate the actual Nov23 arrears defect or unknown/partial terms with full prepayment","groupPassed":false}
+{"case":"requires receipt timing to be linked to the specific collection step and bank day","kind":"toBe","passed":true,"actual":"CANDIDATE_ONLY","expected":"CANDIDATE_ONLY"}
+{"case":"requires receipt timing to be linked to the specific collection step and bank day","kind":"toBeNull","passed":true,"actual":null,"expected":null}
+{"case":"requires receipt timing to be linked to the specific collection step and bank day","kind":"toMatch","passed":true,"actual":"receipt chronology must name its collection step and satisfy collection step day <= receipt day <= bank settlement day on the integer schedule","expected":"/collection step/"}
+{"case":"requires receipt timing to be linked to the specific collection step and bank day","kind":"toBe","passed":false,"actual":"ACCEPTED","expected":"CANDIDATE_ONLY"}
+{"case":"requires receipt timing to be linked to the specific collection step and bank day","kind":"toBeNull","passed":false,"actual":["o"],"expected":null}
+{"case":"requires receipt timing to be linked to the specific collection step and bank day","kind":"toMatch","passed":false,"actual":"","expected":"/bank date/"}
+{"case":"requires receipt timing to be linked to the specific collection step and bank day","groupPassed":false}
+{"case":"does not presume bank settlement before the stated net terms","kind":"toBe","passed":false,"actual":"ACCEPTED","expected":"CANDIDATE_ONLY"}
+{"case":"does not presume bank settlement before the stated net terms","kind":"toBeNull","passed":false,"actual":["o"],"expected":null}
+{"case":"does not presume bank settlement before the stated net terms","kind":"toMatch","passed":false,"actual":"","expected":"/net 14/"}
+{"case":"does not presume bank settlement before the stated net terms","kind":"toBe","passed":true,"actual":"ACCEPTED","expected":"ACCEPTED"}
+{"case":"does not presume bank settlement before the stated net terms","kind":"toBe","passed":true,"actual":"ACCEPTED","expected":"ACCEPTED"}
+{"case":"does not presume bank settlement before the stated net terms","groupPassed":false}
+{"case":"permits exactly the stated advance fraction with a dated balance; rejects a cent more","kind":"toBe","passed":true,"actual":"ACCEPTED","expected":"ACCEPTED"}
+{"case":"permits exactly the stated advance fraction with a dated balance; rejects a cent more","kind":"toBe","passed":false,"actual":"ACCEPTED","expected":"CANDIDATE_ONLY"}
+{"case":"permits exactly the stated advance fraction with a dated balance; rejects a cent more","kind":"toBeNull","passed":false,"actual":["o"],"expected":null}
+{"case":"permits exactly the stated advance fraction with a dated balance; rejects a cent more","kind":"toMatch","passed":false,"actual":"","expected":"/prepayment/"}
+{"case":"permits exactly the stated advance fraction with a dated balance; rejects a cent more","groupPassed":false}
+{"case":"does not model competitive awards as repeatable direct orders","kind":"toBe","passed":false,"actual":"ACCEPTED","expected":"CANDIDATE_ONLY"}
+{"case":"does not model competitive awards as repeatable direct orders","kind":"toBeNull","passed":false,"actual":["o"],"expected":null}
+{"case":"does not model competitive awards as repeatable direct orders","kind":"toMatch","passed":false,"actual":"","expected":"/competitive award/"}
+{"case":"does not model competitive awards as repeatable direct orders","groupPassed":false}
+RESULT 7/40 exact archived assertion inputs (5 groups); source-slice only

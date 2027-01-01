@@ -1,0 +1,17 @@
+{
+  "case": "CONTROLLED archived qualification fixture; no actual review or commercial qualification",
+  "exact_head": "7e37f492fe7fa0916202cdfb047244d420361079",
+  "same_url": true,
+  "same_finding_id": true,
+  "old_worst": 280,
+  "new_worst": 330,
+  "old_fingerprint": "e384b3bf8e634034bac6ff0763008a85e2b9da34de1406e71759e69b4a60d3cd",
+  "new_fingerprint": "4f0b1c3ee3eb40fc5f462165c3395af8aa5b573566c02aff96849bd1a9ada3f6",
+  "stale_challenge_packets": 0,
+  "old_reference": "REVIEW_PACKET_NOT_CURRENT",
+  "old_body": "PROTECTED_RESPONSE_NOT_VALID",
+  "matching_control_positive": "AUTHENTICATED_PACKET_REVIEW_PASS",
+  "network_calls": 0,
+  "verifier_stub_calls": 2,
+  "commercial_evidence": false
+}

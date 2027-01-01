@@ -1,0 +1,164 @@
+{
+  "classification": "G2 receiving composition guard; exact previously archived deltas only; local replay, not a full native test or release",
+  "source_refs": {
+    "g2": "Peyday007/V4@7e37f492fe7fa0916202cdfb047244d420361079",
+    "g3": "Peyday007/V5@8f08d8a4616ca52c3890534f93bcd0573c60c46f",
+    "protected_v5": "Peyday007/V5@63515aad14ac5a2fa40a9b55f3544b6167cf998d"
+  },
+  "gates": {
+    "complete_exact_native_checkout": false,
+    "authenticated_review": false,
+    "eligible_input_packet": false,
+    "protected_adoption": false,
+    "all_goal2_complete": false
+  },
+  "source_artifacts": {
+    "G2-54": {
+      "git_blob": "15cb76738306860adea8837c333487355b03d5af",
+      "sha256": "5495a752c15b41498c6d99ff458baa62f2b122119a9f36dba017aa0db2dcfc84"
+    },
+    "G2-118": {
+      "path": "experiments/glass_ball/g2_118/g2-118.patch",
+      "git_blob": "c660c5da95fc7fc96d18588dfa71e56d60c82b28",
+      "sha256": "41d73e8a9260c79811175eb3c6e7ceac079c8fdb85697892d4d1bf8d1c202ea0"
+    },
+    "G3-RATE-05-receiving": {
+      "path": "experiments/glass_ball/g2_153/reconstruction/rate05-receiving.patch",
+      "git_blob": "bc0d946709c1ba31cb06880252fe8f0957243959",
+      "sha256": "7a944d03926d0549ac747d2144e7a37739f6922fb8bf5aa3742a989be710a60d"
+    }
+  },
+  "strict_apply_steps": [
+    {
+      "sequence": 1,
+      "path": "server/services/cash/paymentTiming.ts",
+      "patch": "G2-54",
+      "before": "65be46ec8bbcc37ed42982f67ce260f04fbe26c5",
+      "after": "3e0dd3df29deee96be20fcc86b8ea028393432f7",
+      "only_this_path": true
+    },
+    {
+      "sequence": 2,
+      "path": "server/services/cash/paymentTiming.ts",
+      "patch": "G2-118",
+      "before": "3e0dd3df29deee96be20fcc86b8ea028393432f7",
+      "after": "1c9afd060135f0d0a3387f2166af5d74180dee6e",
+      "only_this_path": true
+    },
+    {
+      "sequence": 3,
+      "path": "server/services/planning/revisionForecast.ts",
+      "patch": "G2-54",
+      "before": "561db8162edf2c39edf3221fe98836becd446ddb",
+      "after": "e0c951fa171c38f0a4f8f0b59f20bc943ce3cc01",
+      "only_this_path": true,
+      "requires": {
+        "server/services/cash/paymentTiming.ts": "1c9afd060135f0d0a3387f2166af5d74180dee6e",
+        "server/services/cash/goalScenario.ts": "10f6fed0030fb1c77500ce31ab1de3eac0d81624",
+        "server/domain/sessionPlanning.ts": "a50361172ec98f96eb34baa1b679b6e0f5a5749e",
+        "server/services/planning/revisionModel.ts": "28b8a759efc4ee24f7ca734ec4a9090d95b9cdac"
+      }
+    },
+    {
+      "sequence": 4,
+      "path": "server/services/goals/reconstruction.ts",
+      "patch": "G3-RATE-05-receiving",
+      "before": "1c5207e984c167dc244288e2e460dd729aa6961d",
+      "after": "517d999ca7d798d4a6421cfce6092a6d2303eb4e",
+      "only_this_path": true,
+      "requires": {
+        "server/services/goals/portfolio.ts": "53b30afc7c10d6f31178caba7f515250792896a2",
+        "server/services/goals/evidenceAuthority.ts": "a67362e9e8f697971cc3eb568865412eceae7c22",
+        "server/services/goals/plan.ts": "ff7b2e9c9d1abbc775187f1dc9523b69afb99962"
+      }
+    }
+  ],
+  "application_rule": "Resolve exact patch bytes by pinned Git blob. On isolated native receiving tree check before (unrelated hash: stop), git apply --check --include=<exact path>, git apply --include=<exact path>, hash after; reverse-check and byte equality in disposable copy; do not apply a step when that path is already exact final. G2-152 already has timing steps 1 and 2 complete. G2-137 goalScenario and G2-146 forecast policy v3 domain/revisionModel remain unchanged. Do not apply original patches wholesale or reapply scenario/other hunks. Existing reviewer and protected owner still determine eligibility. For a path already at its final chain postimage, skip all earlier steps for that path. For intermediate known hash, apply only remaining steps. Unknown hash: stop, reconcile exact target. Steps 3 and 4 are disjoint; actual parent applied 4 then 3 and each reversed/reapplied. This guard supplements existing G2-137+later composition, not a complete native checkout or a new source patch.",
+  "test_artifact": {
+    "path": "tests/revisionPaymentTerms.test.ts",
+    "from_patch": "G2-54",
+    "exact_git_blob": "787420be4cfebcd2a470f8b03108d8a8f98a74a3",
+    "note": "Archived new test file only; not preexisting in local composed production tree. Run whole native module on complete checkout later; current replay executes original inputs and assertions with controlled pure-source closure."
+  },
+  "result_blob_pins": {
+    "server/services/cash/paymentTiming.ts": "1c9afd060135f0d0a3387f2166af5d74180dee6e",
+    "server/services/cash/goalScenario.ts": "10f6fed0030fb1c77500ce31ab1de3eac0d81624",
+    "server/domain/paymentNature.ts": "b9cf9aa9438e573d3c0181222b14839a1bef033a",
+    "server/domain/sessionPlanning.ts": "a50361172ec98f96eb34baa1b679b6e0f5a5749e",
+    "server/services/planning/revisionModel.ts": "28b8a759efc4ee24f7ca734ec4a9090d95b9cdac",
+    "server/services/planning/revisionForecast.ts": "e0c951fa171c38f0a4f8f0b59f20bc943ce3cc01",
+    "server/services/planning/sessionPlanning.ts": "3b97e4cdd4b9a7d4df03933c7de06e938a5fb88c",
+    "tests/fixtures/revisionForecast.ts": "6a78217b6e61bf451115ac7ce8eb92fdfd6956b0",
+    "tests/revisionPaymentTerms.test.ts": "787420be4cfebcd2a470f8b03108d8a8f98a74a3",
+    "server/services/goals/reconstruction.ts": "517d999ca7d798d4a6421cfce6092a6d2303eb4e",
+    "server/services/goals/portfolio.ts": "53b30afc7c10d6f31178caba7f515250792896a2",
+    "server/services/goals/evidenceAuthority.ts": "a67362e9e8f697971cc3eb568865412eceae7c22",
+    "server/services/goals/plan.ts": "ff7b2e9c9d1abbc775187f1dc9523b69afb99962"
+  },
+  "verified_policy": "exact-revision-forecast-v3-same-day-reserve",
+  "freshness_note": "Restores historical G2-54 gate in current unadopted v3 projection. Prior G2-146 receipt already distinguishes old quantitative basis from v3 and preserves nonforecast. No verified adopted/persisted G2 v3 approval; require sole reviewer to confirm prior v3 basis absent on target or stale/recheck before use, not assume matching token alone proves exact newly composed source.",
+  "replays": {
+    "archive_test": {
+      "before": {
+        "pass": 7,
+        "total": 40,
+        "exit": 1
+      },
+      "after": {
+        "pass": 40,
+        "total": 40,
+        "exit": 0
+      },
+      "groups": 5,
+      "scope": "original G2-54 controlled fixture test exact inputs/expectations against actual imported pure native forecast corpus; custom matcher, no full DB/Vitest; prior actual Nov23 defect documented, no current actual payment."
+    },
+    "same_day_v3": {
+      "pass": 7,
+      "total": 7,
+      "exit": 0,
+      "byte_identical_to_G2_146": true
+    },
+    "G2_143_chronology": {
+      "pass": 9,
+      "total": 9,
+      "exit": 0
+    },
+    "historical_reconstruction": {
+      "direct_before": "4/6",
+      "direct_after": "6/6",
+      "native_selected_before": "3/5",
+      "native_selected_after": "5/5",
+      "source": "g2_153/reconstruction/historical-receiving-receipt.json",
+      "classification": "historical aggregate, controlled pure source graph, no real buyer denominator"
+    }
+  },
+  "artifacts_sha256": {
+    "archived-red.log": "b755c15441e6442bee544dc8d6c2d4f189b4b5ef1967d9a9c0b9ea1e9c50a9b7",
+    "archived-green.log": "6f2462cb466ec98426039ec61d59661196cf0acc71bf69d773e9c09c002437b1",
+    "v3-green.log": "98e4f0d42f1d56860346905524232bdad0a2ddb58d8e4317b23dee9eb88ec29a",
+    "chronology-green.log": "0c2db3dd090597e6b83cf79cf7bdd9b5316c86d799c3f79abcf584db29a57325",
+    "replay-payment.cjs": "4ae512515f22ddd7985cb4f2a3133d4eead88ede7b13cc8c646248c1f3728146",
+    "commercial_slice.cjs": "1d26ed1bac598592c7f9295c78c77a13ea165b956fa53f90bb60b6e4af4c4c71",
+    "v3-replay.cjs": "7cfcbf1221ffda5f2f8555d34a3fc024ae2936657da38955fa8e7b181193df82",
+    "chronology-replay.cjs": "ec13dc9e2ad7411a025dcbdde62c92d0c18ffdb7de5cfb93b1f1bb78605b02cc"
+  },
+  "combined_local": {
+    "file_count_before": 939,
+    "file_count_after": 939,
+    "changed_only": [
+      "server/services/goals/reconstruction.ts",
+      "server/services/planning/revisionForecast.ts"
+    ],
+    "default_tsc_exit_before": 2,
+    "default_tsc_exit_after": 2,
+    "default_tsc_lines_before": 560,
+    "default_tsc_lines_after": 560,
+    "normalized_sorted_sha256_before_after": "bbafe878cfa3d09bbe745dd97d16f4faa8a75446318645a08c03b835869d1a63",
+    "new_diagnostics": 0,
+    "removed_diagnostics": 0,
+    "direct_target_diagnostics": 0,
+    "baseline_raw_sha256": "8cf4cf2788d277ad1cdff3f7009dcaa283a690161e814806ac980a0214b15512",
+    "combined_raw_sha256": "b5ea9c72cf680d6deddcb0dc524127ee7cce8e776139aa212d8afee848678ff6",
+    "scope": "same partial composed tree, tsc --noEmit --pretty false, not whole-app compile"
+  }
+}

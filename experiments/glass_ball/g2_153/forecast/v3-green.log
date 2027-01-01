@@ -1,0 +1,15 @@
+both {"status":"CANDIDATE_ONLY","identity":"c3a0dc60ba3bed80cabe118c","maxExposureCents":30000,"minCashCents":-15000,"gaps":["the plan needs 30000 cents of new working cash, but the current deployable position is 15000 cents; reduce exposure or establish verified funding before execution","the submitted cash schedule exceeds exposure","the combined before-bank reserves exceed pre-proof spending or exposure"],"checks":["EXPOSURE_OVER","CASH_SHORTFALL"]}
+actualOnly {"status":"CANDIDATE_ONLY","identity":"f4e5a02bca2e69255020a288","maxExposureCents":30000,"minCashCents":70000,"gaps":["the plan needs 30000 cents of new working cash, but the current deployable position is 15000 cents; reduce exposure or establish verified funding before execution"],"checks":[]}
+limitOnly {"status":"CANDIDATE_ONLY","identity":"d8b04ffeeac013f953bc67d2","maxExposureCents":30000,"minCashCents":-15000,"gaps":["the submitted cash schedule exceeds exposure","the combined before-bank reserves exceed pre-proof spending or exposure"],"checks":["EXPOSURE_OVER","CASH_SHORTFALL"]}
+exact {"status":"ACCEPTED","identity":"13ed0a4e67a4d4e195a49518","maxExposureCents":30000,"minCashCents":0,"gaps":[],"checks":[]}
+after {"status":"ACCEPTED","identity":"dcbc78b7a686a5e3eb955eb7","maxExposureCents":10000,"minCashCents":5000,"gaps":[],"checks":[]}
+unrelated {"status":"CANDIDATE_ONLY","identity":"e9fc8423ff4625f6b4fef42b","maxExposureCents":60000,"minCashCents":-30000,"gaps":["the plan needs 60000 cents of new working cash, but the current deployable position is 30000 cents; reduce exposure or establish verified funding before execution","the submitted cash schedule exceeds exposure","the combined before-bank reserves exceed pre-proof spending or exposure"],"checks":["EXPOSURE_OVER","CASH_SHORTFALL"]}
+deliverFee {"status":"CANDIDATE_ONLY","identity":"18da3a491697fa74cf723b2c","maxExposureCents":30000,"minCashCents":-15000,"gaps":["the plan needs 30000 cents of new working cash, but the current deployable position is 15000 cents; reduce exposure or establish verified funding before execution","the submitted cash schedule exceeds exposure","the combined before-bank reserves exceed pre-proof spending or exposure"],"checks":["EXPOSURE_OVER","CASH_SHORTFALL"]}
+PASS delivery before first same-day bank settlement needs $300 not $100
+PASS actual deployable $150 alone prevents financing delivery before receipt
+PASS owner exposure $150 alone prevents financing delivery before receipt
+PASS matched same-day collection fee is withheld, $300 exact funding accepted
+PASS known prior day bank receipt can still fund later delivery
+PASS same-day fee attached to a collection step without its own receipt needs reserve
+PASS delivery cost labeled FEE does not become collection fee
+RESULT 7/7

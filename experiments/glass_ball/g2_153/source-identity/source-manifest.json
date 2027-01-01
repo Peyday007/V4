@@ -1,0 +1,20 @@
+{
+  "head": "7e37f492fe7fa0916202cdfb047244d420361079",
+  "base_path": "experiments/glass_ball/",
+  "source_blobs": {
+    "commercial_screen.py": "eba34152bc8b89de4d00a8dceca7784f5d00442e",
+    "goal4_bundled_cost.py": "e3b80d497909d6318de1ee9699580bdc80bc118d",
+    "goal4_permit_carry.py": "6fa93d2664e030a8dfbcaa38013cb01fed5f0290",
+    "goal4_tier_proxy.py": "1cabc80b3144f1afc55d8e3a78aa0dd4f44b218d",
+    "investigation.py": "feea29fa9504e6998e8e78430554617ad76832f7",
+    "plan_integration.py": "5c8f23dc6d788275db7b04bcab0054a6cb9cf6f8",
+    "qualification.py": "6a657681cb401424fbe70f67a2f75f4db7484254",
+    "reviewed_source_priority.py": "49de284ba2fb90171c67ece9ecc9f3dcbdddc7af",
+    "runtime.py": "83370bc4861089ed26683196d620c6aef370d277",
+    "test_candidate_review_bridge.py": "dcce5a0112461e42f9ea50a440646ed4fa7129af",
+    "test_investigation.py": "0222819cbaf0b8642db15cda75fe829abb5784a2",
+    "test_plan_integration.py": "87786590a817946230fdc5480cc75e6af37c1a1f",
+    "test_preflight_qualification.py": "d152c0326e4daa332a3f288452f546ef0b2b9e1b",
+    "unit_economics.py": "988c25b23d86aadccbd8e06de904ba47cc8d8565"
+  }
+}

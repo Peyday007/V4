@@ -1,0 +1,19 @@
+base ACCEPTED []
+early CANDIDATE_ONLY ["receipt chronology must name its collection step and satisfy collection step day <= receipt day <= bank settlement day on the integer schedule"]
+reversed CANDIDATE_ONLY ["receipt chronology must name its collection step and satisfy collection step day <= receipt day <= bank settlement day on the integer schedule"]
+unlinkedKind CANDIDATE_ONLY ["receipt chronology must name its collection step and satisfy collection step day <= receipt day <= bank settlement day on the integer schedule"]
+fractional CANDIDATE_ONLY ["receipt chronology must name its collection step and satisfy collection step day <= receipt day <= bank settlement day on the integer schedule"]
+laterLinked CANDIDATE_ONLY ["receipt chronology must name its collection step and satisfy collection step day <= receipt day <= bank settlement day on the integer schedule"]
+laterLinkedValid ACCEPTED []
+sameDay ACCEPTED []
+validLater ACCEPTED []
+PASS native prepayment before delivery remains admissible
+PASS receipt cannot be collected before the linked collection step
+PASS bank settlement cannot precede the receipt
+PASS receipt attached to reach is not a collection
+PASS fractional receipt day is outside integer schedule
+PASS earlier unrelated collection cannot legitimize receipt linked to a later collection
+PASS receipt on the actual later collection day remains admissible
+PASS same-day receipt and bank settlement remains admissible
+PASS receipt recorded after collection but before bank remains admissible
+RESULT 9/9
