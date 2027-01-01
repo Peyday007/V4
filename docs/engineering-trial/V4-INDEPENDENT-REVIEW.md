@@ -58,3 +58,22 @@ For a revision mismatch, inspect the new diff before requesting review.
 If the service is down, request the independent owner review directly for
 eligible open PRs. Do not repeat requests already outstanding or override
 changes requested. Check the current commit again after any push.
+
+## Plan review before opening a PR
+
+Run trusted code from the coordinator checkout with the approved login
+setting and the author's own GitHub session. Both commits and their merge
+base must be present locally.
+
+```sh
+node scripts/v4-independent-review.mjs --plan "$BASE_SHA" "$HEAD_SHA"
+```
+
+Use the current protected base and proposed head. Repeat after either
+changes. Both names of a renamed file count. For owner-review, request the
+owner once unless already pending or a decision needs resolution. For
+independent-owner-required, stop for an eligible independent code owner.
+For check-service, confirm the reviewer host, adapter and delivery are
+working before relying on automatic review. This check never grants
+approval or tests all GitHub branch rules. The service repeats its own
+review checks on the live PR.

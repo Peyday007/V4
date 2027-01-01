@@ -23,6 +23,37 @@ export async function checkReviewer(api) {
 }
 const oversight = /^(?:\.github\/|(?:docs\/)?CODEOWNERS$|scripts\/.*(?:judge|review)|tests\/.*(?:judge|review)|docs\/engineering-trial\/)/i;
 
+// Advisory only. No verdict, review request or merge authorization.
+export async function planReview(read, author, paths) {
+  if (!author || !paths.length || paths.some(path => !path)) {
+    throw new Error('Author and complete path inventory required');
+  }
+  const login = author.toLowerCase();
+  const manual = reason => ({
+    route: login === 'peyday007' ? 'independent-owner-required' : 'owner-review', reason,
+  });
+  if (paths.some(path => oversight.test(path))) return manual('oversight');
+  if (login === reviewer) return manual('self-review');
+  try {
+    requireIndependent(reviewer);
+    const { permission } = await read(`repos/${repository}/collaborators/${reviewer}/permission`);
+    if (!['write', 'maintain', 'admin'].includes(permission)) return manual('reviewer-permission');
+    return { route: 'check-service', reviewer };
+  } catch {
+    return manual('reviewer-unavailable');
+  }
+}
+
+function changedPaths(baseSha, headSha) {
+  if (![baseSha, headSha].every(sha => /^[a-f0-9]{40}$/.test(sha ?? ''))) {
+    throw new Error('Supply full base and head commit IDs');
+  }
+  // A rename is a deletion plus an addition. Check both paths.
+  const names = execFileSync('git', ['diff', '--no-ext-diff', '--no-textconv', '--no-renames',
+    '--name-only', '-z', baseSha + '...' + headSha, '--'], { encoding: 'utf8', stdio: 'pipe' });
+  return names.split('\0').slice(0, -1);
+}
+
 export function verify({ pr, files, actor, permission, number, head, decision, evidence }) {
   requireIndependent(actor);
   if (!['write', 'maintain', 'admin'].includes(permission)) {
@@ -93,9 +124,16 @@ export function api(endpoint, { paginate, body } = {}) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [number, head, decision, evidence = ''] = process.argv.slice(2);
+  const args = process.argv.slice(2);
   try {
-    console.log(await submit({ api, number: Number(number), head, decision, evidence }));
+    if (args[0] === '--plan') {
+      const [, baseSha, headSha] = args;
+      const paths = changedPaths(baseSha, headSha);
+      console.log(JSON.stringify(await planReview(api, api('user').login, paths)));
+    } else {
+      const [number, head, decision, evidence = ''] = args;
+      console.log(await submit({ api, number: Number(number), head, decision, evidence }));
+    }
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

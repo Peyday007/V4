@@ -197,3 +197,29 @@ test('GitHub diagnostics stay private in both reviewer commands', { skip: proces
     assert.equal(child.stderr.trim(), expected);
   }
 });
+
+import { planReview } from '../scripts/v4-independent-review.mjs';
+
+for (const [name, author, paths, permission, expected] of [
+  ['workflow', 'crashdummybot', ['.github/workflows/check.yml'], 'write', 'owner-review'],
+  ['mixed changes', 'crashdummybot', ['app.js', 'scripts/v4-review-webhook.mjs'], 'write', 'owner-review'],
+  ['owner cannot review self', 'Peyday007', ['.github/CODEOWNERS'], 'write', 'independent-owner-required'],
+  ['reviewer is author', 'TonyCapeCod', ['app.js'], 'write', 'owner-review'],
+  ['read access', 'crashdummybot', ['scripts/engineering-trial.mts'], 'read', 'owner-review'],
+  ['unknown permission', 'crashdummybot', ['app.js'], null, 'owner-review'],
+  ['eligible only', 'crashdummybot', ['app.js'], 'write', 'check-service'],
+]) {
+  test('preflight ' + name, async () => {
+    const route = await planReview(async endpoint => {
+      assert.equal(endpoint, 'repos/Peyday007/V4/collaborators/tonycapecod/permission');
+      if (!permission) throw new Error('private detail');
+      return { permission };
+    }, author, paths);
+    assert.equal(route.route, expected);
+    assert.doesNotMatch(JSON.stringify(route), /private detail/);
+  });
+}
+
+test('preflight rejects an empty path list', async () => {
+  await assert.rejects(planReview(null, 'author', []), /inventory/);
+});
