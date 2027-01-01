@@ -135,3 +135,47 @@ test('unattended re-submits after reviewed base changes with unchanged PR head',
   assert.equal(f.posts[0].commit_id, head);
   assert.match(f.posts[0].body, /^V4 autonomous review base b{40}\n/);
 });
+
+test('a reviewer without write access fails before any diff or model call', async () => {
+  const seen = [];
+  const { checkReviewer } = await import('../scripts/v4-independent-review.mjs');
+  await assert.rejects(checkReviewer(async endpoint => {
+    seen.push(endpoint);
+    return endpoint === 'user' ? { login: 'tonycapecod' } : { permission: 'read' };
+  }), /write access/);
+  assert.equal(seen.length, 2);
+});
+
+import { spawnSync } from 'node:child_process';
+import { reason } from '../scripts/v4-review-webhook.mjs';
+
+test('configured replacement must match the host and cannot be author bot or owner', () => {
+  for (const login of ['review-alt', 'other', 'crashdummybot', 'Peyday007', '../bad', '']) {
+    const child = spawnSync(process.execPath, ['--input-type=module', '-e', `
+      import { checkReviewer } from './scripts/v4-independent-review.mjs';
+      const actor = process.env.V4_REVIEW_LOGIN === 'other' ? 'someone' : process.env.V4_REVIEW_LOGIN;
+      await checkReviewer(async path => path === 'user'
+        ? { login: actor.toUpperCase() } : { permission: 'write' });
+    `], { env: { V4_REVIEW_LOGIN: login }, encoding: 'utf8' });
+    if (login === 'review-alt') assert.equal(child.status, 0, child.stderr);
+    else assert.match(child.stderr, /Unexpected authenticated reviewer/);
+  }
+});
+
+test('permission check is read only and does not require adapter credentials', () => {
+  const result = spawnSync(process.execPath, ['scripts/v4-review-webhook.mjs', '--check-reviewer'],
+    { encoding: 'utf8', env: { PATH: '' } });
+  assert.equal(result.status, 1);
+  assert.equal(result.stderr.trim(), 'review_unavailable');
+});
+
+test('classifies failures without disclosing arbitrary errors', () => {
+  assert.equal(reason(new Error('Independent V4 reviewer requires repository write access')), 'reviewer_permission');
+  assert.equal(reason(new Error('Missing or incomplete text patch')), 'human_review');
+  assert.equal(reason(new Error('Reviewed base advanced')), 'recheck_scope_and_revision');
+  assert.equal(reason(new Error('private detail')), 'review_unavailable');
+});
+
+test('case variants cannot make the author independent', async () => {
+  await assert.rejects(fixture({ author: 'TonyCapeCod' }).run('APPROVE'), /independence/);
+});

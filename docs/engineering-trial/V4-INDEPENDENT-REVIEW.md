@@ -39,3 +39,22 @@ real autonomous approval accepted by branch protection, rejection of a seeded
 defect, and invalidation followed by re-review after a new push. Preserve
 the original supervisor checkpoint. Offline fixtures establish none of the
 live acceptance conditions.
+
+## Reviewer access and recovery
+
+Configure V4_REVIEW_LOGIN on the independent reviewer host to the exact
+owner-approved reviewer login. It defaults to tonycapecod for compatibility.
+Never configure the author's credentials or an owner token. The host must
+authenticate as that reviewer with V4 write access. Before enabling delivery,
+run `node scripts/v4-review-webhook.mjs --check-reviewer` in the protected
+checkout. This reads the login and permission only. It does not test the
+model, webhook or merge rules. Restart on identity changes.
+
+The service checks access before listening and again during review. For
+reviewer_identity or reviewer_permission, correct the host login or access.
+For human_review, route to an eligible independent human. For adapter or
+delivery errors, restore the service and redeliver the current revision.
+For a revision mismatch, inspect the new diff before requesting review.
+If the service is down, request the independent owner review directly for
+eligible open PRs. Do not repeat requests already outstanding or override
+changes requested. Check the current commit again after any push.

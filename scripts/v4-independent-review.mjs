@@ -3,14 +3,32 @@ import { pathToFileURL } from 'node:url';
 
 const repository = 'Peyday007/V4';
 const base = 'codex/isolated-glass-ball-baseline';
-const reviewer = 'tonycapecod';
+// Only the independently controlled host sets this value. Never read it from an event.
+const reviewer = (process.env.V4_REVIEW_LOGIN ?? 'tonycapecod').toLowerCase();
+function requireIndependent(actor) {
+  if (!/^[a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?$/.test(reviewer) ||
+      ['crashdummybot', 'peyday007'].includes(reviewer) || actor !== reviewer) {
+    throw new Error('Unexpected authenticated reviewer');
+  }
+}
+
+export async function checkReviewer(api) {
+  const actor = (await api('user')).login.toLowerCase();
+  requireIndependent(actor);
+  const permission = (await api(`repos/${repository}/collaborators/${reviewer}/permission`)).permission;
+  if (!['write', 'maintain', 'admin'].includes(permission)) {
+    throw new Error('Independent V4 reviewer requires repository write access');
+  }
+  return { actor, permission };
+}
 const oversight = /^(?:\.github\/|(?:docs\/)?CODEOWNERS$|scripts\/.*(?:judge|review)|tests\/.*(?:judge|review)|docs\/engineering-trial\/)/i;
 
 export function verify({ pr, files, actor, permission, number, head, decision, evidence }) {
-  if (actor !== reviewer || !['write', 'maintain', 'admin'].includes(permission)) {
+  requireIndependent(actor);
+  if (!['write', 'maintain', 'admin'].includes(permission)) {
     throw new Error('Authenticated independent V4 reviewer with repository write access required');
   }
-  if (pr.number !== number || pr.state !== 'open' || pr.draft || pr.user.login === actor ||
+  if (pr.number !== number || pr.state !== 'open' || pr.draft || pr.user.login.toLowerCase() === actor ||
       pr.base.repo.full_name !== repository || pr.head.repo?.full_name !== repository ||
       pr.base.ref !== base || pr.head.sha !== head) {
     throw new Error('PR scope, independence or exact head mismatch');
@@ -30,16 +48,14 @@ export async function submit({ api, number, head, decision, evidence, baseSha })
   }
   if (decision === undefined) throw new Error('Review decision required');
   const root = `repos/${repository}/pulls/${number}`;
-  const actor = (await api('user')).login;
-  if (actor !== reviewer) throw new Error('Unexpected authenticated reviewer');
-  const permission = (await api(`repos/${repository}/collaborators/${reviewer}/permission`)).permission;
+  const { actor, permission } = await checkReviewer(api);
   const before = await api(root);
   if (baseSha && before.base.sha !== baseSha) throw new Error('Reviewed base advanced');
   const files = await api(`${root}/files?per_page=100`, { paginate: true });
   verify({ pr: before, files, actor, permission, number, head, decision, evidence });
   const reviews = await api(`${root}/reviews?per_page=100`, { paginate: true });
   const state = decision === 'APPROVE' ? 'APPROVED' : 'CHANGES_REQUESTED';
-  const last = reviews.filter(review => review.user.login === actor &&
+  const last = reviews.filter(review => review.user.login.toLowerCase() === actor &&
     ['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'].includes(review.state)).at(-1);
   const current = await api(root);
   verify({ pr: current, files, actor, permission, number, head, decision, evidence });
@@ -49,7 +65,7 @@ export async function submit({ api, number, head, decision, evidence, baseSha })
   const result = await api(`${root}/reviews`, {
     body: { commit_id: head, event: decision, body: evidence },
   });
-  if (result.commit_id !== head || result.state !== state || result.user?.login !== actor) {
+  if (result.commit_id !== head || result.state !== state || result.user?.login?.toLowerCase() !== actor) {
     throw new Error('GitHub did not confirm the submitted exact-head decision');
   }
   const after = await api(root);
