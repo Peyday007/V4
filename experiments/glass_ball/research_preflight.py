@@ -212,6 +212,11 @@ def validate_decision_readiness(bundle,response):
             pages[(page['url'],page['text_sha256'])]=body
     questions={(r['candidate'],r['kind'],r['phrase'],r.get('decision_target'),r['url'],r['text_sha256'])
                for r in bundle.get('question_screen_receipts',[]) if r.get('own_question') and r.get('decision_target')}
+    # Older bundles can bind two award snapshots to the first body at a URL.
+    # Require the reviewed snapshot to occur in that question's own results.
+    award_hits={(row['phrase'],hit['url'],hashlib.sha256(hit['text'].encode()).hexdigest())
+                for row in bundle.get('search_cache',[]) if row.get('kind')=='contracts'
+                for hit in row['hits'] if hit.get('kind')=='contracts' and isinstance(hit.get('text'),str)}
     entries=response.get('decisions')
     if not isinstance(entries,list):raise ValueError('missing reviewed decisions')
     accepted={}
@@ -221,6 +226,8 @@ def validate_decision_readiness(bundle,response):
         quote=r.get('quote')
         if key not in questions or not isinstance(quote,str) or len(quote.split())<4 or inv.flat(quote) not in inv.flat(pages.get(key[-2:],'') or ''):
             raise ValueError('review quote or candidate/question/source identity does not match')
+        if key[1]=='contracts' and (key[2],key[4],key[5]) not in award_hits:
+            raise ValueError('award snapshot does not match the collected query result')
         if key[0] not in bundle.get('candidate_pages',{}) or key[-2] not in bundle['candidate_pages'][key[0]]:
             raise ValueError('source was not collected for this candidate')
         if r.get('decision') not in ('ANSWERS_QUESTION','CONTRADICTS_ASSUMPTION','INSUFFICIENT') or not isinstance(r.get('reason'),str) or len(r['reason'].split())<4:
@@ -244,8 +251,8 @@ def collect(plan,sources,parse,max_queries=36,pages_per_query=3,max_anchors=12):
     query_attempts=[];outcomes={};recovery_receipts=[]
     def key(h):
         k=(h.get('kind'),h.get('url'))
-        # Inline wage occupations share a URL, not a body or a question.
-        if h.get('kind')=='wage' and h.get('url')==market_sources.WAGE_TABLE and isinstance(h.get('text'),str) and h['text']:
+        # Occupations share a table URL. An award can change between queries.
+        if h.get('kind') in ('wage','contracts') and isinstance(h.get('text'),str) and h['text']:
             k+=(hashlib.sha256(h['text'].encode()).hexdigest(),)
         return k
     def associate(container,h,q):

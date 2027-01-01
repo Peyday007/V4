@@ -391,7 +391,7 @@ class Sources:
                         self.cache[key]=row['hits']
             for row in prepared.get('pages',[]):
                 body=row.get('text') if isinstance(row,dict) else None
-                if isinstance(body,str) and row.get('kind')!='wage' and hashlib.sha256(body.encode()).hexdigest()==row.get('text_sha256'):
+                if isinstance(body,str) and row.get('kind') not in ('wage','contracts') and hashlib.sha256(body.encode()).hexdigest()==row.get('text_sha256'):
                     self.prepared_pages[(row.get('kind'),row.get('url'))]=body
 
     @property

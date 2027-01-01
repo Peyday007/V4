@@ -27,6 +27,57 @@ def fixture(name='equipment_rental_intermediation'):
     return {'claims':{'a':c},'cycles':[{'id':'old','source_url':row['url'],'research_question':row['question'],'money_knowledge_ids':['a']}]},[row]
 
 class ResearchPolicyTest(unittest.TestCase):
+    def test_award_question_uses_its_own_inline_snapshot(self):
+        import market_sources as market
+        import research_preflight as preflight
+
+        def post(url, payload):
+            phrase = payload['filters']['keywords'][0]
+            amount = 150 if changed and phrase == 'warehouse floors' else 100
+            return {'results': [{'generated_internal_id': 'C1', 'Award Amount': amount,
+                                 'Awarding Agency': 'Agency', 'Recipient Name': 'Supplier',
+                                 'Description': 'industrial cleaning services for warehouse floors',
+                                 'Award ID': 'C1', 'Start Date': '2026-01-01'}]}
+
+        for changed in (False, True):
+            for reverse in (False, True):
+                with self.subTest(changed=changed, reverse=reverse):
+                    phrases = ['industrial cleaning', 'warehouse floors']
+                    if reverse:
+                        phrases.reverse()
+                    queries = [dict(kind='contracts', phrase=p, candidates=[p], decision_target='rate')
+                               for p in phrases]
+                    plan = dict(queries=queries, candidates=[dict(name=q['phrase'], queries=[q]) for q in queries])
+                    bundle = preflight.collect(plan, market.Sources(post=post), None)
+                    hits = [row['hits'][0] for row in bundle['search_cache']]
+                    self.assertEqual(hits[0]['url'], hits[1]['url'])
+                    hashes = [hashlib.sha256(h['text'].encode()).hexdigest() for h in hits]
+                    self.assertEqual(len(bundle['pages']), 2 if changed else 1)
+                    receipts = {r['phrase']: r for r in bundle['question_screen_receipts']}
+                    self.assertEqual([receipts[p]['text_sha256'] for p in phrases], hashes)
+                    loaded = market.Sources(prepared=bundle)
+                    self.assertIsNone(loaded.prepared_page(dict(kind='contracts', url=hits[0]['url'])))
+                    for q, hit in zip(queries, hits):
+                        self.assertEqual(loaded.read(loaded.search(q)[0], None), hit['text'])
+
+                    # Exercise the real validator, including a saved pre-fix bundle
+                    # that wrongly attributed the first snapshot to both questions.
+                    second = receipts[phrases[1]]
+                    def validate(i):
+                        decision = dict(second, text_sha256=hashes[i], quote=hits[i]['text'],
+                                        decision='ANSWERS_QUESTION', reason='Controlled source binding test only')
+                        response = dict(protocol='gb2_decision_preflight_review_v1',
+                                        bundle_fingerprint=preflight.fingerprint(bundle), decisions=[decision])
+                        return preflight.validate_decision_readiness(bundle, response)
+                    self.assertEqual(validate(1), 1)
+                    if changed:
+                        with self.assertRaises(ValueError):
+                            validate(0)
+                        second['text_sha256'] = hashes[0]
+                        bundle['pages'] = [p for p in bundle['pages'] if p['text_sha256'] == hashes[0]]
+                        with self.assertRaises(ValueError):
+                            validate(0)
+
     def test_last_decision_gate_outranks_routine_candidate_rank(self):
         a=action('direct_deep','incumbent',commercial_signal=2);a['missing_count']=5
         b=action('direct_probe','challenger');b['missing_count']=1
