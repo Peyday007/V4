@@ -1,0 +1,107 @@
+{
+  "classification": "Historical reduced November 9 production plan fixture; reported aggregate, no actual buyer-level denominator or cash settlement. Controlled absent knowledge/history/model, no private, paid, live, review or DB. G2 overlay on exact G3 source-sliced dependencies.",
+  "historicalAggregate": {
+    "sent": 4096,
+    "replies": 15,
+    "providerOpportunities": 2,
+    "bounced": 396,
+    "uniqueEligibleMatureBuyerDenominator": null,
+    "actualSettlement": null
+  },
+  "G2branchHead": "7e37f492fe7fa0916202cdfb047244d420361079",
+  "G3historicalSourceHead": "7ad9fd930a0c3abd9ad5d3c63e48131ae8c2329e",
+  "G3receipt": "https://github.com/Peyday007/V4/issues/2#issuecomment-8272863210",
+  "G2reconstructionPreimage": "1c5207e984c167dc244288e2e460dd729aa6961d",
+  "G2reconstructionResult": "517d999ca7d798d4a6421cfce6092a6d2303eb4e",
+  "actualPatchSha256": "7a944d03926d0549ac747d2144e7a37739f6922fb8bf5aa3742a989be710a60d",
+  "runs": {
+    "red": {
+      "direct": {
+        "assertions": {
+          "sameBaseWithAndWithoutUnscopedAggregate": true,
+          "recordContextOnly": true,
+          "noAsIsBuyerFloor": false,
+          "challengeContextOnly": true,
+          "renderIncludesAsIsForecastLimitation": false,
+          "alternativeStrategyDiagnosis": true
+        },
+        "passed": 4,
+        "total": 6,
+        "exit": 1,
+        "authority": "CONTEXT_ONLY",
+        "basis": "COVERAGE",
+        "baselineAssumptionCoverage": 0.5633333333333334,
+        "reconstructedAssumptionCoverage": 0.768,
+        "unsupportedAsIsFloor": {
+          "basis": "COVERAGE",
+          "reach": 0.0033333333333333335,
+          "settledP50": 1625.0177275742171,
+          "worlds": 600,
+          "feasible": true
+        },
+        "confidenceUsesUnscopedRecordAsForecast": true,
+        "confidenceExplicitNoBuyerLevelAsIsForecast": false,
+        "challengeReportsAsIsFloor": true,
+        "limitation": "MISSING_EVIDENCE",
+        "rawLocalLogSha256": "c92a0c15ca4ab1d180e8b45ee28f7895972db7229e0dbd3c6d332aae0113eb2d"
+      },
+      "reconstruction": {
+        "selectedPassed": 3,
+        "selectedFailed": 1,
+        "selectedTotal": 4,
+        "skipped": 6,
+        "exit": 1,
+        "rawLocalLogSha256": "870674575457e25a78b8ca911a5bc19231e97f206f02fa8f006559343c296951"
+      },
+      "economics": {
+        "selectedPassed": 0,
+        "selectedFailed": 1,
+        "selectedTotal": 1,
+        "skipped": 9,
+        "exit": 1,
+        "rawLocalLogSha256": "b09d083d7b7de909242f987154b02fe8afb875651b277b51deaf5ba8ad942e4a"
+      }
+    },
+    "green": {
+      "direct": {
+        "assertions": {
+          "sameBaseWithAndWithoutUnscopedAggregate": true,
+          "recordContextOnly": true,
+          "noAsIsBuyerFloor": true,
+          "challengeContextOnly": true,
+          "renderIncludesAsIsForecastLimitation": true,
+          "alternativeStrategyDiagnosis": true
+        },
+        "passed": 6,
+        "total": 6,
+        "exit": 0,
+        "authority": "CONTEXT_ONLY",
+        "basis": "COVERAGE",
+        "baselineAssumptionCoverage": 0.5633333333333334,
+        "reconstructedAssumptionCoverage": 0.768,
+        "unsupportedAsIsFloor": null,
+        "confidenceUsesUnscopedRecordAsForecast": false,
+        "confidenceExplicitNoBuyerLevelAsIsForecast": true,
+        "challengeReportsAsIsFloor": false,
+        "limitation": "MISSING_EVIDENCE",
+        "rawLocalLogSha256": "0c1a8ededfbaa1f16e36ec60b33a707517e4228e943e460d46fd351ba0b63060"
+      },
+      "reconstruction": {
+        "selectedPassed": 4,
+        "selectedFailed": 0,
+        "selectedTotal": 4,
+        "skipped": 6,
+        "exit": 0,
+        "rawLocalLogSha256": "5cb97646c6982aeb8419c05f723f8caf0179fc0d1e41aee14d6549018d585d55"
+      },
+      "economics": {
+        "selectedPassed": 1,
+        "selectedFailed": 0,
+        "selectedTotal": 1,
+        "skipped": 9,
+        "exit": 0,
+        "rawLocalLogSha256": "fb953d7fac2fda564b607847dabf9c9799b72b561cd0958aacd94a4f76765ca4"
+      }
+    }
+  }
+}
