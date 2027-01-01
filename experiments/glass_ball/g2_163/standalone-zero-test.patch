@@ -1,0 +1,53 @@
+--- a/tests/revisionPaymentTerms.test.ts
++++ b/tests/revisionPaymentTerms.test.ts
+@@ -1,6 +1,7 @@
+ import { describe, expect, it } from 'vitest';
+ import { contractDigest, revisionDigest } from '../server/domain/sessionPlanning.ts';
+ import { evaluateRevision } from '../server/services/planning/revisionForecast.ts';
++import { timingOfText, modelledTiming } from '../server/services/cash/paymentTiming.ts';
+ import { fixture } from './fixtures/revisionForecast.ts';
+ 
+ type F = ReturnType<typeof fixture>;
+@@ -104,3 +105,42 @@
+     reject(f, /payment terms|prepayment/);
+   }
+ });
++
++
++it('treats a standalone zero advance or explicit deferral as adverse evidence, not an unquantified prepayment', () => {
++  for (const terms of ['buyers pay 0% upfront', 'customers pay 0% deposit.', '0% prepaid',
++    '0.00% deposit', '0 percent deposit', 'prepayment of 0%', '0% upfront',
++    '0% paid before delivery', '0% prepayment', 'pay later', 'payment later', 'buyers pay later.']) {
++    const f = fixture();
++    one(f).opportunity.paymentTerms = terms;
++    const direct = timingOfText(terms, 'accepted buyer terms', false);
++    expect(direct.timing).toBe('UNKNOWN');
++    // The explicit adverse basis must distinguish this claim from no terms.
++    expect(direct.basis).toMatch(/does not establish a mandatory advance/);
++    expect(direct.share).toBeUndefined();
++    const modelled = modelledTiming(one(f));
++    expect(modelled.timing).toBe('UNKNOWN');
++    expect(modelled.share).toBeUndefined();
++    reject(f, /payment terms|prepayment/);
++  }
++  for (const terms of ['payment history', 'pay later not offered']) {
++    expect(timingOfText(terms, 'other claim', false)).toEqual({ timing: 'UNKNOWN', basis: 'no payment terms are stated' });
++  }
++});
++
++it('preserves a positive advance with a zero-interest term or an explicit later balance', () => {
++  for (const [terms, fraction, early] of [
++    ['0.5% deposit', 0.005, 5000],
++    ['0% interest with 10% deposit', 0.1, 100000],
++    ['25% upfront and balance payable later', 0.25, 250000],
++    ['10.0% prepaid', 0.1, 100000],
++  ] as const) {
++    const supported = split(early), excess = split(early + 1);
++    one(supported).opportunity.paymentTerms = terms;
++    one(excess).opportunity.paymentTerms = terms;
++    expect(timingOfText(terms, 'accepted buyer terms', false)).toMatchObject({ timing: 'PREPAID', share: fraction });
++    expect(modelledTiming(one(supported))).toMatchObject({ timing: 'PREPAID', share: fraction });
++    expect(evaluate(supported).financial.status).toBe('ACCEPTED');
++    reject(excess, /prepayment/);
++  }
++});

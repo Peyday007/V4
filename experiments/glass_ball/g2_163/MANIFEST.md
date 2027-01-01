@@ -1,0 +1,28 @@
+# G2-163 — split accepted buyer terms invalidate older advance
+
+Observed 2027-01-01 13:53:40–13:57:17 UTC. Sole G2 branch parent f5bf5d42605afbe2d173666773c932ad221c768c CPfa79ff6369819771c9291c0c1e5b97380d6ee5fe, no overlap. G3 source/CP 9f4be0918d87b0089398d0f78c44b492cfc74b2a / ff7fe890ae6ae37b29e8a176501bd622c3586e6c; [G3 receipt](https://github.com/Peyday007/V4/issues/2#issuecomment-8281834339), [supervisor #8282116562](https://github.com/Peyday007/V4/issues/2#issuecomment-8282116562).
+
+## Defect, scope and exact receiving sequence
+
+With accepted sourced 100% prepaid and separate zero or deferred-advance terms, old helper reads standalone zero as PREPAID with null share, or defer as no terms, retaining old advance1000 and supplier450. The same joint claim reads no mandatory advance and keeps only supplier450. Treat exact standalone zero share or explicit pay later as UNKNOWN with explicit adverse basis in timingOfText; preserve positive fractions, interest, dated balance, unrelated or wrong-scope text, and independent supplier terms. G3 sole producer, no change to G3 production source or sibling branch. These are controlled source-bound cases, not actual sales or receipt of money.
+
+| Held step | Exact path | Before | After | Patch SHA256 |
+| --- | --- | --- | --- | --- |
+|20|server/services/goals/portfolioNeeds.ts|3084eeee6522c3f2ca3fdbca7603fd0862936195|784cfc40a2a0f409803ca3c766de21bba9ad2ff4|a272f500bac8603458c70af4bf2592bf698974d456b035f26a651ad22f10ba20|
+|21|tests/restructureAnswerLands.test.ts|c149aa6fe284e0ce1c692d9874c75accac9ec719|0f2279da88d78af2fba518fd450edeb34fc8c6c0|df96f0994893cdba5da3ded65c7aab2a90195a71fdf2955a3829cf40f51a4a93|
+|22|server/services/cash/paymentTiming.ts|94e0297b6dd375519853461c5abc6796efdca6c7|29f52a24b9604119fffd431861288447ad8f68ca|c840b2a2b0cc14e2d7aa0f3494d6c9fb8815312e0ab53b7a3e76cfbf51ed94ed|
+|23|tests/revisionPaymentTerms.test.ts|4e9afb34cb6c47352afe5a713f99089803a77478|f540aca618151828a08e830b9cc4cf4292026c37|170c0c2367fdd1abdd23652fb68959035edbfb6a2ed61cd837e6fa7e91e1e5c5|
+|24|server/services/cash/paymentTiming.ts|29f52a24b9604119fffd431861288447ad8f68ca|fab71600bc75f78031e5e81dd9ccea2b410abbd1|126f2c9e2b9f1f8c8b0e1ee4a1ded4a07399fe05a4cb1942514d37d97b578e38|
+|25|tests/revisionPaymentTerms.test.ts|f540aca618151828a08e830b9cc4cf4292026c37|ebb43c75aa00bf0a1ea58549db0c6fa849125838|b76d5a4dcf1d20689bcfe2f0b7e7d2402d93c57c1be610e8f718892c1e09bd89|
+
+Retain original13 strict and 14–19 held; G3-03df delta 20/21 copied byte-identical; 22/23 existing G2-162 delta; 24/25 exact G2-163 new delta. Existing guard strict/result pins, acceptance gates and held14–19 identical, exact preconditions with result of each previous stage; no executable final eligibility. Independent receiver 12/12 remote blobs, source/test 20–21 forward/reverse/reapply plus orthogonal path invariance and transformed syntax2/2, prior 03df logs byte-identical; existing G2-162 checksums exact. Timing24 exact supervisor scratch; reverse/reapply and syntax, native timing test25 likewise independently checked. G3 sole owner still needs split native claim regression with exact successor receiving after timing helper; no duplicate producer. Native full exact composition/DB/PG, changed grants and review remain open.
+
+## Reproduction (isolated scratch only)
+
+Use archived G3-03df docs producer-before.ts (b1d09099eaeceaf3b959476b2dea05a5a42104b9), producer-after.ts (a4641c1337039aec4782a5c078f10aaa5cf25fa8), consumer.ts (ce8b155216caa9f4c9bc6ac2b93bc5c44386f8bb), and this directory's replay.mjs (expanded exact supervisor fixture). Reconstruct paymentTiming.ts first at stage22 29f52a24 and server/domain/paymentNature.ts b9cf9aa9438e573d3c0181222b14839a1bef033a. Run `node --experimental-strip-types replay.mjs`; before exit1 expected (green180/216). Apply split-advance.patch to exact before then re-run (green216/216 exit0), compare green, not red (red refers to older supplier producer,172→208). [Before](split-before.log) SHA2568a6220117990385ffcca93b834e14cfec227c6ee3b8c3bff4ce6031f6224db47 and [after](split-after.log) SHA256a81b251f1b2cec9fb0c2ae0bcefd92c24baf4677c48969c0cb72690a5141c4e3. All98 prior controls, 36/118 new combinations corrected, wrong-scope/positive and independent supplier retained.
+
+For direct timing/modelled tests, same exact timing29f52a24 as server/services/cash/paymentTiming-before.ts and fab71600 as paymentTiming.ts; exact paymentNature dependency as above. `node --experimental-strip-types replay-standalone.mjs` exit0 -> 78/86→86/86 each, prior68/68 preserved, 10/18→18/18 new. Independent worker `node --experimental-strip-types standalone-zero-native-replay.mjs` exit0 -> direct explicit adverse basis6/18→18/18 and modelled10/18→18/18. Native test25 verifies adverse/unknown, no share, reject unsupported forecast and correct positive cash threshold +1c, not executed native forecast/Vitest/PG. No actual market receipt/approval.
+
+## Remaining gates
+
+G1 exact62170384543b523951ad199b8efd8c77c4364a15 status0c30274b8b7bb06224ecf8f4f6518fc816fb475f: zero qualified/independent/authenticated/comparable, not proven. V5 production63515aad14ac5a2fa40a9b55f3544b6167cf998d unchanged 88 scheduled/10 dispatch, latest merge judge and Cheap lane metadata unchanged. No new eligible GB2 candidate; prior real retained1/admitted0 52653920548/18200217166 preserved. #2024 through #8232294790. No distinct new viable native full checkout path indicated (#8272578435). Next G3 native split case and ordered exact compose/DB/PG, uncapped CHECK/REVIEW/FINAL check-ID grant revalidation (not merely v3 token), independent challenge and actual qualifying packet. No protected release, private records, paid/live/campaign/sibling actions. G2 NOT_PROVEN.

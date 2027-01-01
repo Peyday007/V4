@@ -1,0 +1,15 @@
+--- a/server/services/cash/paymentTiming.ts
++++ b/server/services/cash/paymentTiming.ts
+@@ -148,4 +148,12 @@
+   // before delivery — in full, or a deposit with the balance on delivery — shows these buyers pay ahead of the work.
+   if (awarded) return { timing: 'ARREARS', basis: `${basis} names a competitive award ("${awarded}"): no usable pre-award advance is established` };
++  // A standalone zero advance or deferral contradicts prior full prepayment
++  // even when each option arrived as a separate sourced claim.
++  const term = t.replace(/^(?:buyers?|customers?|clients?)\s+(?:pay\s+)?/i, '').replace(/[.!]$/, '');
++  const amount = term.matchAll(SHARE_BEFORE_DELIVERY).next().value;
++  const zeroAdvance = amount?.[0] === term && Number(amount[1] ?? amount[2]) === 0;
++  if (zeroAdvance || /^(?:(?:buyers?|customers?|clients?)\s+)?pay(?:ment|able)?\s+later[.!]?$/i.test(t)) {
++    return { timing: 'UNKNOWN', basis: `${basis} does not establish a mandatory advance` };
++  }
+   if (before && (NON_BINDING_ADVANCE.test(t) || NEGATED_ADVANCE.test(t) || OPTIONAL_PAYMENT.test(t))) return after ? { timing: 'ARREARS', basis: `${basis} states payment after delivery ("${after[0]}") without established advance` } : { timing: 'UNKNOWN', basis: `${basis} does not establish a mandatory advance` };
+   if (before) {
