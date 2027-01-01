@@ -1,0 +1,20 @@
+--- a/server/services/planning/sessionPlanning.ts
++++ b/server/services/planning/sessionPlanning.ts
+@@ -2147,7 +2147,7 @@
+ }
+ 
+ export function reviewCheckProblem(review: PlanReview, rev: Pick<PlanRevision, 'revisionId' | 'digest' | 'contractDigest' | 'author'>, check: RecordedRevisionCheck | null | undefined): string | null {
+-  if (review.verdict !== 'PASS' || sameExecutor(rev.author, review.reviewer) || review.author.id !== rev.author.id) return 'the review is not an independent PASS of this author';
++  if (review.verdict !== 'PASS' || sameExecutor(rev.author, review.reviewer) || review.author.id !== rev.author.id || review.author.kind !== rev.author.kind || !review.author.id.trim() || !review.reviewer.id.trim()) return 'the review is not an independent PASS of this author';
+   if (review.revisionId !== rev.revisionId || review.revisionDigest !== rev.digest) return 'the review names another revision';
+   if (!check || !check.checkId || review.checkId !== check.checkId || check.revisionId !== rev.revisionId || check.digest !== rev.digest || check.contractDigest !== rev.contractDigest) return 'the review does not bind the latest exact saved check';
+   if (!check.basis || !Array.isArray(check.problems) || check.problems.length || !check.brain?.completed || ['EVALUATION_PENDING', 'EVALUATION_FAILED'].includes(check.brain.financial?.status ?? '')) return 'the reviewed check is incomplete or has unresolved problems';
+@@ -2156,7 +2156,7 @@
+ }
+ 
+ /** An unbound/refused PASS or unavailable answer may not erase an independent objection. */
+-function checkedIndependentReviews(reviews: readonly PlanReview[], rev: PlanRevision, check: RecordedRevisionCheck | null | undefined, refused: ReadonlySet<string>): PlanReview[] {
++export function checkedIndependentReviews(reviews: readonly PlanReview[], rev: PlanRevision, check: RecordedRevisionCheck | null | undefined, refused: ReadonlySet<string>): PlanReview[] {
+   return activeIndependentReviews(reviews.filter((r) => r.revisionId === rev.revisionId && r.revisionDigest === rev.digest && (r.verdict === 'REVISE' || (r.verdict === 'PASS' && !refused.has(`${r.revisionId}|${r.at}`) && !reviewCheckProblem(r, rev, check)))), rev.author);
+ }
+ 

@@ -1,0 +1,2509 @@
+{
+  "classification": "CONTROLLED native SQLite exact G2 joint source. Controlled persisted later REVISE and subsequent resolution receipts under same/other principal, actor/check/author/intent variations. Not actual independent reviewer or outcome. No production/action.",
+  "sources": [
+    {
+      "path": "app/server/services/cash/opportunities.ts",
+      "blob": "23ab86defca7f9cf0752e925d7ae6b7fdbe03b5f"
+    },
+    {
+      "path": "app/server/repos/cashAuthority.ts",
+      "blob": "4ecb473722ca6deaef01c1c83490c96726243ba8"
+    },
+    {
+      "path": "app/server/services/cash/authority.ts",
+      "blob": "8d3818cb5cff2c7824857974f138e1119d8a833d"
+    },
+    {
+      "path": "app/server/repos/cashMode.ts",
+      "blob": "86679bb81a8c8dbc3c17a8117956ed37a1270e3d"
+    },
+    {
+      "path": "app/server/services/planning/contactAdmission.ts",
+      "blob": "22c4c68608ffe993df7bf744b6cecd4b9ba37ef1"
+    },
+    {
+      "path": "app/server/repos/register.ts",
+      "blob": "447a9410eacee010b442f561dcd49dcd017a86f6"
+    },
+    {
+      "path": "app/server/services/planning/sessionPlanning.ts",
+      "blob": "87d06c314fb5352df42e158513a95400f7704cf4"
+    },
+    {
+      "path": "app/server/services/scenario/model.ts",
+      "blob": "d9e2590bac4194ebf29a59592d8bfd9af73f6abc"
+    },
+    {
+      "path": "app/server/repos/cashLedger.ts",
+      "blob": "eada2850ba3bbbf3a02b739e382fb6e1a5e87107"
+    },
+    {
+      "path": "app/server/services/cash/money.ts",
+      "blob": "cceca7f9b7a1910a25165d1080223d3e5c9c38e5"
+    },
+    {
+      "path": "app/server/services/goals/spending.ts",
+      "blob": "d47a01a99308453de2f4d0603e09b071d1424739"
+    },
+    {
+      "path": "app/server/domain/sessionPlanning.ts",
+      "blob": "a50361172ec98f96eb34baa1b679b6e0f5a5749e"
+    }
+  ],
+  "passed": 60,
+  "total": 60,
+  "checks": [
+    {
+      "name": "conditional exact initial native publication admits unchanged action",
+      "pass": true
+    },
+    {
+      "name": "conditional exact dissent scoped to current revision and goal",
+      "pass": true
+    },
+    {
+      "name": "conditional exact later verdict preserves or resolves active dissent",
+      "pass": true
+    },
+    {
+      "name": "conditional dissentOnly initial native publication admits unchanged action",
+      "pass": true
+    },
+    {
+      "name": "conditional dissentOnly dissent scoped to current revision and goal",
+      "pass": true
+    },
+    {
+      "name": "conditional dissentOnly later verdict preserves or resolves active dissent",
+      "pass": true
+    },
+    {
+      "name": "conditional wrongActor initial native publication admits unchanged action",
+      "pass": true
+    },
+    {
+      "name": "conditional wrongActor dissent scoped to current revision and goal",
+      "pass": true
+    },
+    {
+      "name": "conditional wrongActor later verdict preserves or resolves active dissent",
+      "pass": true
+    },
+    {
+      "name": "conditional unbound initial native publication admits unchanged action",
+      "pass": true
+    },
+    {
+      "name": "conditional unbound dissent scoped to current revision and goal",
+      "pass": true
+    },
+    {
+      "name": "conditional unbound later verdict preserves or resolves active dissent",
+      "pass": true
+    },
+    {
+      "name": "conditional refused initial native publication admits unchanged action",
+      "pass": true
+    },
+    {
+      "name": "conditional refused dissent scoped to current revision and goal",
+      "pass": true
+    },
+    {
+      "name": "conditional refused later verdict preserves or resolves active dissent",
+      "pass": true
+    },
+    {
+      "name": "conditional wrongAuthorRole initial native publication admits unchanged action",
+      "pass": true
+    },
+    {
+      "name": "conditional wrongAuthorRole dissent scoped to current revision and goal",
+      "pass": true
+    },
+    {
+      "name": "conditional wrongAuthorRole later verdict preserves or resolves active dissent",
+      "pass": true
+    },
+    {
+      "name": "conditional otherReviewer initial native publication admits unchanged action",
+      "pass": true
+    },
+    {
+      "name": "conditional otherReviewer dissent scoped to current revision and goal",
+      "pass": true
+    },
+    {
+      "name": "conditional otherReviewer later verdict preserves or resolves active dissent",
+      "pass": true
+    },
+    {
+      "name": "conditional valid initial native publication admits unchanged action",
+      "pass": true
+    },
+    {
+      "name": "conditional valid dissent scoped to current revision and goal",
+      "pass": true
+    },
+    {
+      "name": "conditional valid later verdict preserves or resolves active dissent",
+      "pass": true
+    },
+    {
+      "name": "conditional foreignGoal initial native publication admits unchanged action",
+      "pass": true
+    },
+    {
+      "name": "conditional foreignGoal dissent scoped to current revision and goal",
+      "pass": true
+    },
+    {
+      "name": "conditional foreignGoal later verdict preserves or resolves active dissent",
+      "pass": true
+    },
+    {
+      "name": "conditional otherRevision initial native publication admits unchanged action",
+      "pass": true
+    },
+    {
+      "name": "conditional otherRevision dissent scoped to current revision and goal",
+      "pass": true
+    },
+    {
+      "name": "conditional otherRevision later verdict preserves or resolves active dissent",
+      "pass": true
+    },
+    {
+      "name": "qualifying exact initial native publication admits unchanged action",
+      "pass": true
+    },
+    {
+      "name": "qualifying exact dissent scoped to current revision and goal",
+      "pass": true
+    },
+    {
+      "name": "qualifying exact later verdict preserves or resolves active dissent",
+      "pass": true
+    },
+    {
+      "name": "qualifying dissentOnly initial native publication admits unchanged action",
+      "pass": true
+    },
+    {
+      "name": "qualifying dissentOnly dissent scoped to current revision and goal",
+      "pass": true
+    },
+    {
+      "name": "qualifying dissentOnly later verdict preserves or resolves active dissent",
+      "pass": true
+    },
+    {
+      "name": "qualifying wrongActor initial native publication admits unchanged action",
+      "pass": true
+    },
+    {
+      "name": "qualifying wrongActor dissent scoped to current revision and goal",
+      "pass": true
+    },
+    {
+      "name": "qualifying wrongActor later verdict preserves or resolves active dissent",
+      "pass": true
+    },
+    {
+      "name": "qualifying unbound initial native publication admits unchanged action",
+      "pass": true
+    },
+    {
+      "name": "qualifying unbound dissent scoped to current revision and goal",
+      "pass": true
+    },
+    {
+      "name": "qualifying unbound later verdict preserves or resolves active dissent",
+      "pass": true
+    },
+    {
+      "name": "qualifying refused initial native publication admits unchanged action",
+      "pass": true
+    },
+    {
+      "name": "qualifying refused dissent scoped to current revision and goal",
+      "pass": true
+    },
+    {
+      "name": "qualifying refused later verdict preserves or resolves active dissent",
+      "pass": true
+    },
+    {
+      "name": "qualifying wrongAuthorRole initial native publication admits unchanged action",
+      "pass": true
+    },
+    {
+      "name": "qualifying wrongAuthorRole dissent scoped to current revision and goal",
+      "pass": true
+    },
+    {
+      "name": "qualifying wrongAuthorRole later verdict preserves or resolves active dissent",
+      "pass": true
+    },
+    {
+      "name": "qualifying otherReviewer initial native publication admits unchanged action",
+      "pass": true
+    },
+    {
+      "name": "qualifying otherReviewer dissent scoped to current revision and goal",
+      "pass": true
+    },
+    {
+      "name": "qualifying otherReviewer later verdict preserves or resolves active dissent",
+      "pass": true
+    },
+    {
+      "name": "qualifying valid initial native publication admits unchanged action",
+      "pass": true
+    },
+    {
+      "name": "qualifying valid dissent scoped to current revision and goal",
+      "pass": true
+    },
+    {
+      "name": "qualifying valid later verdict preserves or resolves active dissent",
+      "pass": true
+    },
+    {
+      "name": "qualifying foreignGoal initial native publication admits unchanged action",
+      "pass": true
+    },
+    {
+      "name": "qualifying foreignGoal dissent scoped to current revision and goal",
+      "pass": true
+    },
+    {
+      "name": "qualifying foreignGoal later verdict preserves or resolves active dissent",
+      "pass": true
+    },
+    {
+      "name": "qualifying otherRevision initial native publication admits unchanged action",
+      "pass": true
+    },
+    {
+      "name": "qualifying otherRevision dissent scoped to current revision and goal",
+      "pass": true
+    },
+    {
+      "name": "qualifying otherRevision later verdict preserves or resolves active dissent",
+      "pass": true
+    }
+  ],
+  "details": [
+    {
+      "name": "conditional exact",
+      "result": {
+        "published": true,
+        "qualifies": false,
+        "final": {
+          "revisionId": "rev-1",
+          "digest": "digest-rev-1",
+          "contractDigest": "c14ccca8696d92ae17935fcc",
+          "plan": {
+            "revisionId": "rev-1",
+            "digest": "digest-rev-1",
+            "contractDigest": "c14ccca8696d92ae17935fcc",
+            "stance": "CONDITIONAL",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "strategy": {
+              "title": "controlled",
+              "why": "controlled",
+              "opportunityIds": [
+                "o"
+              ]
+            },
+            "chain": [
+              {
+                "opportunityId": "o",
+                "missing": []
+              }
+            ],
+            "steps": []
+          },
+          "review": {
+            "revisionId": "rev-1",
+            "revisionDigest": "digest-rev-1",
+            "checkId": "event-00003",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "reviewer": {
+              "kind": "OWNER",
+              "id": "CONTROLLED-REVIEWER"
+            },
+            "verdict": "PASS",
+            "reasons": "controlled role only",
+            "findings": [],
+            "resolution": null,
+            "at": "2026-12-31T08:00:04.000Z",
+            "conditions": []
+          },
+          "basis": {
+            "intent": "controlled owner outcome",
+            "terms": "9b86d43516a55d45",
+            "openings": {
+              "o": "card-v3:450f95f16f91697dc9d40330bdee70dd2aa54deeb7f25d7c0f448addeae9493a"
+            },
+            "financialFeedback": "417680b00f8f69a88473b6fcfafaa188a586811121c6b69aa4e79e0fe0341de0"
+          },
+          "qualification": {
+            "qualifies": false,
+            "required": null,
+            "probability": null,
+            "reasons": [
+              "its cash collects 0 in the window, under the 10 target",
+              "it is CONDITIONAL: an experiment or a finding, not a plan that meets the goal",
+              "the planner run behind this check recorded no financial acceptance (a model-support limit of Brain's adapter, not evidence that the business fails)"
+            ],
+            "blockers": [
+              {
+                "basis": "OWNER_CONSTRAINT",
+                "response": "REVISE_WITHIN_CONSTRAINTS",
+                "detail": "its cash collects 0 in the window, under the 10 target"
+              },
+              {
+                "basis": "MISSING_EVIDENCE",
+                "response": "RESEARCH_OR_INFER",
+                "detail": "it is CONDITIONAL: an experiment or a finding, not a plan that meets the goal"
+              },
+              {
+                "basis": "SOFTWARE_LIMITATION",
+                "response": "EXTEND_MODEL",
+                "detail": "the planner run behind this check recorded no financial acceptance (a model-support limit of Brain's adapter, not evidence that the business fails)"
+              }
+            ],
+            "outcome": "RESEARCH_OR_INFER",
+            "commercialFailure": false
+          },
+          "producer": "BRAIN",
+          "intent": {
+            "intentId": "INT-PLANNING-SYSTEM",
+            "version": 1,
+            "digest": "intent-1"
+          },
+          "at": "2026-12-31T08:00:00.000Z"
+        },
+        "continuation": {
+          "actions": []
+        }
+      },
+      "initialCheckId": "event-00003",
+      "initialFinalReviewId": "event-00003",
+      "initialHold": null,
+      "newCheckId": null,
+      "rereviewId": null,
+      "dissentId": null,
+      "passId": null,
+      "dissentHold": null,
+      "finalReviewId": "event-00003",
+      "currentCheckId": "event-00003",
+      "latestFinal": "rev-1",
+      "staleFinal": null,
+      "qualifies": false,
+      "spendHold": null,
+      "contactHold": null,
+      "finalRows": 1
+    },
+    {
+      "name": "conditional dissentOnly",
+      "result": {
+        "published": true,
+        "qualifies": false,
+        "final": {
+          "revisionId": "rev-1",
+          "digest": "digest-rev-1",
+          "contractDigest": "c14ccca8696d92ae17935fcc",
+          "plan": {
+            "revisionId": "rev-1",
+            "digest": "digest-rev-1",
+            "contractDigest": "c14ccca8696d92ae17935fcc",
+            "stance": "CONDITIONAL",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "strategy": {
+              "title": "controlled",
+              "why": "controlled",
+              "opportunityIds": [
+                "o"
+              ]
+            },
+            "chain": [
+              {
+                "opportunityId": "o",
+                "missing": []
+              }
+            ],
+            "steps": []
+          },
+          "review": {
+            "revisionId": "rev-1",
+            "revisionDigest": "digest-rev-1",
+            "checkId": "event-00003",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "reviewer": {
+              "kind": "OWNER",
+              "id": "CONTROLLED-REVIEWER"
+            },
+            "verdict": "PASS",
+            "reasons": "controlled role only",
+            "findings": [],
+            "resolution": null,
+            "at": "2026-12-31T08:00:04.000Z",
+            "conditions": []
+          },
+          "basis": {
+            "intent": "controlled owner outcome",
+            "terms": "9b86d43516a55d45",
+            "openings": {
+              "o": "card-v3:450f95f16f91697dc9d40330bdee70dd2aa54deeb7f25d7c0f448addeae9493a"
+            },
+            "financialFeedback": "417680b00f8f69a88473b6fcfafaa188a586811121c6b69aa4e79e0fe0341de0"
+          },
+          "qualification": {
+            "qualifies": false,
+            "required": null,
+            "probability": null,
+            "reasons": [
+              "its cash collects 0 in the window, under the 10 target",
+              "it is CONDITIONAL: an experiment or a finding, not a plan that meets the goal",
+              "the planner run behind this check recorded no financial acceptance (a model-support limit of Brain's adapter, not evidence that the business fails)"
+            ],
+            "blockers": [
+              {
+                "basis": "OWNER_CONSTRAINT",
+                "response": "REVISE_WITHIN_CONSTRAINTS",
+                "detail": "its cash collects 0 in the window, under the 10 target"
+              },
+              {
+                "basis": "MISSING_EVIDENCE",
+                "response": "RESEARCH_OR_INFER",
+                "detail": "it is CONDITIONAL: an experiment or a finding, not a plan that meets the goal"
+              },
+              {
+                "basis": "SOFTWARE_LIMITATION",
+                "response": "EXTEND_MODEL",
+                "detail": "the planner run behind this check recorded no financial acceptance (a model-support limit of Brain's adapter, not evidence that the business fails)"
+              }
+            ],
+            "outcome": "RESEARCH_OR_INFER",
+            "commercialFailure": false
+          },
+          "producer": "BRAIN",
+          "intent": {
+            "intentId": "INT-PLANNING-SYSTEM",
+            "version": 1,
+            "digest": "intent-1"
+          },
+          "at": "2026-12-31T08:00:00.000Z"
+        },
+        "continuation": {
+          "actions": []
+        }
+      },
+      "initialCheckId": "event-00003",
+      "initialFinalReviewId": "event-00003",
+      "initialHold": null,
+      "newCheckId": null,
+      "rereviewId": null,
+      "dissentId": "event-00006",
+      "passId": null,
+      "dissentHold": "New discretionary commitment held for a superseded, unchecked or excluded published opening: an independent reviewer has an unresolved objection to the published revision. Re-plan and recheck first.",
+      "finalReviewId": null,
+      "currentCheckId": "event-00003",
+      "latestFinal": null,
+      "staleFinal": "rev-1",
+      "qualifies": false,
+      "spendHold": "New discretionary commitment held for a superseded, unchecked or excluded published opening: an independent reviewer has an unresolved objection to the published revision. Re-plan and recheck first.",
+      "contactHold": "New buyer contact held for a superseded, unchecked or excluded published opening: an independent reviewer has an unresolved objection to the published revision. Re-plan and recheck first.",
+      "finalRows": 1
+    },
+    {
+      "name": "conditional wrongActor",
+      "result": {
+        "published": true,
+        "qualifies": false,
+        "final": {
+          "revisionId": "rev-1",
+          "digest": "digest-rev-1",
+          "contractDigest": "c14ccca8696d92ae17935fcc",
+          "plan": {
+            "revisionId": "rev-1",
+            "digest": "digest-rev-1",
+            "contractDigest": "c14ccca8696d92ae17935fcc",
+            "stance": "CONDITIONAL",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "strategy": {
+              "title": "controlled",
+              "why": "controlled",
+              "opportunityIds": [
+                "o"
+              ]
+            },
+            "chain": [
+              {
+                "opportunityId": "o",
+                "missing": []
+              }
+            ],
+            "steps": []
+          },
+          "review": {
+            "revisionId": "rev-1",
+            "revisionDigest": "digest-rev-1",
+            "checkId": "event-00003",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "reviewer": {
+              "kind": "OWNER",
+              "id": "CONTROLLED-REVIEWER"
+            },
+            "verdict": "PASS",
+            "reasons": "controlled role only",
+            "findings": [],
+            "resolution": null,
+            "at": "2026-12-31T08:00:04.000Z",
+            "conditions": []
+          },
+          "basis": {
+            "intent": "controlled owner outcome",
+            "terms": "9b86d43516a55d45",
+            "openings": {
+              "o": "card-v3:450f95f16f91697dc9d40330bdee70dd2aa54deeb7f25d7c0f448addeae9493a"
+            },
+            "financialFeedback": "417680b00f8f69a88473b6fcfafaa188a586811121c6b69aa4e79e0fe0341de0"
+          },
+          "qualification": {
+            "qualifies": false,
+            "required": null,
+            "probability": null,
+            "reasons": [
+              "its cash collects 0 in the window, under the 10 target",
+              "it is CONDITIONAL: an experiment or a finding, not a plan that meets the goal",
+              "the planner run behind this check recorded no financial acceptance (a model-support limit of Brain's adapter, not evidence that the business fails)"
+            ],
+            "blockers": [
+              {
+                "basis": "OWNER_CONSTRAINT",
+                "response": "REVISE_WITHIN_CONSTRAINTS",
+                "detail": "its cash collects 0 in the window, under the 10 target"
+              },
+              {
+                "basis": "MISSING_EVIDENCE",
+                "response": "RESEARCH_OR_INFER",
+                "detail": "it is CONDITIONAL: an experiment or a finding, not a plan that meets the goal"
+              },
+              {
+                "basis": "SOFTWARE_LIMITATION",
+                "response": "EXTEND_MODEL",
+                "detail": "the planner run behind this check recorded no financial acceptance (a model-support limit of Brain's adapter, not evidence that the business fails)"
+              }
+            ],
+            "outcome": "RESEARCH_OR_INFER",
+            "commercialFailure": false
+          },
+          "producer": "BRAIN",
+          "intent": {
+            "intentId": "INT-PLANNING-SYSTEM",
+            "version": 1,
+            "digest": "intent-1"
+          },
+          "at": "2026-12-31T08:00:00.000Z"
+        },
+        "continuation": {
+          "actions": []
+        }
+      },
+      "initialCheckId": "event-00003",
+      "initialFinalReviewId": "event-00003",
+      "initialHold": null,
+      "newCheckId": null,
+      "rereviewId": null,
+      "dissentId": "event-00006",
+      "passId": "event-00007",
+      "dissentHold": "New discretionary commitment held for a superseded, unchecked or excluded published opening: an independent reviewer has an unresolved objection to the published revision. Re-plan and recheck first.",
+      "finalReviewId": "event-00003",
+      "currentCheckId": "event-00003",
+      "latestFinal": "rev-1",
+      "staleFinal": null,
+      "qualifies": false,
+      "spendHold": "New discretionary commitment held for a superseded, unchecked or excluded published opening: the current checked publication does not carry this opening. Re-plan and recheck first.",
+      "contactHold": "New buyer contact held for a superseded, unchecked or excluded published opening: the current checked publication does not carry this opening. Re-plan and recheck first.",
+      "finalRows": 1
+    },
+    {
+      "name": "conditional unbound",
+      "result": {
+        "published": true,
+        "qualifies": false,
+        "final": {
+          "revisionId": "rev-1",
+          "digest": "digest-rev-1",
+          "contractDigest": "c14ccca8696d92ae17935fcc",
+          "plan": {
+            "revisionId": "rev-1",
+            "digest": "digest-rev-1",
+            "contractDigest": "c14ccca8696d92ae17935fcc",
+            "stance": "CONDITIONAL",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "strategy": {
+              "title": "controlled",
+              "why": "controlled",
+              "opportunityIds": [
+                "o"
+              ]
+            },
+            "chain": [
+              {
+                "opportunityId": "o",
+                "missing": []
+              }
+            ],
+            "steps": []
+          },
+          "review": {
+            "revisionId": "rev-1",
+            "revisionDigest": "digest-rev-1",
+            "checkId": "event-00003",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "reviewer": {
+              "kind": "OWNER",
+              "id": "CONTROLLED-REVIEWER"
+            },
+            "verdict": "PASS",
+            "reasons": "controlled role only",
+            "findings": [],
+            "resolution": null,
+            "at": "2026-12-31T08:00:04.000Z",
+            "conditions": []
+          },
+          "basis": {
+            "intent": "controlled owner outcome",
+            "terms": "9b86d43516a55d45",
+            "openings": {
+              "o": "card-v3:450f95f16f91697dc9d40330bdee70dd2aa54deeb7f25d7c0f448addeae9493a"
+            },
+            "financialFeedback": "417680b00f8f69a88473b6fcfafaa188a586811121c6b69aa4e79e0fe0341de0"
+          },
+          "qualification": {
+            "qualifies": false,
+            "required": null,
+            "probability": null,
+            "reasons": [
+              "its cash collects 0 in the window, under the 10 target",
+              "it is CONDITIONAL: an experiment or a finding, not a plan that meets the goal",
+              "the planner run behind this check recorded no financial acceptance (a model-support limit of Brain's adapter, not evidence that the business fails)"
+            ],
+            "blockers": [
+              {
+                "basis": "OWNER_CONSTRAINT",
+                "response": "REVISE_WITHIN_CONSTRAINTS",
+                "detail": "its cash collects 0 in the window, under the 10 target"
+              },
+              {
+                "basis": "MISSING_EVIDENCE",
+                "response": "RESEARCH_OR_INFER",
+                "detail": "it is CONDITIONAL: an experiment or a finding, not a plan that meets the goal"
+              },
+              {
+                "basis": "SOFTWARE_LIMITATION",
+                "response": "EXTEND_MODEL",
+                "detail": "the planner run behind this check recorded no financial acceptance (a model-support limit of Brain's adapter, not evidence that the business fails)"
+              }
+            ],
+            "outcome": "RESEARCH_OR_INFER",
+            "commercialFailure": false
+          },
+          "producer": "BRAIN",
+          "intent": {
+            "intentId": "INT-PLANNING-SYSTEM",
+            "version": 1,
+            "digest": "intent-1"
+          },
+          "at": "2026-12-31T08:00:00.000Z"
+        },
+        "continuation": {
+          "actions": []
+        }
+      },
+      "initialCheckId": "event-00003",
+      "initialFinalReviewId": "event-00003",
+      "initialHold": null,
+      "newCheckId": null,
+      "rereviewId": null,
+      "dissentId": "event-00006",
+      "passId": "event-00007",
+      "dissentHold": "New discretionary commitment held for a superseded, unchecked or excluded published opening: an independent reviewer has an unresolved objection to the published revision. Re-plan and recheck first.",
+      "finalReviewId": "event-00003",
+      "currentCheckId": "event-00003",
+      "latestFinal": "rev-1",
+      "staleFinal": null,
+      "qualifies": false,
+      "spendHold": "New discretionary commitment held for a superseded, unchecked or excluded published opening: the current checked publication does not carry this opening. Re-plan and recheck first.",
+      "contactHold": "New buyer contact held for a superseded, unchecked or excluded published opening: the current checked publication does not carry this opening. Re-plan and recheck first.",
+      "finalRows": 1
+    },
+    {
+      "name": "conditional refused",
+      "result": {
+        "published": true,
+        "qualifies": false,
+        "final": {
+          "revisionId": "rev-1",
+          "digest": "digest-rev-1",
+          "contractDigest": "c14ccca8696d92ae17935fcc",
+          "plan": {
+            "revisionId": "rev-1",
+            "digest": "digest-rev-1",
+            "contractDigest": "c14ccca8696d92ae17935fcc",
+            "stance": "CONDITIONAL",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "strategy": {
+              "title": "controlled",
+              "why": "controlled",
+              "opportunityIds": [
+                "o"
+              ]
+            },
+            "chain": [
+              {
+                "opportunityId": "o",
+                "missing": []
+              }
+            ],
+            "steps": []
+          },
+          "review": {
+            "revisionId": "rev-1",
+            "revisionDigest": "digest-rev-1",
+            "checkId": "event-00003",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "reviewer": {
+              "kind": "OWNER",
+              "id": "CONTROLLED-REVIEWER"
+            },
+            "verdict": "PASS",
+            "reasons": "controlled role only",
+            "findings": [],
+            "resolution": null,
+            "at": "2026-12-31T08:00:04.000Z",
+            "conditions": []
+          },
+          "basis": {
+            "intent": "controlled owner outcome",
+            "terms": "9b86d43516a55d45",
+            "openings": {
+              "o": "card-v3:450f95f16f91697dc9d40330bdee70dd2aa54deeb7f25d7c0f448addeae9493a"
+            },
+            "financialFeedback": "417680b00f8f69a88473b6fcfafaa188a586811121c6b69aa4e79e0fe0341de0"
+          },
+          "qualification": {
+            "qualifies": false,
+            "required": null,
+            "probability": null,
+            "reasons": [
+              "its cash collects 0 in the window, under the 10 target",
+              "it is CONDITIONAL: an experiment or a finding, not a plan that meets the goal",
+              "the planner run behind this check recorded no financial acceptance (a model-support limit of Brain's adapter, not evidence that the business fails)"
+            ],
+            "blockers": [
+              {
+                "basis": "OWNER_CONSTRAINT",
+                "response": "REVISE_WITHIN_CONSTRAINTS",
+                "detail": "its cash collects 0 in the window, under the 10 target"
+              },
+              {
+                "basis": "MISSING_EVIDENCE",
+                "response": "RESEARCH_OR_INFER",
+                "detail": "it is CONDITIONAL: an experiment or a finding, not a plan that meets the goal"
+              },
+              {
+                "basis": "SOFTWARE_LIMITATION",
+                "response": "EXTEND_MODEL",
+                "detail": "the planner run behind this check recorded no financial acceptance (a model-support limit of Brain's adapter, not evidence that the business fails)"
+              }
+            ],
+            "outcome": "RESEARCH_OR_INFER",
+            "commercialFailure": false
+          },
+          "producer": "BRAIN",
+          "intent": {
+            "intentId": "INT-PLANNING-SYSTEM",
+            "version": 1,
+            "digest": "intent-1"
+          },
+          "at": "2026-12-31T08:00:00.000Z"
+        },
+        "continuation": {
+          "actions": []
+        }
+      },
+      "initialCheckId": "event-00003",
+      "initialFinalReviewId": "event-00003",
+      "initialHold": null,
+      "newCheckId": null,
+      "rereviewId": null,
+      "dissentId": "event-00006",
+      "passId": "event-00007",
+      "dissentHold": "New discretionary commitment held for a superseded, unchecked or excluded published opening: an independent reviewer has an unresolved objection to the published revision. Re-plan and recheck first.",
+      "finalReviewId": "event-00003",
+      "currentCheckId": "event-00003",
+      "latestFinal": "rev-1",
+      "staleFinal": null,
+      "qualifies": false,
+      "spendHold": "New discretionary commitment held for a superseded, unchecked or excluded published opening: the current checked publication does not carry this opening. Re-plan and recheck first.",
+      "contactHold": "New buyer contact held for a superseded, unchecked or excluded published opening: the current checked publication does not carry this opening. Re-plan and recheck first.",
+      "finalRows": 1
+    },
+    {
+      "name": "conditional wrongAuthorRole",
+      "result": {
+        "published": true,
+        "qualifies": false,
+        "final": {
+          "revisionId": "rev-1",
+          "digest": "digest-rev-1",
+          "contractDigest": "c14ccca8696d92ae17935fcc",
+          "plan": {
+            "revisionId": "rev-1",
+            "digest": "digest-rev-1",
+            "contractDigest": "c14ccca8696d92ae17935fcc",
+            "stance": "CONDITIONAL",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "strategy": {
+              "title": "controlled",
+              "why": "controlled",
+              "opportunityIds": [
+                "o"
+              ]
+            },
+            "chain": [
+              {
+                "opportunityId": "o",
+                "missing": []
+              }
+            ],
+            "steps": []
+          },
+          "review": {
+            "revisionId": "rev-1",
+            "revisionDigest": "digest-rev-1",
+            "checkId": "event-00003",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "reviewer": {
+              "kind": "OWNER",
+              "id": "CONTROLLED-REVIEWER"
+            },
+            "verdict": "PASS",
+            "reasons": "controlled role only",
+            "findings": [],
+            "resolution": null,
+            "at": "2026-12-31T08:00:04.000Z",
+            "conditions": []
+          },
+          "basis": {
+            "intent": "controlled owner outcome",
+            "terms": "9b86d43516a55d45",
+            "openings": {
+              "o": "card-v3:450f95f16f91697dc9d40330bdee70dd2aa54deeb7f25d7c0f448addeae9493a"
+            },
+            "financialFeedback": "417680b00f8f69a88473b6fcfafaa188a586811121c6b69aa4e79e0fe0341de0"
+          },
+          "qualification": {
+            "qualifies": false,
+            "required": null,
+            "probability": null,
+            "reasons": [
+              "its cash collects 0 in the window, under the 10 target",
+              "it is CONDITIONAL: an experiment or a finding, not a plan that meets the goal",
+              "the planner run behind this check recorded no financial acceptance (a model-support limit of Brain's adapter, not evidence that the business fails)"
+            ],
+            "blockers": [
+              {
+                "basis": "OWNER_CONSTRAINT",
+                "response": "REVISE_WITHIN_CONSTRAINTS",
+                "detail": "its cash collects 0 in the window, under the 10 target"
+              },
+              {
+                "basis": "MISSING_EVIDENCE",
+                "response": "RESEARCH_OR_INFER",
+                "detail": "it is CONDITIONAL: an experiment or a finding, not a plan that meets the goal"
+              },
+              {
+                "basis": "SOFTWARE_LIMITATION",
+                "response": "EXTEND_MODEL",
+                "detail": "the planner run behind this check recorded no financial acceptance (a model-support limit of Brain's adapter, not evidence that the business fails)"
+              }
+            ],
+            "outcome": "RESEARCH_OR_INFER",
+            "commercialFailure": false
+          },
+          "producer": "BRAIN",
+          "intent": {
+            "intentId": "INT-PLANNING-SYSTEM",
+            "version": 1,
+            "digest": "intent-1"
+          },
+          "at": "2026-12-31T08:00:00.000Z"
+        },
+        "continuation": {
+          "actions": []
+        }
+      },
+      "initialCheckId": "event-00003",
+      "initialFinalReviewId": "event-00003",
+      "initialHold": null,
+      "newCheckId": null,
+      "rereviewId": null,
+      "dissentId": "event-00006",
+      "passId": "event-00007",
+      "dissentHold": "New discretionary commitment held for a superseded, unchecked or excluded published opening: an independent reviewer has an unresolved objection to the published revision. Re-plan and recheck first.",
+      "finalReviewId": "event-00003",
+      "currentCheckId": "event-00003",
+      "latestFinal": "rev-1",
+      "staleFinal": null,
+      "qualifies": false,
+      "spendHold": "New discretionary commitment held for a superseded, unchecked or excluded published opening: the current checked publication does not carry this opening. Re-plan and recheck first.",
+      "contactHold": "New buyer contact held for a superseded, unchecked or excluded published opening: the current checked publication does not carry this opening. Re-plan and recheck first.",
+      "finalRows": 1
+    },
+    {
+      "name": "conditional otherReviewer",
+      "result": {
+        "published": true,
+        "qualifies": false,
+        "final": {
+          "revisionId": "rev-1",
+          "digest": "digest-rev-1",
+          "contractDigest": "c14ccca8696d92ae17935fcc",
+          "plan": {
+            "revisionId": "rev-1",
+            "digest": "digest-rev-1",
+            "contractDigest": "c14ccca8696d92ae17935fcc",
+            "stance": "CONDITIONAL",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "strategy": {
+              "title": "controlled",
+              "why": "controlled",
+              "opportunityIds": [
+                "o"
+              ]
+            },
+            "chain": [
+              {
+                "opportunityId": "o",
+                "missing": []
+              }
+            ],
+            "steps": []
+          },
+          "review": {
+            "revisionId": "rev-1",
+            "revisionDigest": "digest-rev-1",
+            "checkId": "event-00003",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "reviewer": {
+              "kind": "OWNER",
+              "id": "CONTROLLED-REVIEWER"
+            },
+            "verdict": "PASS",
+            "reasons": "controlled role only",
+            "findings": [],
+            "resolution": null,
+            "at": "2026-12-31T08:00:04.000Z",
+            "conditions": []
+          },
+          "basis": {
+            "intent": "controlled owner outcome",
+            "terms": "9b86d43516a55d45",
+            "openings": {
+              "o": "card-v3:450f95f16f91697dc9d40330bdee70dd2aa54deeb7f25d7c0f448addeae9493a"
+            },
+            "financialFeedback": "417680b00f8f69a88473b6fcfafaa188a586811121c6b69aa4e79e0fe0341de0"
+          },
+          "qualification": {
+            "qualifies": false,
+            "required": null,
+            "probability": null,
+            "reasons": [
+              "its cash collects 0 in the window, under the 10 target",
+              "it is CONDITIONAL: an experiment or a finding, not a plan that meets the goal",
+              "the planner run behind this check recorded no financial acceptance (a model-support limit of Brain's adapter, not evidence that the business fails)"
+            ],
+            "blockers": [
+              {
+                "basis": "OWNER_CONSTRAINT",
+                "response": "REVISE_WITHIN_CONSTRAINTS",
+                "detail": "its cash collects 0 in the window, under the 10 target"
+              },
+              {
+                "basis": "MISSING_EVIDENCE",
+                "response": "RESEARCH_OR_INFER",
+                "detail": "it is CONDITIONAL: an experiment or a finding, not a plan that meets the goal"
+              },
+              {
+                "basis": "SOFTWARE_LIMITATION",
+                "response": "EXTEND_MODEL",
+                "detail": "the planner run behind this check recorded no financial acceptance (a model-support limit of Brain's adapter, not evidence that the business fails)"
+              }
+            ],
+            "outcome": "RESEARCH_OR_INFER",
+            "commercialFailure": false
+          },
+          "producer": "BRAIN",
+          "intent": {
+            "intentId": "INT-PLANNING-SYSTEM",
+            "version": 1,
+            "digest": "intent-1"
+          },
+          "at": "2026-12-31T08:00:00.000Z"
+        },
+        "continuation": {
+          "actions": []
+        }
+      },
+      "initialCheckId": "event-00003",
+      "initialFinalReviewId": "event-00003",
+      "initialHold": null,
+      "newCheckId": null,
+      "rereviewId": null,
+      "dissentId": "event-00006",
+      "passId": "event-00007",
+      "dissentHold": "New discretionary commitment held for a superseded, unchecked or excluded published opening: an independent reviewer has an unresolved objection to the published revision. Re-plan and recheck first.",
+      "finalReviewId": null,
+      "currentCheckId": "event-00003",
+      "latestFinal": null,
+      "staleFinal": "rev-1",
+      "qualifies": false,
+      "spendHold": "New discretionary commitment held for a superseded, unchecked or excluded published opening: an independent reviewer has an unresolved objection to the published revision. Re-plan and recheck first.",
+      "contactHold": "New buyer contact held for a superseded, unchecked or excluded published opening: an independent reviewer has an unresolved objection to the published revision. Re-plan and recheck first.",
+      "finalRows": 1
+    },
+    {
+      "name": "conditional valid",
+      "result": {
+        "published": true,
+        "qualifies": false,
+        "final": {
+          "revisionId": "rev-1",
+          "digest": "digest-rev-1",
+          "contractDigest": "c14ccca8696d92ae17935fcc",
+          "plan": {
+            "revisionId": "rev-1",
+            "digest": "digest-rev-1",
+            "contractDigest": "c14ccca8696d92ae17935fcc",
+            "stance": "CONDITIONAL",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "strategy": {
+              "title": "controlled",
+              "why": "controlled",
+              "opportunityIds": [
+                "o"
+              ]
+            },
+            "chain": [
+              {
+                "opportunityId": "o",
+                "missing": []
+              }
+            ],
+            "steps": []
+          },
+          "review": {
+            "revisionId": "rev-1",
+            "revisionDigest": "digest-rev-1",
+            "checkId": "event-00003",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "reviewer": {
+              "kind": "OWNER",
+              "id": "CONTROLLED-REVIEWER"
+            },
+            "verdict": "PASS",
+            "reasons": "controlled role only",
+            "findings": [],
+            "resolution": null,
+            "at": "2026-12-31T08:00:04.000Z",
+            "conditions": []
+          },
+          "basis": {
+            "intent": "controlled owner outcome",
+            "terms": "9b86d43516a55d45",
+            "openings": {
+              "o": "card-v3:450f95f16f91697dc9d40330bdee70dd2aa54deeb7f25d7c0f448addeae9493a"
+            },
+            "financialFeedback": "417680b00f8f69a88473b6fcfafaa188a586811121c6b69aa4e79e0fe0341de0"
+          },
+          "qualification": {
+            "qualifies": false,
+            "required": null,
+            "probability": null,
+            "reasons": [
+              "its cash collects 0 in the window, under the 10 target",
+              "it is CONDITIONAL: an experiment or a finding, not a plan that meets the goal",
+              "the planner run behind this check recorded no financial acceptance (a model-support limit of Brain's adapter, not evidence that the business fails)"
+            ],
+            "blockers": [
+              {
+                "basis": "OWNER_CONSTRAINT",
+                "response": "REVISE_WITHIN_CONSTRAINTS",
+                "detail": "its cash collects 0 in the window, under the 10 target"
+              },
+              {
+                "basis": "MISSING_EVIDENCE",
+                "response": "RESEARCH_OR_INFER",
+                "detail": "it is CONDITIONAL: an experiment or a finding, not a plan that meets the goal"
+              },
+              {
+                "basis": "SOFTWARE_LIMITATION",
+                "response": "EXTEND_MODEL",
+                "detail": "the planner run behind this check recorded no financial acceptance (a model-support limit of Brain's adapter, not evidence that the business fails)"
+              }
+            ],
+            "outcome": "RESEARCH_OR_INFER",
+            "commercialFailure": false
+          },
+          "producer": "BRAIN",
+          "intent": {
+            "intentId": "INT-PLANNING-SYSTEM",
+            "version": 1,
+            "digest": "intent-1"
+          },
+          "at": "2026-12-31T08:00:00.000Z"
+        },
+        "continuation": {
+          "actions": []
+        }
+      },
+      "initialCheckId": "event-00003",
+      "initialFinalReviewId": "event-00003",
+      "initialHold": null,
+      "newCheckId": null,
+      "rereviewId": null,
+      "dissentId": "event-00006",
+      "passId": "event-00007",
+      "dissentHold": "New discretionary commitment held for a superseded, unchecked or excluded published opening: an independent reviewer has an unresolved objection to the published revision. Re-plan and recheck first.",
+      "finalReviewId": "event-00003",
+      "currentCheckId": "event-00003",
+      "latestFinal": "rev-1",
+      "staleFinal": null,
+      "qualifies": false,
+      "spendHold": null,
+      "contactHold": null,
+      "finalRows": 1
+    },
+    {
+      "name": "conditional foreignGoal",
+      "result": {
+        "published": true,
+        "qualifies": false,
+        "final": {
+          "revisionId": "rev-1",
+          "digest": "digest-rev-1",
+          "contractDigest": "c14ccca8696d92ae17935fcc",
+          "plan": {
+            "revisionId": "rev-1",
+            "digest": "digest-rev-1",
+            "contractDigest": "c14ccca8696d92ae17935fcc",
+            "stance": "CONDITIONAL",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "strategy": {
+              "title": "controlled",
+              "why": "controlled",
+              "opportunityIds": [
+                "o"
+              ]
+            },
+            "chain": [
+              {
+                "opportunityId": "o",
+                "missing": []
+              }
+            ],
+            "steps": []
+          },
+          "review": {
+            "revisionId": "rev-1",
+            "revisionDigest": "digest-rev-1",
+            "checkId": "event-00003",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "reviewer": {
+              "kind": "OWNER",
+              "id": "CONTROLLED-REVIEWER"
+            },
+            "verdict": "PASS",
+            "reasons": "controlled role only",
+            "findings": [],
+            "resolution": null,
+            "at": "2026-12-31T08:00:04.000Z",
+            "conditions": []
+          },
+          "basis": {
+            "intent": "controlled owner outcome",
+            "terms": "9b86d43516a55d45",
+            "openings": {
+              "o": "card-v3:450f95f16f91697dc9d40330bdee70dd2aa54deeb7f25d7c0f448addeae9493a"
+            },
+            "financialFeedback": "417680b00f8f69a88473b6fcfafaa188a586811121c6b69aa4e79e0fe0341de0"
+          },
+          "qualification": {
+            "qualifies": false,
+            "required": null,
+            "probability": null,
+            "reasons": [
+              "its cash collects 0 in the window, under the 10 target",
+              "it is CONDITIONAL: an experiment or a finding, not a plan that meets the goal",
+              "the planner run behind this check recorded no financial acceptance (a model-support limit of Brain's adapter, not evidence that the business fails)"
+            ],
+            "blockers": [
+              {
+                "basis": "OWNER_CONSTRAINT",
+                "response": "REVISE_WITHIN_CONSTRAINTS",
+                "detail": "its cash collects 0 in the window, under the 10 target"
+              },
+              {
+                "basis": "MISSING_EVIDENCE",
+                "response": "RESEARCH_OR_INFER",
+                "detail": "it is CONDITIONAL: an experiment or a finding, not a plan that meets the goal"
+              },
+              {
+                "basis": "SOFTWARE_LIMITATION",
+                "response": "EXTEND_MODEL",
+                "detail": "the planner run behind this check recorded no financial acceptance (a model-support limit of Brain's adapter, not evidence that the business fails)"
+              }
+            ],
+            "outcome": "RESEARCH_OR_INFER",
+            "commercialFailure": false
+          },
+          "producer": "BRAIN",
+          "intent": {
+            "intentId": "INT-PLANNING-SYSTEM",
+            "version": 1,
+            "digest": "intent-1"
+          },
+          "at": "2026-12-31T08:00:00.000Z"
+        },
+        "continuation": {
+          "actions": []
+        }
+      },
+      "initialCheckId": "event-00003",
+      "initialFinalReviewId": "event-00003",
+      "initialHold": null,
+      "newCheckId": null,
+      "rereviewId": null,
+      "dissentId": "event-00006",
+      "passId": null,
+      "dissentHold": null,
+      "finalReviewId": "event-00003",
+      "currentCheckId": "event-00003",
+      "latestFinal": "rev-1",
+      "staleFinal": null,
+      "qualifies": false,
+      "spendHold": null,
+      "contactHold": null,
+      "finalRows": 1
+    },
+    {
+      "name": "conditional otherRevision",
+      "result": {
+        "published": true,
+        "qualifies": false,
+        "final": {
+          "revisionId": "rev-1",
+          "digest": "digest-rev-1",
+          "contractDigest": "c14ccca8696d92ae17935fcc",
+          "plan": {
+            "revisionId": "rev-1",
+            "digest": "digest-rev-1",
+            "contractDigest": "c14ccca8696d92ae17935fcc",
+            "stance": "CONDITIONAL",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "strategy": {
+              "title": "controlled",
+              "why": "controlled",
+              "opportunityIds": [
+                "o"
+              ]
+            },
+            "chain": [
+              {
+                "opportunityId": "o",
+                "missing": []
+              }
+            ],
+            "steps": []
+          },
+          "review": {
+            "revisionId": "rev-1",
+            "revisionDigest": "digest-rev-1",
+            "checkId": "event-00003",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "reviewer": {
+              "kind": "OWNER",
+              "id": "CONTROLLED-REVIEWER"
+            },
+            "verdict": "PASS",
+            "reasons": "controlled role only",
+            "findings": [],
+            "resolution": null,
+            "at": "2026-12-31T08:00:04.000Z",
+            "conditions": []
+          },
+          "basis": {
+            "intent": "controlled owner outcome",
+            "terms": "9b86d43516a55d45",
+            "openings": {
+              "o": "card-v3:450f95f16f91697dc9d40330bdee70dd2aa54deeb7f25d7c0f448addeae9493a"
+            },
+            "financialFeedback": "417680b00f8f69a88473b6fcfafaa188a586811121c6b69aa4e79e0fe0341de0"
+          },
+          "qualification": {
+            "qualifies": false,
+            "required": null,
+            "probability": null,
+            "reasons": [
+              "its cash collects 0 in the window, under the 10 target",
+              "it is CONDITIONAL: an experiment or a finding, not a plan that meets the goal",
+              "the planner run behind this check recorded no financial acceptance (a model-support limit of Brain's adapter, not evidence that the business fails)"
+            ],
+            "blockers": [
+              {
+                "basis": "OWNER_CONSTRAINT",
+                "response": "REVISE_WITHIN_CONSTRAINTS",
+                "detail": "its cash collects 0 in the window, under the 10 target"
+              },
+              {
+                "basis": "MISSING_EVIDENCE",
+                "response": "RESEARCH_OR_INFER",
+                "detail": "it is CONDITIONAL: an experiment or a finding, not a plan that meets the goal"
+              },
+              {
+                "basis": "SOFTWARE_LIMITATION",
+                "response": "EXTEND_MODEL",
+                "detail": "the planner run behind this check recorded no financial acceptance (a model-support limit of Brain's adapter, not evidence that the business fails)"
+              }
+            ],
+            "outcome": "RESEARCH_OR_INFER",
+            "commercialFailure": false
+          },
+          "producer": "BRAIN",
+          "intent": {
+            "intentId": "INT-PLANNING-SYSTEM",
+            "version": 1,
+            "digest": "intent-1"
+          },
+          "at": "2026-12-31T08:00:00.000Z"
+        },
+        "continuation": {
+          "actions": []
+        }
+      },
+      "initialCheckId": "event-00003",
+      "initialFinalReviewId": "event-00003",
+      "initialHold": null,
+      "newCheckId": null,
+      "rereviewId": null,
+      "dissentId": "event-00006",
+      "passId": null,
+      "dissentHold": null,
+      "finalReviewId": "event-00003",
+      "currentCheckId": "event-00003",
+      "latestFinal": "rev-1",
+      "staleFinal": null,
+      "qualifies": false,
+      "spendHold": null,
+      "contactHold": null,
+      "finalRows": 1
+    },
+    {
+      "name": "qualifying exact",
+      "result": {
+        "published": true,
+        "qualifies": true,
+        "final": {
+          "revisionId": "rev-1",
+          "digest": "digest-rev-1",
+          "contractDigest": "c14ccca8696d92ae17935fcc",
+          "plan": {
+            "revisionId": "rev-1",
+            "digest": "digest-rev-1",
+            "contractDigest": "c14ccca8696d92ae17935fcc",
+            "stance": "EXECUTABLE",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "strategy": {
+              "title": "controlled",
+              "why": "controlled",
+              "opportunityIds": [
+                "o"
+              ]
+            },
+            "chain": [
+              {
+                "opportunityId": "o",
+                "missing": []
+              }
+            ],
+            "steps": []
+          },
+          "review": {
+            "revisionId": "rev-1",
+            "revisionDigest": "digest-rev-1",
+            "checkId": "event-00003",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "reviewer": {
+              "kind": "OWNER",
+              "id": "CONTROLLED-REVIEWER"
+            },
+            "verdict": "PASS",
+            "reasons": "controlled role only",
+            "findings": [],
+            "resolution": null,
+            "at": "2026-12-31T08:00:04.000Z",
+            "conditions": []
+          },
+          "basis": {
+            "intent": "controlled owner outcome",
+            "terms": "9b86d43516a55d45",
+            "openings": {
+              "o": "card-v3:450f95f16f91697dc9d40330bdee70dd2aa54deeb7f25d7c0f448addeae9493a"
+            },
+            "financialFeedback": "417680b00f8f69a88473b6fcfafaa188a586811121c6b69aa4e79e0fe0341de0"
+          },
+          "qualification": {
+            "qualifies": true,
+            "required": null,
+            "probability": {
+              "basis": "EVIDENCED_PORTFOLIO",
+              "value": 0.95,
+              "lowerBound": 0.9,
+              "sample": 100
+            },
+            "reasons": [],
+            "blockers": [],
+            "outcome": "QUALIFIES",
+            "commercialFailure": false
+          },
+          "producer": "BRAIN",
+          "intent": {
+            "intentId": "INT-PLANNING-SYSTEM",
+            "version": 1,
+            "digest": "intent-1"
+          },
+          "at": "2026-12-31T08:00:00.000Z"
+        },
+        "continuation": {
+          "actions": []
+        }
+      },
+      "initialCheckId": "event-00003",
+      "initialFinalReviewId": "event-00003",
+      "initialHold": null,
+      "newCheckId": null,
+      "rereviewId": null,
+      "dissentId": null,
+      "passId": null,
+      "dissentHold": null,
+      "finalReviewId": "event-00003",
+      "currentCheckId": "event-00003",
+      "latestFinal": "rev-1",
+      "staleFinal": null,
+      "qualifies": true,
+      "spendHold": null,
+      "contactHold": null,
+      "finalRows": 1
+    },
+    {
+      "name": "qualifying dissentOnly",
+      "result": {
+        "published": true,
+        "qualifies": true,
+        "final": {
+          "revisionId": "rev-1",
+          "digest": "digest-rev-1",
+          "contractDigest": "c14ccca8696d92ae17935fcc",
+          "plan": {
+            "revisionId": "rev-1",
+            "digest": "digest-rev-1",
+            "contractDigest": "c14ccca8696d92ae17935fcc",
+            "stance": "EXECUTABLE",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "strategy": {
+              "title": "controlled",
+              "why": "controlled",
+              "opportunityIds": [
+                "o"
+              ]
+            },
+            "chain": [
+              {
+                "opportunityId": "o",
+                "missing": []
+              }
+            ],
+            "steps": []
+          },
+          "review": {
+            "revisionId": "rev-1",
+            "revisionDigest": "digest-rev-1",
+            "checkId": "event-00003",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "reviewer": {
+              "kind": "OWNER",
+              "id": "CONTROLLED-REVIEWER"
+            },
+            "verdict": "PASS",
+            "reasons": "controlled role only",
+            "findings": [],
+            "resolution": null,
+            "at": "2026-12-31T08:00:04.000Z",
+            "conditions": []
+          },
+          "basis": {
+            "intent": "controlled owner outcome",
+            "terms": "9b86d43516a55d45",
+            "openings": {
+              "o": "card-v3:450f95f16f91697dc9d40330bdee70dd2aa54deeb7f25d7c0f448addeae9493a"
+            },
+            "financialFeedback": "417680b00f8f69a88473b6fcfafaa188a586811121c6b69aa4e79e0fe0341de0"
+          },
+          "qualification": {
+            "qualifies": true,
+            "required": null,
+            "probability": {
+              "basis": "EVIDENCED_PORTFOLIO",
+              "value": 0.95,
+              "lowerBound": 0.9,
+              "sample": 100
+            },
+            "reasons": [],
+            "blockers": [],
+            "outcome": "QUALIFIES",
+            "commercialFailure": false
+          },
+          "producer": "BRAIN",
+          "intent": {
+            "intentId": "INT-PLANNING-SYSTEM",
+            "version": 1,
+            "digest": "intent-1"
+          },
+          "at": "2026-12-31T08:00:00.000Z"
+        },
+        "continuation": {
+          "actions": []
+        }
+      },
+      "initialCheckId": "event-00003",
+      "initialFinalReviewId": "event-00003",
+      "initialHold": null,
+      "newCheckId": null,
+      "rereviewId": null,
+      "dissentId": "event-00006",
+      "passId": null,
+      "dissentHold": "New discretionary commitment held for a superseded, unchecked or excluded published opening: an independent reviewer has an unresolved objection to the published revision; the published qualifying plan lacks a current independent PASS of its exact saved check; review and publish again. Re-plan and recheck first.",
+      "finalReviewId": null,
+      "currentCheckId": "event-00003",
+      "latestFinal": null,
+      "staleFinal": "rev-1",
+      "qualifies": false,
+      "spendHold": "New discretionary commitment held for a superseded, unchecked or excluded published opening: an independent reviewer has an unresolved objection to the published revision; the published qualifying plan lacks a current independent PASS of its exact saved check; review and publish again. Re-plan and recheck first.",
+      "contactHold": "New buyer contact held for a superseded, unchecked or excluded published opening: an independent reviewer has an unresolved objection to the published revision; the published qualifying plan lacks a current independent PASS of its exact saved check; review and publish again. Re-plan and recheck first.",
+      "finalRows": 1
+    },
+    {
+      "name": "qualifying wrongActor",
+      "result": {
+        "published": true,
+        "qualifies": true,
+        "final": {
+          "revisionId": "rev-1",
+          "digest": "digest-rev-1",
+          "contractDigest": "c14ccca8696d92ae17935fcc",
+          "plan": {
+            "revisionId": "rev-1",
+            "digest": "digest-rev-1",
+            "contractDigest": "c14ccca8696d92ae17935fcc",
+            "stance": "EXECUTABLE",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "strategy": {
+              "title": "controlled",
+              "why": "controlled",
+              "opportunityIds": [
+                "o"
+              ]
+            },
+            "chain": [
+              {
+                "opportunityId": "o",
+                "missing": []
+              }
+            ],
+            "steps": []
+          },
+          "review": {
+            "revisionId": "rev-1",
+            "revisionDigest": "digest-rev-1",
+            "checkId": "event-00003",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "reviewer": {
+              "kind": "OWNER",
+              "id": "CONTROLLED-REVIEWER"
+            },
+            "verdict": "PASS",
+            "reasons": "controlled role only",
+            "findings": [],
+            "resolution": null,
+            "at": "2026-12-31T08:00:04.000Z",
+            "conditions": []
+          },
+          "basis": {
+            "intent": "controlled owner outcome",
+            "terms": "9b86d43516a55d45",
+            "openings": {
+              "o": "card-v3:450f95f16f91697dc9d40330bdee70dd2aa54deeb7f25d7c0f448addeae9493a"
+            },
+            "financialFeedback": "417680b00f8f69a88473b6fcfafaa188a586811121c6b69aa4e79e0fe0341de0"
+          },
+          "qualification": {
+            "qualifies": true,
+            "required": null,
+            "probability": {
+              "basis": "EVIDENCED_PORTFOLIO",
+              "value": 0.95,
+              "lowerBound": 0.9,
+              "sample": 100
+            },
+            "reasons": [],
+            "blockers": [],
+            "outcome": "QUALIFIES",
+            "commercialFailure": false
+          },
+          "producer": "BRAIN",
+          "intent": {
+            "intentId": "INT-PLANNING-SYSTEM",
+            "version": 1,
+            "digest": "intent-1"
+          },
+          "at": "2026-12-31T08:00:00.000Z"
+        },
+        "continuation": {
+          "actions": []
+        }
+      },
+      "initialCheckId": "event-00003",
+      "initialFinalReviewId": "event-00003",
+      "initialHold": null,
+      "newCheckId": null,
+      "rereviewId": null,
+      "dissentId": "event-00006",
+      "passId": "event-00007",
+      "dissentHold": "New discretionary commitment held for a superseded, unchecked or excluded published opening: an independent reviewer has an unresolved objection to the published revision; the published qualifying plan lacks a current independent PASS of its exact saved check; review and publish again. Re-plan and recheck first.",
+      "finalReviewId": null,
+      "currentCheckId": "event-00003",
+      "latestFinal": null,
+      "staleFinal": "rev-1",
+      "qualifies": false,
+      "spendHold": "New discretionary commitment held for a superseded, unchecked or excluded published opening: the published qualifying plan lacks a current independent PASS of its exact saved check; review and publish again. Re-plan and recheck first.",
+      "contactHold": "New buyer contact held for a superseded, unchecked or excluded published opening: the published qualifying plan lacks a current independent PASS of its exact saved check; review and publish again. Re-plan and recheck first.",
+      "finalRows": 1
+    },
+    {
+      "name": "qualifying unbound",
+      "result": {
+        "published": true,
+        "qualifies": true,
+        "final": {
+          "revisionId": "rev-1",
+          "digest": "digest-rev-1",
+          "contractDigest": "c14ccca8696d92ae17935fcc",
+          "plan": {
+            "revisionId": "rev-1",
+            "digest": "digest-rev-1",
+            "contractDigest": "c14ccca8696d92ae17935fcc",
+            "stance": "EXECUTABLE",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "strategy": {
+              "title": "controlled",
+              "why": "controlled",
+              "opportunityIds": [
+                "o"
+              ]
+            },
+            "chain": [
+              {
+                "opportunityId": "o",
+                "missing": []
+              }
+            ],
+            "steps": []
+          },
+          "review": {
+            "revisionId": "rev-1",
+            "revisionDigest": "digest-rev-1",
+            "checkId": "event-00003",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "reviewer": {
+              "kind": "OWNER",
+              "id": "CONTROLLED-REVIEWER"
+            },
+            "verdict": "PASS",
+            "reasons": "controlled role only",
+            "findings": [],
+            "resolution": null,
+            "at": "2026-12-31T08:00:04.000Z",
+            "conditions": []
+          },
+          "basis": {
+            "intent": "controlled owner outcome",
+            "terms": "9b86d43516a55d45",
+            "openings": {
+              "o": "card-v3:450f95f16f91697dc9d40330bdee70dd2aa54deeb7f25d7c0f448addeae9493a"
+            },
+            "financialFeedback": "417680b00f8f69a88473b6fcfafaa188a586811121c6b69aa4e79e0fe0341de0"
+          },
+          "qualification": {
+            "qualifies": true,
+            "required": null,
+            "probability": {
+              "basis": "EVIDENCED_PORTFOLIO",
+              "value": 0.95,
+              "lowerBound": 0.9,
+              "sample": 100
+            },
+            "reasons": [],
+            "blockers": [],
+            "outcome": "QUALIFIES",
+            "commercialFailure": false
+          },
+          "producer": "BRAIN",
+          "intent": {
+            "intentId": "INT-PLANNING-SYSTEM",
+            "version": 1,
+            "digest": "intent-1"
+          },
+          "at": "2026-12-31T08:00:00.000Z"
+        },
+        "continuation": {
+          "actions": []
+        }
+      },
+      "initialCheckId": "event-00003",
+      "initialFinalReviewId": "event-00003",
+      "initialHold": null,
+      "newCheckId": null,
+      "rereviewId": null,
+      "dissentId": "event-00006",
+      "passId": "event-00007",
+      "dissentHold": "New discretionary commitment held for a superseded, unchecked or excluded published opening: an independent reviewer has an unresolved objection to the published revision; the published qualifying plan lacks a current independent PASS of its exact saved check; review and publish again. Re-plan and recheck first.",
+      "finalReviewId": null,
+      "currentCheckId": "event-00003",
+      "latestFinal": null,
+      "staleFinal": "rev-1",
+      "qualifies": false,
+      "spendHold": "New discretionary commitment held for a superseded, unchecked or excluded published opening: the published qualifying plan lacks a current independent PASS of its exact saved check; review and publish again. Re-plan and recheck first.",
+      "contactHold": "New buyer contact held for a superseded, unchecked or excluded published opening: the published qualifying plan lacks a current independent PASS of its exact saved check; review and publish again. Re-plan and recheck first.",
+      "finalRows": 1
+    },
+    {
+      "name": "qualifying refused",
+      "result": {
+        "published": true,
+        "qualifies": true,
+        "final": {
+          "revisionId": "rev-1",
+          "digest": "digest-rev-1",
+          "contractDigest": "c14ccca8696d92ae17935fcc",
+          "plan": {
+            "revisionId": "rev-1",
+            "digest": "digest-rev-1",
+            "contractDigest": "c14ccca8696d92ae17935fcc",
+            "stance": "EXECUTABLE",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "strategy": {
+              "title": "controlled",
+              "why": "controlled",
+              "opportunityIds": [
+                "o"
+              ]
+            },
+            "chain": [
+              {
+                "opportunityId": "o",
+                "missing": []
+              }
+            ],
+            "steps": []
+          },
+          "review": {
+            "revisionId": "rev-1",
+            "revisionDigest": "digest-rev-1",
+            "checkId": "event-00003",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "reviewer": {
+              "kind": "OWNER",
+              "id": "CONTROLLED-REVIEWER"
+            },
+            "verdict": "PASS",
+            "reasons": "controlled role only",
+            "findings": [],
+            "resolution": null,
+            "at": "2026-12-31T08:00:04.000Z",
+            "conditions": []
+          },
+          "basis": {
+            "intent": "controlled owner outcome",
+            "terms": "9b86d43516a55d45",
+            "openings": {
+              "o": "card-v3:450f95f16f91697dc9d40330bdee70dd2aa54deeb7f25d7c0f448addeae9493a"
+            },
+            "financialFeedback": "417680b00f8f69a88473b6fcfafaa188a586811121c6b69aa4e79e0fe0341de0"
+          },
+          "qualification": {
+            "qualifies": true,
+            "required": null,
+            "probability": {
+              "basis": "EVIDENCED_PORTFOLIO",
+              "value": 0.95,
+              "lowerBound": 0.9,
+              "sample": 100
+            },
+            "reasons": [],
+            "blockers": [],
+            "outcome": "QUALIFIES",
+            "commercialFailure": false
+          },
+          "producer": "BRAIN",
+          "intent": {
+            "intentId": "INT-PLANNING-SYSTEM",
+            "version": 1,
+            "digest": "intent-1"
+          },
+          "at": "2026-12-31T08:00:00.000Z"
+        },
+        "continuation": {
+          "actions": []
+        }
+      },
+      "initialCheckId": "event-00003",
+      "initialFinalReviewId": "event-00003",
+      "initialHold": null,
+      "newCheckId": null,
+      "rereviewId": null,
+      "dissentId": "event-00006",
+      "passId": "event-00007",
+      "dissentHold": "New discretionary commitment held for a superseded, unchecked or excluded published opening: an independent reviewer has an unresolved objection to the published revision; the published qualifying plan lacks a current independent PASS of its exact saved check; review and publish again. Re-plan and recheck first.",
+      "finalReviewId": null,
+      "currentCheckId": "event-00003",
+      "latestFinal": null,
+      "staleFinal": "rev-1",
+      "qualifies": false,
+      "spendHold": "New discretionary commitment held for a superseded, unchecked or excluded published opening: the published qualifying plan lacks a current independent PASS of its exact saved check; review and publish again. Re-plan and recheck first.",
+      "contactHold": "New buyer contact held for a superseded, unchecked or excluded published opening: the published qualifying plan lacks a current independent PASS of its exact saved check; review and publish again. Re-plan and recheck first.",
+      "finalRows": 1
+    },
+    {
+      "name": "qualifying wrongAuthorRole",
+      "result": {
+        "published": true,
+        "qualifies": true,
+        "final": {
+          "revisionId": "rev-1",
+          "digest": "digest-rev-1",
+          "contractDigest": "c14ccca8696d92ae17935fcc",
+          "plan": {
+            "revisionId": "rev-1",
+            "digest": "digest-rev-1",
+            "contractDigest": "c14ccca8696d92ae17935fcc",
+            "stance": "EXECUTABLE",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "strategy": {
+              "title": "controlled",
+              "why": "controlled",
+              "opportunityIds": [
+                "o"
+              ]
+            },
+            "chain": [
+              {
+                "opportunityId": "o",
+                "missing": []
+              }
+            ],
+            "steps": []
+          },
+          "review": {
+            "revisionId": "rev-1",
+            "revisionDigest": "digest-rev-1",
+            "checkId": "event-00003",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "reviewer": {
+              "kind": "OWNER",
+              "id": "CONTROLLED-REVIEWER"
+            },
+            "verdict": "PASS",
+            "reasons": "controlled role only",
+            "findings": [],
+            "resolution": null,
+            "at": "2026-12-31T08:00:04.000Z",
+            "conditions": []
+          },
+          "basis": {
+            "intent": "controlled owner outcome",
+            "terms": "9b86d43516a55d45",
+            "openings": {
+              "o": "card-v3:450f95f16f91697dc9d40330bdee70dd2aa54deeb7f25d7c0f448addeae9493a"
+            },
+            "financialFeedback": "417680b00f8f69a88473b6fcfafaa188a586811121c6b69aa4e79e0fe0341de0"
+          },
+          "qualification": {
+            "qualifies": true,
+            "required": null,
+            "probability": {
+              "basis": "EVIDENCED_PORTFOLIO",
+              "value": 0.95,
+              "lowerBound": 0.9,
+              "sample": 100
+            },
+            "reasons": [],
+            "blockers": [],
+            "outcome": "QUALIFIES",
+            "commercialFailure": false
+          },
+          "producer": "BRAIN",
+          "intent": {
+            "intentId": "INT-PLANNING-SYSTEM",
+            "version": 1,
+            "digest": "intent-1"
+          },
+          "at": "2026-12-31T08:00:00.000Z"
+        },
+        "continuation": {
+          "actions": []
+        }
+      },
+      "initialCheckId": "event-00003",
+      "initialFinalReviewId": "event-00003",
+      "initialHold": null,
+      "newCheckId": null,
+      "rereviewId": null,
+      "dissentId": "event-00006",
+      "passId": "event-00007",
+      "dissentHold": "New discretionary commitment held for a superseded, unchecked or excluded published opening: an independent reviewer has an unresolved objection to the published revision; the published qualifying plan lacks a current independent PASS of its exact saved check; review and publish again. Re-plan and recheck first.",
+      "finalReviewId": null,
+      "currentCheckId": "event-00003",
+      "latestFinal": null,
+      "staleFinal": "rev-1",
+      "qualifies": false,
+      "spendHold": "New discretionary commitment held for a superseded, unchecked or excluded published opening: the published qualifying plan lacks a current independent PASS of its exact saved check; review and publish again. Re-plan and recheck first.",
+      "contactHold": "New buyer contact held for a superseded, unchecked or excluded published opening: the published qualifying plan lacks a current independent PASS of its exact saved check; review and publish again. Re-plan and recheck first.",
+      "finalRows": 1
+    },
+    {
+      "name": "qualifying otherReviewer",
+      "result": {
+        "published": true,
+        "qualifies": true,
+        "final": {
+          "revisionId": "rev-1",
+          "digest": "digest-rev-1",
+          "contractDigest": "c14ccca8696d92ae17935fcc",
+          "plan": {
+            "revisionId": "rev-1",
+            "digest": "digest-rev-1",
+            "contractDigest": "c14ccca8696d92ae17935fcc",
+            "stance": "EXECUTABLE",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "strategy": {
+              "title": "controlled",
+              "why": "controlled",
+              "opportunityIds": [
+                "o"
+              ]
+            },
+            "chain": [
+              {
+                "opportunityId": "o",
+                "missing": []
+              }
+            ],
+            "steps": []
+          },
+          "review": {
+            "revisionId": "rev-1",
+            "revisionDigest": "digest-rev-1",
+            "checkId": "event-00003",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "reviewer": {
+              "kind": "OWNER",
+              "id": "CONTROLLED-REVIEWER"
+            },
+            "verdict": "PASS",
+            "reasons": "controlled role only",
+            "findings": [],
+            "resolution": null,
+            "at": "2026-12-31T08:00:04.000Z",
+            "conditions": []
+          },
+          "basis": {
+            "intent": "controlled owner outcome",
+            "terms": "9b86d43516a55d45",
+            "openings": {
+              "o": "card-v3:450f95f16f91697dc9d40330bdee70dd2aa54deeb7f25d7c0f448addeae9493a"
+            },
+            "financialFeedback": "417680b00f8f69a88473b6fcfafaa188a586811121c6b69aa4e79e0fe0341de0"
+          },
+          "qualification": {
+            "qualifies": true,
+            "required": null,
+            "probability": {
+              "basis": "EVIDENCED_PORTFOLIO",
+              "value": 0.95,
+              "lowerBound": 0.9,
+              "sample": 100
+            },
+            "reasons": [],
+            "blockers": [],
+            "outcome": "QUALIFIES",
+            "commercialFailure": false
+          },
+          "producer": "BRAIN",
+          "intent": {
+            "intentId": "INT-PLANNING-SYSTEM",
+            "version": 1,
+            "digest": "intent-1"
+          },
+          "at": "2026-12-31T08:00:00.000Z"
+        },
+        "continuation": {
+          "actions": []
+        }
+      },
+      "initialCheckId": "event-00003",
+      "initialFinalReviewId": "event-00003",
+      "initialHold": null,
+      "newCheckId": null,
+      "rereviewId": null,
+      "dissentId": "event-00006",
+      "passId": "event-00007",
+      "dissentHold": "New discretionary commitment held for a superseded, unchecked or excluded published opening: an independent reviewer has an unresolved objection to the published revision; the published qualifying plan lacks a current independent PASS of its exact saved check; review and publish again. Re-plan and recheck first.",
+      "finalReviewId": null,
+      "currentCheckId": "event-00003",
+      "latestFinal": null,
+      "staleFinal": "rev-1",
+      "qualifies": false,
+      "spendHold": "New discretionary commitment held for a superseded, unchecked or excluded published opening: an independent reviewer has an unresolved objection to the published revision; the published qualifying plan lacks a current independent PASS of its exact saved check; review and publish again. Re-plan and recheck first.",
+      "contactHold": "New buyer contact held for a superseded, unchecked or excluded published opening: an independent reviewer has an unresolved objection to the published revision; the published qualifying plan lacks a current independent PASS of its exact saved check; review and publish again. Re-plan and recheck first.",
+      "finalRows": 1
+    },
+    {
+      "name": "qualifying valid",
+      "result": {
+        "published": true,
+        "qualifies": true,
+        "final": {
+          "revisionId": "rev-1",
+          "digest": "digest-rev-1",
+          "contractDigest": "c14ccca8696d92ae17935fcc",
+          "plan": {
+            "revisionId": "rev-1",
+            "digest": "digest-rev-1",
+            "contractDigest": "c14ccca8696d92ae17935fcc",
+            "stance": "EXECUTABLE",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "strategy": {
+              "title": "controlled",
+              "why": "controlled",
+              "opportunityIds": [
+                "o"
+              ]
+            },
+            "chain": [
+              {
+                "opportunityId": "o",
+                "missing": []
+              }
+            ],
+            "steps": []
+          },
+          "review": {
+            "revisionId": "rev-1",
+            "revisionDigest": "digest-rev-1",
+            "checkId": "event-00003",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "reviewer": {
+              "kind": "OWNER",
+              "id": "CONTROLLED-REVIEWER"
+            },
+            "verdict": "PASS",
+            "reasons": "controlled role only",
+            "findings": [],
+            "resolution": null,
+            "at": "2026-12-31T08:00:04.000Z",
+            "conditions": []
+          },
+          "basis": {
+            "intent": "controlled owner outcome",
+            "terms": "9b86d43516a55d45",
+            "openings": {
+              "o": "card-v3:450f95f16f91697dc9d40330bdee70dd2aa54deeb7f25d7c0f448addeae9493a"
+            },
+            "financialFeedback": "417680b00f8f69a88473b6fcfafaa188a586811121c6b69aa4e79e0fe0341de0"
+          },
+          "qualification": {
+            "qualifies": true,
+            "required": null,
+            "probability": {
+              "basis": "EVIDENCED_PORTFOLIO",
+              "value": 0.95,
+              "lowerBound": 0.9,
+              "sample": 100
+            },
+            "reasons": [],
+            "blockers": [],
+            "outcome": "QUALIFIES",
+            "commercialFailure": false
+          },
+          "producer": "BRAIN",
+          "intent": {
+            "intentId": "INT-PLANNING-SYSTEM",
+            "version": 1,
+            "digest": "intent-1"
+          },
+          "at": "2026-12-31T08:00:00.000Z"
+        },
+        "continuation": {
+          "actions": []
+        }
+      },
+      "initialCheckId": "event-00003",
+      "initialFinalReviewId": "event-00003",
+      "initialHold": null,
+      "newCheckId": null,
+      "rereviewId": null,
+      "dissentId": "event-00006",
+      "passId": "event-00007",
+      "dissentHold": "New discretionary commitment held for a superseded, unchecked or excluded published opening: an independent reviewer has an unresolved objection to the published revision; the published qualifying plan lacks a current independent PASS of its exact saved check; review and publish again. Re-plan and recheck first.",
+      "finalReviewId": "event-00003",
+      "currentCheckId": "event-00003",
+      "latestFinal": "rev-1",
+      "staleFinal": null,
+      "qualifies": true,
+      "spendHold": null,
+      "contactHold": null,
+      "finalRows": 1
+    },
+    {
+      "name": "qualifying foreignGoal",
+      "result": {
+        "published": true,
+        "qualifies": true,
+        "final": {
+          "revisionId": "rev-1",
+          "digest": "digest-rev-1",
+          "contractDigest": "c14ccca8696d92ae17935fcc",
+          "plan": {
+            "revisionId": "rev-1",
+            "digest": "digest-rev-1",
+            "contractDigest": "c14ccca8696d92ae17935fcc",
+            "stance": "EXECUTABLE",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "strategy": {
+              "title": "controlled",
+              "why": "controlled",
+              "opportunityIds": [
+                "o"
+              ]
+            },
+            "chain": [
+              {
+                "opportunityId": "o",
+                "missing": []
+              }
+            ],
+            "steps": []
+          },
+          "review": {
+            "revisionId": "rev-1",
+            "revisionDigest": "digest-rev-1",
+            "checkId": "event-00003",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "reviewer": {
+              "kind": "OWNER",
+              "id": "CONTROLLED-REVIEWER"
+            },
+            "verdict": "PASS",
+            "reasons": "controlled role only",
+            "findings": [],
+            "resolution": null,
+            "at": "2026-12-31T08:00:04.000Z",
+            "conditions": []
+          },
+          "basis": {
+            "intent": "controlled owner outcome",
+            "terms": "9b86d43516a55d45",
+            "openings": {
+              "o": "card-v3:450f95f16f91697dc9d40330bdee70dd2aa54deeb7f25d7c0f448addeae9493a"
+            },
+            "financialFeedback": "417680b00f8f69a88473b6fcfafaa188a586811121c6b69aa4e79e0fe0341de0"
+          },
+          "qualification": {
+            "qualifies": true,
+            "required": null,
+            "probability": {
+              "basis": "EVIDENCED_PORTFOLIO",
+              "value": 0.95,
+              "lowerBound": 0.9,
+              "sample": 100
+            },
+            "reasons": [],
+            "blockers": [],
+            "outcome": "QUALIFIES",
+            "commercialFailure": false
+          },
+          "producer": "BRAIN",
+          "intent": {
+            "intentId": "INT-PLANNING-SYSTEM",
+            "version": 1,
+            "digest": "intent-1"
+          },
+          "at": "2026-12-31T08:00:00.000Z"
+        },
+        "continuation": {
+          "actions": []
+        }
+      },
+      "initialCheckId": "event-00003",
+      "initialFinalReviewId": "event-00003",
+      "initialHold": null,
+      "newCheckId": null,
+      "rereviewId": null,
+      "dissentId": "event-00006",
+      "passId": null,
+      "dissentHold": null,
+      "finalReviewId": "event-00003",
+      "currentCheckId": "event-00003",
+      "latestFinal": "rev-1",
+      "staleFinal": null,
+      "qualifies": true,
+      "spendHold": null,
+      "contactHold": null,
+      "finalRows": 1
+    },
+    {
+      "name": "qualifying otherRevision",
+      "result": {
+        "published": true,
+        "qualifies": true,
+        "final": {
+          "revisionId": "rev-1",
+          "digest": "digest-rev-1",
+          "contractDigest": "c14ccca8696d92ae17935fcc",
+          "plan": {
+            "revisionId": "rev-1",
+            "digest": "digest-rev-1",
+            "contractDigest": "c14ccca8696d92ae17935fcc",
+            "stance": "EXECUTABLE",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "strategy": {
+              "title": "controlled",
+              "why": "controlled",
+              "opportunityIds": [
+                "o"
+              ]
+            },
+            "chain": [
+              {
+                "opportunityId": "o",
+                "missing": []
+              }
+            ],
+            "steps": []
+          },
+          "review": {
+            "revisionId": "rev-1",
+            "revisionDigest": "digest-rev-1",
+            "checkId": "event-00003",
+            "author": {
+              "kind": "BRAIN",
+              "id": "CONTROLLED"
+            },
+            "reviewer": {
+              "kind": "OWNER",
+              "id": "CONTROLLED-REVIEWER"
+            },
+            "verdict": "PASS",
+            "reasons": "controlled role only",
+            "findings": [],
+            "resolution": null,
+            "at": "2026-12-31T08:00:04.000Z",
+            "conditions": []
+          },
+          "basis": {
+            "intent": "controlled owner outcome",
+            "terms": "9b86d43516a55d45",
+            "openings": {
+              "o": "card-v3:450f95f16f91697dc9d40330bdee70dd2aa54deeb7f25d7c0f448addeae9493a"
+            },
+            "financialFeedback": "417680b00f8f69a88473b6fcfafaa188a586811121c6b69aa4e79e0fe0341de0"
+          },
+          "qualification": {
+            "qualifies": true,
+            "required": null,
+            "probability": {
+              "basis": "EVIDENCED_PORTFOLIO",
+              "value": 0.95,
+              "lowerBound": 0.9,
+              "sample": 100
+            },
+            "reasons": [],
+            "blockers": [],
+            "outcome": "QUALIFIES",
+            "commercialFailure": false
+          },
+          "producer": "BRAIN",
+          "intent": {
+            "intentId": "INT-PLANNING-SYSTEM",
+            "version": 1,
+            "digest": "intent-1"
+          },
+          "at": "2026-12-31T08:00:00.000Z"
+        },
+        "continuation": {
+          "actions": []
+        }
+      },
+      "initialCheckId": "event-00003",
+      "initialFinalReviewId": "event-00003",
+      "initialHold": null,
+      "newCheckId": null,
+      "rereviewId": null,
+      "dissentId": "event-00006",
+      "passId": null,
+      "dissentHold": null,
+      "finalReviewId": "event-00003",
+      "currentCheckId": "event-00003",
+      "latestFinal": "rev-1",
+      "staleFinal": null,
+      "qualifies": true,
+      "spendHold": null,
+      "contactHold": null,
+      "finalRows": 1
+    }
+  ]
+}
