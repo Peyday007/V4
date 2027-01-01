@@ -18,6 +18,26 @@ export async function reviewEvent({ event, api, model }) {
   const { action, pull_request: source, repository } = event;
   if (!actions.has(action) || repository?.full_name !== repo ||
       source?.base?.repo?.full_name !== repo || source.base.ref !== branch) return { ignored: true };
+  return reviewRevision(source, api, model);
+}
+
+// A newly installed webhook has no prior deliveries. Reconcile once, through
+// the same live checks, before processing deliveries received during startup.
+export async function reviewOpen({ api, model, report }) {
+  const open = await api(`repos/${repo}/pulls?state=open&base=${encodeURIComponent(branch)}&per_page=100`, { paginate: true });
+  for (const pr of open) {
+    if (pr.state !== 'open' || pr.draft || pr.base?.repo?.full_name !== repo ||
+        pr.head?.repo?.full_name !== repo || pr.base.ref !== branch) continue;
+    try {
+      const result = await reviewRevision(pr, api, model);
+      report({ number: pr.number, ...result });
+    } catch (error) {
+      report({ number: pr.number, withheld: true, reason: reason(error) });
+    }
+  }
+}
+
+async function reviewRevision(source, api, model) {
   const { number, head: { sha: head } } = source;
   if (!Number.isSafeInteger(number) || number < 1 || !/^[a-f0-9]{40}$/.test(head)) {
     throw new Error('Invalid PR event pin');
@@ -112,6 +132,10 @@ async function serve() {
   } catch (error) {
     throw new Error(`Review service unavailable: ${reason(error)}`);
   }
+  const model = async input => {
+    try { return await reviewModel(input, endpoint, token); }
+    catch { throw new Error('Review adapter unavailable'); }
+  };
   let queue = Promise.resolve();
   let pending = 0;
   const server = createServer({ requestTimeout: 15_000 }, async (req, res) => {
@@ -136,10 +160,7 @@ async function serve() {
       pending += 1;
       queue = queue.then(async () => {
         try {
-          const result = await reviewEvent({ event, api, model: async input => {
-            try { return await reviewModel(input, endpoint, token); }
-            catch { throw new Error('Review adapter unavailable'); }
-          } });
+          const result = await reviewEvent({ event, api, model });
           console.log(JSON.stringify({ delivery: req.headers['x-github-delivery'], ...result }));
         } catch (error) {
           const source = event?.pull_request;
@@ -156,7 +177,12 @@ async function serve() {
       res.writeHead(422).end('Invalid delivery');
     }
   });
-  server.listen(8787, '127.0.0.1');
+  server.listen(8787, '127.0.0.1', () => {
+    // Bind first so a second process cannot start a competing review pass.
+    queue = reviewOpen({ api, model, report: result =>
+      console.log(JSON.stringify({ startup: true, ...result })) })
+      .catch(error => console.error(JSON.stringify({ startup: true, withheld: true, reason: reason(error) })));
+  });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

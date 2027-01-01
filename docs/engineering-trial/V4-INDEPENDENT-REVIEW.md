@@ -23,6 +23,13 @@ nonempty rationale. Return an error on inconclusive review or unavailable
 capability. The host submits the authenticated GitHub review pinned to the
 reviewed commit only after verifying scope, privilege and freshness again.
 
+After binding its port, the service checks existing open same-repository
+pull requests against the protected target once. This covers changes opened
+before webhook installation. Startup and incoming events share one queue and
+the same live permission, revision, oversight and deduplication checks.
+Inspect startup logs for withheld decisions. A failed inventory lookup leaves
+incoming events available. Restart the single service after fixing access.
+
 Opened, reopened, ready_for_review and synchronize deliveries queue review.
 The single service instance serializes decisions. The in-memory queue is
 bounded. HTTP 202 confirms receipt into that queue. Monitor the delivery

@@ -96,7 +96,7 @@ function unattended({ stale = false, decision = 'APPROVE', mismatch = false,
     invocations++;
     return { head: mismatch ? 'f'.repeat(40) : head, base, decision, rationale: 'Fixture rationale' };
   };
-  return { run: () => reviewEvent({ event, api, model }), posts, modelCalls: () => invocations };
+  return { api, model, run: () => reviewEvent({ event, api, model }), posts, modelCalls: () => invocations };
 }
 
 for (const decision of ['APPROVE', 'REQUEST_CHANGES']) {
@@ -255,4 +255,36 @@ esac
     cwd: join(dir, 'src'), env: { ...env, PATH: dir + ':' + env.PATH }, encoding: 'utf8',
   });
   assert.deepEqual(JSON.parse(output), { route: 'owner-review', reason: 'oversight' });
+});
+
+import { reviewOpen } from '../scripts/v4-review-webhook.mjs';
+
+test('startup reviews an open revision once and skips drafts and other branches', async () => {
+  const f = unattended();
+  const pr = await f.api('repos/Peyday007/V4/pulls/12');
+  const read = (path, opts) => {
+    if (path.includes('/pulls?')) {
+      assert.equal(opts.paginate, true);
+      return [pr, {...pr, draft:true}, {...pr, base:{...pr.base,ref:'unrelated'}}];
+    }
+    return f.api(path,opts);
+  };
+  await reviewOpen({api:read,model:f.model,report:()=>{}});
+  assert.equal(f.modelCalls(),1);
+  assert.equal(f.posts.length,1);
+  assert.equal(f.posts[0].commit_id,head);
+});
+
+test('startup isolates stale records and does not repeat an existing decision', async () => {
+  const f = unattended({alreadyReviewed:true});
+  const pr = await f.api('repos/Peyday007/V4/pulls/12');
+  const reports = [];
+  await reviewOpen({
+    api:(path,opts)=>path.includes('/pulls?')?[{...pr,head:{...pr.head,sha:'f'.repeat(40)}},pr]:f.api(path,opts),
+    model:f.model, report:r=>reports.push(r),
+  });
+  assert.equal(reports[0].reason,'recheck_scope_and_revision');
+  assert.equal(reports[1].duplicate,true);
+  assert.equal(f.modelCalls(),0);
+  assert.equal(f.posts.length,0);
 });
