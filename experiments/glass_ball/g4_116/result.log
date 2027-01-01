@@ -1,0 +1,9 @@
+EXACT fixture input run=f8866a50c2cae74496428324429b0242a38c0084 data=7e2935151aac31205808dc505e82cc6c0e61a636
+Added claim IDs for independent review ['c2']
+clean intake PASS
+Added claim IDs for independent review ['c2']
+clean postmerge PASS
+raced intake REJECT exit=1
+conflict-free raced merged ledger matches: True catalog matches: False
+raced postmerge REJECT exit=1
+4/4 assertions
