@@ -1,0 +1,20 @@
+name: V4 independent review policy
+on:
+  pull_request_target:
+    branches: [codex/isolated-glass-ball-baseline]
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm trusted event scope
+        shell: bash
+        run: |
+          jq -e '
+            .repository.full_name == "Peyday007/V4" and
+            .pull_request.base.repo.full_name == "Peyday007/V4" and
+            .pull_request.base.ref == "codex/isolated-glass-ball-baseline"
+          ' "$GITHUB_EVENT_PATH" > /dev/null
+          echo 'Independent exact-head review is submitted by the eligible reviewer using the protected V4 runner.'

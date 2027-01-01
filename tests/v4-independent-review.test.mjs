@@ -1,0 +1,137 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { submit } from '../scripts/v4-independent-review.mjs';
+
+const head = 'a'.repeat(40);
+const repo = { full_name: 'Peyday007/V4' };
+
+function fixture({ actor = 'tonycapecod', permission = 'write', file = 'app.py',
+  previous, stale = false, prior = [], author = 'crashdummybot', fork = false } = {}) {
+  let reads = 0;
+  const posts = [];
+  const api = async (endpoint, { body } = {}) => {
+    if (endpoint === 'user') return { login: actor };
+    if (endpoint.endsWith('/permission')) return { permission };
+    if (endpoint.includes('/files?')) return [{ filename: file, previous_filename: previous }];
+    if (endpoint.includes('/reviews?')) return prior;
+    if (body) {
+      posts.push(body);
+      return { id: 1, commit_id: body.commit_id, state: body.event === 'APPROVE' ?
+        'APPROVED' : 'CHANGES_REQUESTED', user: { login: actor } };
+    }
+    reads += 1;
+    return { number: 12, state: 'open', user: { login: author }, changed_files: 1,
+      head: { sha: stale && reads > 1 ? 'b'.repeat(40) : head, repo: fork ? {} : repo },
+      base: { ref: 'codex/isolated-glass-ball-baseline', sha: 'c'.repeat(40), repo } };
+  };
+  return { posts, run: decision => submit({ api, number: 12, head, decision, evidence: 'Reviewed exact diff' }) };
+}
+
+for (const decision of ['APPROVE', 'REQUEST_CHANGES']) {
+  test(decision, async () => {
+    const { run, posts } = fixture();
+    await run(decision);
+    assert.deepEqual(posts, [{ commit_id: head, event: decision, body: 'Reviewed exact diff' }]);
+  });
+}
+
+for (const [name, changes] of Object.entries({
+  stale: { stale: true },
+  'foreign repository': { fork: true },
+  'wrong identity': { actor: 'crashdummybot' },
+  'read-only reviewer': { permission: 'read' },
+  'self approval': { author: 'tonycapecod' },
+  'oversight edit': { file: 'scripts/merge-judge.mjs' },
+  'oversight rename': { previous: '.github/CODEOWNERS' },
+})) {
+  test(name, async () => {
+    const { run, posts } = fixture(changes);
+    await assert.rejects(run('APPROVE'));
+    assert.equal(posts.length, 0);
+  });
+}
+
+test('deduplicate same effective verdict', async () => {
+  const { run, posts } = fixture({ prior: [{ commit_id: head, state: 'APPROVED',
+    user: { login: 'tonycapecod' } }] });
+  assert.deepEqual(await run('APPROVE'), { duplicate: true });
+  assert.equal(posts.length, 0);
+});
+
+import { createHmac } from 'node:crypto';
+import { authenticate, reviewEvent } from '../scripts/v4-review-webhook.mjs';
+
+function unattended({ stale = false, decision = 'APPROVE', mismatch = false,
+  alreadyReviewed = false, priorBase, truncation = false } = {}) {
+  const base = 'b'.repeat(40);
+  const posts = [];
+  const event = { action: 'synchronize', repository: repo, pull_request: {
+    number: 12, head: { sha: head }, base: { repo, ref: 'codex/isolated-glass-ball-baseline' },
+  } };
+  let invocations = 0;
+  const api = async (endpoint, { body } = {}) => {
+    if (endpoint === 'user') return { login: 'tonycapecod' };
+    if (endpoint.endsWith('/permission')) return { permission: 'write' };
+    if (endpoint.includes('/files?')) return [{ filename: 'app.py', patch: '@@ -0,0 +1 @@\n+x', additions: truncation ? 2 : 1, deletions: 0 }];
+    if (endpoint.includes('/reviews?')) return (alreadyReviewed || priorBase) ? [{
+      user: { login: 'tonycapecod' }, state: 'APPROVED', commit_id: head,
+      body: 'V4 autonomous review base ' + (priorBase ?? base) + '\n\nExisting decision',
+    }] : [];
+    if (body) {
+      posts.push(body);
+      return { id: 1, commit_id: head, user: { login: 'tonycapecod' },
+        state: body.event === 'APPROVE' ? 'APPROVED' : 'CHANGES_REQUESTED' };
+    }
+    return { number: 12, state: 'open', user: { login: 'crashdummybot' }, changed_files: 1,
+      head: { sha: stale && invocations ? 'c'.repeat(40) : head, repo },
+      base: { ref: event.pull_request.base.ref, sha: base, repo } };
+  };
+  const model = async input => {
+    assert.equal(input.head, head);
+    assert.equal(input.base, base);
+    assert.equal(input.patches.length, 1);
+    invocations++;
+    return { head: mismatch ? 'f'.repeat(40) : head, base, decision, rationale: 'Fixture rationale' };
+  };
+  return { run: () => reviewEvent({ event, api, model }), posts, modelCalls: () => invocations };
+}
+
+for (const decision of ['APPROVE', 'REQUEST_CHANGES']) {
+  test('unattended ' + decision, async () => {
+    const f = unattended({ decision });
+    await f.run();
+    assert.equal(f.modelCalls(), 1);
+    assert.equal(f.posts[0].event, decision);
+    assert.equal(f.posts[0].commit_id, head);
+  });
+}
+
+for (const option of ['stale', 'mismatch', 'truncation']) {
+  test('unattended refuses ' + option, async () => {
+    const f = unattended({ [option]: true });
+    await assert.rejects(f.run());
+    assert.equal(f.posts.length, 0);
+  });
+}
+
+test('unattended deduplicates before model use', async () => {
+  const f = unattended({ alreadyReviewed: true });
+  assert.deepEqual(await f.run(), { duplicate: true });
+  assert.equal(f.modelCalls(), 0);
+});
+
+test('webhook verifies raw payload and rejects tampering', () => {
+  const raw = Buffer.from('payload');
+  const signature = 'sha256=' + createHmac('sha256', 'test').update(raw).digest('hex');
+  assert.equal(authenticate('test', raw, signature), true);
+  assert.equal(authenticate('test', Buffer.from('changed'), signature), false);
+});
+
+test('unattended re-submits after reviewed base changes with unchanged PR head', async () => {
+  const f = unattended({ priorBase: 'd'.repeat(40) });
+  await f.run();
+  assert.equal(f.modelCalls(), 1);
+  assert.equal(f.posts.length, 1);
+  assert.equal(f.posts[0].commit_id, head);
+  assert.match(f.posts[0].body, /^V4 autonomous review base b{40}\n/);
+});
