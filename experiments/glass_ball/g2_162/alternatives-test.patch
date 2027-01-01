@@ -1,0 +1,27 @@
+--- a/tests/revisionPaymentTerms.test.ts
++++ b/tests/revisionPaymentTerms.test.ts
+@@ -83,3 +83,24 @@
+     reject(f, /payment terms|prepayment/);
+   }
+ });
++
++it('bounds the buyer advance by the least established alternative regardless of order', () => {
++  for (const terms of ['100% prepaid or 50% deposit at order', '50% deposit at order or 100% prepaid',
++    '50% upfront or 100% upfront', '100% upfront or 50% upfront',
++    'a deposit of 50% or a deposit of 100%', 'a deposit of 100% or a deposit of 50%']) {
++    const supported = split(500000), excess = split(500001);
++    one(supported).opportunity.paymentTerms = terms;
++    one(excess).opportunity.paymentTerms = terms;
++    expect(evaluate(supported).financial.status).toBe('ACCEPTED');
++    reject(excess, /prepayment/);
++  }
++  for (const terms of ['100% prepaid or 0% prepayment', '0% prepayment or 100% prepaid',
++    '100% prepaid or 150% deposit', '150% deposit or 100% prepaid',
++    '100% prepaid or a deposit', 'a deposit or 100% prepaid',
++    '100% prepaid or -10% deposit', '-10% deposit or 100% prepaid',
++    '100% prepaid or monthly installments', 'monthly installments or 100% prepaid',
++    '100% prepaid or pay later', 'pay later or 100% prepaid']) {
++    const f = fixture(); one(f).opportunity.paymentTerms = terms;
++    reject(f, /payment terms|prepayment/);
++  }
++});

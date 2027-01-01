@@ -1,0 +1,69 @@
+--- a/server/services/cash/paymentTiming.ts
++++ b/server/services/cash/paymentTiming.ts
+@@ -68,7 +68,37 @@
+ 
+ /** A stated share of the price paid before delivery: "50% deposit", "a deposit of 30%", "25% up front", "40% paid before delivery". */
+ const SHARE_BEFORE_DELIVERY =
+-  /\b(\d+(?:\.\d+)?)\s*(?:%|percent)\s*(?:of the (?:price|total|fee|order|contract)\s*)?(?:is\s*)?(?:paid\s*)?(?:as an?\s*)?(?:deposits?|retainers?|up[- ]?front|in advance|pre-?paid|prepayment|before (?:work|delivery|fulfil+ment)|(?:at|on) (?:order|booking|checkout|signing))|(?:deposits?|retainers?|prepayments?|up[- ]?front payments?)\s+(?:of\s+)?(\d+(?:\.\d+)?)\s*(?:%|percent)/i;
++  /\b(\d+(?:\.\d+)?)\s*(?:%|percent)\s*(?:of the (?:price|total|fee|order|contract)\s*)?(?:is\s*)?(?:paid\s*)?(?:as an?\s*)?(?:deposits?|retainers?|up[- ]?front|in advance|pre-?paid|prepayment|before (?:work|delivery|fulfil+ment)|(?:at|on) (?:order|booking|checkout|signing))|(?:deposits?|retainers?|prepayments?|up[- ]?front payments?)\s+(?:of\s+)?(\d+(?:\.\d+)?)\s*(?:%|percent)/gi;
++
++// Competing advance terms are alternatives, not a promise of the largest
++// advance. Unrelated choices (such as bank or card) are not new timings.
++function advanceAlternatives(text: string): string[] | null {
++  const parts = text.split(/\b(?:and\s*\/\s*or|or|alternatively)\b/i);
++  return parts.length > 1 && parts.slice(1).some(part =>
++    PREPAID_TERMS.test(part) || PART_BEFORE_DELIVERY.test(part) || AFTER_DELIVERY_TERMS.test(part) ||
++    /\b(?:install?ments?|pay(?:ment|able)?\s+later)\b/i.test(part) ||
++    /\d+(?:\.\d+)?\s*(?:%|percent\b)/i.test(part)) ? parts : null;
++}
++
++function guaranteedAlternativeShare(parts: readonly string[]): number | null {
++  let minimum = 1;
++  for (const part of parts) {
++    const matches = [...part.matchAll(SHARE_BEFORE_DELIVERY)];
++    if (!matches.length) {
++      // An alternative must state a share or explicit full prepayment.
++      if (PREPAID_TERMS.test(part) && !AFTER_DELIVERY_TERMS.test(part) &&
++          /\b(?:paid|pay|payable)\s+in full\b|\bfull\s+pre-?payment\b/i.test(part)) continue;
++      return null;
++    }
++    for (const match of matches) {
++      const pct = Number(match[1] ?? match[2]);
++      if (!Number.isFinite(pct) || pct <= 0 || pct > 100 ||
++          /[-.]$/.test(part.slice(0, match.index))) return null;
++      minimum = Math.min(minimum, pct / 100);
++    }
++  }
++  return minimum;
++}
+ 
+ /**
+  * How much of the price a stated text says arrives before delivery: a stated
+@@ -78,7 +108,10 @@
+  * Read only for a text already read as PREPAID. Pure.
+  */
+ export function statedPrepaidShare(text: string): number | null {
+-  const m = SHARE_BEFORE_DELIVERY.exec(text);
++  const alternatives = advanceAlternatives(text);
++  if (alternatives) return guaranteedAlternativeShare(alternatives);
++  // Preserve single-term interpretation (including a dated balance).
++  const m = [...text.matchAll(SHARE_BEFORE_DELIVERY)][0];
+   if (m) {
+     const pct = Number(m[1] ?? m[2]);
+     return Number.isFinite(pct) && pct > 0 && pct <= 100 ? pct / 100 : null;
+@@ -115,7 +148,14 @@
+   // before delivery — in full, or a deposit with the balance on delivery — shows these buyers pay ahead of the work.
+   if (awarded) return { timing: 'ARREARS', basis: `${basis} names a competitive award ("${awarded}"): no usable pre-award advance is established` };
+   if (before && (NON_BINDING_ADVANCE.test(t) || NEGATED_ADVANCE.test(t) || OPTIONAL_PAYMENT.test(t))) return after ? { timing: 'ARREARS', basis: `${basis} states payment after delivery ("${after[0]}") without established advance` } : { timing: 'UNKNOWN', basis: `${basis} does not establish a mandatory advance` };
+-  if (before) return { timing: 'PREPAID', basis: `${basis} states payment before delivery ("${before[0]}")`, share: statedPrepaidShare(t) };
++  if (before) {
++    const alternatives = advanceAlternatives(t);
++    const share = statedPrepaidShare(t);
++    if (alternatives && share === null) return after
++      ? { timing: 'ARREARS', basis: `${basis} states payment after delivery ("${after[0]}") without established advance` }
++      : { timing: 'UNKNOWN', basis: `${basis} does not establish a mandatory advance` };
++    return { timing: 'PREPAID', basis: `${basis} states payment before delivery ("${before[0]}")`, share };
++  }
+   if (after) return { timing: 'ARREARS', basis: `${basis} states payment after delivery ("${after[0]}")` };
+   return UNKNOWN_READING;
+ }
