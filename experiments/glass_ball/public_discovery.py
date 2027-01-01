@@ -51,8 +51,16 @@ def fetch(url,timeout=12,source=False):
     if len(raw)>MAX_BYTES:raise ValueError('search page exceeds bounded bytes')
     return raw
 
+def provider_xml(raw):
+    # ElementTree reports an unknown declared encoding as LookupError.
+    # Treat it like other malformed provider responses at the parser boundary.
+    try:
+        return ET.fromstring(raw)
+    except LookupError as exc:
+        raise ValueError('unsupported provider XML encoding') from exc
+
 def rss_document(raw):
-    doc=ET.fromstring(raw)
+    doc=provider_xml(raw)
     # A syntactically valid challenge/error page is not a successful empty
     # RSS response. The adapters here request Bing's RSS 2.0 channel.
     if doc.tag != 'rss' or doc.find('channel') is None:

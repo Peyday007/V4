@@ -95,7 +95,7 @@ class Index:
                 if not locs:
                     # A valid empty sitemap is different from an HTML gateway
                     # or truncated/malformed response masquerading as no hits.
-                    root = ET.fromstring(raw)
+                    root = web.provider_xml(raw)
                     if root.tag.rsplit('}', 1)[-1] not in ('urlset', 'sitemapindex'):
                         raise ValueError('not a sitemap document')
                 return locs, None, False

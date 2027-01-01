@@ -132,6 +132,46 @@ class ResearchPolicyTest(unittest.TestCase):
         res=discovery.find_leads('rental operator prices costs',set(),fetcher=unavailable,filings=('rental',))
         self.assertEqual(len(res['provider_errors']),2);self.assertEqual(res['leads'],[])
 
+    def test_unrecognized_sitemap_encoding_keeps_other_publishers_and_web(self):
+        import market_sources as market
+        def fetch(url, **kwargs):
+            if url == 'bad':
+                return b'<?xml version="1.0" encoding="x-user-defined"?><html/>'
+            if url == 'good':
+                return b'<urlset><url><loc>https://example.org/coffee</loc></url></urlset>'
+            self.assertTrue(url.startswith('https://www.bing.com/search?'))
+            return b'<rss><channel><item><title>coffee</title><link>https://example.org/coffee2</link></item></channel></rss>'
+        index = market.Index(fetch, ['bad', 'good'])
+        self.assertEqual([e['sitemap'] for e in index.errors], ['bad'])
+        self.assertEqual(index.retry_attempts, 0)
+        sources = market.Sources(index=index, fetch=fetch)
+        query = {'kind': 'web', 'phrase': 'coffee'}
+        self.assertEqual([r['url'] for r in sources.search_preflight(query)],
+                         ['https://example.org/coffee', 'https://example.org/coffee2'])
+        receipt = sources.web_search_observation(query)
+        self.assertEqual(receipt['status'], 'INCOMPLETE')
+        self.assertEqual(receipt['providers'], {'publisher_index': 'FAILED', 'public_web': 'RETURNED'})
+        self.assertNotIn(('web', 'coffee'), sources.cache)
+
+    def test_unrecognized_rss_encoding_preserves_publisher_leads(self):
+        import market_sources as market
+        raw = b'<?xml version="1.0" encoding="x-user-defined"?><rss><channel/></rss>'
+        def fetch(url, **kwargs):
+            if url == 'good':
+                return b'<urlset><url><loc>https://example.org/coffee</loc></url></urlset>'
+            self.assertTrue(url.startswith('https://www.bing.com/search?'))
+            return raw
+        sources = market.Sources(index=market.Index(fetch, ['good']), fetch=fetch)
+        query = {'kind': 'web', 'phrase': 'coffee'}
+        self.assertEqual([r['url'] for r in sources.search_preflight(query)],
+                         ['https://example.org/coffee'])
+        receipt = sources.web_search_observation(query)
+        self.assertEqual(receipt['status'], 'INCOMPLETE')
+        self.assertEqual(receipt['providers'], {'publisher_index': 'RETURNED', 'public_web': 'FAILED'})
+        self.assertNotIn(('web', 'coffee'), sources.cache)
+        result = discovery.find_leads('coffee prices', set(), fetcher=fetch)
+        self.assertEqual([e['provider'] for e in result['provider_errors']], ['bing_rss'])
+
     def test_missing_rss_channel_is_provider_error_not_empty_success(self):
         raw=b'<rss><item><title>Rental operator prices and costs</title><link>https://operator.example.org/prices</link></item></rss>'
         result=discovery.find_leads('rental operator prices costs',set(),fetcher=lambda u:raw)
