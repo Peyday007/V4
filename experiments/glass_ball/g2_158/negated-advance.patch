@@ -1,0 +1,28 @@
+--- a/server/services/cash/paymentTiming.ts
++++ b/server/services/cash/paymentTiming.ts
+@@ -97,2 +97,3 @@
+ // cash schedule. Leave ambiguous mixed advance statements unestablished.
++const NEGATED_ADVANCE = /\b(?:no|without)\s+(?:(?:payment|money|fees?)\s+(?:in advance|up[- ]?front)|\d+(?:\.\d+)?\s*(?:%|percent)\s*(?:pre-?payment|deposits?|retainers?|up[- ]?front))\b|\bnot required to (?:pre-?pay|pay (?:in advance|up[- ]?front))\b|\b(?:pre-?payment|deposits?|retainers?|up[- ]?front payment)\s+(?:(?:is|are)\s+)?(?:not mandatory|never required)\b/i;
+ const NON_BINDING_ADVANCE = /\b(?:no|without|not(?:\s+requiring)?)\s+(?:a\s+|any\s+|mandatory\s+|required\s+|full\s+)?(?:pre-?payment|pre-?paid|up[- ]?front(?:\s+payment)?|advance(?:\s+payment)?|deposits?|retainers?)\b|\b(?:pre-?payment|up[- ]?front(?:\s+payment)?|advance(?:\s+payment)?|deposits?|retainers?)\s+(?:(?:is|are)\s+)?(?:optional|not required|not guaranteed|may be waived|waived)\b|\b(?:not|never)\s+(?:paid|due|payable)\s+(?:in full\s+)?(?:(?:at|on)\s+(?:order|booking|checkout)|up[- ]?front|in advance)\b|\b(?:may|might|can|could)\s+(?:be\s+)?(?:made\s+|paid\s+|pay\s+)?(?:in advance|up[- ]?front|pre-?paid|at checkout)\b/i;
+@@ -114,3 +115,3 @@
+   if (awarded) return { timing: 'ARREARS', basis: `${basis} names a competitive award ("${awarded}"): no usable pre-award advance is established` };
+-  if (before && NON_BINDING_ADVANCE.test(t)) return after ? { timing: 'ARREARS', basis: `${basis} states payment after delivery ("${after[0]}") without established advance` } : { timing: 'UNKNOWN', basis: `${basis} does not establish a mandatory advance` };
++  if (before && (NON_BINDING_ADVANCE.test(t) || NEGATED_ADVANCE.test(t))) return after ? { timing: 'ARREARS', basis: `${basis} states payment after delivery ("${after[0]}") without established advance` } : { timing: 'UNKNOWN', basis: `${basis} does not establish a mandatory advance` };
+   if (before) return { timing: 'PREPAID', basis: `${basis} states payment before delivery ("${before[0]}")`, share: statedPrepaidShare(t) };
+--- a/tests/revisionPaymentTerms.test.ts
++++ b/tests/revisionPaymentTerms.test.ts
+@@ -72,3 +72,14 @@
+     reject(f, /competitive award/);
+   });
+ });
++
++it('holds negated advances even when a percentage is named', () => {
++  for (const terms of ['no payment in advance', 'no payment upfront', 'no money up front',
++    'no fee upfront', 'no 100% prepayment required', 'no 50% deposit required',
++    'not required to prepay', 'customers are not required to pay upfront',
++    'prepayment not mandatory', 'prepayment is never required']) {
++    const f = terms.includes('50%') ? split(500000) : fixture();
++    one(f).opportunity.paymentTerms = terms;
++    reject(f, /payment terms|prepayment/);
++  }
++});

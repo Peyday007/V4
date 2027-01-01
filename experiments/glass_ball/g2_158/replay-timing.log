@@ -1,0 +1,27 @@
+{"input":"no payment in advance","expected":"UNKNOWN","before":{"timing":"PREPAID","share":1,"pass":false},"after":{"timing":"UNKNOWN","pass":true}}
+{"input":"no payment upfront","expected":"UNKNOWN","before":{"timing":"PREPAID","share":1,"pass":false},"after":{"timing":"UNKNOWN","pass":true}}
+{"input":"no money up front","expected":"UNKNOWN","before":{"timing":"PREPAID","share":1,"pass":false},"after":{"timing":"UNKNOWN","pass":true}}
+{"input":"no fee upfront","expected":"UNKNOWN","before":{"timing":"PREPAID","share":1,"pass":false},"after":{"timing":"UNKNOWN","pass":true}}
+{"input":"no 100% prepayment required","expected":"UNKNOWN","before":{"timing":"PREPAID","share":1,"pass":false},"after":{"timing":"UNKNOWN","pass":true}}
+{"input":"no 50% deposit required","expected":"UNKNOWN","before":{"timing":"PREPAID","share":0.5,"pass":false},"after":{"timing":"UNKNOWN","pass":true}}
+{"input":"not required to prepay","expected":"UNKNOWN","before":{"timing":"PREPAID","share":1,"pass":false},"after":{"timing":"UNKNOWN","pass":true}}
+{"input":"customers are not required to pay upfront","expected":"UNKNOWN","before":{"timing":"PREPAID","share":1,"pass":false},"after":{"timing":"UNKNOWN","pass":true}}
+{"input":"prepayment not mandatory","expected":"UNKNOWN","before":{"timing":"PREPAID","share":1,"pass":false},"after":{"timing":"UNKNOWN","pass":true}}
+{"input":"prepayment is never required","expected":"UNKNOWN","before":{"timing":"PREPAID","share":1,"pass":false},"after":{"timing":"UNKNOWN","pass":true}}
+{"input":"prepaid","expected":"PREPAID","expectedShare":1,"before":{"timing":"PREPAID","share":1,"pass":true},"after":{"timing":"PREPAID","share":1,"pass":true}}
+{"input":"paid in full at checkout","expected":"PREPAID","expectedShare":1,"before":{"timing":"PREPAID","share":1,"pass":true},"after":{"timing":"PREPAID","share":1,"pass":true}}
+{"input":"50% deposit and balance on delivery","expected":"PREPAID","expectedShare":0.5,"before":{"timing":"PREPAID","share":0.5,"pass":true},"after":{"timing":"PREPAID","share":0.5,"pass":true}}
+{"input":"25% up front","expected":"PREPAID","expectedShare":0.25,"before":{"timing":"PREPAID","share":0.25,"pass":true},"after":{"timing":"PREPAID","share":0.25,"pass":true}}
+{"input":"retainer required","expected":"PREPAID","expectedShare":null,"before":{"timing":"PREPAID","share":null,"pass":true},"after":{"timing":"PREPAID","share":null,"pass":true}}
+{"input":"net 14","expected":"ARREARS","before":{"timing":"ARREARS","pass":true},"after":{"timing":"ARREARS","pass":true}}
+{"input":"due on receipt","expected":"ARREARS","before":{"timing":"ARREARS","pass":true},"after":{"timing":"ARREARS","pass":true}}
+{"input":"on delivery","expected":"ARREARS","before":{"timing":"ARREARS","pass":true},"after":{"timing":"ARREARS","pass":true}}
+{"input":"no prepayment","expected":"UNKNOWN","before":{"timing":"UNKNOWN","pass":true},"after":{"timing":"UNKNOWN","pass":true}}
+{"input":"deposit optional","expected":"UNKNOWN","before":{"timing":"UNKNOWN","pass":true},"after":{"timing":"UNKNOWN","pass":true}}
+{"input":"prepayment may be waived","expected":"UNKNOWN","before":{"timing":"UNKNOWN","pass":true},"after":{"timing":"UNKNOWN","pass":true}}
+{"input":"may pay upfront","expected":"UNKNOWN","before":{"timing":"UNKNOWN","pass":true},"after":{"timing":"UNKNOWN","pass":true}}
+{"input":"no mandatory deposit","expected":"UNKNOWN","before":{"timing":"UNKNOWN","pass":true},"after":{"timing":"UNKNOWN","pass":true}}
+{"input":"not payable in advance","expected":"UNKNOWN","before":{"timing":"UNKNOWN","pass":true},"after":{"timing":"UNKNOWN","pass":true}}
+{"input":"deposit optional, balance on delivery","expected":"ARREARS","before":{"timing":"ARREARS","pass":true},"after":{"timing":"ARREARS","pass":true}}
+{"input":"","expected":"UNKNOWN","before":{"timing":"UNKNOWN","pass":true},"after":{"timing":"UNKNOWN","pass":true}}
+{"classification":"controlled native direct imports, no forecast/Vitest or commercial claim","node":"v24.24.0","red":16,"green":26,"total":26}

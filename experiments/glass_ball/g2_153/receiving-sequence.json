@@ -1,5 +1,5 @@
 {
-  "classification": "G2 receiving composition guard; exact previously archived deltas only; local replay, not a full native test or release",
+  "classification": "G2 receiving composition guard with negated-advance correction; exact archived deltas and controlled source replay, not full native testing or release",
   "source_refs": {
     "g2": "Peyday007/V4@7e37f492fe7fa0916202cdfb047244d420361079",
     "g3": "Peyday007/V5@8f08d8a4616ca52c3890534f93bcd0573c60c46f",
@@ -26,6 +26,17 @@
       "path": "experiments/glass_ball/g2_153/reconstruction/rate05-receiving.patch",
       "git_blob": "bc0d946709c1ba31cb06880252fe8f0957243959",
       "sha256": "7a944d03926d0549ac747d2144e7a37739f6922fb8bf5aa3742a989be710a60d"
+    },
+    "G2-158-negated-advance": {
+      "path": "experiments/glass_ball/g2_158/negated-advance.patch",
+      "git_blob": "1a0439816b54cdd7f32ece4626d0c467e0d568b5",
+      "sha256": "c793a5408180bdc2a30d59ebcb594d2fb5563bf50617cb77b07f02ce43f4c5e9",
+      "timing_delta_sha256": "040d265fa691f02abdeb061e3befd007950791c67a89976bd5414e2757ac2e57",
+      "test_delta_sha256": "aed2f07c42a696e25a8f9db81bb8254b4c199234e2e0ad62244b48a8cb1013b3",
+      "source_comments": [
+        8274028895,
+        8278040889
+      ]
     }
   },
   "strict_apply_steps": [
@@ -71,17 +82,47 @@
         "server/services/goals/evidenceAuthority.ts": "a67362e9e8f697971cc3eb568865412eceae7c22",
         "server/services/goals/plan.ts": "ff7b2e9c9d1abbc775187f1dc9523b69afb99962"
       }
+    },
+    {
+      "sequence": 5,
+      "path": "server/services/cash/paymentTiming.ts",
+      "patch": "G2-158-negated-advance",
+      "before": "1c9afd060135f0d0a3387f2166af5d74180dee6e",
+      "after": "c4488e04f500e30ac70cd78df627a87f28ca3869",
+      "only_this_path": true,
+      "requires": {
+        "server/services/planning/revisionForecast.ts": "e0c951fa171c38f0a4f8f0b59f20bc943ce3cc01",
+        "server/services/goals/reconstruction.ts": "517d999ca7d798d4a6421cfce6092a6d2303eb4e",
+        "tests/revisionPaymentTerms.test.ts": "787420be4cfebcd2a470f8b03108d8a8f98a74a3"
+      }
+    },
+    {
+      "sequence": 6,
+      "path": "tests/revisionPaymentTerms.test.ts",
+      "patch": "G2-158-negated-advance",
+      "before": "787420be4cfebcd2a470f8b03108d8a8f98a74a3",
+      "after": "4e9afb34cb6c47352afe5a713f99089803a77478",
+      "only_this_path": true,
+      "requires": {
+        "server/services/cash/paymentTiming.ts": "c4488e04f500e30ac70cd78df627a87f28ca3869",
+        "server/services/planning/revisionForecast.ts": "e0c951fa171c38f0a4f8f0b59f20bc943ce3cc01",
+        "server/services/goals/reconstruction.ts": "517d999ca7d798d4a6421cfce6092a6d2303eb4e"
+      }
     }
   ],
-  "application_rule": "Resolve exact patch bytes by pinned Git blob. On isolated native receiving tree check before (unrelated hash: stop), git apply --check --include=<exact path>, git apply --include=<exact path>, hash after; reverse-check and byte equality in disposable copy; do not apply a step when that path is already exact final. G2-152 already has timing steps 1 and 2 complete. G2-137 goalScenario and G2-146 forecast policy v3 domain/revisionModel remain unchanged. Do not apply original patches wholesale or reapply scenario/other hunks. Existing reviewer and protected owner still determine eligibility. For a path already at its final chain postimage, skip all earlier steps for that path. For intermediate known hash, apply only remaining steps. Unknown hash: stop, reconcile exact target. Steps 3 and 4 are disjoint; actual parent applied 4 then 3 and each reversed/reapplied. This guard supplements existing G2-137+later composition, not a complete native checkout or a new source patch.",
+  "application_rule": "Resolve exact patch bytes by pinned Git blob. Isolated native receiving tree only: check before and required hashes, git apply --check --include=<exact path>, git apply --include=<exact path>, hash after; reverse/reapply in disposable copy. Preserve steps 1–4 and step3's earlier timing precondition; then restore archived test if absent (exact 787420be), step 5 timing and step 6 test. G2-152 had steps 1–2 complete. G2-137 goalScenario and G2-146 v3 triad unchanged. Do not apply original patches wholesale or repeat other hunks. If a path is at final descendant skip earlier steps only when dependent final pins are confirmed: if timing is already c4488e04 but step3 forecast has not reached e0c951fa or step4 reconstruction has not reached 517d999c, STOP and reconcile in scratch, not silently bypass step3. Intermediate known hashes resume remaining ordered steps, unknown/mixed required hash stops. Step6 requires final timing and both dependent pins; a completed step5 may resume step6 on exact test preimage; completed test requires final timing/forecast/reconstruction. Validate full final pin set and current native tests and independent review; no release/admission implied.",
   "test_artifact": {
     "path": "tests/revisionPaymentTerms.test.ts",
     "from_patch": "G2-54",
     "exact_git_blob": "787420be4cfebcd2a470f8b03108d8a8f98a74a3",
-    "note": "Archived new test file only; not preexisting in local composed production tree. Run whole native module on complete checkout later; current replay executes original inputs and assertions with controlled pure-source closure."
+    "restore_before_step": 5,
+    "restore_only_if_absent": true,
+    "amended_by_step": 6,
+    "final_git_blob": "4e9afb34cb6c47352afe5a713f99089803a77478",
+    "note": "Restore only archived test path after four guarded steps, if absent; apply exact regression after step5. Full native Vitest remains gated."
   },
   "result_blob_pins": {
-    "server/services/cash/paymentTiming.ts": "1c9afd060135f0d0a3387f2166af5d74180dee6e",
+    "server/services/cash/paymentTiming.ts": "c4488e04f500e30ac70cd78df627a87f28ca3869",
     "server/services/cash/goalScenario.ts": "10f6fed0030fb1c77500ce31ab1de3eac0d81624",
     "server/domain/paymentNature.ts": "b9cf9aa9438e573d3c0181222b14839a1bef033a",
     "server/domain/sessionPlanning.ts": "a50361172ec98f96eb34baa1b679b6e0f5a5749e",
@@ -89,14 +130,14 @@
     "server/services/planning/revisionForecast.ts": "e0c951fa171c38f0a4f8f0b59f20bc943ce3cc01",
     "server/services/planning/sessionPlanning.ts": "3b97e4cdd4b9a7d4df03933c7de06e938a5fb88c",
     "tests/fixtures/revisionForecast.ts": "6a78217b6e61bf451115ac7ce8eb92fdfd6956b0",
-    "tests/revisionPaymentTerms.test.ts": "787420be4cfebcd2a470f8b03108d8a8f98a74a3",
+    "tests/revisionPaymentTerms.test.ts": "4e9afb34cb6c47352afe5a713f99089803a77478",
     "server/services/goals/reconstruction.ts": "517d999ca7d798d4a6421cfce6092a6d2303eb4e",
     "server/services/goals/portfolio.ts": "53b30afc7c10d6f31178caba7f515250792896a2",
     "server/services/goals/evidenceAuthority.ts": "a67362e9e8f697971cc3eb568865412eceae7c22",
     "server/services/goals/plan.ts": "ff7b2e9c9d1abbc775187f1dc9523b69afb99962"
   },
   "verified_policy": "exact-revision-forecast-v3-same-day-reserve",
-  "freshness_note": "Restores historical G2-54 gate in current unadopted v3 projection. Prior G2-146 receipt already distinguishes old quantitative basis from v3 and preserves nonforecast. No verified adopted/persisted G2 v3 approval; require sole reviewer to confirm prior v3 basis absent on target or stale/recheck before use, not assume matching token alone proves exact newly composed source.",
+  "freshness_note": "Restores historical G2-54 gate in current unadopted v3 projection. Prior G2-146 receipt already distinguishes old quantitative basis from v3 and preserves nonforecast. No verified adopted/persisted G2 v3 approval; require sole reviewer to confirm prior v3 basis absent on target or stale/recheck before use, not assume matching token alone proves exact newly composed source. Negated-advance correction changes source without changing v3 token. At consistent trusted snapshot use uncapped scoped CHECK/REVIEW/FINAL join by exact check ID (#8274028895/#8273744722), revalidate prior quantitative or unresolved v3 grants by fresh check and independent review before reuse. No absence or live invalidation inferred.",
   "replays": {
     "archive_test": {
       "before": {
@@ -130,6 +171,33 @@
       "native_selected_after": "5/5",
       "source": "g2_153/reconstruction/historical-receiving-receipt.json",
       "classification": "historical aggregate, controlled pure source graph, no real buyer denominator"
+    },
+    "negated_advance": {
+      "classification": "controlled direct native timing import; supervisor's independently reported pure forecast evaluator; no actual payment",
+      "direct_native_timing": {
+        "before": "16/26",
+        "after": "26/26",
+        "exit": 0,
+        "node": "24.24.0",
+        "harness": "experiments/glass_ball/g2_158/replay-timing.mjs",
+        "harness_sha256": "0e9b04a5a84a73204c7c329e0fe6d2c4c0f2d37e2dd68b20a9b1db79a337d3b0",
+        "log": "experiments/glass_ball/g2_158/replay-timing.log",
+        "log_sha256": "6265cf6b8813264ede8998483027b9f63a689bafa77ea78ccda37326ab460234"
+      },
+      "supervisor_independent_report": {
+        "comment": 8274028895,
+        "forecast": "16/26 -> 26/26; extended 34/44 -> 44/44; original 40/40 retained",
+        "scope": "pure source evaluator; not new G2 rerun or full native Vitest"
+      },
+      "native_test": {
+        "before_blob": "787420be4cfebcd2a470f8b03108d8a8f98a74a3",
+        "after_blob": "4e9afb34cb6c47352afe5a713f99089803a77478",
+        "archive_restore": true,
+        "forward_reverse_reapply": true,
+        "node_syntax_after_type_strip": true,
+        "full_native_vitest": "NOT_RUN; exact full checkout #8272578435, prior collected 0"
+      },
+      "independent_evaluator_readiness": "Exact composed forecast/domain/fixture/timing unavailable as remote blobs or exact local copies; earlier multi-patch and 18-file graph reconstruction required; reuse supervisor proof, no repeat broad hydration."
     }
   },
   "artifacts_sha256": {
@@ -159,6 +227,12 @@
     "direct_target_diagnostics": 0,
     "baseline_raw_sha256": "8cf4cf2788d277ad1cdff3f7009dcaa283a690161e814806ac980a0214b15512",
     "combined_raw_sha256": "b5ea9c72cf680d6deddcb0dc524127ee7cce8e776139aa212d8afee848678ff6",
-    "scope": "same partial composed tree, tsc --noEmit --pretty false, not whole-app compile"
+    "scope": "same partial composed tree, tsc --noEmit --pretty false, not whole-app compile; historical pre-amendment G2-153, not compiler result for steps 5–6"
+  },
+  "supersedes": {
+    "prior_guard_commit": "8a3865affc6fa509b34ac302bab1ef5b1ba04cb6",
+    "prior_guard_blob": "19f517fb667e8852f850ba64b6e067a7bd5b6c48",
+    "prior_guard_sha256": "8dd38ead6be4394c3889dc1bacd81fe77eaaf11b3aa570dea748db1142cacb22",
+    "reason": "05:35 amendment #8274028895 exposed ten negated/nonbinding advances accepted after previous four-step composition; receiving correction #8278040889."
   }
 }
