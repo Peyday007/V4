@@ -1098,15 +1098,21 @@ def reviewed_probe(state,name,phase,result):
     """After the model's search, cover a missing operator cost without changing its assessment."""
     if phase.get('stage')!='TARGETED_EVIDENCE_CORRECTION' or 'service_unit_economics' not in phase['next_facets']:
         return result
-    if not any(re.match(r'^service_unit_economics:\s*(missing|unknown|unverified) direct (operator )?costs?\b',gap,re.I)
-               for gap in phase.get('critical_unknowns',[]) if isinstance(gap,str)):
+    def missing_cost(gap):
+        if not isinstance(gap,str):return False
+        match=re.match(r'^service_unit_economics:\s*(?:missing|unknown|unverified)\s+(.+)',gap,re.I)
+        if not match:return False
+        # Only standalone missing items count. "Customer cost" or "cost verified" do not.
+        items=re.split(r',|\band\b',match[1].lower())
+        return any(re.fullmatch(r'(?:direct )?(?:operator )?costs?',item.strip().rstrip('.')) for item in items)
+    if not any(missing_cost(gap) for gap in phase.get('critical_unknowns',[])):
         return result
     previous=state.get('search_receipts',{}).get(decisive_search_key(name,result['question']))
     if not previous or (previous.get('provider_errors') and not previous.get('lead_ids') and previous.get('attempts',1)<2):
         return result
     topic,_=public_discovery.transaction_topic(name,state.get('research_hypotheses',{}).get(name))
     return dict(result,question=f'What direct costs does the operator pay per transaction for {topic}, excluding pass-through amounts?',
-                search_terms=f'{topic} direct operator costs per transaction')
+                search_terms=f'direct operator costs per transaction {topic}')
 
 def decisive_question(state,name,m):
     result=economics_of(state,name,m)

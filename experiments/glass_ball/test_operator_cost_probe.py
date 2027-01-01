@@ -93,3 +93,11 @@ class OperatorCost(unittest.TestCase):
         self.assertEqual(sum(a['kind'] == 'source_search' and a['question'] == question for a in first), 1)
         state['search_receipts'][key] = {'attempts': 1, 'provider_errors': []}
         self.assertFalse(any(a['kind'] == 'source_search' and a['question'] == question for a in actions()))
+
+    def test_saved_review_lists_cost_alongside_other_missing_inputs(self):
+        for gaps in ('buyer, value, cost', 'cost and buyer', 'value, and direct costs'):
+            phase = dict(PHASE, critical_unknowns=['service_unit_economics: Missing ' + gaps])
+            self.assertIn('direct costs', runtime.reviewed_probe(self.state, NAME, phase, RESULT)['question'])
+        for gaps in ('buyer, cost verified', 'value of cost savings', 'buyer, customer cost'):
+            phase = dict(PHASE, critical_unknowns=['service_unit_economics: Missing ' + gaps])
+            self.assertIs(runtime.reviewed_probe(self.state, NAME, phase, RESULT), RESULT)
