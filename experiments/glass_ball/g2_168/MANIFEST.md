@@ -1,0 +1,11 @@
+# G2-168 — receive exact G3 recorded-invalidation correction, held only
+
+Source: [G3-03dj 84f48304](https://github.com/Peyday007/V5/commit/84f4830439f3013680a22fd6763cbef24f21485a), [handoff #8287713168](https://github.com/Peyday007/V4/issues/2#issuecomment-8287713168). Original G2 dd2da27a88d18ea521e34e33aa160cd4b99596b7, guard 1c17e5a930430632336e91c6a2bd0021fbe15541. Supervisor #8286890259 assigns G3 source/test solely, G2 receives only. Strict13 and held14–31 exact; held32 and held33 each require 16 exact existing path pins, no earlier or partial application. Original strict result pins and prior held-result map retained. Final held pins advance only source and native test; all eligibility and adoption gates remain false.
+
+- [invalidation-source.patch](invalidation-source.patch) Git 709836179a954f627701f6a9799ffb82cea1bd7e SHA256 9415fc5d34372dfa3d199524b1ba622d59794ccb329d79941dd5fc8d0c3156dc
+- [invalidation-native.patch](invalidation-native.patch) Git 5660e90d1a28f7acd2631a95017778cad455b291 SHA256 2b3caaa9963b78ba96ad1f0f24792badceb317638fbd3b6e4cadaa58d429de55
+- [G3-RECEIVING.json](G3-RECEIVING.json) Git 537206af82eb59cd61068bb042100a953ce4de5c SHA256 21f378724e9d4936b93915b9f52aad36f421b15b0104b6f055dc832093946c77
+- [stage32-33-verification.log](stage32-33-verification.log) Git bcae38282ed17131863add1b28598b93b806b753 SHA256 b2e0984ec36f1250f0274ed54301c4ca5a3be73790802cf356a0313e2e5c6428
+- [replay-receiving.log](replay-receiving.log) Git 32e170ef74b49a968396b6c9a31ace60770e8392 SHA256 822e0ef6c63e116d302065227013e370ebfa7f5f3eff33a238fa24f383abfa68
+
+Source preimage 82af316b053d1964b2d9a45956e2275cada7e106 → 52b5f2b46eb8e866df766db6f590d4f180f6cdec; native test 8df751722a77be463b021e534f8291d87b1c55a7 → e3febf9893e02ed22f3c5684d2df984ec48973e1. Independent remote 11/11 + 14/14 (overlapping sets), exact patch reverse/reapply and TS syntax4/4; controlled archived replay14/32→32/32, prior432/432 unchanged. No native Vitest/Postgres/full repository compile, actual market outcome, or approval established. No other branch edit. Trusted full checkout #8272578435, uncapped scope-specific CHECK/REVIEW/FINAL grant readback and authenticated independent review still required. Current G1 remains unqualified.

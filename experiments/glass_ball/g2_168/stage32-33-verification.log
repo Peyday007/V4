@@ -1,0 +1,61 @@
+Fri Jan  1 18:55:32 UTC 2027
+Exact V5 G3-03dj independent G2 receiving (controlled; no native PG):
+source-old 82af316b053d1964b2d9a45956e2275cada7e106
+source-new 52b5f2b46eb8e866df766db6f590d4f180f6cdec
+test-old 8df751722a77be463b021e534f8291d87b1c55a7
+test-new e3febf9893e02ed22f3c5684d2df984ec48973e1
+sourcepatch 709836179a954f627701f6a9799ffb82cea1bd7e
+nativepatch 5660e90d1a28f7acd2631a95017778cad455b291
+receiving 537206af82eb59cd61068bb042100a953ce4de5c
+beforelog 751236851ddc38255539c046351f88c45ff6d343
+afterlog 422c4772b19b79566f04d2825291e427cae1986c
+priorcontrol ac156cffcf9912ea06b1bfc172ea5016f993d3d4
+semantic ced733968b2d77cfd35e207d255e5ed0a7525a32
+9415fc5d34372dfa3d199524b1ba622d59794ccb329d79941dd5fc8d0c3156dc  sourcepatch
+2b3caaa9963b78ba96ad1f0f24792badceb317638fbd3b6e4cadaa58d429de55  nativepatch
+eeb66399c5889f0856998fe65d3301840ca3e93dcc5e9e2a5c21030f79624b02  beforelog
+0e7386693a3f349cb67b29ed4195e5027175a6339bfd05ce4263bd2c3919b87e  afterlog
+b3dc788a507fd0adef34e5e1e0e4e67b1ea9b0802f5ba53c4986960250e3fab6  priorcontrol
+patching file server/services/goals/portfolioNeeds.ts
+sourcepatch forward exact
+patching file server/services/goals/portfolioNeeds.ts
+sourcepatch reverse exact
+patching file server/services/goals/portfolioNeeds.ts
+sourcepatch reapply exact
+patching file tests/restructureAnswerLands.test.ts
+nativepatch forward exact
+patching file tests/restructureAnswerLands.test.ts
+nativepatch reverse exact
+patching file tests/restructureAnswerLands.test.ts
+nativepatch reapply exact
+(node:33) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+source-old stripped TS syntax PASS
+(node:49) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+source-new stripped TS syntax PASS
+(node:65) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+test-old stripped TS syntax PASS
+(node:81) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+test-new stripped TS syntax PASS
+Controlled logs excerpt:
+{"name":"buyer condition declared, not met, direct admission","got":{"declared":"terms withdrawn","met":null,"admitted":true},"want":{"declared":"terms withdrawn","met":null,"admitted":true},"ok":true}
+{"name":"buyer prior both funded","got":{"selected":["buyer","supplier"],"offset":4500},"want":{"selected":["buyer","supplier"],"offset":4500},"ok":true}
+{"name":"buyer no-condition refuses and leaves funding key","got":{"row":null,"fpUnchanged":true},"want":{"row":null,"fpUnchanged":true},"ok":true}
+{"name":"supplier repeat retains accepted history","got":{"accepted":true,"note":"confirmed","ids":["buyer","supplier"]},"want":{"accepted":true,"note":"confirmed","ids":["buyer","supplier"]},"ok":true}
+{"name":"supplier independent new same-mechanism evidence readmits only new funding","got":{"selected":["buyer","replacement","supplier"],"offset":4500,"newWake":"EVIDENCE"},"want":{"selected":["buyer","replacement"],"offset":4500,"newWake":"EVIDENCE"},"ok":false}
+{"pass":14,"total":32,"classification":"controlled Node SQLite, exact native research writer/reader and current producer/plan projections; NOT native DB/PG or real outcome"}
+{"name":"buyer condition declared, not met, direct admission","got":{"declared":"terms withdrawn","met":null,"admitted":true},"want":{"declared":"terms withdrawn","met":null,"admitted":true},"ok":true}
+{"name":"buyer prior both funded","got":{"selected":["buyer","supplier"],"offset":4500},"want":{"selected":["buyer","supplier"],"offset":4500},"ok":true}
+{"name":"buyer no-condition refuses and leaves funding key","got":{"row":null,"fpUnchanged":true},"want":{"row":null,"fpUnchanged":true},"ok":true}
+{"name":"supplier repeat retains accepted history","got":{"accepted":true,"note":"confirmed","ids":["buyer","supplier"]},"want":{"accepted":true,"note":"confirmed","ids":["buyer","supplier"]},"ok":true}
+{"name":"supplier independent new same-mechanism evidence readmits only new funding","got":{"selected":["buyer","replacement"],"offset":4500,"newWake":"EVIDENCE"},"want":{"selected":["buyer","replacement"],"offset":4500,"newWake":"EVIDENCE"},"ok":true}
+{"pass":32,"total":32,"classification":"controlled Node SQLite, exact native research writer/reader and current producer/plan projections; NOT native DB/PG or real outcome"}
+{"name":"advance-contradiction paying up front is not mandatory","want":450,"before":450,"after":450,"afterClaims":["supplier"],"pass":true}
+{"name":"advance-contradiction prepayment is not necessary","want":450,"before":450,"after":450,"afterClaims":["supplier"],"pass":true}
+{"name":"Net 30, credit card required.","want":1450,"before":1450,"after":1450,"afterClaims":["old","supplier","control"],"pass":true}
+{"red":432,"green":432,"total":432}
+Recalculated controlled logs: paired case names/expected/denominator unchanged 32/32, outcomes 14/32→32/32; prior control 432/432 both.
+Native Vitest/PG/full repository compile NOT_RUN. Controlled receipt and syntax only.
