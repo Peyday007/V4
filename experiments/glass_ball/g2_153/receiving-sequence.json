@@ -266,7 +266,7 @@
       }
     }
   ],
-  "application_rule": "Resolve and hash each exact pinned patch. Isolated native receiving tree only: execute order 1–13; before each outstanding step check exact before and every requires pin, git apply --check --include=<exact path>, git apply --include=<exact path>, then hash after; step12 additionally requires --unidiff-zero on check/apply/reverse for exact zero-context timing delta. Step3 must see original intermediate timing 1c9afd..., step4 original portfolio 53b30afc...; preserve steps1–6 including archived test restoration (before step5). Only after six and both G3 portfolio steps, restore native G3 test and update restructure and settlement test at steps9–11. Step12 requires final portfolio and both G3 native test pins prior to expanded append. Step13 is the single expanded append. Resume at the first outstanding legal step only. If a step appears already complete, accept skip only when the path exactly equals that step's after or a declared later descendant and the complete ordered prefix can be verified from all affected path pins: intermediate prerequisites that are also declared later descendants must have their required earlier pins proven in a recorded prior application or reconstructed in a disposable copy. Missing proof, unknown/mixed required hash, final parser with incomplete earlier forecast/reconstruction or G3 portfolio/test, final portfolio with missing step4 reconstruction, or final test with missing step12 timing STOP and reconcile via exact reverse/reapply in disposable scratch; do not silently bypass dependencies or apply original patches wholesale. New test only restored if absent; exact original or declared descendant may be accepted only by prefix verification, never overwrite unrelated tests. Keep exact intermediate pins, validate all final pins, native tests and independent review. No release/admission implied. G3-03dc receiving hold is not part of executable strict_apply_steps. Do not apply it as independent final candidate. Only promote ordered intermediate steps once the agreed G3 producer and native test successor pins are known, with all existing preconditions and successor present, verified, and review gates intact.",
+  "application_rule": "Resolve and hash each exact pinned patch. Isolated native receiving tree only: execute order 1–13; before each outstanding step check exact before and every requires pin, git apply --check --include=<exact path>, git apply --include=<exact path>, then hash after; step12 additionally requires --unidiff-zero on check/apply/reverse for exact zero-context timing delta. Step3 must see original intermediate timing 1c9afd..., step4 original portfolio 53b30afc...; preserve steps1–6 including archived test restoration (before step5). Only after six and both G3 portfolio steps, restore native G3 test and update restructure and settlement test at steps9–11. Step12 requires final portfolio and both G3 native test pins prior to expanded append. Step13 is the single expanded append. Resume at the first outstanding legal step only. If a step appears already complete, accept skip only when the path exactly equals that step's after or a declared later descendant and the complete ordered prefix can be verified from all affected path pins: intermediate prerequisites that are also declared later descendants must have their required earlier pins proven in a recorded prior application or reconstructed in a disposable copy. Missing proof, unknown/mixed required hash, final parser with incomplete earlier forecast/reconstruction or G3 portfolio/test, final portfolio with missing step4 reconstruction, or final test with missing step12 timing STOP and reconcile via exact reverse/reapply in disposable scratch; do not silently bypass dependencies or apply original patches wholesale. New test only restored if absent; exact original or declared descendant may be accepted only by prefix verification, never overwrite unrelated tests. Keep exact intermediate pins, validate all final pins, native tests and independent review. No release/admission implied. G3-03dc receiving hold is not part of executable strict_apply_steps. Do not apply it as independent final candidate. Only promote ordered intermediate steps once the agreed G3 producer and native test successor pins are known, with all existing preconditions and successor present, verified, and review gates intact. G2-161 preserves 03dd/de stages16–19 as non-eligible held receipt after original 03dc stages14–15 and all 13 strict. Scoped role closure is not acceptance of later reopened multiple-term supplier issue; do not promote until G3 exact new successor/native test pins, full native/independent review gates.",
   "test_artifact": {
     "path": "tests/revisionPaymentTerms.test.ts",
     "from_patch": "G2-54",
@@ -443,12 +443,12 @@
     }
   ],
   "pending_receiving": {
-    "classification": "Preserved original intermediate G3-03dc deltas only; NOT eligible to apply/adopt in isolation; no release candidate or gate cleared.",
+    "classification": "03dc/dd/de exact intermediate deltas only; NOT eligible while G3 multiple supplier terms correction pending.",
     "source": "Peyday007/V5@bf48675008d346997d065c791fa345a966de891f",
     "original_handoff": 8279861083,
     "correction_required": 8280045832,
     "eligible_to_apply": false,
-    "reason": "Independently reproduced opposite-counterparty positive financing admission, including inflated combined offsets. G3 sole producer must issue correction once, include native cases and return exact successor pins. G2 retains original 13-step receiving state and awaits agreed correction before registering any new strict step.",
+    "reason": "Original counterparty subproblem independently closed #8281068449; new accepted supplier claim multiple-term first-match failure, including trailing net0. G3 sole producer owner; preserve all 13 strict + six intermediate deltas.",
     "original_artifacts": {
       "G3-03dc-producer": {
         "path": "experiments/glass_ball/g2_160/contradicted-research.patch",
@@ -514,6 +514,110 @@
           "tests/restructureAnswerLands.test.ts": "dc3d0f0b5d18ed54d72d8cb9d62a42deeadeca69",
           "server/services/goals/portfolioNeeds.ts": "0ca29457433f4f1e613c5f5edc6dcf4f5cf8ba37"
         }
+      },
+      {
+        "proposed_sequence": 16,
+        "path": "server/services/goals/portfolioNeeds.ts",
+        "patch": "G3-03dd-producer",
+        "before": "0ca29457433f4f1e613c5f5edc6dcf4f5cf8ba37",
+        "after": "49bc487cbd453fc5f1585ab34a007c956d69ba99",
+        "only_this_path": true,
+        "requires": {
+          "server/services/cash/paymentTiming.ts": "94e0297b6dd375519853461c5abc6796efdca6c7",
+          "server/services/cash/goalScenario.ts": "10f6fed0030fb1c77500ce31ab1de3eac0d81624",
+          "server/domain/paymentNature.ts": "b9cf9aa9438e573d3c0181222b14839a1bef033a",
+          "server/domain/sessionPlanning.ts": "a50361172ec98f96eb34baa1b679b6e0f5a5749e",
+          "server/services/planning/revisionModel.ts": "28b8a759efc4ee24f7ca734ec4a9090d95b9cdac",
+          "server/services/planning/revisionForecast.ts": "e0c951fa171c38f0a4f8f0b59f20bc943ce3cc01",
+          "server/services/planning/sessionPlanning.ts": "3b97e4cdd4b9a7d4df03933c7de06e938a5fb88c",
+          "tests/fixtures/revisionForecast.ts": "6a78217b6e61bf451115ac7ce8eb92fdfd6956b0",
+          "tests/revisionPaymentTerms.test.ts": "4e9afb34cb6c47352afe5a713f99089803a77478",
+          "server/services/goals/reconstruction.ts": "517d999ca7d798d4a6421cfce6092a6d2303eb4e",
+          "server/services/goals/portfolio.ts": "b3c7f32dbce05b6b314b5e7fe37e3e85e1dd28b8",
+          "server/services/goals/evidenceAuthority.ts": "a67362e9e8f697971cc3eb568865412eceae7c22",
+          "server/services/goals/plan.ts": "ff7b2e9c9d1abbc775187f1dc9523b69afb99962",
+          "tests/goal3SettlementAdaptation.test.ts": "ede3dd7537021eace484cf8eeb37f9d5df0fba12",
+          "tests/restructureAnswerLands.test.ts": "1f2e9bbe631af86714ea4b4b7a3fe5ea236526f7",
+          "server/services/goals/portfolioNeeds.ts": "0ca29457433f4f1e613c5f5edc6dcf4f5cf8ba37"
+        }
+      },
+      {
+        "proposed_sequence": 17,
+        "path": "tests/restructureAnswerLands.test.ts",
+        "patch": "G3-03dd-native-test",
+        "before": "1f2e9bbe631af86714ea4b4b7a3fe5ea236526f7",
+        "after": "9223b77761a75fd1059819b54ea0b67424169049",
+        "only_this_path": true,
+        "requires": {
+          "server/services/cash/paymentTiming.ts": "94e0297b6dd375519853461c5abc6796efdca6c7",
+          "server/services/cash/goalScenario.ts": "10f6fed0030fb1c77500ce31ab1de3eac0d81624",
+          "server/domain/paymentNature.ts": "b9cf9aa9438e573d3c0181222b14839a1bef033a",
+          "server/domain/sessionPlanning.ts": "a50361172ec98f96eb34baa1b679b6e0f5a5749e",
+          "server/services/planning/revisionModel.ts": "28b8a759efc4ee24f7ca734ec4a9090d95b9cdac",
+          "server/services/planning/revisionForecast.ts": "e0c951fa171c38f0a4f8f0b59f20bc943ce3cc01",
+          "server/services/planning/sessionPlanning.ts": "3b97e4cdd4b9a7d4df03933c7de06e938a5fb88c",
+          "tests/fixtures/revisionForecast.ts": "6a78217b6e61bf451115ac7ce8eb92fdfd6956b0",
+          "tests/revisionPaymentTerms.test.ts": "4e9afb34cb6c47352afe5a713f99089803a77478",
+          "server/services/goals/reconstruction.ts": "517d999ca7d798d4a6421cfce6092a6d2303eb4e",
+          "server/services/goals/portfolio.ts": "b3c7f32dbce05b6b314b5e7fe37e3e85e1dd28b8",
+          "server/services/goals/evidenceAuthority.ts": "a67362e9e8f697971cc3eb568865412eceae7c22",
+          "server/services/goals/plan.ts": "ff7b2e9c9d1abbc775187f1dc9523b69afb99962",
+          "tests/goal3SettlementAdaptation.test.ts": "ede3dd7537021eace484cf8eeb37f9d5df0fba12",
+          "tests/restructureAnswerLands.test.ts": "1f2e9bbe631af86714ea4b4b7a3fe5ea236526f7",
+          "server/services/goals/portfolioNeeds.ts": "49bc487cbd453fc5f1585ab34a007c956d69ba99"
+        }
+      },
+      {
+        "proposed_sequence": 18,
+        "path": "server/services/goals/portfolioNeeds.ts",
+        "patch": "G3-03de-producer",
+        "before": "49bc487cbd453fc5f1585ab34a007c956d69ba99",
+        "after": "3084eeee6522c3f2ca3fdbca7603fd0862936195",
+        "only_this_path": true,
+        "requires": {
+          "server/services/cash/paymentTiming.ts": "94e0297b6dd375519853461c5abc6796efdca6c7",
+          "server/services/cash/goalScenario.ts": "10f6fed0030fb1c77500ce31ab1de3eac0d81624",
+          "server/domain/paymentNature.ts": "b9cf9aa9438e573d3c0181222b14839a1bef033a",
+          "server/domain/sessionPlanning.ts": "a50361172ec98f96eb34baa1b679b6e0f5a5749e",
+          "server/services/planning/revisionModel.ts": "28b8a759efc4ee24f7ca734ec4a9090d95b9cdac",
+          "server/services/planning/revisionForecast.ts": "e0c951fa171c38f0a4f8f0b59f20bc943ce3cc01",
+          "server/services/planning/sessionPlanning.ts": "3b97e4cdd4b9a7d4df03933c7de06e938a5fb88c",
+          "tests/fixtures/revisionForecast.ts": "6a78217b6e61bf451115ac7ce8eb92fdfd6956b0",
+          "tests/revisionPaymentTerms.test.ts": "4e9afb34cb6c47352afe5a713f99089803a77478",
+          "server/services/goals/reconstruction.ts": "517d999ca7d798d4a6421cfce6092a6d2303eb4e",
+          "server/services/goals/portfolio.ts": "b3c7f32dbce05b6b314b5e7fe37e3e85e1dd28b8",
+          "server/services/goals/evidenceAuthority.ts": "a67362e9e8f697971cc3eb568865412eceae7c22",
+          "server/services/goals/plan.ts": "ff7b2e9c9d1abbc775187f1dc9523b69afb99962",
+          "tests/goal3SettlementAdaptation.test.ts": "ede3dd7537021eace484cf8eeb37f9d5df0fba12",
+          "tests/restructureAnswerLands.test.ts": "9223b77761a75fd1059819b54ea0b67424169049",
+          "server/services/goals/portfolioNeeds.ts": "49bc487cbd453fc5f1585ab34a007c956d69ba99"
+        }
+      },
+      {
+        "proposed_sequence": 19,
+        "path": "tests/restructureAnswerLands.test.ts",
+        "patch": "G3-03de-native-test",
+        "before": "9223b77761a75fd1059819b54ea0b67424169049",
+        "after": "c149aa6fe284e0ce1c692d9874c75accac9ec719",
+        "only_this_path": true,
+        "requires": {
+          "server/services/cash/paymentTiming.ts": "94e0297b6dd375519853461c5abc6796efdca6c7",
+          "server/services/cash/goalScenario.ts": "10f6fed0030fb1c77500ce31ab1de3eac0d81624",
+          "server/domain/paymentNature.ts": "b9cf9aa9438e573d3c0181222b14839a1bef033a",
+          "server/domain/sessionPlanning.ts": "a50361172ec98f96eb34baa1b679b6e0f5a5749e",
+          "server/services/planning/revisionModel.ts": "28b8a759efc4ee24f7ca734ec4a9090d95b9cdac",
+          "server/services/planning/revisionForecast.ts": "e0c951fa171c38f0a4f8f0b59f20bc943ce3cc01",
+          "server/services/planning/sessionPlanning.ts": "3b97e4cdd4b9a7d4df03933c7de06e938a5fb88c",
+          "tests/fixtures/revisionForecast.ts": "6a78217b6e61bf451115ac7ce8eb92fdfd6956b0",
+          "tests/revisionPaymentTerms.test.ts": "4e9afb34cb6c47352afe5a713f99089803a77478",
+          "server/services/goals/reconstruction.ts": "517d999ca7d798d4a6421cfce6092a6d2303eb4e",
+          "server/services/goals/portfolio.ts": "b3c7f32dbce05b6b314b5e7fe37e3e85e1dd28b8",
+          "server/services/goals/evidenceAuthority.ts": "a67362e9e8f697971cc3eb568865412eceae7c22",
+          "server/services/goals/plan.ts": "ff7b2e9c9d1abbc775187f1dc9523b69afb99962",
+          "tests/goal3SettlementAdaptation.test.ts": "ede3dd7537021eace484cf8eeb37f9d5df0fba12",
+          "tests/restructureAnswerLands.test.ts": "9223b77761a75fd1059819b54ea0b67424169049",
+          "server/services/goals/portfolioNeeds.ts": "3084eeee6522c3f2ca3fdbca7603fd0862936195"
+        }
       }
     ],
     "proposed_only": {
@@ -524,8 +628,52 @@
       "approved_successor": null,
       "classification": "Supervisor independent controlled 44/58 to 58/58, not producer adoption. No G2 duplicate writer."
     },
-    "required_before_eligibility": "G3 sole-owner exact successor receipt + native test pins (including opposite and mixed role), verified all 13 steps, both original deltas and successor exact forward/reverse/reapply; full native DB/plan graph including G2 plan pin ff7b2e9c9d1abbc775187f1dc9523b69afb99962 vs isolated G3 proof plan pin 368a15ab; uncapped scoped CHECK/REVIEW/FINAL by exact check ID and fresh authenticated independent review. No automatic approval on a matching v3 token.",
+    "required_before_eligibility": "G3 sole-owner exact multiple-term successor producer/native test pins after 03de (shortest recognized interval, zero contests supplier credit while independent buyer retained, split/order controls); verify all 13 strict + stages14–19 + successors forward/reverse/reapply; full native DB/plan graph on exact composed ff7b2e9c9d1abbc775187f1dc9523b69afb99962, uncapped scoped CHECK/REVIEW/FINAL by exact check ID and fresh authenticated independent review. No automatic approval on matching v3 token.",
     "prior_evidence": "G3 controlled 16/38 to 38/38 and isolated native SQLite fingerprint 22/22 preserved as historical intermediate proof only; no actual outcome or full native PG/Vitest, no repeat.",
-    "original_overlap_verification": "Independent exact G2/G3 overlap resolved 2027-01-01 11:59:45 UTC: original producer/test deltas reverse/reapply exact and syntax 2/2. Reconstructed native plan 368a15abe6c317bf76a0d4603e237a4183aaa7c6 with G2-138 plan-composition patch blob442463ca74159fdc33a688d57db4bcc167ea7a3f → c48bee7e444105ba53f25eb8ab98b9eee259cc92, G2-145 arrangement-refresh patch blob858bc4a7ab8d8e51cc27514937d0556075aa4e31 → exact composed ff7b2e9c9d1abbc775187f1dc9523b69afb99962. Exact unchanged slices: fingerprint/request 6787 chars SHA256 2eeff61b1e457c37a2c4e2b4b6249a542d0cd483e97b2f4ef937b2145338d609; refresh/fingerprint policy11899 chars SHA256 adc260853be91b776b56cf2d77bf9c9cfde7079644332d5a830ac99cd2d96699; tick wake/takeover9259 chars SHA256 3fa2ef4c2a85e39e12e31e9e6dd3acee28e8831d050e275176e3ba2c9234c508. Exact final portfolio b3c7f32d established/costHeldOf/evidencedRestructuring byte-identical to controlled fixture, paymentTiming94e0297b and paymentNature b9cf9aa9 exact. Original 03dc fingerprint22/22 proof transfers to original subproblem only, not reopened favorable-role defect or actual grants/full DB/PG/outcomes. Hold unchanged, G3 successor and exact native DB/independent review remain."
+    "original_overlap_verification": "Independent exact G2/G3 overlap resolved 2027-01-01 11:59:45 UTC: original producer/test deltas reverse/reapply exact and syntax 2/2. Reconstructed native plan 368a15abe6c317bf76a0d4603e237a4183aaa7c6 with G2-138 plan-composition patch blob442463ca74159fdc33a688d57db4bcc167ea7a3f → c48bee7e444105ba53f25eb8ab98b9eee259cc92, G2-145 arrangement-refresh patch blob858bc4a7ab8d8e51cc27514937d0556075aa4e31 → exact composed ff7b2e9c9d1abbc775187f1dc9523b69afb99962. Exact unchanged slices: fingerprint/request 6787 chars SHA256 2eeff61b1e457c37a2c4e2b4b6249a542d0cd483e97b2f4ef937b2145338d609; refresh/fingerprint policy11899 chars SHA256 adc260853be91b776b56cf2d77bf9c9cfde7079644332d5a830ac99cd2d96699; tick wake/takeover9259 chars SHA256 3fa2ef4c2a85e39e12e31e9e6dd3acee28e8831d050e275176e3ba2c9234c508. Exact final portfolio b3c7f32d established/costHeldOf/evidencedRestructuring byte-identical to controlled fixture, paymentTiming94e0297b and paymentNature b9cf9aa9 exact. Original 03dc fingerprint22/22 proof transfers to original subproblem only, not reopened favorable-role defect or actual grants/full DB/PG/outcomes. Hold unchanged, G3 successor and exact native DB/independent review remain.",
+    "current_reopen": {
+      "handoff": 8281068449,
+      "observed_g3_head": "c4909cd86fa613bb0f3110d806690982ddd703e0",
+      "current_producer": "3084eeee6522c3f2ca3fdbca7603fd0862936195",
+      "current_test": "c149aa6fe284e0ce1c692d9874c75accac9ec719",
+      "supervisor_scratch_after": "784cfc40a2a0f409803ca3c766de21bba9ad2ff4",
+      "supervisor_scratch_lf_sha256": "a272f500bac8603458c70af4bf2592bf698974d456b035f26a651ad22f10ba20",
+      "classification": "Supervisor independent controlled 90/98→98/98 +10 exact day/null checks; not G3 adoption or native DB",
+      "native_test_successor": null,
+      "approved_successor": null
+    },
+    "scoped_role_receipt": {
+      "handoff": 8280793462,
+      "supervisor_closure": 8281068449,
+      "intermediate_commit": "d11df558dd75a4214bab15f031fe750765d69eaa",
+      "head": "c4909cd86fa613bb0f3110d806690982ddd703e0",
+      "proof": "44/58→58/58 and 65/68→68/68 controlled, independent exact receiving verification 11/11 blobs, 4/4 sequential forward/reverse/reapply and TS syntax; no native full DB/Vitest."
+    },
+    "additional_artifacts": {
+      "G3-03dd-producer": {
+        "path": "experiments/glass_ball/g2_161/role.patch",
+        "git_blob": "fb82a403690ddd1ec7c682fd0730d6b0dface5cc",
+        "sha256": "4b766844bd513cd5f5225895b6c3a7179170cdd4e701cb76f50f7af2353ab8c2",
+        "source": "Peyday007/V5@d11df558dd75a4214bab15f031fe750765d69eaa:docs/goal3/g3-03dd-role/role.patch"
+      },
+      "G3-03dd-native-test": {
+        "path": "experiments/glass_ball/g2_161/counterparty-regression.patch",
+        "git_blob": "bbf1e358342399f3cc155843d9df564cb1b9604b",
+        "sha256": "9fa14767866bf6031ffd8493ba067c3633589d2b1b1647e3c2ae6bd26c36694f",
+        "source": "Peyday007/V5@d11df558dd75a4214bab15f031fe750765d69eaa:docs/goal3/g3-03dd-role/counterparty-regression.patch"
+      },
+      "G3-03de-producer": {
+        "path": "experiments/glass_ball/g2_161/adverse-role.patch",
+        "git_blob": "68c79fe0346f99fba5ec15a731645fac7b519f83",
+        "sha256": "05c76e186923db4de429fc780f7e535acf793950668dd1de478a82a39525fe4c",
+        "source": "Peyday007/V5@c4909cd86fa613bb0f3110d806690982ddd703e0:docs/goal3/g3-03de-adverse-role/adverse-role.patch"
+      },
+      "G3-03de-native-test": {
+        "path": "experiments/glass_ball/g2_161/adverse-regression.patch",
+        "git_blob": "d35b18020bb1da423b29747032a1df0e32110cdc",
+        "sha256": "72dceca766ce02988dbd85220efa0a981d699fe187add46673797bf9d2f3f828",
+        "source": "Peyday007/V5@c4909cd86fa613bb0f3110d806690982ddd703e0:docs/goal3/g3-03de-adverse-role/adverse-regression.patch"
+      }
+    }
   }
 }
