@@ -801,16 +801,37 @@ def number(v):
 def admit(findings, page, text):
     """Only what the page carries. Returns (kept, refused); a refusal says why, and is retained."""
     kept, refused, body = [], [], flat(text)
+    # A grouped BLS transport page is a collection of alternative
+    # occupations, not a continuous joint economic assertion. Keep a
+    # literal quote within exactly one row, even when URLs are equal.
+    wage_rows = (text.splitlines() if page.get('kind') == 'wage' and
+                 page.get('url') == 'https://www.bls.gov/news.release/ocwage.t01.htm'
+                 and '\n' in text else None)
     for f in findings if isinstance(findings, list) else []:
         if not isinstance(f, dict):
             continue
         quote = flat(str(f.get('quote', ''))).strip(' "')
         low, high = f.get('low'), f.get('high')
-        why, passage = None, locate(quote, body)
+        if wage_rows is not None:
+            # An exact row-local match prevents both cross-row spans and
+            # ambiguous quotes shared by distinct occupations. A refused
+            # extraction can use the existing bounded quote correction.
+            matches = []
+            if quote:
+                for row in wage_rows:
+                    row = flat(row)
+                    at = row.lower().find(quote.lower())
+                    if at >= 0:
+                        matches.append(row[at:at + len(quote)])
+            passage = matches[0] if len(matches) == 1 else None
+        else:
+            passage = locate(quote, body)
+        why = None
         if not 5 <= len(quote.split()) <= 90:
             why = 'the quote is not one short passage'
         elif passage is None:
-            why = 'the page does not contain the quote'
+            why = ('a grouped wage quote must occur literally within one unique occupation row'
+                   if wage_rows is not None else 'the page does not contain the quote')
         elif (low is None) != (high is None):
             why = 'only one bound was given'
         elif low is not None and not (number(low) and number(high) and low <= high):
@@ -1541,6 +1562,81 @@ def completed_search_keys(dossiers):
     return completed
 
 
+def inline_lead_duplicate(page, seen_inline):
+    """Deduplicate only the same complete inline lead within this round.
+    A prior quote is not a read receipt for a new source body or question:
+    keep changed text, source identity, scope and metadata available.
+    No semantic acceptance or cross-round negative-cache authority.
+    """
+    if not page.get('text'):
+        return False
+    if page in seen_inline:
+        return True
+    seen_inline.append(page)
+    return False
+
+
+def combine_wage_leads(pool):
+    """Keep distinct BLS occupation rows from one published table in one
+    source page; URL dedup must not silently discard the second occupation.
+    Each literal row retains its own occupation/pay/date. One table is still
+    one source, not independent corroboration or a verified job match.
+    """
+    out, groups = [], {}
+    for page in pool:
+        body = page.get('text')
+        title = page.get('title', '')
+        edition = re.search(r'U\.S\. Bureau of Labor Statistics, May (20\d{2})\.', body or '') if isinstance(body, str) else None
+        if (page.get('kind') != 'wage' or page.get('url') != 'https://www.bls.gov/news.release/ocwage.t01.htm'
+                or not isinstance(title, str) or not title.startswith('BLS hourly wage: ') or not edition):
+            out.append(page)
+            continue
+        key = (page['url'], edition.group(1))
+        if key not in groups:
+            merged = dict(page)
+            groups[key] = (merged, {body})
+            out.append(merged)
+            continue
+        merged, bodies = groups[key]
+        if body not in bodies:
+            bodies.add(body)
+            merged['title'] += ' | ' + title.removeprefix('BLS hourly wage: ')
+            merged['text'] += '\n' + body
+            merged['snippet'] = merged['text']
+    return out
+
+
+def read_attempt_key(page):
+    """Same URL is not the same inline source input. Within one question,
+    exact rendered inline identity is redundant, but changes to text, kind
+    or title must reach the existing review boundary. Non-inline URL fetch
+    dedup and the source-selection budget remain unchanged.
+    """
+    body = page.get('text')
+    if isinstance(body, str) and body:
+        return ('inline', page['url'], page.get('kind'), page.get('title'), body)
+    return ('url', page['url'])
+
+
+def distinct_read_pages(pages, attempted, limit=None):
+    """Deduplicate before consuming the fallback limit. No cross-question
+    cache, model verdict reuse, or expansion of the caller's read budget.
+    """
+    if limit is not None and limit <= 0:
+        return []
+    seen = set(attempted)
+    out = []
+    for page in pages:
+        key = read_attempt_key(page)
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(page)
+        if limit is not None and len(out) >= limit:
+            break
+    return out
+
+
 def ranked_pages(pool, searches, sources):
     """Code handles cheap retrieval allocation. A relevance score is only a
     lead prioritizer: neither ranking nor a prepared text proves a claim."""
@@ -1895,14 +1991,20 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
         row = {'searches': searches, 'pages': [], 'refused': []}
         focused_recheck=bool(focus_question and n==0 and any(q['phrase']==focus_question['phrase'] for q in searches))
         pool, seen = [], set() if focused_recheck else set(opened)
+        seen_inline = []
         for hits in workers(sources.search, searches):
             for h in hits:
                 if h['url'] in seen and not h.get('text') or h['url'] == candidate.get('price_page') and not focused_recheck:
                     continue
-                if h.get('text') and any(f['quote'] in flat(h['text']) for f in findings.values()):
+                if inline_lead_duplicate(h, seen_inline):
+                    row['duplicate_inline_leads'] = row.get('duplicate_inline_leads', 0) + 1
                     continue
                 seen.add(h['url'])
                 pool.append(dict(h, id=f'p{len(pool) + 1}'))
+        before_wage_grouping = len(pool)
+        pool = combine_wage_leads(pool)
+        if before_wage_grouping != len(pool):
+            row['same_table_wage_rows_combined'] = before_wage_grouping - len(pool)
         row['pool'] = len(pool)
         focused = any(s.get('decision_target') for s in searches)
         needs = [s['to_learn'] or s['phrase'] for s in searches] + ([model.get('decisive_gap')] if not focused and model and model.get('decisive_gap') else [])
@@ -1940,10 +2042,8 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
         target_before={t:decision_target_resolved(t,model,result,list(findings.values()),dossier['frame'],standing) for t in targets}
         before_read=set(findings)
         def examine(pages):
-            batch=[]
-            for p in pages:
-                if p['url'] not in attempted:
-                    attempted.add(p['url']);batch.append(p)
+            batch=distinct_read_pages(pages, attempted)
+            attempted.update(read_attempt_key(p) for p in batch)
             for note, kept, refused in workers(lambda page: read_page(ask, sources, parse, page, dossier['frame'], needs), batch):
                 row['pages'].append(note)
                 row['refused'] += refused
@@ -1961,7 +2061,7 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
         # A bad recommendation, failed download, or empty extraction cannot
         # consume the question without trying available alternative sources.
         if not (set(findings)-before_read) and time_left()>240:
-            alternatives=[p for p in ranked if p['url'] not in attempted][:max(0,6-len(attempted))]
+            alternatives=distinct_read_pages(ranked, attempted, max(0,6-len(attempted)))
             receipt['fallback_count']=len(alternatives)
             examine(alternatives)
         receipt['new_findings']=len(set(findings)-before_read)
@@ -1969,7 +2069,8 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                            'NO_RELEVANT_EVIDENCE' if receipt['read_count']>receipt['extraction_failures'] else
                            'EXTRACTION_FAILED' if receipt['read_count'] else
                            'RETRIEVAL_FAILED' if attempted else 'NO_SOURCE_RESULTS')
-        receipt['attempted_urls']=len(attempted)
+        receipt['attempted_urls']=len({page['url'] for page in row['pages']})
+        receipt['source_attempts']=len(attempted)
         dossier['rounds'].append(row)
         if findings and time_left() > 120:
             if model and result and not (set(findings) - modeled_ids):

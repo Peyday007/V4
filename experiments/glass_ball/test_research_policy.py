@@ -121,7 +121,7 @@ class ResearchPolicyTest(unittest.TestCase):
             self.assertNotIn('cash_timing',runtime.commercial_model_maps(after,rows)[name]['facets'])
 
     def test_public_result_parser_filters_private_and_known(self):
-        raw=b'<rss><item><title>Rental operator prices and costs</title><link>https://operator.example.org/prices</link></item><item><title>Rental operator costs</title><link>https://127.0.0.1/</link></item></rss>'
+        raw=b'<rss version="2.0"><channel><item><title>Rental operator prices and costs</title><link>https://operator.example.org/prices</link></item><item><title>Rental operator costs</title><link>https://127.0.0.1/</link></item></channel></rss>'
         result=discovery.find_leads('rental operator prices costs',set(),fetcher=lambda u:raw)
         self.assertEqual([x['url'] for x in result['leads']],['https://operator.example.org/prices'])
         self.assertFalse(discovery.public_url('https://localhost/'))
@@ -131,6 +131,17 @@ class ResearchPolicyTest(unittest.TestCase):
         def unavailable(u):raise OSError('provider denied')
         res=discovery.find_leads('rental operator prices costs',set(),fetcher=unavailable,filings=('rental',))
         self.assertEqual(len(res['provider_errors']),2);self.assertEqual(res['leads'],[])
+
+    def test_missing_rss_channel_is_provider_error_not_empty_success(self):
+        raw=b'<rss><item><title>Rental operator prices and costs</title><link>https://operator.example.org/prices</link></item></rss>'
+        result=discovery.find_leads('rental operator prices costs',set(),fetcher=lambda u:raw)
+        self.assertEqual(result['leads'],[])
+        self.assertEqual(len(result['provider_errors']),1)
+        self.assertEqual(result['provider_errors'][0]['provider'],'bing_rss')
+        self.assertIn('RSS channel',result['provider_errors'][0]['error'])
+        valid=discovery.find_leads('rental operator prices costs',set(),fetcher=lambda u:b'<rss version="2.0"><channel/></rss>')
+        self.assertEqual(valid['leads'],[])
+        self.assertEqual(valid['provider_errors'],[])
 
     @staticmethod
     def proposal():
