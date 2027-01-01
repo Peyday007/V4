@@ -448,7 +448,7 @@
     "original_handoff": 8279861083,
     "correction_required": 8280045832,
     "eligible_to_apply": false,
-    "reason": "Strict13 and held14–26 preserved. Exact G2 #8283259406 correction once as held27/28; G3 sole native sentence successor required. No final application or release authorization.",
+    "reason": "Preserve strict13 and held14–28 byte/exact order; receive sole G3 native full-sentence successor as held29 (#8284114497). Final application and protected release remain unauthorized.",
     "original_artifacts": {
       "G3-03dc-producer": {
         "path": "experiments/glass_ball/g2_160/contradicted-research.patch",
@@ -680,7 +680,7 @@
       "approved_successor": null,
       "classification": "Supervisor independent controlled 44/58 to 58/58, not producer adoption. No G2 duplicate writer."
     },
-    "required_before_eligibility": "Keep 13 strict + held14–25; G3 sole owner to send native split-claim test exact successor after timing24/25; independently verify complete ordered prefix and cross-path pins, full native DB/graph on ff7b2e9c9d1abbc775187f1dc9523b69afb99962, scoped uncapped CHECK/REVIEW/FINAL exact check ID and fresh authenticated independent review. No automatic approval on matching v3 token.",
+    "required_before_eligibility": "Keep 13 strict + held14–29 exact; G3 native full-sentence successor received, independently verify complete ordered prefix and cross-path pins in exact trusted full checkout, full native DB/graph on ff7b2e9c9d1abbc775187f1dc9523b69afb99962, scoped uncapped CHECK/REVIEW/FINAL exact check ID and fresh authenticated independent review. No automatic approval on matching v3 token.",
     "prior_evidence": "G3 controlled 16/38 to 38/38 and isolated native SQLite fingerprint 22/22 preserved as historical intermediate proof only; no actual outcome or full native PG/Vitest, no repeat.",
     "original_overlap_verification": "Independent exact G2/G3 overlap resolved 2027-01-01 11:59:45 UTC: original producer/test deltas reverse/reapply exact and syntax 2/2. Reconstructed native plan 368a15abe6c317bf76a0d4603e237a4183aaa7c6 with G2-138 plan-composition patch blob442463ca74159fdc33a688d57db4bcc167ea7a3f → c48bee7e444105ba53f25eb8ab98b9eee259cc92, G2-145 arrangement-refresh patch blob858bc4a7ab8d8e51cc27514937d0556075aa4e31 → exact composed ff7b2e9c9d1abbc775187f1dc9523b69afb99962. Exact unchanged slices: fingerprint/request 6787 chars SHA256 2eeff61b1e457c37a2c4e2b4b6249a542d0cd483e97b2f4ef937b2145338d609; refresh/fingerprint policy11899 chars SHA256 adc260853be91b776b56cf2d77bf9c9cfde7079644332d5a830ac99cd2d96699; tick wake/takeover9259 chars SHA256 3fa2ef4c2a85e39e12e31e9e6dd3acee28e8831d050e275176e3ba2c9234c508. Exact final portfolio b3c7f32d established/costHeldOf/evidencedRestructuring byte-identical to controlled fixture, paymentTiming94e0297b and paymentNature b9cf9aa9 exact. Original 03dc fingerprint22/22 proof transfers to original subproblem only, not reopened favorable-role defect or actual grants/full DB/PG/outcomes. Hold unchanged, G3 successor and exact native DB/independent review remain.",
     "current_reopen": {
@@ -746,7 +746,7 @@
     "g2_after_g3": {
       "classification": "Distinct exact held timing/test stages22–26 after G3-03df stages20–21. G2 timing and native test22–25 preserved; G3 sole native regression stage26 received, producer unchanged. Held intermediates, no independent release/admission.",
       "eligible_to_apply": false,
-      "required_before": "Verified ordered 13 strict + 14–26 held. Supervisor #8283259406 reopens sentence-embedded zero advance; G2 sole timing correction and native tests after 26. G3 producer unchanged and G3 native test sole-owner successor required if needed. Native full DB/plan/uncapped grant and independent review remain.",
+      "required_before": "Exact held29 successor received. Trusted full native integrated composition, migrated DB/plan, scoped uncapped CHECK/REVIEW/FINAL grant readback and fresh authenticated independent review remain. No independent partial application.",
       "artifacts": [
         {
           "path": "experiments/glass_ball/g2_162/alternatives.patch",
@@ -872,6 +872,16 @@
           "path": "experiments/glass_ball/g2_164/zero-direct.log",
           "git_blob": "2f0a56529f562dd5163b2a3589d5fcbee9df8c7b",
           "sha256": "a23b6603b11e17f70f0deda8eafc3f206ab041b4e89c8af3c2f6226be7f1e0a4"
+        },
+        {
+          "path": "experiments/glass_ball/g2_165/zero-sentence-regression.patch",
+          "git_blob": "c9e5eb0e80a2a2acf553f8d9a69c92b764362041",
+          "sha256": "4b050573d61fdc062a877908335ccaa33ac2f2a34318f9d94d2c50e67c387983"
+        },
+        {
+          "path": "experiments/glass_ball/g2_165/stage29-verification.log",
+          "git_blob": "9c15ba9966bfc05c6ebb6c9a98979ef1b6ba65a6",
+          "sha256": "6663f2a92ab895cf9bf4a1acf50732487cb8df4de0bf6bb8a3ba4f79a725c6b2"
         }
       ],
       "ordered_steps": [
@@ -1066,11 +1076,39 @@
             "server/services/goals/portfolioNeeds.ts": "784cfc40a2a0f409803ca3c766de21bba9ad2ff4"
           },
           "owner": "G2 sole native regression writer"
+        },
+        {
+          "relative_sequence": 8,
+          "proposed_sequence": 29,
+          "path": "tests/restructureAnswerLands.test.ts",
+          "before": "c42acab186377e73486086651152923c1b75f287",
+          "after": "a242004747639ab0a626c0c646a72bd5e3302cee",
+          "patch": "experiments/glass_ball/g2_165/zero-sentence-regression.patch",
+          "only_this_path": true,
+          "requires": {
+            "server/services/cash/paymentTiming.ts": "db3d27ddc614fd0969dea1739c8d2bce23ff88bc",
+            "server/services/cash/goalScenario.ts": "10f6fed0030fb1c77500ce31ab1de3eac0d81624",
+            "server/domain/paymentNature.ts": "b9cf9aa9438e573d3c0181222b14839a1bef033a",
+            "server/domain/sessionPlanning.ts": "a50361172ec98f96eb34baa1b679b6e0f5a5749e",
+            "server/services/planning/revisionModel.ts": "28b8a759efc4ee24f7ca734ec4a9090d95b9cdac",
+            "server/services/planning/revisionForecast.ts": "e0c951fa171c38f0a4f8f0b59f20bc943ce3cc01",
+            "server/services/planning/sessionPlanning.ts": "3b97e4cdd4b9a7d4df03933c7de06e938a5fb88c",
+            "tests/fixtures/revisionForecast.ts": "6a78217b6e61bf451115ac7ce8eb92fdfd6956b0",
+            "tests/revisionPaymentTerms.test.ts": "fe4d2869499efd369405ab5bcb614d767c98ef75",
+            "server/services/goals/reconstruction.ts": "517d999ca7d798d4a6421cfce6092a6d2303eb4e",
+            "server/services/goals/portfolio.ts": "b3c7f32dbce05b6b314b5e7fe37e3e85e1dd28b8",
+            "server/services/goals/evidenceAuthority.ts": "a67362e9e8f697971cc3eb568865412eceae7c22",
+            "server/services/goals/plan.ts": "ff7b2e9c9d1abbc775187f1dc9523b69afb99962",
+            "tests/goal3SettlementAdaptation.test.ts": "ede3dd7537021eace484cf8eeb37f9d5df0fba12",
+            "tests/restructureAnswerLands.test.ts": "c42acab186377e73486086651152923c1b75f287",
+            "server/services/goals/portfolioNeeds.ts": "784cfc40a2a0f409803ca3c766de21bba9ad2ff4"
+          },
+          "owner": "G3 sole native regression; G2 held receiving only"
         }
       ],
       "source_proof": "Actual native timing and modelledTiming on exact source and paymentNature b9cf9aa9438e573d3c0181222b14839a1bef033a; both 50/68→68/68, all41 prior controls retained, 27 new cases 9/27→27/27, native test patch syntax/forward/reverse/reapply, full native DB/Vitest/forecast NOT_RUN.",
       "g3_joint_compatibility": "Exact G3-03de existing source harness changed helper only, red65 green68 total68, log SHA25620d0384b42896d49b75b0fafc26fcb726c0d51dbfa985d548ae7929714585b85 byte-identical previous G3 log. No new proof actual outcomes or reopened G3 supplier successor. G3-03df new receipt #8281834339 98/98 on both helpers, exact log SHA25680c206661b038217240d0f29f8cfa96b7ed67cdef1250487264b297ed18d2198; split standalone terms issue reopened separately in #8282116562.",
-      "freshness": "G1 62170384, G3 a5810bc36, V5 protected 63515aad. No qualified packet. Trusted native exact checkout outstanding. Do not apply held stages independently.",
+      "freshness": "Current G1 62170384, G3 2e8102f0, V5 protected 63515aad; no qualified packet or executed native PG gate. Full native trusted exact checkout #8272578435 outstanding.",
       "split_source_proof": "G2-163 exact corrected supplier producer and timing only: green180/216→216/216, 36 corrected, 98 prior retained. Direct timingOfText and modelledTiming 78/86→86/86 each; prior68 retained. Separate worker direct explicit adverse-basis 6/18→18/18 and modelled10/18→18/18, native test patch exact syntax/forward/reverse/reapply. Full DB/Vitest/forecast NOT_RUN.",
       "held_result_pins": {
         "server/services/cash/paymentTiming.ts": "db3d27ddc614fd0969dea1739c8d2bce23ff88bc",
@@ -1087,7 +1125,7 @@
         "server/services/goals/evidenceAuthority.ts": "a67362e9e8f697971cc3eb568865412eceae7c22",
         "server/services/goals/plan.ts": "ff7b2e9c9d1abbc775187f1dc9523b69afb99962",
         "tests/goal3SettlementAdaptation.test.ts": "ede3dd7537021eace484cf8eeb37f9d5df0fba12",
-        "tests/restructureAnswerLands.test.ts": "c42acab186377e73486086651152923c1b75f287",
+        "tests/restructureAnswerLands.test.ts": "a242004747639ab0a626c0c646a72bd5e3302cee",
         "server/services/goals/portfolioNeeds.ts": "784cfc40a2a0f409803ca3c766de21bba9ad2ff4"
       },
       "g3_split_receipt": {
@@ -1118,7 +1156,18 @@
         "controlled_fingerprint": "95/144→144/144; original 24/24 same log SHA256",
         "direct_and_modelled": "91/98→98/98 each; previous86/86 retained",
         "classification": "exact source/test reversal/reapply/stripped syntax; controlled Node24/SQLite stubs; full native Vitest/forecast/PG NOT_RUN; no actual outcomes or approval",
-        "next": "G3 sole native 50→0 sentence successor after28, trusted full native DB and uncapped exact CHECK/REVIEW/FINAL grant readback and authenticated review. All held."
+        "next": "G3 sole native exact sentence successor received held29; exact trusted full native compose/DB, scoped uncapped CHECK/REVIEW/FINAL grant readback and authenticated review remain. All held."
+      },
+      "g3_zero_sentence_receipt": {
+        "handoff": 8284114497,
+        "head": "2e8102f0eb0840b0e79b3cd6c380acecb387adfa",
+        "producer": "784cfc40a2a0f409803ca3c766de21bba9ad2ff4",
+        "native_before": "c42acab186377e73486086651152923c1b75f287",
+        "native_after": "a242004747639ab0a626c0c646a72bd5e3302cee",
+        "manifest_git_blob": "cde06655a7bb160969838f85328162af627a004c",
+        "source_log_git_blob": "3f34fdee8e102af653a137dda3d284c23bb1458c",
+        "source_patch": "Peyday007/V5@2e8102f0eb0840b0e79b3cd6c380acecb387adfa:docs/goal3/g3-03dh-zero-sentence/zero-sentence-regression.patch",
+        "proof": "Independent exact10/10 remote Git blobs; unchanged producer byte identical; native stage29 forward/reverse/reapply, stripped syntax2/2; prior95/144→144/144 controlled fingerprint logs hash verified, not rerun. Native full Vitest/PG NOT_RUN; not actual outcome, adoption or authenticated review."
       }
     },
     "prior_supplier_reopen": {

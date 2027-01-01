@@ -1,0 +1,12 @@
+2027-01-01T15:56:51Z
+v24.24.0
+10/10 fetched Git blob pins verified
+unchanged producer byte-identical
+stage29 forward/reverse/reapply exact PASS
+4b050573d61fdc062a877908335ccaa33ac2f2a34318f9d94d2c50e67c387983  zero-sentence-regression.patch
+66f0f483f6287d284981a231825a4336092269535172e85bbb3063a727ef3480  fingerprint-before.txt
+defbbfb1a5688041ea1d1579761acdd20a529b8b6d18d9e6c6caf132612f0d10  fingerprint-after.txt
+stripped syntax 2/2 PASS
+{"pass":95,"total":144,"classification":"controlled exact current G3 producer and native plan fingerprint/wake projections with SQLite stub ledger; not full DB/PG or real outcomes"}
+{"pass":144,"total":144,"classification":"controlled exact current G3 producer and native plan fingerprint/wake projections with SQLite stub ledger; not full DB/PG or real outcomes"}
+Preserved G2 controlled fingerprint receipt readback only; full native Vitest/PG NOT_RUN.
