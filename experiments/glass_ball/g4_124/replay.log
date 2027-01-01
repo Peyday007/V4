@@ -1,0 +1,9 @@
+saved actual itemized gap ('PRICE', 'COST') PASS
+standalone direct operator cost ('COST', 'COST') PASS
+no recorded price search ('PRICE', 'PRICE') PASS
+retry eligible provider failure ('PRICE', 'PRICE') PASS
+exhausted provider attempt ('PRICE', 'COST') PASS
+customer cost not operator ('PRICE', 'PRICE') PASS
+cost verified not missing ('PRICE', 'PRICE') PASS
+wrong lifecycle facet ('PRICE', 'PRICE') PASS
+8/8 exact source-slice conditional cases, no external call, controlled receipt and topic adapter.
