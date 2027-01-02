@@ -49,6 +49,10 @@ class GateContract(unittest.TestCase):
                 return run.stdout + run.stderr
 
             git('init','-q')
+            (root/'.github').mkdir()
+            (root/'.github/brain-objectives.json').write_text(json.dumps(
+                {'saved evidence':'test_delivery.Transfer.test_transfer'}))
+            (app/'test_delivery.py').write_text(TEST)
             producer = app / 'collect.py'
             producer.write_text("print('success')\n")
             base = commit()

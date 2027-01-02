@@ -96,8 +96,9 @@ def small_fix(base, head, paths):
 RUN = """
 import json, sys, unittest
 from pathlib import Path
-module, output = sys.argv[1:]
-suite = unittest.defaultTestLoader.loadTestsFromName(module)
+module, output, *required = sys.argv[1:]
+loader = unittest.defaultTestLoader
+suite = loader.loadTestsFromNames(required) if required else loader.loadTestsFromName(module)
 def ids(s):
     for t in s:
         if isinstance(t, unittest.TestSuite):
@@ -165,7 +166,7 @@ def contract(base, head, paths):
         parent = commit
     first = commits[0].split()[0]
     require(str(PLAN) in changed(base,first), 'missing plan in first commit')
-    plan = json.loads(git('show',f'{first}:{PLAN}'))
+    plan = json.loads(git('show',f'{first}:{PLAN}'), object_pairs_hook=unique)
     fields = [plan.get(k) for k in ('outcome','producer','consumer','failure','proof','rollback')]
     require(all(isinstance(v,str) and len(v.split()) >= 4 for v in fields)
             and len(set(fields)) == len(fields), 'incomplete integration plan')
@@ -184,14 +185,58 @@ def contract(base, head, paths):
     verify(base,test,plan)
 
 
+OBJECTIVES = '.github/brain-objectives.json'
+
+
+def unique(items):
+    require(len(items) == len(dict(items)), 'duplicate objective or plan key')
+    return dict(items)
+
+
+def required_tests(base, paths):
+    # Read independently of the implementation plan. A PR may add obligations
+    # but cannot remove, replace or edit a previously required test.
+    require(git('ls-tree',base,'--',OBJECTIVES), 'missing base objectives')
+    original = json.loads(git('show',f'{base}:{OBJECTIVES}'), object_pairs_hook=unique)
+    require(isinstance(original,dict) and original, 'empty base objectives')
+    policy = Path(OBJECTIVES)
+    require(policy.is_file() and not policy.is_symlink(), 'missing objectives')
+    active = json.loads(policy.read_bytes(), object_pairs_hook=unique)
+    require(isinstance(active,dict) and original.items() <= active.items(),
+            'cannot weaken base objectives')
+    for name, case in active.items():
+        require(name.strip() and isinstance(case,str) and
+                re.fullmatch(r'test_\w+\.\w+\.test_\w+',case), 'invalid objective')
+        path = APP / (case.split('.')[0]+'.py')
+        require(path.is_file() and not path.is_symlink(), 'missing objective test')
+        if name in original:
+            require(str(path) not in paths and
+                    git('show',f'{base}:{path}') == path.read_bytes(),
+                    'changed base objective test: '+str(path))
+    require(len(set(active.values())) == len(active), 'duplicate objective test')
+    return sorted(active.values())
+
+
+def verify_required(cases):
+    with tempfile.TemporaryDirectory() as d:
+        output = Path(d)/'results.json'
+        result = subprocess.run([sys.executable,'-B','-c',RUN,'',str(output),*cases],cwd=APP)
+        require(result.returncode == 0 and output.is_file(), 'required test missing or incomplete')
+        ran, failed = json.loads(output.read_bytes())
+        require(sorted(ran) == cases and not failed, 'independent objective failed')
+        print('Independent outcomes verified:',len(cases))
+
+
 def main(base,head):
     paths = changed(base,head)
     require(git('merge-base',base,head).decode().strip() == base,
             'refresh the branch on the current base before verification')
+    cases = required_tests(base, paths)
     if paths and paths <= DATA:
         publication(base)
     else:
         contract(base,head,paths)
+    verify_required(cases)
 
 
 if __name__ == '__main__':
