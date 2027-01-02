@@ -443,7 +443,7 @@ export function writeCheckpoint(s: Store, l: LedgerLike, owner: ClaimRecord['own
     const sourceRecord = record.checkpoint?.sourceRecord;
     if (sourceRecord && (!sameRegisteredRequirement(record.checkpoint!, { owner, requirements }))) return null;
     // A replacement worker's checkout describes the supervisor, not the assignment.
-    const pinned = l.sessionId !== origin && record.checkpoint?.repo ? record.checkpoint : null;
+    const pinned = l.sessionId !== origin ? record.checkpoint : null;
     if ((holder?.checkpointId != null || holder?.checkpointVersion != null) && (holder.checkpointId !== record.checkpoint?.id ||
         holder.checkpointVersion !== recordVersion(record.checkpoint))) return null;
     const checkpoint = {
@@ -732,10 +732,16 @@ export function takeLease(s: Store, origin: string, session: string, nowMs: numb
     const k: Continuation = existing ?? { origin, leases: [] };
     const last = k.leases.at(-1);
     // A live lease blocks, unless it is the one the caller saw ended by its holder's claim (still the last one).
-    if (k.cancelled) return null;
+    if (k.origin !== origin || k.cancelled) return null;
     if (renewalClock && (last?.session !== session ||
         !(Date.parse(last.until) > Math.max(nowMs, Date.parse(renewalClock()))) ||
         nowMs + CONTINUATION_LEASE_MS < Date.parse(last.until))) return null;
+    if (renewalClock && last) {
+      if ((last.checkpointId != null || last.checkpointVersion != null) &&
+          (!checkpointId || last.checkpointId !== checkpointId ||
+            last.checkpointVersion !== recordVersion(k.checkpoint))) return null;
+      if (last.rejectedClaimId != null && last.rejectedClaimId !== rejectedClaimId) return null;
+    }
     if (last && Date.parse(last.until) > nowMs && last.session !== session && last.session !== endedBy) return null;
     if (checkpointId && k.checkpoint?.id !== checkpointId) return null;
     const lease = {

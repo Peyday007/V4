@@ -67,9 +67,9 @@ test('continue refuses a mismatched or expired interrupted renewal before changi
     checkpointId: checkpoint.id, checkpointVersion: createHash('sha256').update(JSON.stringify(checkpoint)).digest('hex') };
   const ledgerFile = path.join(dir, '.claude/finish-job/worker.json');
   fs.mkdirSync(path.dirname(ledgerFile), { recursive: true });
-  const run = (claimId, until) => {
+  const run = (claimId, until, checkpointVersion = lease.checkpointVersion) => {
     fs.writeFileSync(ledgerFile, JSON.stringify({ continuation: { origin: 'origin', claimId } }));
-    const raw = JSON.stringify({ origin: 'origin', checkpoint, leases: [{ ...lease, until }] });
+    const raw = JSON.stringify({ origin: 'origin', checkpoint, leases: [{ ...lease, until, checkpointVersion }] });
     s.put(key, raw, 'fixture');
     const result = spawnSync(process.execPath, ['--input-type=module', '-e',
       `import {main} from ${JSON.stringify(path.join(root, 'scripts/engineering-trial.mts'))};
@@ -87,6 +87,9 @@ test('continue refuses a mismatched or expired interrupted renewal before changi
     assert.match(result.stdout, /renewal requires the live lease/);
     assert.equal(s.get(key), raw);
   }
+  const stale = run('saved', lease.until, 'replaced');
+  assert.equal(stale.result.status, 1, stale.result.stdout + stale.result.stderr);
+  assert.equal(s.get(key), stale.raw);
   const { result } = run('saved', lease.until);
   assert.equal(result.status, 0, result.stdout + result.stderr);
   const saved = JSON.parse(s.get(key));
