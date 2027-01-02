@@ -1,6 +1,7 @@
 """Reopen the actual public output for bounded CPU preparation. No inference."""
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -31,20 +32,35 @@ def defer_readable(plan, receipts):
     return defer_queries(plan, readable_queries(plan, receipts))
 
 
+def attempted_keys(receipt):
+    keys = {preflight.fingerprint(q) for q in receipt.get('queries', [])}
+    outcomes = receipt.get('query_outcomes')
+    if isinstance(outcomes, dict):
+        keys.update(outcomes)
+    return keys
+
+
+def valid_digest(value):
+    return isinstance(value, str) and re.fullmatch('[a-f0-9]{64}', value)
+
+
 def readable_queries(plan, receipts):
+    # Reconcile each attempted key with its own batch. Later attempts supersede earlier ones.
     readable = set()
     for receipt in receipts:
-        attempted = {(name, q['kind'], q['phrase'], q.get('decision_target'))
-                     for q in receipt['queries'] for name in q['candidates']}
-        readable.update(attempted & {
-            (r['candidate'], r['kind'], r['phrase'], r['decision_target'])
-            for r in receipt['source_checks'] if r.get('text_sha256')
-        })
-
-    def covered(q):
-        return all((name, q['kind'], q['phrase'], q.get('decision_target')) in readable
-                   for name in q['candidates'])
-    return {preflight.fingerprint(q) for q in plan['queries'] if covered(q)}
+        outcomes = receipt.get('query_outcomes')
+        checks = {(r['candidate'], r['kind'], r['phrase'], r['decision_target'])
+                  for r in receipt.get('source_checks', []) if valid_digest(r.get('text_sha256'))}
+        readable.difference_update(attempted_keys(receipt))
+        for q in receipt.get('queries', []):
+            key = preflight.fingerprint(q)
+            if 'query_outcomes' in receipt and (not isinstance(outcomes,dict)
+                    or outcomes.get(key) != 'READABLE_UNVERIFIED'):
+                continue
+            if q['candidates'] and all((name, q['kind'], q['phrase'], q.get('decision_target')) in checks
+                                       for name in q['candidates']):
+                readable.add(key)
+    return readable & {preflight.fingerprint(q) for q in plan['queries']}
 
 
 def defer_queries(plan, covered):
@@ -111,7 +127,14 @@ def prepare(directory, output, sources, prior=None, starting_digest=None, packet
                 and last.get('routing_sha256') == route
                 and last.get('authority') == 'UNVERIFIED_FREE_PREPARATION_ONLY'
                 and 'covered_queries' in last):
-            covered.update(last['covered_queries'])
+            batches = [last]
+            if (first and first.get('ledger_sha256') == producer_input
+                    and first.get('routing_sha256') == route
+                    and first.get('authority') == last['authority']):
+                batches.insert(0, first)
+            attempted = set().union(*(attempted_keys(batch) for batch in batches))
+            covered.update(set(last['covered_queries']) - attempted)
+            covered.update(set(last['covered_queries']) & readable_queries(plan, batches))
         else:
             _, carried = advance_published(plan, first, last, producer_input, published_digest)
             if carried:
@@ -143,6 +166,7 @@ def prepare(directory, output, sources, prior=None, starting_digest=None, packet
                    prior_ledger_sha256=starting_digest if reused else None,
                    packet_sha256=preflight.fingerprint(result),
                    attempted=result['attempted_queries'], errors=len(result['retrieval_errors']),
+                   query_outcomes=result['query_outcomes'],
                    prepared=result['prepared_candidate_count'], screened=result['question_screened_candidate_count'],
                    authority='UNVERIFIED_FREE_PREPARATION_ONLY',
                    source_checks=[{k:r.get(k) for k in ('candidate','kind','phrase','decision_target','url','text_sha256','status','window_start_word')}
