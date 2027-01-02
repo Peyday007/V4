@@ -1,0 +1,310 @@
+{
+  "observation_utc": "2027-01-02 03:18:37 UTC",
+  "source": {
+    "base": "25dbd0434e2113793480d5e78f3e2c58561aeb84",
+    "staged64": "92d8cabc497bfd7d4da15ebeaf929dc4a93e27b9",
+    "staged63": "75d70a8608dd16b9f38772bf026643686e791188",
+    "baseLedger": "a1f58010b97751f90114a7ad4436552d6de11d88",
+    "stage64Ledger": "1f74652a5a0503836f6eb681812e0c275eb21a98",
+    "stage63Ledger": "79bd349f9b5f5510d4a73d6838e8294483b1d6d9",
+    "baseStatus": "0c30274b8b7bb06224ecf8f4f6518fc816fb475f",
+    "stage64Status": "4e5b427844666d51bf77af9ca12d1d747d7e258a"
+  },
+  "receipt": "Independent remote Git blob line ranges (claims/cycles/research decisions/public discovery leads), decoded complete JSON sections; same blob SHA reported for each range on corresponding exact commit. No complete ledger SHA recomputation or native artifact bytes downloaded in this environment.",
+  "claims": {
+    "base": 233,
+    "stage64": 239,
+    "stage63": 239,
+    "unchangedBase": 233,
+    "distinctStage64Pairs": 239,
+    "distinctStage63Pairs": 239,
+    "newPairsEach": 6,
+    "newPairOverlap": 1,
+    "stage63OnlyNewPairs": 5,
+    "stage64OnlyNewPairs": 5,
+    "numericReadyNew": 0,
+    "newClaimCycleMembershipExactlyOnce": 6,
+    "newClaimDecisionMembershipExactlyOnce": 6
+  },
+  "cycles": {
+    "base": 460,
+    "stage64": 487,
+    "baseExactPrefix": true,
+    "uniqueStage64": 487,
+    "new": 27,
+    "firstNew": "model-2027-01-02T01:40:20.605928+00:00",
+    "lastNew": "model-2027-01-02T02:16:31.620638+00:00"
+  },
+  "leads": {
+    "base": 96,
+    "stage64": 116,
+    "stage63": 118,
+    "oldUnchanged": 96,
+    "new64": 20,
+    "new63": 22,
+    "newOverlap": 11,
+    "stage63Absent64": 11,
+    "stage64Absent63": 9
+  },
+  "decisions": {
+    "base": 412,
+    "stage64": 460,
+    "baseExactPrefix": true,
+    "pairsAll": 460,
+    "pairsNew": 48,
+    "distinctIds": 46,
+    "repeats": [
+      [
+        "68ffab284cc9ea52c77b04e5",
+        2
+      ],
+      [
+        "fadb2eda0e54f1ff2a0d7c93",
+        2
+      ]
+    ],
+    "first": "2027-01-02T01:39:31.396753+00:00",
+    "last": "2027-01-02T02:16:32.538689+00:00",
+    "spanSeconds": 2221.142,
+    "elapsedSum": 2150.118,
+    "methods": {
+      "decisive_unknown_search": {
+        "events": 4,
+        "failed": 0,
+        "claimEvents": 0,
+        "claims": 0,
+        "leadEvents": 4,
+        "leads": 10,
+        "sec": 9.694,
+        "failSec": 0,
+        "reviewResolved": 0,
+        "facetProgress": 0
+      },
+      "direct_source": {
+        "events": 22,
+        "failed": 17,
+        "claimEvents": 5,
+        "claims": 6,
+        "leadEvents": 0,
+        "leads": 0,
+        "sec": 1031.396,
+        "failSec": 567.066,
+        "reviewResolved": 0,
+        "facetProgress": 3
+      },
+      "independent_candidate_review": {
+        "events": 3,
+        "failed": 0,
+        "claimEvents": 0,
+        "claims": 0,
+        "leadEvents": 0,
+        "leads": 0,
+        "sec": 195.94,
+        "failSec": 0,
+        "reviewResolved": 2,
+        "facetProgress": 0
+      },
+      "priority_assessment": {
+        "events": 3,
+        "failed": 0,
+        "claimEvents": 0,
+        "claims": 0,
+        "leadEvents": 0,
+        "leads": 0,
+        "sec": 150.05,
+        "failSec": 0,
+        "reviewResolved": 3,
+        "facetProgress": 0
+      },
+      "computed_unit_economics": {
+        "events": 7,
+        "failed": 0,
+        "claimEvents": 0,
+        "claims": 0,
+        "leadEvents": 0,
+        "leads": 0,
+        "sec": 748.468,
+        "failSec": 0,
+        "reviewResolved": 3,
+        "facetProgress": 0
+      },
+      "linked_gap_discovery": {
+        "events": 5,
+        "failed": 5,
+        "claimEvents": 0,
+        "claims": 0,
+        "leadEvents": 0,
+        "leads": 0,
+        "sec": 6.172,
+        "failSec": 6.172,
+        "reviewResolved": 0,
+        "facetProgress": 0
+      },
+      "bounded_public_search": {
+        "events": 4,
+        "failed": 0,
+        "claimEvents": 0,
+        "claims": 0,
+        "leadEvents": 4,
+        "leads": 10,
+        "sec": 8.398,
+        "failSec": 0,
+        "reviewResolved": 0,
+        "facetProgress": 0
+      }
+    },
+    "failed": 22,
+    "claimBearingEvents": 5,
+    "claimIds": [
+      {
+        "id": "source-a07d59f89dba0f0f",
+        "events": 1,
+        "priorEvents": 0
+      },
+      {
+        "id": "source-138de2b608e4c7d3",
+        "events": 1,
+        "priorEvents": 0
+      },
+      {
+        "id": "source-7c0980abc10941a8",
+        "events": 1,
+        "priorEvents": 0
+      },
+      {
+        "id": "source-09c3988a71c74dd6",
+        "events": 1,
+        "priorEvents": 0
+      },
+      {
+        "id": "source-47b19c1b862daf9c",
+        "events": 1,
+        "priorEvents": 0
+      },
+      {
+        "id": "source-a22b8ee5e1b0c612",
+        "events": 1,
+        "priorEvents": 0
+      }
+    ],
+    "newLeads": 20,
+    "facetProgress": 3,
+    "reviewResolved": 8,
+    "refinement": 0,
+    "operator": [
+      {
+        "id": "0d7f6c30b604273148c50b89",
+        "claim": 0,
+        "lead": 2,
+        "failed": false,
+        "elapsed": 3.359
+      },
+      {
+        "id": "c1de19ccdfc01b274638032e",
+        "claim": 0,
+        "lead": 0,
+        "failed": true,
+        "elapsed": 77.256
+      },
+      {
+        "id": "3bcf5e61eae05e3012026b82",
+        "claim": 0,
+        "lead": 0,
+        "failed": true,
+        "elapsed": 42.124
+      }
+    ]
+  },
+  "qualification": {
+    "qualified": [
+      0,
+      0
+    ],
+    "independentlyQualified": [
+      0,
+      0
+    ],
+    "authenticated": [
+      0,
+      0
+    ],
+    "comparable": [
+      0,
+      0
+    ],
+    "greenLight": [
+      false,
+      false
+    ]
+  },
+  "known_repeated": {
+    "id": "fadb2eda0e54f1ff2a0d7c93",
+    "method": "computed_unit_economics",
+    "model": "franchise_brokerage",
+    "fingerprint": "b2e10d6aed33f95c53fdaa4d81852da67af40846c1bfbfafd48da24b33b7bf28",
+    "last_attempt": [
+      452,
+      452
+    ],
+    "completed_at": [
+      "2027-01-02T02:06:37.400244+00:00",
+      "2027-01-02T02:16:18.327792+00:00"
+    ],
+    "elapsed_seconds": [
+      190.816,
+      168.815
+    ],
+    "sum_seconds": 359.631,
+    "intervening_other_model_decisions": 19,
+    "each_new_claim_or_lead_or_facet_or_refinement_or_review_resolution": false,
+    "scope": "Observed same selection identity/fingerprint twice, not proof second execution could safely be eliminated under all circumstances."
+  },
+  "control": {
+    "id": "68ffab284cc9ea52c77b04e5",
+    "method": "independent_candidate_review",
+    "elapsed_seconds": [
+      76.345,
+      68.621
+    ],
+    "reviewResolved": [
+      false,
+      true
+    ],
+    "note": "Same ID/fingerprint can make different progress; do not globally dedup by decision ID."
+  },
+  "native": {
+    "run": 53230602840,
+    "discoveryJob": 164842550811,
+    "freeJob": 164855671654,
+    "intakeArtifact": {
+      "id": 18438262138,
+      "created_at": "2027-01-02T01:38:34Z",
+      "digest": "aa043abaf1242410f664e03126a3add5a4cc70afe51e9b07ee0e742f352aabae"
+    },
+    "publicArtifact": {
+      "id": 18438749649,
+      "created_at": "2027-01-02T02:16:36Z",
+      "digest": "3bdee96fcef4f0224032eacd62a4cc7bad38cb93ffb2dbab994caa451aca93da"
+    },
+    "freeArtifact": {
+      "id": 18439683060,
+      "created_at": "2027-01-02T02:17:16Z",
+      "digest": "26b3d1b03ec5279f0d6c67b72065f937a55b9f07f349cf30d55d9721306f721f"
+    },
+    "intakeToPublic_sec": 2282,
+    "publicToFree_sec": 40,
+    "intakeToFree_sec": 2322,
+    "artifactMilestonesOnly": true,
+    "freeReportSource": "V4 #2 #8297278157",
+    "freeReport": {
+      "candidates": 140,
+      "routed": 138,
+      "attempted": 36,
+      "retrievalErrors": 37,
+      "prepared": 32,
+      "textScreened": 23
+    }
+  },
+  "independent_data_verdict": "Scoped ledger integrity PASS for claims/cycles/decision prefixes and distinct event pair IDs, existing leads unchanged, zero qualified. Preserve #63 distinct evidence before reconciliation; no approval, merge, commercial evidence acceptance, adoption, or throughput gain.",
+  "next": "Existing G1 source owner challenge no-progress same-fingerprint computed_unit_economics second execution and direct_source failures. Keep required independent review and later changed-input retries; reuse #7/PR15 review and existing G1 lane, no duplicate producer. Matched quality/cost/first-qualified proof missing."
+}
