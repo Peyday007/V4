@@ -120,7 +120,10 @@ r = unittest.TextTestRunner(verbosity=2).run(suite)
 if (not cases or len(cases) != len(set(cases)) or len(cases) != r.testsRun
         or r.errors or r.skipped or r.expectedFailures or r.unexpectedSuccesses):
     sys.exit(2)
-failed = sorted({getattr(t, 'test_case', t).id().removeprefix(module + '.') for t,_ in r.failures})
+def parent(test):
+    candidate = getattr(test, 'test_case', None)
+    return candidate if isinstance(candidate, unittest.TestCase) else test
+failed = sorted({parent(t).id().removeprefix(module + '.') for t,_ in r.failures})
 Path(output).write_text(json.dumps([cases,failed]))
 """
 
