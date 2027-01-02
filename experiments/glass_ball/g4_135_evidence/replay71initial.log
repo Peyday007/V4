@@ -1,0 +1,5 @@
+ledger 3b26b8fdc64c862a7901988d494f49ad4b7d78a402801e2fd5d1af72ae3aedb3 route 370b02a521028395e2ccbef01a66e70a8390df40ffb71dfef634a5d05649635d questions 346 historical 166 new_readable 20 total 186 pending 160
+outcomes {'READABLE_UNVERIFIED': 20, 'RETRIEVAL_FAILED_UNKNOWN': 16} errors 37 checks 48 screened 16 prepared 20
+positions [2, 10, 12, 17, 53, 71, 74, 125, 129, 131, 134, 136, 165, 172, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202]
+prior_attempted_failed_retry 14 new_to_70 22 retry_dispositions {'RETRIEVAL_FAILED_UNKNOWN': 14}
+PASS actual #71 new route/outcome reader carries exact legacy published #70, all attempted outcomes and same-question checks reconcile, no already readable repeated; no authenticated source review

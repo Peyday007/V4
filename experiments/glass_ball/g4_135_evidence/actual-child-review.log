@@ -1,0 +1,10 @@
+network denied (seccomp) EPERM
+running child {"exitCode":null,"signalCode":null,"killed":false,"before":[true,false,true],"after":[true,false,true]}
+externally signal-terminated before grant {"exitCode":null,"signalCode":"SIGTERM","killed":false,"before":[true,false,true],"after":[false,true,false]}
+normal exit 0 {"exitCode":0,"signalCode":null,"killed":false,"before":[false,true,false],"after":[false,true,false]}
+normal exit 2 {"exitCode":2,"signalCode":null,"killed":false,"before":[false,true,false],"after":[false,true,false]}
+spawn error ENOENT {"exitCode":-2,"signalCode":null,"killed":false,"before":[false,true,false],"after":[false,true,false]}
+ready resistant child {"exitCode":null,"signalCode":null,"killed":false,"before":[true,false,true],"after":[true,false,true]}
+requested termination but child still alive {"exitCode":null,"signalCode":null,"killed":true,"before":[true,false,true],"after":[false,true,false]}
+resistant child still alive after timeout; patch blocks grant, does not force exit; no full-launch timeout claim
+PASS source-slice predicates: 7 observed process states; external SIGTERM and requested timeout state now vetoed; controls preserved; all test children disposed

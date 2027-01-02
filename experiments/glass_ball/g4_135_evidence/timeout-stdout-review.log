@@ -1,0 +1,2 @@
+OBSERVED timeout callback sent SIGTERM; hostile disposable child ignored it; no stdout; exact read loop still pending and finally unreachable after 180ms; grant veto false eligibility, no grant attempted
+External test-only SIGKILL made stdout loop return and disposed child. Full launcher not run. Narrow signal patch prevents grant after requested termination, but not timeout/cleanup liveness.
