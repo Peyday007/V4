@@ -24,6 +24,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
+import { carrierHead, eligible, nativeOrigin } from './native-start.mjs';
 import { PRIVATE_TRIAL_REMOTE, privateTrialGitArgs, verifyPrivateTrialDestination } from './engineering-trial-destination.mjs';
 import {
   ADJUDICATION_DELAY_MS, adjudicatorInputs, gateVerdict, judgeInputs, outcomeLabel, scoreTrial, trialAcceptance,
@@ -392,12 +393,16 @@ interface AssignmentCheckpoint {
   sourceRecord?: ClaimRecord['sourceRecord'];
 }
 
+interface NativeGrant {
+  origin: string; session: string; destination: string; revision: string; issued: number; checkpoint: string;
+}
 export interface Continuation {
+  nativeGrant?: NativeGrant;
   origin: string;
   checkpoint?: AssignmentCheckpoint;
   cancelled?: boolean;
   terminalClaim?: { id: string; session: string; at: string };
-  leases: { session: string; at: string; until: string; checkpointId?: string; checkpointVersion?: string; rejectedClaimId?: string }[];
+  leases: { session: string; at: string; until: string; checkpointId?: string; checkpointVersion?: string; rejectedClaimId?: string; nativeStart?: NativeGrant }[];
 }
 const contPath = (origin: string) => `continuations/${origin}.json`;
 const recordVersion = (record: Continuation | AssignmentCheckpoint | null | undefined) =>
@@ -722,7 +727,7 @@ export function assignmentStatus(s: Store, nowMs = Date.now(), onlyOrigin?: stri
 }
 
 /** Take (or renew) the lease on an assignment. Two sessions cannot both find it free: the write is compare-and-set. */
-export function takeLease(s: Store, origin: string, session: string, nowMs: number, at: string, endedBy?: string, checkpointId?: string, expectedVersion?: string | null, rejectedClaimId?: string, renewalClock?: () => string): Continuation | null {
+export function takeLease(s: Store, origin: string, session: string, nowMs: number, at: string, endedBy?: string, checkpointId?: string, expectedVersion?: string | null, rejectedClaimId?: string, renewalClock?: () => string, admitNative?: (grant: NativeGrant) => boolean): Continuation | null {
   let taken: Continuation | null = null;
   const written = s.update(contPath(origin), `engineering trial: ${session} continues ${origin}`, (cur) => {
     const existing: Continuation | null = cur ? JSON.parse(cur) : null;
@@ -744,12 +749,18 @@ export function takeLease(s: Store, origin: string, session: string, nowMs: numb
     }
     if (last && Date.parse(last.until) > nowMs && last.session !== session && last.session !== endedBy) return null;
     if (checkpointId && k.checkpoint?.id !== checkpointId) return null;
+    if (admitNative && (!k.nativeGrant || renewalClock || !checkpointId ||
+        k.nativeGrant.session !== session || k.nativeGrant.origin !== origin ||
+        k.nativeGrant.checkpoint !== recordVersion(k.checkpoint) ||
+        k.leases.some(l => l.session === session) || !admitNative(k.nativeGrant))) return null;
     const lease = {
+      ...(admitNative ? {nativeStart: k.nativeGrant} : {}),
       session, at, until: new Date(nowMs + CONTINUATION_LEASE_MS).toISOString(),
       ...(checkpointId && k.checkpoint ? { checkpointId, checkpointVersion: recordVersion(k.checkpoint)! } : {}),
       ...(rejectedClaimId ? { rejectedClaimId } : {}),
     };
     taken = { ...k, leases: renewalClock ? [...k.leases.slice(0, -1), { ...lease, at: last!.at }] : [...k.leases, lease] };
+    delete taken.nativeGrant;
     return `${JSON.stringify(taken, null, 2)}\n`;
   });
   // The compare-and-set callback may run again after a losing push. Only a landed update owns the lease.
@@ -790,6 +801,8 @@ export function freshScheduledLedger(l: SessionLedger | null): boolean {
 
 export function main(argv: string[], root = process.cwd(), now = () => new Date().toISOString()): { code: number; out: string } {
   const [cmd, id] = argv;
+  if (cmd === 'continue' && process.env.CODEX_THREAD_ID && process.env.CLAUDE_CODE_SESSION_ID)
+    return {code: 1, out: 'refused: ambiguous continuation identity'};
   const destination = verifyPrivateTrialDestination(root);
   // V4 inherits existing assignments. Never seed a second pilot or write to the public origin.
   if (!destination && !process.env['ENGINEERING_TRIAL_STORE']) {
@@ -1018,14 +1031,21 @@ export function main(argv: string[], root = process.cwd(), now = () => new Date(
     if (renewing && ['DONE', 'CANCELLED', 'DISMISSED', 'DELIVERED'].includes(ledger?.status ?? '')) {
       return { code: 1, out: `refused: this session's continuation of ${u.origin} is closed (${ledger?.status}); a fresh scheduled session takes it over` };
     }
-    if (!renewing && !freshScheduledLedger(ledger)) {
+    const native = !renewing && nativeOrigin(ledger);
+    if (native && (native !== id || !destination || u.verdict !== 'INTERRUPTED' || u.leasedBy))
+      return {code: 1, out: 'refused: native recovery requires the original unheld private checkpoint'};
+    if (native && !read<Continuation>(s, contPath(u.origin))?.nativeGrant)
+      return {code: 1, out: 'native launcher grant pending'};
+    if (!native && !renewing && !freshScheduledLedger(ledger)) {
       return { code: 1, out: 'refused: a continuation starts from the scheduled prompt\'s untouched ledger (this session\'s ledger is missing, closed, already worked on, or an owner\'s own assignment)' };
     }
     let lease: Continuation | null;
     const interrupted = u.verdict === 'INTERRUPTED';
     try {
       lease = takeLease(s, u.origin, me, nowMs, selectedAt, u.leaseEndedBy,
-        interrupted ? u.claimId : undefined, u.recordVersion, interrupted ? undefined : u.claimId, renewing ? now : undefined);
+        interrupted ? u.claimId : undefined, u.recordVersion, interrupted ? undefined : u.claimId, renewing ? now : undefined,
+        native ? grant => eligible(grant, readLedger(root, me), u.origin, me, destination!.id,
+          carrierHead(root), Date.parse(now())) : undefined);
     } catch (e) { return { code: 1, out: `the lease could not be written: ${(e as Error).message}` }; }
     if (!lease) return { code: 1, out: `${u.origin} changed or was taken by another session first` };
     const c = u.verdict === 'INTERRUPTED' ? lease.checkpoint! : need(u.claimId);
@@ -1034,7 +1054,7 @@ export function main(argv: string[], root = process.cwd(), now = () => new Date(
     let built = renewing ? 'kept (renewal)' : 'not built';
     if (!renewing) {
       const hook = path.join(root, '.claude/hooks/finish-job.mjs');
-      const r = fs.existsSync(hook) ? spawnSync(process.execPath, [hook, 'init', '--continuation'], { cwd: root, encoding: 'utf8', env: { ...process.env, FINISH_JOB_ROOT: root }, timeout: 60_000 }) : null;
+      const r = fs.existsSync(hook) ? spawnSync(process.execPath, [hook, 'init', '--continuation'], { cwd: root, encoding: 'utf8', env: { ...process.env, FINISH_JOB_ROOT: root, ...(native ? {FINISH_JOB_STOP_DRIVER:'codex'} : {}) }, timeout: 60_000 }) : null;
       built = !r ? 'no finish hook in this checkout' : r.status === 0 ? 'built' : `refused: ${(r.stdout || r.stderr || '').trim().slice(0, 300)}`;
     }
     const restored = readLedger(root, me);
