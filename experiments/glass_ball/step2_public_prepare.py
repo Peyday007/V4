@@ -24,16 +24,50 @@ def advance(plan, prior, starting_digest):
     batch = prior.get('queries')
     if batch != queries[:WIDTH] or prior.get('attempted') != len(batch):
         return plan, 0
-    readable = {(r['candidate'], r['kind'], r['phrase'], r['decision_target'])
-                for r in prior['source_checks'] if r.get('text_sha256')}
+    return defer_readable(plan, [prior])
+
+
+def defer_readable(plan, receipts):
+    queries = plan['queries']
+    readable = set()
+    for receipt in receipts:
+        attempted = {(name, q['kind'], q['phrase'], q.get('decision_target'))
+                     for q in receipt['queries'] for name in q['candidates']}
+        readable.update(attempted & {
+            (r['candidate'], r['kind'], r['phrase'], r['decision_target'])
+            for r in receipt['source_checks'] if r.get('text_sha256')
+        })
+
     def covered(q):
         return all((name, q['kind'], q['phrase'], q.get('decision_target')) in readable
                    for name in q['candidates'])
     # Failed questions retain priority. Never mark a search as completed.
-    pending = [q for q in batch if not covered(q)] + queries[len(batch):]
+    pending = [q for q in queries if not covered(q)]
     if not pending:
         return plan, 0
-    return dict(plan, queries=pending + [q for q in batch if covered(q)]), len(queries)-len(pending)
+    return dict(plan, queries=pending + [q for q in queries if covered(q)]), len(queries)-len(pending)
+
+
+def advance_published(plan, initial, final, starting_digest, published_digest):
+    """Replay both batches of an authenticated producing run on its published ledger."""
+    if not initial or not final or final.get('ledger_sha256') != published_digest:
+        return plan, 0
+    continued, carried = advance(plan, initial, starting_digest)
+    limit = min(WIDTH, len(plan['queries']) - carried)
+    if (final.get('authority') != 'UNVERIFIED_FREE_PREPARATION_ONLY'
+            or final.get('routing_sha256') != routing_hash(plan)
+            or final.get('carried_readable_queries') != carried
+            or final.get('prior_ledger_sha256') != (starting_digest if carried else None)
+            or final.get('queries') != continued['queries'][:limit]
+            or final.get('attempted') != limit
+            or initial.get('ledger_sha256') != starting_digest
+            or initial.get('routing_sha256') != routing_hash(plan)):
+        return plan, 0
+    if initial.get('queries') != plan['queries'][:WIDTH] or initial.get('attempted') != len(initial['queries']):
+        return plan, 0
+    if initial.get('authority') != 'UNVERIFIED_FREE_PREPARATION_ONLY':
+        return plan, 0
+    return defer_readable(plan, [initial, final])
 
 
 def routing_hash(plan):
