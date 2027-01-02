@@ -79,3 +79,17 @@ class Refill(unittest.TestCase):
                 self.assertEqual(second['attempted'],36)
                 self.assertGreater(second['carried_readable_queries'],0)
                 self.assertNotEqual(second['queries'],first['queries'])
+                # Reopen the published ledger in another call, then continue from
+                # the newly selected batch rather than the original prefix.
+                history = (first, second, first['ledger_sha256'])
+                step.prepare('.', receipt, Sources(), history=history)
+                third = json.loads(receipt.read_text())
+                self.assertEqual(third['historically_carried_queries'], 72)
+                self.assertFalse(set(third['covered_queries']) <= set(second['covered_queries']))
+                step.prepare('.', receipt, Sources(), third, third['ledger_sha256'],
+                             history=history)
+                fourth = json.loads(receipt.read_text())
+                self.assertEqual(fourth['carried_readable_queries'], 36)
+                self.assertEqual(fourth['historically_carried_queries'], 72)
+                self.assertFalse({q['phrase'] for q in third['queries']} &
+                                 {q['phrase'] for q in fourth['queries']})
