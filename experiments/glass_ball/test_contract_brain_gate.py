@@ -62,6 +62,7 @@ class GateContract(unittest.TestCase):
                         failure='Successful process drops the packet before handoff.',
                         proof='Check exact contents in a different process on reload.',
                         rollback='Hold the merge and keep the original collector.',
+                        checks={'Transfer.test_transfer':'The consumer reopens exact evidence.'},
                         test='test_contract_packet.py', files=[DIR+'/collect.py'])
             (app / 'integration-plan.json').write_text(json.dumps(plan))
             test = app / plan['test']
