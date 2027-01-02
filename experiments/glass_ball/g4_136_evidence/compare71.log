@@ -1,0 +1,26 @@
+#70 decisions 48 summed_elapsed 1529.602 reported_failed 26 reported_failed_sec 305.318 economics 2 economics_sec 240.221 advances {'facet_progress': 0, 'refinement_progress': 0, 'review_resolved': 0, 'scoped_reuse': 0}
+raw_new_lead_ids 17 raw_new_claim_ids 2 raw_new_hypotheses 2 qualifications 0 0 0 0
+kind direct_probe 17 422.977 reported failed 15
+kind hypothesis 3 735.194 reported failed 0
+kind linked_probe 11 16.694 reported failed 11
+kind priority_review 1 82.54 reported failed 0
+kind source_search 14 31.976 reported failed 0
+kind unit_economics 2 240.221 reported failed 0
+economics 90df5e1131e77dbf6fc91428 e1b1d593f1f2d574928b4131c1b349e12e2b798a6a543f3ac4178e766b731156 121.216 False
+economics 90df5e1131e77dbf6fc91428 e1b1d593f1f2d574928b4131c1b349e12e2b798a6a543f3ac4178e766b731156 119.005 False
+#71 decisions 48 summed_elapsed 1735.335 reported_failed 22 reported_failed_sec 262.221 economics 3 economics_sec 428.687 advances {'facet_progress': 2, 'refinement_progress': 0, 'review_resolved': 0, 'scoped_reuse': 0}
+raw_new_lead_ids 18 raw_new_claim_ids 8 raw_new_hypotheses 2 qualifications 0 0 0 0
+kind direct_deep 4 158.613 reported failed 3
+kind direct_probe 15 412.526 reported failed 9
+kind hypothesis 3 481.594 reported failed 0
+kind linked_deep 1 0.986 reported failed 1
+kind linked_probe 9 10.089 reported failed 9
+kind priority_review 4 214.635 reported failed 0
+kind source_search 9 28.205 reported failed 0
+kind unit_economics 3 428.687 reported failed 0
+economics 4c1ddcc2e367bca75cba874d 7ee9162f6ae26bf51de98ba72b37d6450b0481beee6524ce487484b7b2872c93 128.27 False
+economics 4c1ddcc2e367bca75cba874d 7ee9162f6ae26bf51de98ba72b37d6450b0481beee6524ce487484b7b2872c93 122.121 False
+economics ec7b0c03cbad320f15fb3fc6 dd3837311abc3f93b23ac13ab961352714c0db5d14694c64b0652b2d672a6835 178.296 False
+raw_facet 019c390e6f6b07eb042e0473 ['brokerage_spread']
+raw_facet eb1e5d21f4a504c8248762ef ['acquisition']
+PASS exact 604-decision prefix and 48-decision cohorts; sums are recorded per-decision duration, not wall-time/cost; both zero qualified.

@@ -1,0 +1,6 @@
+PASS exact final native #71 archived pair; 346 exact ordered route; 166 -> 186 -> 206 coverage; 16/16 repeated unknown; 140 pending; next 16 retries +20 unattempted in #71; scheduling only.
+receipt json digests {'initial': '1abfabeac090ea9770244a426899c5cadfe849c15e3805735fed7ce124338f2e', 'final': '28a673eff1f8301a5ffc8edb9a38d66fc8363d40abcc188560206cdde54a9781'}
+source git {'research_preflight.py': 'c82a9ea55d1265d3dc2d1886dcb2db34607945a2', 'step2_public_prepare.py': '01fe344c3a033f5512dc6d62ab43e165969ac7ab'}
+next batch exact query hash e9b0dbd907060aa7586646d26d48d26d48d62d5e958fe0349c7c7b1029e9b82e ordered hashes digest e2470b9f867a0fbb43ad9b597bd4442e29f157d8cdcfdfca5f1b1e4f2d3d16dc positions [2, 10, 12, 17, 53, 71, 74, 125, 129, 131, 134, 136, 165, 172, 181, 186, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242]
+pending {'unknown_attempted_in_71': 16, 'unattempted_in_71': 124, 'unattempted_in_70_and_71': 124} next batch {'repeated_unknown_from_71': 16, 'unattempted_in_71': 20, 'unattempted_in_70_and_71': 20}
+evidence 71-scheduling-hashes.json sha256 93ee77bdb6ce946236cfecbd8c0ec1ceae3967e54b13218d8476df6e0313cc58 git 513eeafe2f363938feb802b9faca0aa56fded5ef
