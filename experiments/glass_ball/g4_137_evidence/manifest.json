@@ -1,0 +1,123 @@
+{
+  "observation_utc": "2027-01-02 13:15:55 UTC",
+  "source_pr": 18,
+  "head": "1dd248e5043048f56af1565ef6a0ca59d0972c24",
+  "prior_head": "511ebbd46d6a83d2754aef5e879cbe647a54b756",
+  "prior_tree": "a20f43bee7d46f6f30b1efd247329201912fdacd",
+  "head_tree": "c5fe0aa63d603c967cc9fca705f52693c96e7890",
+  "full_tree_counts": [
+    824,
+    824
+  ],
+  "truncated": false,
+  "non_tree_changes": [
+    {
+      "path": "scripts/v4-native-launch.mjs",
+      "before": "42228e0bf6c486dc07e2c904d3cf47000a34389f",
+      "after": "b608e5808afb1723cb40d4476b7f88407c3b9e9c"
+    },
+    {
+      "path": "tests/v4-native-start.test.mjs",
+      "before": "a01128b9c3deefd5d9ad40440b650b5fdb713377",
+      "after": "7a949b659d711e6ae618b49d76cc13033f2b3d7e"
+    }
+  ],
+  "local_hashes": [
+    {
+      "path": ".claude/hooks/canonical.mjs",
+      "git_blob": "fe10bdabd367975e08f9b1d6c6cbdbbfae4ef187"
+    },
+    {
+      "path": ".claude/hooks/engineering-guard.mjs",
+      "git_blob": "86c5f43c88363debddad4260c42c03ae2505169b"
+    },
+    {
+      "path": ".claude/hooks/finish-job.mjs",
+      "git_blob": "a11b6893ebf81a872daf971028d0485e81e47fb3"
+    },
+    {
+      "path": ".claude/hooks/restore-objective.mjs",
+      "git_blob": "34fc0dab89f54857ab25771e4d249389c21d7acb"
+    },
+    {
+      "path": ".codex/hooks/finish-job.mjs",
+      "git_blob": "5a980162f61470f4f3b99d688159ed78a5c72311"
+    },
+    {
+      "path": "scripts/engineering-trial-destination.mjs",
+      "git_blob": "fe66775f249b6fa70fb1f8ae467c28ca5297cc37"
+    },
+    {
+      "path": "scripts/engineering-trial-target.mjs",
+      "git_blob": "b22897209c4234b0bcddc67f5fc4897883c9dd66"
+    },
+    {
+      "path": "scripts/engineering-trial.mts",
+      "git_blob": "5303a7cc63620d6909cb48ee1328d0073ac0540a"
+    },
+    {
+      "path": "scripts/merge-judge.mjs",
+      "git_blob": "780f9f6357cc4cb30da3699d0b1010fff1f35d8d"
+    },
+    {
+      "path": "scripts/native-start.mjs",
+      "git_blob": "e68963858a524119cf413d3a7003e01951b70e0f"
+    },
+    {
+      "path": "scripts/v4-native-launch.mjs",
+      "git_blob": "b608e5808afb1723cb40d4476b7f88407c3b9e9c"
+    },
+    {
+      "path": "server/domain/deadlinePlan.mts",
+      "git_blob": "e7eddb9677a198aa2c76de9fb1ee95f5e3c18a13"
+    },
+    {
+      "path": "server/domain/engineeringTrial.mts",
+      "git_blob": "e6366e5f0cfce29a27f5cadfe8e1e9b07d4230df"
+    },
+    {
+      "path": "server/domain/instructionFidelity.mts",
+      "git_blob": "8cbed1f8f1c95c5727a2e95ea80324189c4668a4"
+    },
+    {
+      "path": "server/domain/ownerAsk.mts",
+      "git_blob": "b9d1913ff38df87d3b8fbe1d152b69c8cc79f31e"
+    },
+    {
+      "path": "tests/v4-native-start.test.mjs",
+      "git_blob": "7a949b659d711e6ae618b49d76cc13033f2b3d7e"
+    }
+  ],
+  "environment": {
+    "node": "v24.24.0",
+    "flock": "util-linux 2.41.5",
+    "scope": "exact dependency closure 16 files; no full repository checkout; local temporary synthetic Git record fixture with env -i, GIT_ALLOW_PROTOCOL=file, git global config /dev/null, seccomp network deny. No actual private Git or host, no real grant/lease, no native carrier."
+  },
+  "commands": [
+    "node --check scripts/v4-native-launch.mjs && node --check tests/v4-native-start.test.mjs",
+    "copy prior exact extract.mjs, challenge.mjs, deny_network.py from g4_136_evidence/startup/; node extract.mjs; mkdir -p local-home local-tmp",
+    "env -i PATH=\"$PATH\" HOME=\"$PWD/local-home\" TMPDIR=\"$PWD/local-tmp\" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_ALLOW_PROTOCOL=file python deny_network.py node --test --test-concurrency=1 tests/v4-native-start.test.mjs challenge.mjs",
+    "env -i PATH=\"$PATH\" HOME=\"$PWD/local-home\" TMPDIR=\"$PWD/local-tmp\" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_ALLOW_PROTOCOL=file python deny_network.py node --test caller-loss.mjs"
+  ],
+  "results": {
+    "syntax": "2/2",
+    "exact_native_test_file": "6/6",
+    "prior_independent_challenge_replayed_on_actual_changed_head": "8/8",
+    "combined": "14/14 exit0",
+    "caller_loss": "1/1 exit0",
+    "native_focused_sha256": "5cfbc3bb7cc1b022cdcc3138c86c883b4980dab8836ddd7db20edb525fe4c63e",
+    "caller_loss_sha256": "a80b05c69e563d9ebfa88bd0ebbc056acbec90afa7522047c9cec9c3c36b3e4f",
+    "caller_loss_script_sha256": "162d4ed7a0802082906aff6af66706ea9e398a757c735ed51cac1916d20898fe",
+    "exact_extracted_guard_sha256": "0024e9c0082cd16e83b2dd0fe175e2e40caa2fd879d1e439905cae0ee3626d56",
+    "disposition": "PASS focused safety review; not GitHub approval, not actual host/grant/recovery closure"
+  },
+  "retained": {
+    "g4_previous": "5eeeb5768e810bcb54b6554d5bd1d923b4430b45",
+    "g1_rehearsal": "https://github.com/Peyday007/V4/issues/2#issuecomment-8307339165",
+    "canonical_g1": "f5b376b9d82de3827d3caf7bcc8af6e48ad472fe",
+    "canonical_status": "308259f086fc53c444bec3dbb3e0d02a4bbd74b5",
+    "qualified": 0,
+    "pr28": "88b60937639e823e70052e7e72dd205d741ebca1",
+    "pr28_blocker": "https://github.com/Peyday007/V4/issues/2#issuecomment-8306874479"
+  }
+}

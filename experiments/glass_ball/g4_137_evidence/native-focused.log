@@ -1,0 +1,24 @@
+✔ network denied for disposable challenge (5.277844ms)
+{"case":"EOF-mid-handler","live":false,"killed":true,"ended":true,"destroyed":true,"signal":"SIGTERM"}
+✔ EOF after startup line while ledger is pending vetoes before handler can grant (132.230426ms)
+✔ spawn error ENOENT completes without waiting for nonexistent process (5.364144ms)
+✔ early invalid first line exits via finally without grant (81.04592ms)
+✔ delay beyond monotonic startup deadline vetoes even before callback runs (724.403238ms)
+✔ normal zero and nonzero exit before grant vetoes (102.088762ms)
+✔ authorized control never signals foreground after reader EOF or deadline (862.064533ms)
+✔ same inherited open file description holds exclusion during TERM and after observed exit until caller closes (356.074565ms)
+✔ refuse a signal-terminated foreground child before grant (9.441554ms)
+✔ pre-grant timeout stops a silent TERM-resistant child and waits for exit (353.030713ms)
+✔ pre-grant EOF cannot wait forever for a live child (41.370327ms)
+✔ pre-grant EOF during first-line handler vetoes a delayed ledger (52.387242ms)
+✔ only the bound fresh native session can consume a private start once (18.760513ms)
+✔ offline private Git fixture exercises launcher, hook, CLI and restored requirements (4243.330714ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7305.540143
+EXIT=0
