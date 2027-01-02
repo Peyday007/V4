@@ -245,8 +245,8 @@
       },
       {
         "model": "print_on_demand_merchandise",
-        "facet": "acquisition",
-        "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+        "facet": "cash_timing",
+        "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
         "reason": "no current scoped source action"
       },
       {
@@ -257,14 +257,14 @@
       },
       {
         "model": "print_on_demand_merchandise",
-        "facet": "risk_and_obligations",
-        "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
+        "facet": "market_demand",
+        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
         "reason": "no current scoped source action"
       },
       {
-        "model": "recurring_storage_space_rental",
-        "facet": "acquisition",
-        "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+        "model": "print_on_demand_merchandise",
+        "facet": "risk_and_obligations",
+        "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
         "reason": "no current scoped source action"
       },
       {
@@ -277,6 +277,12 @@
         "model": "recurring_storage_space_rental",
         "facet": "fulfillment_capacity",
         "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "recurring_storage_space_rental",
+        "facet": "market_demand",
+        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
         "reason": "no current scoped source action"
       },
       {
@@ -316,6 +322,30 @@
         "reason": "no current scoped source action"
       },
       {
+        "model": "wholesale_product_distribution",
+        "facet": "acquisition",
+        "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "wholesale_product_distribution",
+        "facet": "cash_timing",
+        "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "wholesale_product_distribution",
+        "facet": "fulfillment_capacity",
+        "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "wholesale_product_distribution",
+        "facet": "risk_and_obligations",
+        "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
+        "reason": "no current scoped source action"
+      },
+      {
         "model": "certified_skill_transfer_platform",
         "facet": "service_unit_economics",
         "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
@@ -350,20 +380,12 @@
         "facet": "service_unit_economics",
         "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
         "reason": "no current scoped source action"
-      },
-      {
-        "model": "wholesale_product_distribution",
-        "facet": "service_unit_economics",
-        "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
-        "reason": "no current scoped source action"
       }
     ],
-    "completed_rounds": 265,
+    "completed_rounds": 289,
     "priority_authority": "MARGINAL_RESEARCH_VALUE_NOT_COMMERCIAL_QUALIFICATION",
     "policy_version": "marginal-action-v1",
-    "focus_candidates": [
-      "prepaid_event_access"
-    ],
+    "focus_candidates": [],
     "candidates": {
       "freight_brokerage": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -425,7 +447,8 @@
         ],
         "last_attempt_cycle": 422,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "unit_economics": null
+        "unit_economics": null,
+        "rank": 24
       },
       "independent_service_delivery": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -497,7 +520,8 @@
         ],
         "last_attempt_cycle": 425,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "unit_economics": null
+        "unit_economics": null,
+        "rank": 5
       },
       "general_business_economics": {
         "state": "REFERENCE_ONLY",
@@ -592,7 +616,7 @@
         "last_attempt_cycle": 452,
         "lifecycle": "EVIDENCE_ASSEMBLY",
         "unit_economics": null,
-        "rank": 6
+        "rank": 27
       },
       "pooled_local_advertising": {
         "state": "REFINEMENT_ONLY",
@@ -636,7 +660,7 @@
         "unit_economics": null
       },
       "prepaid_event_access": {
-        "state": "WHITE_FOCUS",
+        "state": "WHITE_RESERVE",
         "priority_components": [
           0,
           2,
@@ -658,7 +682,7 @@
             "evidence_ids": [
               "source-98354ee19bab9222"
             ],
-            "reason": "Payouts are scheduled (daily, weekly, or monthly), but the first payout may take 7\u201314 days after the first successful payment."
+            "reason": "Payouts can be scheduled daily, weekly, or monthly, but the first payout may take 7\u201314 days."
           },
           "demand_and_acquisition": {
             "assessment": "FAVORABLE",
@@ -666,7 +690,7 @@
               "source-c3c30d766a0e7516",
               "source-fdf412fe7f37263f"
             ],
-            "reason": "Evidence shows significant sales driven by the platform's marketplace and successful ad campaigns leading to sales increases."
+            "reason": "Evidence shows significant sales driven by the platform's marketplace and advertising campaigns."
           },
           "operating_burden": {
             "assessment": "MIXED",
@@ -674,7 +698,7 @@
               "source-ce077b8dbbd82bbd",
               "source-0bd8ddbd7a9bfc52"
             ],
-            "reason": "There is a defined process for refunds/cancellations, but the platform also imposes a total event capacity limit."
+            "reason": "There is a process for refunds/cancellations, but the platform imposes a hard cap on total event capacity."
           }
         },
         "cash_anchor_verified": true,
@@ -694,26 +718,29 @@
           "source-37d1c3dcf1475cdb",
           "source-587b11c9fe3903f3",
           "source-c1e812d6c3abec5f",
-          "source-fd44aa1fcf93a039"
+          "source-fd44aa1fcf93a039",
+          "source-a07d59f89dba0f0f",
+          "source-138de2b608e4c7d3",
+          "source-7c0980abc10941a8"
         ],
-        "last_attempt_cycle": 457,
+        "last_attempt_cycle": 482,
         "lifecycle": "TARGETED_EVIDENCE_CORRECTION",
         "unit_economics": {
           "version": "unit-economics-v1",
           "known": {
-            "platform_fee_percentage": 0.037,
-            "platform_fee_per_ticket": 1.79,
-            "payment_processing_fee_percentage": 0.029
+            "payment_processing_fee": 0.029,
+            "service_fee": 0.037,
+            "fixed_service_fee": 1.79
           },
           "unknown": [
-            "ticket_revenue"
+            "revenue"
           ],
           "verdict": "UNRESOLVED",
-          "decisive_unknown": "ticket_revenue",
-          "question": "What is the average selling price of a paid ticket for an event?",
-          "search_terms": "event ticket price paid event admission fees ticket sales"
+          "decisive_unknown": "revenue",
+          "question": "What is the average ticket price for a paid event unit?",
+          "search_terms": "average ticket price event ticketing"
         },
-        "rank": 1
+        "rank": 73
       },
       "venue_rental_coordination": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -730,7 +757,8 @@
         "evidence_ids": [],
         "last_attempt_cycle": 459,
         "lifecycle": "CASH_MECHANISM_DISCOVERY",
-        "unit_economics": null
+        "unit_economics": null,
+        "rank": 26
       },
       "consignment_resale_intermediation": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -785,7 +813,8 @@
         ],
         "last_attempt_cycle": 431,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "unit_economics": null
+        "unit_economics": null,
+        "rank": 59
       },
       "equipment_rental_intermediation": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -807,7 +836,8 @@
         ],
         "last_attempt_cycle": 434,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "unit_economics": null
+        "unit_economics": null,
+        "rank": 44
       },
       "pet_care_booking": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -824,7 +854,8 @@
         "evidence_ids": [],
         "last_attempt_cycle": 224,
         "lifecycle": "CASH_MECHANISM_DISCOVERY",
-        "unit_economics": null
+        "unit_economics": null,
+        "rank": 13
       },
       "paid_tutoring_sessions": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -843,7 +874,8 @@
         ],
         "last_attempt_cycle": 339,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "unit_economics": null
+        "unit_economics": null,
+        "rank": 20
       },
       "laundry_pickup_fulfillment": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -890,7 +922,8 @@
         ],
         "last_attempt_cycle": 424,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "unit_economics": null
+        "unit_economics": null,
+        "rank": 9
       },
       "furniture_assembly_services": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -920,7 +953,8 @@
           "unknown": [],
           "contribution": 112.0,
           "verdict": "POSITIVE_ON_PUBLISHED_FIGURES"
-        }
+        },
+        "rank": 29
       },
       "digital_download_sales": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -962,7 +996,8 @@
         ],
         "last_attempt_cycle": 330,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "unit_economics": null
+        "unit_economics": null,
+        "rank": 40
       },
       "print_on_demand_merchandise": {
         "state": "WHITE_RESERVE",
@@ -975,14 +1010,14 @@
         "priority_screen_current": false,
         "priority_assessment": null,
         "cash_anchor_verified": true,
-        "actionable_source_count": 2,
+        "actionable_source_count": 1,
         "evidence_ids": [
           "source-04e51f8d920d5637"
         ],
-        "last_attempt_cycle": 456,
+        "last_attempt_cycle": 484,
         "lifecycle": "EVIDENCE_ASSEMBLY",
         "unit_economics": null,
-        "rank": 3
+        "rank": 10
       },
       "owned_inventory_resale": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -999,7 +1034,8 @@
         "evidence_ids": [],
         "last_attempt_cycle": 230,
         "lifecycle": "CASH_MECHANISM_DISCOVERY",
-        "unit_economics": null
+        "unit_economics": null,
+        "rank": 12
       },
       "last_mile_delivery_services": {
         "state": "WHITE_RESERVE",
@@ -1019,7 +1055,7 @@
         "last_attempt_cycle": 439,
         "lifecycle": "EVIDENCE_ASSEMBLY",
         "unit_economics": null,
-        "rank": 2
+        "rank": 6
       },
       "recurring_residential_cleaning": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -1036,7 +1072,8 @@
         "evidence_ids": [],
         "last_attempt_cycle": 232,
         "lifecycle": "CASH_MECHANISM_DISCOVERY",
-        "unit_economics": null
+        "unit_economics": null,
+        "rank": 1
       },
       "junk_removal_coordination": {
         "state": "WHITE_RESERVE",
@@ -1072,14 +1109,14 @@
           }
         },
         "cash_anchor_verified": true,
-        "actionable_source_count": 2,
+        "actionable_source_count": 1,
         "evidence_ids": [
           "source-33abcf4a8dfb6cf4"
         ],
-        "last_attempt_cycle": 433,
+        "last_attempt_cycle": 485,
         "lifecycle": "EVIDENCE_ASSEMBLY",
         "unit_economics": null,
-        "rank": 7
+        "rank": 68
       },
       "recurring_storage_space_rental": {
         "state": "WHITE_RESERVE",
@@ -1119,27 +1156,67 @@
         "evidence_ids": [
           "source-6b349baf18401691"
         ],
-        "last_attempt_cycle": 454,
+        "last_attempt_cycle": 483,
         "lifecycle": "EVIDENCE_ASSEMBLY",
         "unit_economics": null,
-        "rank": 4
+        "rank": 3
       },
       "wholesale_product_distribution": {
-        "state": "AWAITING_SOURCE_OR_REVIEW",
+        "state": "WHITE_RESERVE",
         "priority_components": [
           0,
           0,
-          0,
-          0
+          1,
+          1
         ],
-        "priority_screen_current": false,
-        "priority_assessment": null,
-        "cash_anchor_verified": false,
-        "actionable_source_count": 0,
-        "evidence_ids": [],
-        "last_attempt_cycle": 366,
-        "lifecycle": "CASH_MECHANISM_DISCOVERY",
-        "unit_economics": null
+        "priority_screen_current": true,
+        "priority_assessment": {
+          "unit_economics": {
+            "assessment": "MIXED",
+            "evidence_ids": [
+              "source-09c3988a71c74dd6"
+            ],
+            "reason": "Evidence shows wholesale product sales (revenue) and revenue share fees (cost), indicating a cost/revenue structure, but lacks detail for a full viability assessment."
+          },
+          "cash_and_capital": {
+            "assessment": "UNKNOWN",
+            "evidence_ids": [],
+            "reason": "No evidence provided regarding cash timing or capital exposure."
+          },
+          "demand_and_acquisition": {
+            "assessment": "UNKNOWN",
+            "evidence_ids": [],
+            "reason": "No evidence provided regarding market demand or acquisition metrics."
+          },
+          "operating_burden": {
+            "assessment": "UNKNOWN",
+            "evidence_ids": [],
+            "reason": "No evidence provided regarding fulfillment capacity or specific risks/obligations."
+          }
+        },
+        "cash_anchor_verified": true,
+        "actionable_source_count": 1,
+        "evidence_ids": [
+          "source-09c3988a71c74dd6"
+        ],
+        "last_attempt_cycle": 486,
+        "lifecycle": "EVIDENCE_ASSEMBLY",
+        "unit_economics": {
+          "version": "unit-economics-v1",
+          "known": {
+            "wholesale_product_sales_revenue": 21187.0
+          },
+          "unknown": [
+            "revenue_share_fees_cost"
+          ],
+          "best_possible_contribution": 21187.0,
+          "verdict": "UNRESOLVED",
+          "decisive_unknown": "revenue_share_fees_cost",
+          "question": "What are the revenue share fees for one unit of wholesale product sales?",
+          "search_terms": "wholesale product sales revenue share fees related-party transaction",
+          "abandon_if_at_least": 21187.0
+        },
+        "rank": 17
       },
       "royalty_based_book_publishing": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -1183,7 +1260,8 @@
         ],
         "last_attempt_cycle": 381,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "unit_economics": null
+        "unit_economics": null,
+        "rank": 47
       },
       "certified_skill_transfer_platform": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -1200,7 +1278,8 @@
         "evidence_ids": [],
         "last_attempt_cycle": 373,
         "lifecycle": "CASH_MECHANISM_DISCOVERY",
-        "unit_economics": null
+        "unit_economics": null,
+        "rank": 30
       },
       "niche_industrial_tool_sharing_access": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -1217,176 +1296,261 @@
         "evidence_ids": [],
         "last_attempt_cycle": 377,
         "lifecycle": "CASH_MECHANISM_DISCOVERY",
-        "unit_economics": null
+        "unit_economics": null,
+        "rank": 32
       }
     },
     "selected": [
       {
-        "model": "prepaid_event_access",
-        "anchored": true,
-        "missing_count": 1,
-        "commercial_signal": 0,
-        "last_attempt": 457,
-        "correction": true,
-        "kind": "direct_deep",
+        "model": "recurring_residential_cleaning",
+        "kind": "source_search",
         "facet": "service_unit_economics",
-        "root": "https://www.sec.gov/Archives/edgar/data/1475115/000147511519000007/ebform10-kx2018123118.htm",
-        "targets_gap": true,
-        "question": "What evidence about prepaid event access establishes prices, costs and operating margin?",
+        "root": null,
+        "variant": 0,
+        "question": "What evidence about recurring residential cleaning establishes prices, costs and operating margin?",
+        "anchored": false,
+        "missing_count": 6,
+        "commercial_signal": 0,
+        "correction": false,
+        "lane": "DISCOVERY",
+        "method": "bounded_public_search",
         "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
-        "method": "direct_source",
-        "lane": "FOCUS",
-        "decision_id": "eb455913eca8c2ddbd924e85",
-        "score": 0.814436,
+        "decision_id": "7a36891ee8c95d559a620d7b",
+        "score": 0.670668,
         "decision_components": {
-          "gate_value": 9.5,
-          "empirical_proxy": 0.2533,
-          "method_observations": 33,
-          "facet_observations": 8,
-          "relative_cost": 1.8469,
+          "gate_value": 3.9542,
+          "empirical_proxy": 0.18,
+          "method_observations": 234,
+          "facet_observations": 74,
+          "relative_cost": 0.8201,
           "cost_is_observed": true,
-          "exploration_multiplier": 1.0,
-          "consecutive_target_failures": 2
+          "exploration_multiplier": 1.7,
+          "consecutive_target_failures": 4
         },
         "selection_reason": "highest marginal decision value per relative cost"
       },
       {
-        "model": "last_mile_delivery_services",
-        "anchored": true,
-        "missing_count": 5,
-        "commercial_signal": 0,
-        "last_attempt": 439,
-        "correction": false,
-        "kind": "unit_economics",
-        "facet": null,
+        "model": "data_licensing_with_guaranteed_fulfillment_and_payment",
+        "kind": "source_search",
+        "facet": "service_unit_economics",
         "root": null,
-        "fingerprint": "6cb18afa89243d5476394614bcb2283a2d11d18bb3e561b793f62be559c33b87",
-        "question": "What does one unit earn and cost, and which missing number decides it?",
-        "lane": "REVIEW",
-        "method": "computed_unit_economics",
-        "decision_id": "ef6ca06f83388dbaf22fbb79",
-        "score": 0.504345,
+        "variant": 0,
+        "question": "What price or fee does an independent data licensing operator collect, and what direct costs constrain its margin?",
+        "anchored": false,
+        "missing_count": 6,
+        "commercial_signal": 0,
+        "correction": false,
+        "lane": "DISCOVERY",
+        "method": "bounded_public_search",
+        "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+        "decision_id": "d93c15dc5d59fac8f840735f",
+        "score": 0.667965,
         "decision_components": {
-          "gate_value": 9.0,
+          "gate_value": 3.9542,
           "empirical_proxy": 0.18,
-          "method_observations": 26,
-          "facet_observations": 26,
-          "relative_cost": 3.5,
+          "method_observations": 234,
+          "facet_observations": 74,
+          "relative_cost": 0.8201,
           "cost_is_observed": true,
-          "exploration_multiplier": 1.4165,
-          "consecutive_target_failures": 1
+          "exploration_multiplier": 1.6931,
+          "consecutive_target_failures": 4
         },
         "selection_reason": "highest marginal decision value per relative cost"
       }
     ],
-    "actionable_count": 11,
+    "actionable_count": 78,
     "action_kind_counts": {
-      "direct_deep": 1,
-      "direct_probe": 4,
-      "linked_deep": 1,
-      "linked_probe": 2,
-      "unit_economics": 3
+      "direct_probe": 2,
+      "linked_deep": 2,
+      "linked_probe": 3,
+      "source_search": 71
     },
     "last_allocation": [
       {
-        "model": "venue_rental_coordination",
-        "anchored": false,
-        "missing_count": 6,
+        "model": "wholesale_product_distribution",
+        "kind": "source_search",
+        "facet": "market_demand",
+        "root": null,
+        "variant": 0,
+        "question": "What evidence about wholesale product distribution establishes completed paid orders, bookings or sales demand?",
+        "anchored": true,
+        "missing_count": 5,
         "commercial_signal": 0,
-        "last_attempt": 458,
         "correction": false,
-        "kind": "direct_probe",
-        "facet": "service_unit_economics",
-        "root": "https://www.sec.gov/Archives/edgar/data/1794276/000149315224014769/form10-k.htm",
-        "targets_gap": true,
-        "question": "What evidence about venue rental coordination establishes prices, costs and operating margin?",
-        "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
-        "method": "direct_source",
-        "lane": "PROBE",
-        "decision_id": "e17a39cb0235c4648bab2e7f",
-        "score": 0.864043,
+        "lane": "DISCOVERY",
+        "method": "bounded_public_search",
+        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+        "decision_id": "9c8f15e17edd34b28e4efc00",
+        "score": 0.726254,
         "decision_components": {
-          "gate_value": 5.5833,
-          "empirical_proxy": 0.3257,
-          "method_observations": 50,
-          "facet_observations": 12,
-          "relative_cost": 1.6189,
+          "gate_value": 2.665,
+          "empirical_proxy": 0.18,
+          "method_observations": 233,
+          "facet_observations": 33,
+          "relative_cost": 0.8212,
           "cost_is_observed": true,
-          "exploration_multiplier": 1.0,
-          "consecutive_target_failures": 1
+          "exploration_multiplier": 1.2432,
+          "consecutive_target_failures": 0
         },
         "selection_reason": "highest marginal decision value per relative cost"
       },
       {
-        "model": "prepaid_event_access",
-        "kind": "source_search",
-        "facet": "service_unit_economics",
-        "root": null,
-        "variant": 1,
-        "question": "What evidence about prepaid event access establishes prices, costs and operating margin?",
+        "model": "wholesale_product_distribution",
         "anchored": true,
-        "missing_count": 1,
+        "missing_count": 5,
         "commercial_signal": 0,
-        "correction": true,
-        "lane": "DISCOVERY",
-        "method": "bounded_public_search",
-        "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
-        "decision_id": "c1fd2639a0d44aeed860c763",
-        "score": 1.218522,
+        "last_attempt": 480,
+        "correction": false,
+        "kind": "direct_probe",
+        "facet": "market_demand",
+        "root": "https://www.sec.gov/Archives/edgar/data/1096199/000109619914000008/gknt20131231-10k.htm",
+        "targets_gap": true,
+        "question": "What evidence about wholesale product distribution establishes completed paid orders, bookings or sales demand?",
+        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+        "method": "direct_source",
+        "lane": "PROBE",
+        "decision_id": "c0b075b3294a7d1701161893",
+        "score": 0.349032,
         "decision_components": {
-          "gate_value": 6.5,
+          "gate_value": 3.6,
           "empirical_proxy": 0.18,
-          "method_observations": 225,
-          "facet_observations": 67,
-          "relative_cost": 0.8666,
+          "method_observations": 59,
+          "facet_observations": 14,
+          "relative_cost": 1.8566,
           "cost_is_observed": true,
-          "exploration_multiplier": 1.1733,
-          "consecutive_target_failures": 1
+          "exploration_multiplier": 1.0,
+          "consecutive_target_failures": 0
         },
         "selection_reason": "highest marginal decision value per relative cost"
       }
     ],
     "archived_lead_count": 33
   },
-  "research_decision_count": 412,
+  "research_decision_count": 460,
   "last_research_decisions": [
     {
-      "model": "venue_rental_coordination",
+      "model": "print_on_demand_merchandise",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "last_attempt": 471,
+      "correction": false,
+      "kind": "linked_probe",
+      "facet": "cash_timing",
+      "root": "https://www.sec.gov/Archives/edgar/data/1667313/000121390019021279/f10k2019_zedgeinc.htm",
+      "targets_gap": true,
+      "question": "What evidence about print on demand merchandise establishes payment collection timing, deposits and working capital?",
+      "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
+      "method": "linked_gap_discovery",
+      "lane": "PROBE",
+      "decision_id": "0e7e438ef1d05b74b22670c8",
+      "score": 0.338053,
+      "decision_components": {
+        "gate_value": 3.4,
+        "empirical_proxy": 0.18,
+        "method_observations": 21,
+        "facet_observations": 2,
+        "relative_cost": 2.4883,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3745,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 1.343,
+      "completed_at": "2027-01-02T02:16:22.235167+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": true,
+        "error": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 2095, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 2094, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 461, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n"
+      }
+    },
+    {
+      "model": "junk_removal_coordination",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "last_attempt": 433,
+      "correction": false,
+      "kind": "direct_probe",
+      "facet": "market_demand",
+      "root": "https://goloadup.com/junk-removal/ca/san-rafael/",
+      "targets_gap": true,
+      "question": "What evidence about junk removal coordination establishes completed paid orders, bookings or sales demand?",
+      "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+      "method": "direct_source",
+      "lane": "PROBE",
+      "decision_id": "9f7fb4eaef284b8aebc0135a",
+      "score": 0.329561,
+      "decision_components": {
+        "gate_value": 3.6,
+        "empirical_proxy": 0.18,
+        "method_observations": 58,
+        "facet_observations": 13,
+        "relative_cost": 1.8359,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.4939,
+        "consecutive_target_failures": 2
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 1.937,
+      "completed_at": "2027-01-02T02:16:24.831279+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": true,
+        "error": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 2095, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 2094, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 486, in gb2\n    raise ValueError('no commercial evidence passages; abstain before inference')\nValueError: no commercial evidence passages; abstain before inference\n"
+      }
+    },
+    {
+      "model": "wholesale_product_distribution",
       "kind": "source_search",
-      "facet": "service_unit_economics",
+      "facet": "market_demand",
       "root": null,
       "variant": 0,
-      "question": "What evidence about venue rental coordination establishes prices, costs and operating margin?",
-      "anchored": false,
-      "missing_count": 6,
+      "question": "What evidence about wholesale product distribution establishes completed paid orders, bookings or sales demand?",
+      "anchored": true,
+      "missing_count": 5,
       "commercial_signal": 0,
       "correction": false,
       "lane": "DISCOVERY",
       "method": "bounded_public_search",
-      "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
-      "decision_id": "e32b05d3d575faef02c1cb3e",
-      "score": 0.624888,
+      "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+      "decision_id": "9c8f15e17edd34b28e4efc00",
+      "score": 0.726254,
       "decision_components": {
-        "gate_value": 3.9542,
+        "gate_value": 2.665,
         "empirical_proxy": 0.18,
-        "method_observations": 224,
-        "facet_observations": 66,
-        "relative_cost": 0.8713,
+        "method_observations": 233,
+        "facet_observations": 33,
+        "relative_cost": 0.8212,
         "cost_is_observed": true,
-        "exploration_multiplier": 1.683,
-        "consecutive_target_failures": 4
+        "exploration_multiplier": 1.2432,
+        "consecutive_target_failures": 0
       },
-      "selection_reason": "bounded exploration debt",
-      "elapsed_seconds": 1.756,
-      "completed_at": "2026-12-25T19:39:32.119267+00:00",
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 2.64,
+      "completed_at": "2027-01-02T02:16:30.424946+00:00",
       "outcome": {
         "refinement_progress": false,
         "facet_progress": false,
         "new_facets": [],
         "new_claim_ids": [],
         "new_lead_ids": [
-          "0c6dfd8c79227bb0bbe26d4294d554d8da4e80612d828374707605b39182a598",
-          "dc7de0e593599627739ab764101e4028edd6533710f03fdd84313339141426b0"
+          "b3d79d53f81a2959c058fe826af3dab38cc9414354e406a27b011007b9de4516",
+          "b8a1b06a35c7025db99ba7ac114db716a72280095da84aa6af264d43a3aaac07"
         ],
         "new_hypotheses": [],
         "review_resolved": false,
@@ -1396,35 +1560,35 @@
       }
     },
     {
-      "model": "venue_rental_coordination",
-      "anchored": false,
-      "missing_count": 6,
+      "model": "wholesale_product_distribution",
+      "anchored": true,
+      "missing_count": 5,
       "commercial_signal": 0,
-      "last_attempt": 143,
+      "last_attempt": 480,
       "correction": false,
       "kind": "direct_probe",
-      "facet": "service_unit_economics",
-      "root": "https://www.sec.gov/Archives/edgar/data/1500435/000150043516000063/gpro2015-12x3110xk.htm",
+      "facet": "market_demand",
+      "root": "https://www.sec.gov/Archives/edgar/data/1096199/000109619914000008/gknt20131231-10k.htm",
       "targets_gap": true,
-      "question": "What evidence about venue rental coordination establishes prices, costs and operating margin?",
-      "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+      "question": "What evidence about wholesale product distribution establishes completed paid orders, bookings or sales demand?",
+      "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
       "method": "direct_source",
       "lane": "PROBE",
-      "decision_id": "d2e0c8c0523364c7f93b6676",
-      "score": 1.276606,
+      "decision_id": "c0b075b3294a7d1701161893",
+      "score": 0.349032,
       "decision_components": {
-        "gate_value": 5.5833,
-        "empirical_proxy": 0.3446,
-        "method_observations": 49,
-        "facet_observations": 11,
-        "relative_cost": 1.507,
+        "gate_value": 3.6,
+        "empirical_proxy": 0.18,
+        "method_observations": 59,
+        "facet_observations": 14,
+        "relative_cost": 1.8566,
         "cost_is_observed": true,
         "exploration_multiplier": 1.0,
         "consecutive_target_failures": 0
       },
       "selection_reason": "highest marginal decision value per relative cost",
-      "elapsed_seconds": 36.717,
-      "completed_at": "2026-12-25T19:40:09.713291+00:00",
+      "elapsed_seconds": 1.441,
+      "completed_at": "2027-01-02T02:16:32.538689+00:00",
       "outcome": {
         "refinement_progress": false,
         "facet_progress": false,
@@ -1435,109 +1599,22 @@
         "review_resolved": false,
         "scoped_reuse": false,
         "failed": true,
-        "error": "es. (2) We sponsor events, resorts and athletes as part of our marketing efforts.\", \"statement\": \"The lease agreements frequently include leasehold improvement incentives, escalating lease payments, renewal provisions and other provisions which require us to pay taxes, insurance, maintenance costs or defined rent increases. (2) We spons\", \"review\": {\"method\": \"separate_model_invocation_same_model\", \"supported\": true, \"relevant\": false, \"dimension\": \"transaction_cost\", \"implication\": \"N/A\", \"condition\": \"N/A\", \"reason\": \"The statement is an exact quote from the source. The quote describes lease agreement provisions and marketing sponsorships, which relate to costs but do not explicitly establish prices, costs, or operating margin in a quantifiable or directly causal manner related to venue rental coordination for the research question.\", \"condition_status\": \"not_independently_verified\", \"implication_status\": \"analysis_not_source_evidence\", \"provider_independence\": \"not established\"}}]}\n"
-      }
-    },
-    {
-      "model": "venue_rental_coordination",
-      "anchored": false,
-      "missing_count": 6,
-      "commercial_signal": 0,
-      "last_attempt": 458,
-      "correction": false,
-      "kind": "direct_probe",
-      "facet": "service_unit_economics",
-      "root": "https://www.sec.gov/Archives/edgar/data/1794276/000149315224014769/form10-k.htm",
-      "targets_gap": true,
-      "question": "What evidence about venue rental coordination establishes prices, costs and operating margin?",
-      "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
-      "method": "direct_source",
-      "lane": "PROBE",
-      "decision_id": "e17a39cb0235c4648bab2e7f",
-      "score": 0.864043,
-      "decision_components": {
-        "gate_value": 5.5833,
-        "empirical_proxy": 0.3257,
-        "method_observations": 50,
-        "facet_observations": 12,
-        "relative_cost": 1.6189,
-        "cost_is_observed": true,
-        "exploration_multiplier": 1.0,
-        "consecutive_target_failures": 1
-      },
-      "selection_reason": "highest marginal decision value per relative cost",
-      "elapsed_seconds": 1.21,
-      "completed_at": "2026-12-25T19:40:12.500854+00:00",
-      "outcome": {
-        "refinement_progress": false,
-        "facet_progress": false,
-        "new_facets": [],
-        "new_claim_ids": [],
-        "new_lead_ids": [],
-        "new_hypotheses": [],
-        "review_resolved": false,
-        "scoped_reuse": false,
-        "failed": true,
-        "error": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 2073, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 2072, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 486, in gb2\n    raise ValueError('no commercial evidence passages; abstain before inference')\nValueError: no commercial evidence passages; abstain before inference\n"
-      }
-    },
-    {
-      "model": "prepaid_event_access",
-      "kind": "source_search",
-      "facet": "service_unit_economics",
-      "root": null,
-      "variant": 1,
-      "question": "What evidence about prepaid event access establishes prices, costs and operating margin?",
-      "anchored": true,
-      "missing_count": 1,
-      "commercial_signal": 0,
-      "correction": true,
-      "lane": "DISCOVERY",
-      "method": "bounded_public_search",
-      "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
-      "decision_id": "c1fd2639a0d44aeed860c763",
-      "score": 1.218522,
-      "decision_components": {
-        "gate_value": 6.5,
-        "empirical_proxy": 0.18,
-        "method_observations": 225,
-        "facet_observations": 67,
-        "relative_cost": 0.8666,
-        "cost_is_observed": true,
-        "exploration_multiplier": 1.1733,
-        "consecutive_target_failures": 1
-      },
-      "selection_reason": "highest marginal decision value per relative cost",
-      "elapsed_seconds": 1.401,
-      "completed_at": "2026-12-25T19:40:14.467616+00:00",
-      "outcome": {
-        "refinement_progress": false,
-        "facet_progress": false,
-        "new_facets": [],
-        "new_claim_ids": [],
-        "new_lead_ids": [
-          "a97d4810d1d6aa905693a00101fcca6a9d8c6e7ea9b1c9a02c68cbe8f95a3d4d"
-        ],
-        "new_hypotheses": [],
-        "review_resolved": false,
-        "scoped_reuse": false,
-        "failed": false,
-        "error": null
+        "error": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 2095, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 2094, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 486, in gb2\n    raise ValueError('no commercial evidence passages; abstain before inference')\nValueError: no commercial evidence passages; abstain before inference\n"
       }
     }
   ],
   "shared_knowledge_index": {
-    "service_unit_economics": 137,
-    "brokerage_spread": 156,
-    "cash_timing": 33,
+    "service_unit_economics": 141,
+    "brokerage_spread": 161,
+    "cash_timing": 34,
     "market_demand": 3,
     "fulfillment_capacity": 2,
     "acquisition": 11,
-    "risk_and_obligations": 24,
-    "repeat_revenue": 31
+    "risk_and_obligations": 25,
+    "repeat_revenue": 32
   },
   "scope_reuse_count": 0,
-  "cross_reference_uses": 127,
+  "cross_reference_uses": 169,
   "unverified_hypothesis_count": 10,
   "discovery_method_feedback": {
     "friction": {
@@ -2347,7 +2424,7 @@
       "selection_authority": "STRUCTURAL_OPEN_DIAGNOSTIC_ONLY; INDEPENDENT_SEMANTIC_AND_LIVE_RESEARCH_PROOF_REQUIRED"
     }
   },
-  "public_discovery_lead_count": 96,
+  "public_discovery_lead_count": 116,
   "public_search_errors": 0,
   "qualified_candidate_count": 0,
   "independently_qualified_candidates": [],
@@ -2362,17 +2439,17 @@
     "prepaid_event_access": {
       "version": "unit-economics-v1",
       "known": {
-        "platform_fee_percentage": 0.037,
-        "platform_fee_per_ticket": 1.79,
-        "payment_processing_fee_percentage": 0.029
+        "payment_processing_fee": 0.029,
+        "service_fee": 0.037,
+        "fixed_service_fee": 1.79
       },
       "unknown": [
-        "ticket_revenue"
+        "revenue"
       ],
       "verdict": "UNRESOLVED",
-      "decisive_unknown": "ticket_revenue",
-      "question": "What is the average selling price of a paid ticket for an event?",
-      "search_terms": "event ticket price paid event admission fees ticket sales"
+      "decisive_unknown": "revenue",
+      "question": "What is the average ticket price for a paid event unit?",
+      "search_terms": "average ticket price event ticketing"
     },
     "consignment_resale_intermediation": null,
     "equipment_rental_intermediation": null,
@@ -2393,6 +2470,21 @@
     "last_mile_delivery_services": null,
     "junk_removal_coordination": null,
     "recurring_storage_space_rental": null,
+    "wholesale_product_distribution": {
+      "version": "unit-economics-v1",
+      "known": {
+        "wholesale_product_sales_revenue": 21187.0
+      },
+      "unknown": [
+        "revenue_share_fees_cost"
+      ],
+      "best_possible_contribution": 21187.0,
+      "verdict": "UNRESOLVED",
+      "decisive_unknown": "revenue_share_fees_cost",
+      "question": "What are the revenue share fees for one unit of wholesale product sales?",
+      "search_terms": "wholesale product sales revenue share fees related-party transaction",
+      "abandon_if_at_least": 21187.0
+    },
     "royalty_based_book_publishing": null
   },
   "dossier_independent_review_due_count": 0,
@@ -2478,13 +2570,28 @@
     {
       "name": "certified_skill_transfer_platform",
       "business": "Certified Skill Transfer Platform (CSTP)",
-      "times_investigated": 1,
+      "times_investigated": 2,
       "verdict": "OPEN",
-      "reason": "No defensible arithmetic yet.",
-      "computed": {},
-      "unit": null,
-      "decisive_gap": null,
-      "strongest_objection": null,
+      "reason": "unknown: price_per_seat_annual, mentorship_hourly_rate, platform_license_fee, acquisition_cost_per_seat, implementation_fee, working_capital_needed, overhead_rate; assumed, not found: mentorship_hours_per_seat_per_month; not evidenced: demand, acquisition, cash_timing, obligations",
+      "computed": {
+        "unknown": [
+          "price_per_seat_annual",
+          "mentorship_hourly_rate",
+          "platform_license_fee",
+          "acquisition_cost_per_seat",
+          "implementation_fee",
+          "working_capital_needed",
+          "overhead_rate"
+        ],
+        "assumed": [
+          "mentorship_hours_per_seat_per_month"
+        ],
+        "best": null,
+        "worst": null
+      },
+      "unit": "annual subscription per employee seat",
+      "decisive_gap": "No evidence that XYZ Corp will accept the premium annual price per seat for external mentorship; ROI validation and budget approval data are missing.",
+      "strongest_objection": "XYZ Corp\u2019s training budget may not accommodate a premium per\u2011seat price without demonstrated ROI, making price acceptance uncertain.",
       "at_the_challengers_figures": null,
       "startup": {
         "items": [],
@@ -2587,18 +2694,28 @@
     {
       "name": "consignment_risk_transfer",
       "business": "Consignment Furniture Boutique (intermediary)",
-      "times_investigated": 3,
+      "times_investigated": 4,
       "verdict": "OPEN",
-      "reason": "No defensible arithmetic yet.",
-      "computed": {},
-      "unit": "one complete consignment cycle for a single sofa",
-      "decisive_gap": "Missing evidence for average sale price of aigned sofa remains unresolved; need source for sale_price to determine profitability.",
-      "strongest_objection": "If the boutique\u2019s commission rate is high (e.g., >30%) or the average sofa sale price is low, the boutique\u2019s gross margin of 40% may be insufficient to cover rent, utilities, wages, and other overhead, resulting in a negative profit per consignment.",
+      "reason": "unknown: sale_price, transactions_per_month, hours_per_sale, marketing_cost_monthly; not evidenced: demand, acquisition, cash_timing, obligations",
+      "computed": {
+        "unknown": [
+          "sale_price",
+          "transactions_per_month",
+          "hours_per_sale",
+          "marketing_cost_monthly"
+        ],
+        "assumed": [],
+        "best": null,
+        "worst": null
+      },
+      "unit": "one consigned sofa transaction",
+      "decisive_gap": "Missing reliable range for the expected sale price of a consigned sofa and the typical monthly sales volume (transactions_per_month). These unknowns drive both revenue and per\u2011transaction cost allocation.",
+      "strongest_objection": "Even at the low end of the commission range (20\u202f%) and with a 40\u202f% gross margin, the boutique will be unprofitable if the sofa sells for less than roughly $2,500 (given typical rent/utility levels). Without concrete data on expected sale price and sales throughput, the economic viability remains highly uncertain.",
       "at_the_challengers_figures": null,
       "startup": {
         "items": [
           {
-            "what": "initial capital to launch a consignment furniture boutique",
+            "what": "initial cash to launch the boutique (lease deposits, POS, cleaning supplies, etc.)",
             "low": 12,
             "high": 27209,
             "finding_ids": [
@@ -2636,13 +2753,13 @@
     {
       "name": "underutilized_specialized_equipment_sharing",
       "business": "Equipment Access Manager (platform facilitating under\u2011utilized scissor\u2011lift sharing)",
-      "times_investigated": 4,
+      "times_investigated": 5,
       "verdict": "OPEN",
       "reason": "No defensible arithmetic yet.",
       "computed": {},
-      "unit": "3\u2011day scissor\u2011lift rental transaction (compact 19\u2011ft electric unit, delivery & pickup, damage waiver, OSHA training, short\u2011term liability coverage)",
-      "decisive_gap": "Published source that quantifies how much of the monthly general\u2011liability premium is charged to the renter versus retained by the platform (i.e., confirmation of full pass\u2011through)",
-      "strongest_objection": "If the platform must absorb the full liability\u2011insurance cost (instead of passing it through), the contractor\u2019s cash outflow rises by roughly $11\u2011$12 per day, potentially pushing the total cost above the break\u2011even threshold for a 3\u2011day rental.",
+      "unit": "total cash outflow for contractor (USD)",
+      "decisive_gap": null,
+      "strongest_objection": "Uncertainty around the per\u2011day liability\u2011insurance cost could increase the total cash outflow by $30\u2011$60 per day, potentially making the 3\u2011day rental uneconomical for a small contractor.",
       "at_the_challengers_figures": null,
       "startup": {
         "items": [],
@@ -2656,13 +2773,13 @@
     {
       "name": "tool_sharing_with_guaranteed_payment_for_logistics",
       "business": "ToolShare Logistics LLC",
-      "times_investigated": 1,
+      "times_investigated": 2,
       "verdict": "OPEN",
       "reason": "No defensible arithmetic yet.",
       "computed": {},
-      "unit": null,
-      "decisive_gap": null,
-      "strongest_objection": null,
+      "unit": "one weekly rental cycle (7\u202fdays) of a hydraulic breaker attachment including delivery to and pickup from the construction site",
+      "decisive_gap": "Missing disclosed supplier wholesale rental cost and no evidence that a net\u201130 payment guarantee from a construction foreman is legally enforceable; both are required to confirm a positive unit margin and cash\u2011flow certainty.",
+      "strongest_objection": "Without a known supplier cost and without proof that the foreman's net\u201130 payment guarantee can be enforced, the broker cannot demonstrate a reliable contribution margin or cash\u2011flow certainty for the transaction.",
       "at_the_challengers_figures": null,
       "startup": {
         "items": [],
@@ -2696,7 +2813,7 @@
     {
       "name": "freight_brokerage",
       "business": "Freight brokerage (non\u2011asset broker)",
-      "times_investigated": 4,
+      "times_investigated": 5,
       "legacy_evidence_count": 15,
       "legacy_missing_facets": [
         "acquisition",
@@ -2705,8 +2822,8 @@
       ],
       "legacy_publisher_count": 4,
       "refinement_only": false,
-      "verdict": "PARKED",
-      "reason": "Two investigations and no new figure: unknown: carrier_cost_per_load, financing_cost_per_load, shipper_acquisition_cost_per_load, working_capital_cost_per_load; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: carrier_cost_per_load, financing_cost_per_load, shipper_acquisition_cost_per_load, carrier_payment_days, gross_margin_per_load, ebitda_contribution_per_load; 6 unresolved objection(s)",
+      "verdict": "OPEN",
+      "reason": "unknown: carrier_cost_per_load, financing_cost_per_load, shipper_acquisition_cost_per_load, working_capital_cost_per_load; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: shipper_acquisition_cost_per_load, entry_capital; the challenger's figures give -56.41",
       "computed": {
         "unknown": [
           "carrier_cost_per_load",
@@ -2721,22 +2838,22 @@
         "ceiling_before_unknown_costs": 1760.0
       },
       "unit": "one load transaction (mid\u2011market non\u2011asset freight broker)",
-      "decisive_gap": "Missing cost\u2011of\u2011capital rate; carrier_cost_per_load lacks direct evidence; cash conversion period not broker\u2011specific; observed gross margin ($189) is below the cited break\u2011even range ($210\u2011$215).",
+      "decisive_gap": "Carrier payment per load lacks direct evidence; shipper acquisition cost per load remains undocumented; entry capital still unknown.",
       "strongest_objection": "Financing_cost_per_load is asserted ($4) but no source is provided; likewise working_capital_cost_per_load depends on an unknown cost_of_capital, making the EBITDA contribution estimate unreliable.",
-      "at_the_challengers_figures": null,
+      "at_the_challengers_figures": -56.41,
       "startup": {
         "items": [],
         "low": 0,
         "high": 0
       },
-      "first_check": "no, and the decisive check is: obtain verifiable carrier cost per load and a documented financing cost (cost\u2011of\u2011capital and payment terms).",
+      "first_check": "no, and the decisive check is: obtain a reliable, documented shipper acquisition cost per load (or prove it is negligible) before proceeding.",
       "legacy_reused_findings": 5,
       "economic_profile": "transaction_specific"
     },
     {
       "name": "independent_service_delivery",
       "business": "MovingHelp (movinghelp.com) \u2013 online marketplace that connects independent moving\u2011labor providers with individual customers",
-      "times_investigated": 4,
+      "times_investigated": 5,
       "legacy_evidence_count": 23,
       "legacy_missing_facets": [
         "acquisition",
@@ -2744,8 +2861,8 @@
       ],
       "legacy_publisher_count": 4,
       "refinement_only": false,
-      "verdict": "PARKED",
-      "reason": "Two investigations and no new figure: unknown: provider_payout_rate, payment_processing_fee_rate, acquisition_cost_per_booking, platform_overhead_per_booking, regulatory_obligation_rate; assumed, not found: hours; not evidenced: demand, acquisition, cash_timing, obligations",
+      "verdict": "OPEN",
+      "reason": "New findings still require targeted validation; unknown: provider_payout_rate, payment_processing_fee_rate, acquisition_cost_per_booking, platform_overhead_per_booking, regulatory_obligation_rate; assumed, not found: hours; not evidenced: demand, acquisition, cash_timing, obligations",
       "computed": {
         "unknown": [
           "provider_payout_rate",
@@ -2778,13 +2895,29 @@
     {
       "name": "franchise_brokerage",
       "business": "Independent franchise brokerage referral",
-      "times_investigated": 1,
+      "times_investigated": 2,
       "verdict": "OPEN",
-      "reason": "No defensible arithmetic yet.",
-      "computed": {},
-      "unit": null,
-      "decisive_gap": null,
-      "strongest_objection": null,
+      "reason": "unknown: acquisition_cost, broker_license_fee, compliance_cost, payment_processing_fee, overhead_cost, working_capital_need, fulfillment_cost, obligation_cost; not evidenced: demand, acquisition, cash_timing, obligations",
+      "computed": {
+        "unknown": [
+          "acquisition_cost",
+          "broker_license_fee",
+          "compliance_cost",
+          "payment_processing_fee",
+          "overhead_cost",
+          "working_capital_need",
+          "fulfillment_cost",
+          "obligation_cost"
+        ],
+        "assumed": [],
+        "best": 13000.0,
+        "worst": null,
+        "middle": null,
+        "ceiling_before_unknown_costs": 13000.0
+      },
+      "unit": "per awarded franchise referral",
+      "decisive_gap": "Fee payer confirmed (franchisor pays referral fee), but magnitude of acquisition, licensing/compliance, and payment\u2011processing costs remains unknown; jurisdictional eligibility still unclear.",
+      "strongest_objection": "Lack of concrete data on acquisition, licensing/compliance, and processing costs makes the contribution per referral highly uncertain; the $13,000 fee alone does not guarantee profitability.",
       "at_the_challengers_figures": null,
       "startup": {
         "items": [],
@@ -2792,7 +2925,7 @@
         "high": 0
       },
       "first_check": null,
-      "legacy_reused_findings": 0,
+      "legacy_reused_findings": 3,
       "economic_profile": "transaction_specific"
     },
     {
@@ -2822,9 +2955,9 @@
     {
       "name": "venue_rental_coordination",
       "business": "Independent event venue referral coordination",
-      "times_investigated": 2,
+      "times_investigated": 3,
       "verdict": "OPEN",
-      "reason": "unknown: event_total_value, acquisition_cost_per_venue, platform_fee_percent, liability_insurance_cost, working_capital_needed, customer_access_cost, legal_compliance_cost, fulfillment_coordination_cost, payment_financing_cost, obligation_admin_cost; not evidenced: demand, acquisition, cash_timing, obligations",
+      "reason": "unknown: event_total_value, acquisition_cost_per_venue, platform_fee_percent, liability_insurance_cost, working_capital_needed, legal_compliance_cost, fulfillment_coordination_cost, payment_financing_cost, obligation_admin_cost; not evidenced: demand, acquisition, cash_timing, obligations",
       "computed": {
         "unknown": [
           "event_total_value",
@@ -2832,7 +2965,6 @@
           "platform_fee_percent",
           "liability_insurance_cost",
           "working_capital_needed",
-          "customer_access_cost",
           "legal_compliance_cost",
           "fulfillment_coordination_cost",
           "payment_financing_cost",
@@ -2899,7 +3031,7 @@
     {
       "name": "equipment_rental_intermediation",
       "business": "ShareGrid equipment rental marketplace",
-      "times_investigated": 4,
+      "times_investigated": 5,
       "legacy_evidence_count": 4,
       "legacy_missing_facets": [
         "acquisition",
@@ -2909,8 +3041,8 @@
       ],
       "legacy_publisher_count": 1,
       "refinement_only": false,
-      "verdict": "PARKED",
-      "reason": "Two investigations and no new figure: unknown: acquisition_cost_per_transaction, overhead_cost_per_transaction, regulatory_obligation_cost_per_transaction, working_capital_interest_rate; assumed, not found: rental_price_total, fulfillment_cost_per_transaction; not evidenced: demand, acquisition, cash_timing, obligations",
+      "verdict": "OPEN",
+      "reason": "unknown: acquisition_cost_per_transaction, overhead_cost_per_transaction, regulatory_obligation_cost_per_transaction, working_capital_interest_rate; assumed, not found: rental_price_total, fulfillment_cost_per_transaction; not evidenced: demand, acquisition, cash_timing, obligations",
       "computed": {
         "unknown": [
           "acquisition_cost_per_transaction",
@@ -2928,7 +3060,7 @@
         "ceiling_before_unknown_costs": 215.7
       },
       "unit": "3\u2011day rental of a $300\u2011per\u2011day camera kit (total rental price $900)",
-      "decisive_gap": "regulatory_obligation_cost_per_transaction lacks any sourced low/high estimate, leaving the key cost component unquantified.",
+      "decisive_gap": "acquisition_cost_per_transaction, overhead_cost_per_transaction, and working_capital_interest_rate remain unquantified, limiting confidence in contribution estimate",
       "strongest_objection": "Missing evidence and quantified value for the regulatory obligation (owner\u2011guarantee insurance) cost per transaction.",
       "at_the_challengers_figures": null,
       "startup": {
@@ -3021,7 +3153,7 @@
     {
       "name": "furniture_assembly_services",
       "business": "TaskRabbit (online marketplace for on\u2011demand furniture assembly)",
-      "times_investigated": 1,
+      "times_investigated": 2,
       "legacy_evidence_count": 3,
       "legacy_missing_facets": [
         "acquisition",
@@ -3033,14 +3165,15 @@
       "legacy_publisher_count": 1,
       "refinement_only": false,
       "verdict": "OPEN",
-      "reason": "unknown: service_fee_pct, payment_processing_fee_pct, acquisition_cost_per_booking, overhead_per_booking, liability_insurance_per_booking; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: revenue_price_nyc range, service_fee_pct, payment_processing_fee_pct, acquisition_cost_per_booking, overhead_per_booking, cash timing (payout_delay_days & working_capital_rate); 6 unresolved objection(s)",
+      "reason": "unknown: service_fee_pct, payment_processing_fee_pct, acquisition_cost_per_booking, overhead_per_booking, liability_insurance_per_booking, tasker_labor_cost_per_booking; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: service_fee_pct, payment_processing_fee_pct, acquisition_cost_per_booking, overhead_per_booking, tasker_labor_cost_per_booking, payout_delay_days; 6 unresolved objection(s)",
       "computed": {
         "unknown": [
           "service_fee_pct",
           "payment_processing_fee_pct",
           "acquisition_cost_per_booking",
           "overhead_per_booking",
-          "liability_insurance_per_booking"
+          "liability_insurance_per_booking",
+          "tasker_labor_cost_per_booking"
         ],
         "assumed": [],
         "best": null,
@@ -3055,7 +3188,7 @@
         "low": 0,
         "high": 0
       },
-      "first_check": "no, the decisive check is to obtain a reliable source for the platform\u2019s commission percentage and payout timing before proceeding.",
+      "first_check": "yes, and the decisive check is to obtain the exact TaskRabbit commission rate and payout schedule for NYC IKEA assembly bookings.",
       "legacy_reused_findings": 3,
       "economic_profile": "transaction_specific"
     },
@@ -3119,27 +3252,37 @@
     {
       "name": "recurring_residential_cleaning",
       "business": "Independent recurring residential cleaning customer acquisition and service",
-      "times_investigated": 1,
+      "times_investigated": 2,
       "verdict": "OPEN",
-      "reason": "No defensible arithmetic yet.",
-      "computed": {},
-      "unit": null,
-      "decisive_gap": null,
-      "strongest_objection": null,
-      "at_the_challengers_figures": null,
+      "reason": "unknown: cleaning_price, payment_processing_fee_rate, platform_fee_rate; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: cleaning_price, payment_processing_fee_rate, platform_fee_rate, acquisition_cost, legal_compliance_cost, paid_demand; the challenger's figures give 0.0",
+      "computed": {
+        "unknown": [
+          "cleaning_price",
+          "payment_processing_fee_rate",
+          "platform_fee_rate"
+        ],
+        "assumed": [],
+        "best": 0.0,
+        "worst": null,
+        "middle": 0.0
+      },
+      "unit": "one completed weekly residential cleaning job",
+      "decisive_gap": "No verified paid\u2011demand data and no concrete market price for a cleaning job; both are required to compute a reliable unit margin.",
+      "strongest_objection": "Without verified paid demand and a known cleaning price, the projected revenue and unit margin are purely speculative.",
+      "at_the_challengers_figures": 0.0,
       "startup": {
         "items": [],
         "low": 0,
         "high": 0
       },
-      "first_check": null,
+      "first_check": "no, and the decisive check is to obtain documented paid\u2011demand evidence (e.g., signed contracts or transaction records) for recurring weekly cleanings in the target market.",
       "legacy_reused_findings": 0,
       "economic_profile": "transaction_specific"
     },
     {
       "name": "junk_removal_coordination",
       "business": "1800 Got Junk (junk removal coordination service)",
-      "times_investigated": 2,
+      "times_investigated": 3,
       "legacy_evidence_count": 1,
       "legacy_missing_facets": [
         "acquisition",
@@ -3151,7 +3294,7 @@
       "legacy_publisher_count": 1,
       "refinement_only": false,
       "verdict": "OPEN",
-      "reason": "unknown: jobs_per_month; assumed, not found: leads_per_job; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: jobs_per_month, paid_demand, cash_timing, startup_vehicle_cost, liability_insurance; 6 unresolved objection(s)",
+      "reason": "unknown: jobs_per_month; assumed, not found: leads_per_job; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: jobs_per_month, paid_demand, acquisition_cost, cash_timing, supplier_access, startup_vehicle_cost; 6 unresolved objection(s)",
       "computed": {
         "unknown": [
           "jobs_per_month"
@@ -3163,7 +3306,7 @@
         "worst": null
       },
       "unit": "single dresser removal (one large residential item)",
-      "decisive_gap": "Lack of verified demand and volume data for single\u2011item junk\u2011removal bookings, which prevents a reliable per\u2011unit economics calculation.",
+      "decisive_gap": "Lack of verified demand and volume data for single\u2011item junk\u2011removal bookings, and missing evidence for average jobs per month needed to allocate overhead.",
       "strongest_objection": "Allocating fixed overhead (overhead_monthly, yard_rent, insurance) per job without any evidence of job volume yields highly uncertain unit economics.",
       "at_the_challengers_figures": null,
       "startup": {
@@ -3171,7 +3314,7 @@
         "low": 0,
         "high": 0
       },
-      "first_check": "yes, and the decisive check is to acquire confirmed monthly counts of paid single\u2011item junk\u2011removal bookings (or an equivalent demand metric) from 1800 Got Junk or a reliable marketplace.",
+      "first_check": "yes, verify paid demand by obtaining concrete transaction or receipt evidence for single\u2011item removals.",
       "legacy_reused_findings": 0,
       "economic_profile": "transaction_specific"
     },
@@ -3244,7 +3387,7 @@
     {
       "name": "commercial_hvac_filter_replacement",
       "business": "Quarterly replacement of twelve 20\u00d720\u00d72\u2011in commercial HVAC filters for a 5,000\u2011sq\u2011ft office building, performed by a licensed HVAC contractor who orders, installs, disposes, and provides compliance documentation.",
-      "times_investigated": 4,
+      "times_investigated": 5,
       "verdict": "OPEN",
       "reason": "the price is what another buyer pays, not what this buyer pays; resolve transaction scope before either qualification or rejection",
       "computed": {
@@ -3275,27 +3418,29 @@
     {
       "name": "restaurant_hood_cleaning_coordination",
       "business": "A compliance\u2011broker service that schedules, oversees, and files the quarterly commercial\u2011kitchen hood and duct cleaning for fast\u2011casual restaurant owners, charging a flat fee that includes the contractor\u2019s cost plus a markup.",
-      "times_investigated": 2,
+      "times_investigated": 3,
       "verdict": "OPEN",
-      "reason": "unknown: acquisition_cost_per_job, overheads; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: overheads (travel & insurance components), overheads (generic estimate), paid_demand; the challenger's figures give -357.1",
+      "reason": "unknown: acquisition_cost_per_job, insurance_per_job; assumed, not found: contractor_cost; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: insurance_per_job; the challenger's figures give -42.1",
       "computed": {
         "unknown": [
           "acquisition_cost_per_job",
-          "overheads"
+          "insurance_per_job"
         ],
-        "assumed": [],
-        "best": 183.95,
+        "assumed": [
+          "contractor_cost"
+        ],
+        "best": 8.95,
         "worst": null,
-        "middle": -432.1,
+        "middle": -307.1,
         "turns_on": {
-          "input": "contractor_cost",
-          "moves_contribution_by": 800.0
+          "input": "price_charged",
+          "moves_contribution_by": 291.15
         }
       },
       "unit": "USD per job",
       "decisive_gap": "Prevalence of existing bundled hood\u2011cleaning services within restaurant janitorial contracts.",
       "strongest_objection": "Many fast\u2011casual restaurants already have hood cleaning bundled in their janitorial contracts, so a compliance\u2011broker adds cost without providing additional value.",
-      "at_the_challengers_figures": -357.1,
+      "at_the_challengers_figures": -42.1,
       "startup": {
         "items": [
           {
@@ -3318,7 +3463,7 @@
         "low": 350,
         "high": 1400
       },
-      "first_check": "yes, and the first check to pay for is a small pilot to validate paid demand (e.g., secure 5\u201110 contracts with restaurants willing to pay the broker fee).",
+      "first_check": "yes, and the first check to pay for would be a targeted B2B lead\u2011conversion test (e.g., a small email/LinkedIn campaign to measure actual acquisition cost and demand).",
       "legacy_reused_findings": 0,
       "economic_profile": null
     },
@@ -3341,29 +3486,31 @@
     {
       "name": "septic_system_inspection_coordination",
       "business": "Coordinate and schedule state\u2011licensed septic system inspections for rural homeowners, charging a service fee for arranging the inspector, handling paperwork, and delivering the compliance report.",
-      "times_investigated": 1,
+      "times_investigated": 2,
       "verdict": "OPEN",
-      "reason": "unknown: coord_fee, insp_wage, marketing_acq; assumed, not found: insp_hours, travel_cost, insp_per_year; not evidenced: acquisition; 5 unresolved objection(s)",
+      "reason": "unknown: revenue, adminage, professional_liability_per_job; assumed, not found: admin_hours; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: revenue (coordinator fee per job), adminage (hourly wage for a skilled administrative coordinat, admin_hours (time to schedule and file paperwork per inspect; 6 unresolved objection(s)",
       "computed": {
         "unknown": [
-          "coord_fee",
-          "insp_wage",
-          "marketing_acq"
+          "revenue",
+          "adminage",
+          "professional_liability_per_job"
         ],
         "assumed": [
-          "insp_hours",
-          "travel_cost",
-          "insp_per_year"
+          "admin_hours"
         ],
         "best": null,
         "worst": null
       },
-      "unit": "USD per inspection (coordination service)",
-      "decisive_gap": "Accurate, evidence\u2011based cost to acquire a customer (marketing_acq).",
-      "strongest_objection": "Without a proven acquisition cost, the model may underestimate expenses; if the true cost per lead is substantially higher than assumed, the coordination fee may be insufficient to cover labor, travel, insurance and marketing, making the business unprofitable.",
+      "unit": "USD per job",
+      "decisive_gap": "What fee can a coordinator charge homeowners for arranging a septic inspection?",
+      "strongest_objection": "The limited geographic market and seasonal weather constraints may not sustain enough volume (e.g., 200 jobs/year) to cover fixed costs such as insurance and marketing.",
       "at_the_challengers_figures": null,
-      "startup": null,
-      "first_check": "yes, and the first check I would pay for is a targeted market\u2011validation study to determine a realistic coordination fee and customer\u2011acquisition cost.",
+      "startup": {
+        "items": [],
+        "low": 0,
+        "high": 0
+      },
+      "first_check": "yes, and the first check to pay for would be a market validation study to confirm the number of annual inspections in the target counties and to secure written agreements with at least two licensed septic inspectors.",
       "legacy_reused_findings": 0,
       "economic_profile": null
     },
@@ -3397,16 +3544,35 @@
     {
       "name": "business_license_renewal_assistance",
       "business": "A licensed filing service prepares, files, and confirms the annual city business license renewal for a single Austin coffee shop, charging a flat $150 per renewal.",
-      "times_investigated": 1,
+      "times_investigated": 2,
       "verdict": "OPEN",
-      "reason": "No defensible arithmetic yet.",
-      "computed": {},
-      "unit": "dollars",
-      "decisive_gap": "conv_rate",
-      "strongest_objection": "Coffee\u2011shop owners can renew the license themselves for free using the city portal, making the $150 fee appear unnecessary and potentially unprofitable.",
+      "reason": "assumed, not found: labour_hours, city_fee, liability_insurance, acquisition_cost; worst case -466.41 is not positive; it turns on over_winning_the_customer; not evidenced: demand, acquisition, cash_timing; disputed as evidence: over_winning_the_customer, conversion_rate; 6 unresolved objection(s)",
+      "computed": {
+        "unknown": [],
+        "assumed": [
+          "labour_hours",
+          "city_fee",
+          "liability_insurance",
+          "acquisition_cost"
+        ],
+        "best": -103.86,
+        "worst": -466.41,
+        "middle": -285.19,
+        "turns_on": {
+          "input": "over_winning_the_customer",
+          "moves_contribution_by": 227.75
+        }
+      },
+      "unit": "USD per job",
+      "decisive_gap": "",
+      "strongest_objection": "Coffee\u2011shop owners can file the renewal themselves at no cost, making a $150\u2011$199 service price potentially uncompetitive.",
       "at_the_challengers_figures": null,
-      "startup": null,
-      "first_check": null,
+      "startup": {
+        "items": [],
+        "low": 0,
+        "high": 0
+      },
+      "first_check": "yes, and the first check to pay for is a conversion\u2011rate test for the targeted Facebook/Instagram ads.",
       "legacy_reused_findings": 0,
       "economic_profile": null
     },
@@ -3445,15 +3611,19 @@
     {
       "name": "sprinkler_system_flow_test",
       "business": "Annual fire\u2011sprinkler system flow test for a commercial shopping center, performed by a licensed fire\u2011protection contractor.",
-      "times_investigated": 1,
+      "times_investigated": 2,
       "verdict": "OPEN",
       "reason": "No defensible arithmetic yet.",
       "computed": {},
-      "unit": null,
-      "decisive_gap": null,
-      "strongest_objection": null,
+      "unit": "USD per job",
+      "decisive_gap": "person_hours",
+      "strongest_objection": "The $350 starting price may be insufficient to cover fully\u2011burdened labour costs (person\u2011hours \u00d7 wage \u00d7 payroll burden), especially if the test takes longer than the assumed 4\u20116 person\u2011hours.",
       "at_the_challengers_figures": null,
-      "startup": null,
+      "startup": {
+        "items": [],
+        "low": 0,
+        "high": 0
+      },
       "first_check": null,
       "legacy_reused_findings": 0,
       "economic_profile": null
@@ -3461,9 +3631,9 @@
     {
       "name": "grease_trap_quarterly_cleaning",
       "business": "A broker\u2011service that coordinates quarterly grease\u2011trap cleanings for fast\u2011casual restaurant chains, charging a markup for compliance paperwork, scheduling and quality oversight.",
-      "times_investigated": 2,
+      "times_investigated": 3,
       "verdict": "OPEN",
-      "reason": "unknown: insurance_per_job; assumed, not found: broker_hours; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: revenue_price low bound; 6 unresolved objection(s)",
+      "reason": "unknown: insurance_per_job; assumed, not found: broker_hours; not evidenced: demand, acquisition, cash_timing, obligations; the challenger's figures give -475.44",
       "computed": {
         "unknown": [
           "insurance_per_job"
@@ -3473,22 +3643,22 @@
         ],
         "best": 134.73,
         "worst": null,
-        "middle": -448.23,
+        "middle": -1048.23,
         "turns_on": {
-          "input": "revenue_price",
-          "moves_contribution_by": 776.4
+          "input": "contractor_payment",
+          "moves_contribution_by": 850.0
         }
       },
       "unit": "per quarterly cleaning job at one restaurant location",
       "decisive_gap": "Evidence of restaurant owners\u2019 willingness to adopt a broker\u2011mediated grease\u2011trap service despite existing long\u2011term cleaning contracts.",
       "strongest_objection": "Most fast\u2011casual restaurants already have multi\u2011year grease\u2011trap cleaning contracts, so a broker offering a markup may provide little perceived benefit.",
-      "at_the_challengers_figures": null,
+      "at_the_challengers_figures": -475.44,
       "startup": {
         "items": [],
         "low": 0,
         "high": 0
       },
-      "first_check": "yes, and the first check to pay for is a field study measuring actual broker time per job (time\u2011tracking of coordination, scheduling, and documentation) to validate the broker_hours assumption.",
+      "first_check": "no, the economics look unsustainable under realistic labor, acquisition and insurance costs. The first check to fund would be a small pilot to verify actual broker labor time and acquisition cost per paying restaurant.",
       "legacy_reused_findings": 0,
       "economic_profile": null
     },
@@ -3623,75 +3793,125 @@
     {
       "name": "emergency_generator_monthly_test",
       "business": "Certified monthly load\u2011bank testing of emergency generators for regional hospitals",
-      "times_investigated": 1,
+      "times_investigated": 2,
       "verdict": "OPEN",
-      "reason": "No defensible arithmetic yet.",
-      "computed": {},
-      "unit": "USD per monthly load\u2011bank test",
-      "decisive_gap": "Typical market price that hospitals pay for a single monthly load\u2011bank test of an emergency generator.",
-      "strongest_objection": "Without a credible revenue figure, the model cannot determine whether the unit is profitable; the cost side relies on several assumptions and partial data, so any profit estimate would be speculative.",
-      "at_the_challengers_figures": null,
-      "startup": null,
-      "first_check": null,
+      "reason": "pays only if one won customer orders at least 3 times; assumed, not found: person_hours, material_cost, insurance_per_test; worst case -2060.33 is not positive; it turns on price_per_test; not evidenced: demand, acquisition, cash_timing; disputed as evidence: demand, acquisition; the challenger's figures give -1090.15",
+      "computed": {
+        "unknown": [],
+        "assumed": [
+          "person_hours",
+          "material_cost",
+          "insurance_per_test"
+        ],
+        "best": 1808.5,
+        "worst": -2060.33,
+        "middle": -130.29,
+        "orders_needed_per_customer": 3,
+        "turns_on": {
+          "input": "price_per_test",
+          "moves_contribution_by": 2426.25
+        }
+      },
+      "unit": "USD per test",
+      "decisive_gap": "Verified availability of certified technicians qualified to perform load\u2011bank testing on hospital\u2011grade emergency generators.",
+      "strongest_objection": "Existing long\u2011term service contracts with incumbent generator specialists may block market entry despite viable economics.",
+      "at_the_challengers_figures": -1090.15,
+      "startup": {
+        "items": [],
+        "low": 0,
+        "high": 0
+      },
+      "first_check": "yes, and the first check to pay for is a market demand validation study to obtain concrete evidence of hospitals actually purchasing monthly load\u2011bank tests.",
       "legacy_reused_findings": 0,
       "economic_profile": null
     },
     {
       "name": "septic_tank_pumping_service",
       "business": "An independent licensed operator provides triennial pump\u2011out of a 1,000\u2011gallon on\u2011site septic tank for rural homeowners, including waste disposal, a compliance certificate, and optional lid\u2011digging.",
-      "times_investigated": 3,
+      "times_investigated": 4,
       "verdict": "OPEN",
-      "reason": "No defensible arithmetic yet.",
-      "computed": {},
+      "reason": "unknown: travel_surcharge, digging_fee; pays only if one won customer orders at least 3 times; assumed, not found: person_hours, fuel_cost; not evidenced: demand, acquisition; the challenger's figures give -40.12",
+      "computed": {
+        "unknown": [
+          "travel_surcharge",
+          "digging_fee"
+        ],
+        "assumed": [
+          "person_hours",
+          "fuel_cost"
+        ],
+        "best": -83.22,
+        "worst": null,
+        "middle": -229.55,
+        "orders_needed_per_customer": 3,
+        "turns_on": {
+          "input": "over_winning_the_customer",
+          "moves_contribution_by": 138.25
+        }
+      },
       "unit": "USD per job",
-      "decisive_gap": "Exact crew size and total person\u2011hours required for a standard 1,000\u2011gallon septic tank pump\u2011out",
-      "strongest_objection": "If the crew size is larger than assumed, the labor cost (person\u2011hours \u00d7 wage) will exceed the margin between revenue and other direct costs, making the job unprofitable.",
-      "at_the_challengers_figures": null,
+      "decisive_gap": "Exact crew size and actual person\u2011hours required for a 1,000\u2011gallon pump\u2011out.",
+      "strongest_objection": "At the high end of the labour hour range (1\u202fh) and wage ( $25.02 ), plus travel, digging and disposal fees, direct costs can approach or exceed the $349 revenue, eroding profitability.",
+      "at_the_challengers_figures": -40.12,
       "startup": {
         "items": [
           {
-            "what": "License cost to obtain a pumper or basic installer license in Alabama",
+            "what": "pumper / installer license fee",
             "low": 500,
             "high": 850,
             "finding_ids": [
               "fab4dc708bf"
             ]
+          },
+          {
+            "what": "surety bond for license",
+            "low": 15000,
+            "high": 15000,
+            "finding_ids": [
+              "f2cdfea8682"
+            ]
           }
         ],
-        "low": 500,
-        "high": 850
+        "low": 15500,
+        "high": 15850
       },
-      "first_check": null,
+      "first_check": "yes, and the first check would be a field audit of actual crew time and travel distances per job.",
       "legacy_reused_findings": 0,
       "economic_profile": null
     },
     {
       "name": "fire_extinguisher_inspection_refill",
       "business": "A licensed fire\u2011protection contractor offers an annual, all\u2011inclusive inspection, hydrostatic test, and refill service for the portable fire extinguishers at a single restaurant location.",
-      "times_investigated": 3,
+      "times_investigated": 4,
       "verdict": "OPEN",
-      "reason": "unknown: refill_fee_per_ext, consumable_cost_per_ext; assumed, not found: hours_per_ext; not evidenced: demand, acquisition, cash_timing, obligations; 5 unresolved objection(s)",
+      "reason": "unknown: consumable_cost_per_ext; assumed, not found: hours_per_ext, permit_cost_per_job; not evidenced: demand, acquisition, cash_timing, obligations; the challenger's figures give -493.24",
       "computed": {
         "unknown": [
-          "refill_fee_per_ext",
           "consumable_cost_per_ext"
         ],
         "assumed": [
-          "hours_per_ext"
+          "hours_per_ext",
+          "permit_cost_per_job"
         ],
-        "best": null,
-        "worst": null
+        "best": 269.14,
+        "worst": null,
+        "middle": null,
+        "turns_on": {
+          "input": "refill_fee_per_ext",
+          "moves_contribution_by": 145.58
+        },
+        "ceiling_before_unknown_costs": 57.42
       },
       "unit": "USD per job",
-      "decisive_gap": "Actual price that customers are willing to pay for the refill portion of the service (per\u2011extinguisher refill fee).",
+      "decisive_gap": "None; refill fee per extinguisher now sourced, consumable cost estimated. Further data needed for demand and cash timing.",
       "strongest_objection": "Restaurants already have existing fire\u2011protection contracts and may be reluctant to switch providers.",
-      "at_the_challengers_figures": null,
+      "at_the_challengers_figures": -493.24,
       "startup": {
         "items": [],
         "low": 0,
         "high": 0
       },
-      "first_check": "yes, and the first check I would pay for is a market\u2011validation pilot (e.g., a small\u2011scale test with a handful of restaurants to confirm willingness to pay the $40\u2011$100 annual fee).",
+      "first_check": "yes, the first check to pay for is a paid\u2011demand validation survey of target restaurants.",
       "legacy_reused_findings": 0,
       "economic_profile": null
     },
@@ -3727,10 +3947,35 @@
     },
     {
       "name": "lab_equipment_calibration",
-      "business": "Medical clinics pay for an annual calibration and certification of specific diagnostic devices, performed by a NIST\u2011traceable calibration lab hired by the operator.",
-      "times_investigated": 0,
-      "biggest_doubt": "Clinics often already have service contracts or in\u2011house calibration capabilities, limiting the addressable market.",
-      "why_the_margin_survives": "By consolidating calibration orders across many clinics, the operator obtains discounted lab fees and provides a single invoice and compliance certificate, simplifying record\u2011keeping for buyers."
+      "business": "Independent coordinator of outsourced medical-clinic equipment calibration",
+      "times_investigated": 1,
+      "verdict": "OPEN",
+      "reason": "unknown: revenue_price; assumed, not found: person_hours, materials_cost, equipment_rental_cost, permit_cost; not evidenced: demand, acquisition, cash_timing",
+      "computed": {
+        "unknown": [
+          "revenue_price"
+        ],
+        "assumed": [
+          "person_hours",
+          "materials_cost",
+          "equipment_rental_cost",
+          "permit_cost"
+        ],
+        "best": null,
+        "worst": null
+      },
+      "unit": "USD per job",
+      "decisive_gap": "Exact calibration service price for the specific diagnostic device and confirmation of the provider\u2019s accredited scope.",
+      "strongest_objection": "Absence of a verified price quote and accreditation scope makes it impossible to calculate revenue and to confirm that the coordinator can meet compliance requirements.",
+      "at_the_challengers_figures": null,
+      "startup": {
+        "items": [],
+        "low": 0,
+        "high": 0
+      },
+      "first_check": null,
+      "legacy_reused_findings": 0,
+      "economic_profile": null
     },
     {
       "name": "asbestos_survey_compliance",
@@ -3742,9 +3987,9 @@
     {
       "name": "backflow_device_testing",
       "business": "An independent plumbing contractor offers annual testing and certification of backflow prevention assemblies for office\u2011building property managers.",
-      "times_investigated": 5,
+      "times_investigated": 6,
       "verdict": "OPEN",
-      "reason": "unknown: card_processing_rate; pays only if one won customer orders at least 81 times; assumed, not found: testing_time_hours, material_cost, acquisition_cost_per_device, card_processing_fixed; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: card_processing_rate; 6 unresolved objection(s)",
+      "reason": "unknown: card_processing_rate; pays only if one won customer orders at least 64 times; assumed, not found: testing_time_hours, material_cost, acquisition_cost_per_device, card_processing_fixed; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: card_processing_rate; 6 unresolved objection(s)",
       "computed": {
         "unknown": [
           "card_processing_rate"
@@ -3755,10 +4000,10 @@
           "acquisition_cost_per_device",
           "card_processing_fixed"
         ],
-        "best": -245.06,
+        "best": -256.83,
         "worst": null,
-        "middle": -370.06,
-        "orders_needed_per_customer": 81,
+        "middle": -368.8,
+        "orders_needed_per_customer": 64,
         "turns_on": {
           "input": "over_winning_the_customer",
           "moves_contribution_by": 138.25
@@ -3773,7 +4018,7 @@
         "low": 0,
         "high": 0
       },
-      "first_check": "yes, and the first check to pay for is a verification of the true acquisition cost per device (lead conversion cost) to ensure we are not double\u2011counting lead expenses.",
+      "first_check": "yes, and the first check to pay for is a real\u2011world acquisition cost audit (lead cost per closed contract) to confirm the true per\u2011device customer\u2011acquisition expense.",
       "legacy_reused_findings": 0,
       "economic_profile": null
     },
@@ -3815,31 +4060,33 @@
     {
       "name": "security_camera_install",
       "business": "Install a turnkey 8\u2011camera IP security\u2011camera system (cameras, PoE cabling, 8\u2011channel NVR, mounts, configuration) for a single 10,000\u202fsq\u202fft office building.",
-      "times_investigated": 10,
+      "times_investigated": 11,
       "verdict": "OPEN",
-      "reason": "unknown: revenue, cable_per_camera; assumed, not found: person_hours, camera_count; not evidenced: demand, acquisition, cash_timing, obligations; the challenger's figures give -4397.22",
+      "reason": "the price is what another buyer pays, not what this buyer pays; resolve transaction scope before either qualification or rejection",
       "computed": {
-        "unknown": [
-          "revenue",
-          "cable_per_camera"
-        ],
+        "unknown": [],
         "assumed": [
           "person_hours",
-          "camera_count"
+          "other_materials"
         ],
-        "best": null,
-        "worst": null
+        "best": -293.95,
+        "worst": -16285.8,
+        "middle": -8253.38,
+        "turns_on": {
+          "input": "revenue_range",
+          "moves_contribution_by": 5046.6
+        }
       },
-      "unit": "USD",
-      "decisive_gap": "actual measured person\u2011hours (or crew\u2011hour breakdown) for an 8\u2011camera commercial installation",
-      "strongest_objection": "The labour cost calculation uses an assumed person\u2011hour range; without a concrete hours measurement the profitability estimate may be significantly off.",
-      "at_the_challengers_figures": -4397.22,
+      "unit": "USD per job",
+      "decisive_gap": "person_hours",
+      "strongest_objection": "Labor cost is misestimated: using per\u2011camera labor cost instead of crew person\u2011hours leads to an inaccurate direct\u2011cost calculation.",
+      "at_the_challengers_figures": -11812.27,
       "startup": {
         "items": [],
         "low": 0,
         "high": 0
       },
-      "first_check": "yes, and the first check I would pay for is a detailed time\u2011study of an actual 8\u2011camera install to validate person\u2011hours and labor mix.",
+      "first_check": "no, the next step should be a field audit of a typical 8\u2011camera install to verify actual labor hours, material usage, and true service\u2011fee pricing before committing capital.",
       "legacy_reused_findings": 0,
       "economic_profile": null
     },
@@ -4745,33 +4992,32 @@
     {
       "name": "water_heater_flush",
       "business": "A licensed plumber runs a specialty service that flushes 50\u2011gal residential\u2011type water heaters for multifamily property managers to preserve efficiency, meet warranty requirements, and avoid costly failures.",
-      "times_investigated": 2,
-      "verdict": "ABANDONED",
-      "reason": "An ordinary job loses money at published figures (-781.91) and at the challenger's (-127.11).",
+      "times_investigated": 3,
+      "verdict": "OPEN",
+      "reason": "unknown: revenue; assumed, not found: person_hours, materials_cost, permit_cost, disposal_cost; not evidenced: demand, acquisition; the challenger's figures give -803.18",
       "computed": {
-        "unknown": [],
+        "unknown": [
+          "revenue"
+        ],
         "assumed": [
           "person_hours",
-          "materials_cost"
+          "materials_cost",
+          "permit_cost",
+          "disposal_cost"
         ],
-        "best": -361.1,
-        "worst": -1204.05,
-        "middle": -781.91,
-        "turns_on": {
-          "input": "disposal_cost",
-          "moves_contribution_by": 425.0
-        }
+        "best": null,
+        "worst": null
       },
       "unit": "dollars per job",
       "decisive_gap": "actual person\u2011hours required to flush a 50\u2011gal water heater in a multifamily setting",
       "strongest_objection": "Travel time and mileage dominate the cost when heaters are spread across a large campus, making the low residential price range ($75\u2011$150) unprofitable.",
-      "at_the_challengers_figures": -127.11,
+      "at_the_challengers_figures": -803.18,
       "startup": {
         "items": [],
         "low": 0,
         "high": 0
       },
-      "first_check": "yes, and the first check I would pay for is a short\u2011term pilot to measure actual labour\u2011hours, travel mileage and true acquisition cost per flush across a sample of 30\u201150 units.",
+      "first_check": "yes, and the first check to pay for is a pilot field test (e.g., a 2\u2011week on\u2011site trial) to measure actual person\u2011hours and travel expenses per heater.",
       "legacy_reused_findings": 0,
       "economic_profile": null
     },
@@ -5229,35 +5475,38 @@
     {
       "name": "access_control_system_install",
       "business": "Install a 10\u2011door electronic access\u2011control system (card readers, controller, wiring, software) for a mid\u2011size office building.",
-      "times_investigated": 12,
-      "verdict": "PARKED",
-      "reason": "Two investigations and no new figure: Unresolved model validation: \"covers\" does not say what pays for labour, or why the job needs none; \"covers\" does not say what pays for materials, or why the job needs none; \"covers\" does not say what pays for equipment, or why the job needs none; \"covers\" does not say what pays for disposal, or why the job needs none; \"covers\" does not say what pays for permit, or why the job",
+      "times_investigated": 13,
+      "verdict": "OPEN",
+      "reason": "the price is what another buyer pays, not what this buyer pays; resolve transaction scope before either qualification or rejection",
       "computed": {
-        "unknown": [],
+        "unknown": [
+          "material_cost_per_door",
+          "permit_fee_per_door",
+          "monthly_software_license_per_door"
+        ],
         "assumed": [
           "keycard_cost_per_door",
-          "labour_hours_per_door",
-          "permit_fee"
+          "labour_hours_per_door"
         ],
-        "best": 11505.04,
-        "worst": -6018.23,
-        "middle": 2790.62,
-        "orders_needed_per_customer": 1,
+        "best": 38750.47,
+        "worst": null,
+        "middle": null,
         "turns_on": {
           "input": "price_per_door_total",
           "moves_contribution_by": 9705.0
-        }
+        },
+        "ceiling_before_unknown_costs": 33687.55
       },
       "unit": "job",
-      "decisive_gap": "Quantified effort and cost to integrate the access\u2011control software with existing building\u2011management systems.",
+      "decisive_gap": "Integration effort (additional labour hours) for cloud\u2011managed software with existing building\u2011management systems remains unquantified; need an estimate of those integration hours.",
       "strongest_objection": "Labor hours per door may be higher than assumed, inflating direct costs and eroding profit margin.",
-      "at_the_challengers_figures": 103.54,
+      "at_the_challengers_figures": null,
       "startup": {
         "items": [],
         "low": 0,
         "high": 0
       },
-      "first_check": "no, and the first check to fund would be a pilot installation to measure actual technician hours per door and verify whether keycards are already included in the hardware quote.",
+      "first_check": "yes, the first check should be a field\u2011time study to confirm actual labour hours per door.",
       "legacy_reused_findings": 0,
       "economic_profile": null
     },
@@ -5330,9 +5579,9 @@
     {
       "name": "solar_panel_cleaning",
       "business": "We clean and inspect a 1\u202fMW ground\u2011mounted solar farm (\u22485,000 panels) for commercial owners, providing visual inspection reports and performance\u2011loss mitigation.",
-      "times_investigated": 6,
-      "verdict": "PARKED",
-      "reason": "Source evidence unavailable (NO_SOURCE_RESULTS); no commercial conclusion from this attempt: unknown: equipment_rental, fall_protection_cost, insurance_cost; assumed, not found: panels_quantity, person_hours, material_cost_per_panel, disposal_cost; not evidenced: demand, acquisition, cash_timing, obligations; 6 unresolved objection(s)",
+      "times_investigated": 7,
+      "verdict": "OPEN",
+      "reason": "the price is what another buyer pays, not what this buyer pays; resolve transaction scope before either qualification or rejection",
       "computed": {
         "unknown": [
           "equipment_rental",
@@ -5355,7 +5604,7 @@
         "ceiling_before_unknown_costs": 60769.26
       },
       "unit": "USD",
-      "decisive_gap": "person_hours estimate still lacks direct observational source; further data needed to confirm labour intensity.",
+      "decisive_gap": "person_hours estimate still lacks a direct observational source; further data needed to confirm labour intensity.",
       "strongest_objection": "The labour estimate is based on a broad assumption; if actual person\u2011hours are significantly higher, the job may become unprofitable.",
       "at_the_challengers_figures": null,
       "startup": {
@@ -5372,7 +5621,7 @@
         "low": 62,
         "high": 35923
       },
-      "first_check": "yes, and the first check I would pay for is a pilot\u2011site labor\u2011time study to validate the actual person\u2011hours required per panel.",
+      "first_check": null,
       "legacy_reused_findings": 0,
       "economic_profile": null
     },
@@ -5423,9 +5672,9 @@
     {
       "name": "kiosk_touch_screen_installation",
       "business": "Install a single 55\u2011inch interactive touch\u2011screen kiosk in a retail store, providing mounting, licensed\u2011electrician wiring, and IT\u2011technician software configuration.",
-      "times_investigated": 7,
+      "times_investigated": 8,
       "verdict": "OPEN",
-      "reason": "New findings still require targeted validation; Unresolved model validation: \"covers\" does not say what pays for labour, or why the job needs none; \"covers\" does not say what pays for materials, or why the job needs none; \"covers\" does not say what pays for equipment, or why the job needs none; \"covers\" does not say what pays for disposal, or why the job needs none; \"covers\" does not say what pays for permit, or why the job",
+      "reason": "unknown: selling_price; assumed, not found: electrician_hours, it_tech_hours, permit_cost, equipment_cost; not evidenced: demand, acquisition",
       "computed": {
         "unknown": [
           "selling_price"
@@ -5433,7 +5682,8 @@
         "assumed": [
           "electrician_hours",
           "it_tech_hours",
-          "permit_cost"
+          "permit_cost",
+          "equipment_cost"
         ],
         "best": null,
         "worst": null
@@ -5454,32 +5704,32 @@
     {
       "name": "window_replacement",
       "business": "We replace a standard 4\u202fft\u202f\u00d7\u202f5\u202fft double\u2011pane window with an energy\u2011efficient Marvin low\u2011E unit for property\u2011manager customers, handling disposal of the old glass and all required permits.",
-      "times_investigated": 1,
-      "verdict": "ABANDONED",
-      "reason": "An ordinary job loses money at published figures (-564.91) and at the challenger's (-1117.37).",
+      "times_investigated": 2,
+      "verdict": "OPEN",
+      "reason": "unknown: revenue; assumed, not found: permit_cost, disposal_cost, equipment_cost, ancillary_material_cost; not evidenced: demand, acquisition; the challenger's figures give -1209.74",
       "computed": {
-        "unknown": [],
-        "assumed": [
-          "disposal_cost"
+        "unknown": [
+          "revenue"
         ],
-        "best": 811.39,
-        "worst": -1940.37,
-        "middle": -564.91,
-        "turns_on": {
-          "input": "revenue",
-          "moves_contribution_by": 1164.6
-        }
+        "assumed": [
+          "permit_cost",
+          "disposal_cost",
+          "equipment_cost",
+          "ancillary_material_cost"
+        ],
+        "best": null,
+        "worst": null
       },
       "unit": "USD per job",
       "decisive_gap": "Exact person\u2011hours required for commercial window replacement (crew size, site constraints) \u2013 a reliable field study would narrow labor cost.",
       "strongest_objection": "The revenue range used ($800\u2011$1200) comes from homeowner\u2011focused guides; commercial property\u2011manager pricing may be lower, reducing margin.",
-      "at_the_challengers_figures": -1117.37,
+      "at_the_challengers_figures": -1209.74,
       "startup": {
         "items": [],
         "low": 0,
         "high": 0
       },
-      "first_check": "no, and the one check I would pay for first is a verified supplier quote for the specific Marvin low\u2011E window (material cost) at volume pricing.",
+      "first_check": "yes, and the first check to pay for is a market validation of bulk pricing with target property\u2011manager customers.",
       "legacy_reused_findings": 0,
       "economic_profile": null
     },
@@ -6254,9 +6504,9 @@
   "goal_fit": "NOT_PROVEN",
   "green_light_eta_hours": null,
   "eta_reason": "No observed qualified-candidate completion rate or demonstrated objective fit.",
-  "last_research_cycle": "model-2026-12-25T19:40:11.789594+00:00",
-  "research_cycles": 460,
-  "retained_money_findings": 209,
+  "last_research_cycle": "model-2027-01-02T02:16:31.620638+00:00",
+  "research_cycles": 487,
+  "retained_money_findings": 215,
   "mechanisms": {
     "freight_brokerage": {
       "coverage_status": "RESEARCH_INCOMPLETE",
@@ -6428,14 +6678,18 @@
         "source-37d1c3dcf1475cdb",
         "source-587b11c9fe3903f3",
         "source-c1e812d6c3abec5f",
-        "source-fd44aa1fcf93a039"
+        "source-fd44aa1fcf93a039",
+        "source-a07d59f89dba0f0f",
+        "source-138de2b608e4c7d3",
+        "source-7c0980abc10941a8"
       ],
       "excluded_evidence_ids": [
         "source-d75385142e8bf0e7",
         "source-7d34660541bea9ff",
         "source-99d41dcc5599f27c",
         "source-d2727e8a1d5f0c8a",
-        "source-796369bb7c5904a0"
+        "source-796369bb7c5904a0",
+        "source-a22b8ee5e1b0c612"
       ],
       "lifecycle": {
         "stage": "TARGETED_EVIDENCE_CORRECTION",
@@ -6443,7 +6697,7 @@
           "service_unit_economics"
         ],
         "critical_unknowns": [
-          "service_unit_economics: Missing buyer, value, cost"
+          "service_unit_economics: Missing direct operator cost"
         ]
       }
     },
@@ -6799,15 +7053,22 @@
         "cash_timing",
         "fulfillment_capacity",
         "market_demand",
-        "risk_and_obligations",
-        "service_unit_economics"
+        "risk_and_obligations"
       ],
-      "evidence_ids": [],
-      "excluded_evidence_ids": [],
+      "evidence_ids": [
+        "source-09c3988a71c74dd6"
+      ],
+      "excluded_evidence_ids": [
+        "source-47b19c1b862daf9c"
+      ],
       "lifecycle": {
-        "stage": "CASH_MECHANISM_DISCOVERY",
+        "stage": "EVIDENCE_ASSEMBLY",
         "next_facets": [
-          "service_unit_economics"
+          "acquisition",
+          "cash_timing",
+          "fulfillment_capacity",
+          "market_demand",
+          "risk_and_obligations"
         ]
       }
     },
@@ -6953,7 +7214,7 @@
   },
   "candidate_review_unknowns": {
     "prepaid_event_access": [
-      "service_unit_economics: Missing buyer, value, cost"
+      "service_unit_economics: Missing direct operator cost"
     ],
     "independent_service_delivery": [
       "candidate review shape/evidence mismatch"
@@ -6962,6 +7223,6 @@
       "candidate review shape/evidence mismatch"
     ]
   },
-  "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+  "ledger_sha256": "c0980d6f82b55b09f6281624689d746efa15869ebfefe9816c7544ae518c6ed8",
   "source_catalog_sha256": "a2b13e227720cdb0a1d18f3c4a21cd518e621d0fe17f70e6ae2565332a490c87"
 }
