@@ -2595,6 +2595,9 @@ export function cli(argv) {
       createHash('sha256').update(JSON.stringify(mine.checkpoint)).digest('hex') !== selectedLease.checkpointVersion)) {
       return fail('the leased checkpoint version is no longer available.');
     }
+    if (selectedLease?.rejectedClaimId && newest?.id !== selectedLease.rejectedClaimId) {
+      return fail('the leased rejected claim is no longer current.');
+    }
     const claim = selected ? mine.checkpoint : newest ?? mine.checkpoint;
     if (!claim) return fail(`no claim of ${mine.origin} on ${ref}.`);
     if (l?.continuation) return fail(`this ledger is already the continuation of ${l.continuation.origin}.`);

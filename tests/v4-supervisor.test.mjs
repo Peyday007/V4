@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import {spawnSync} from 'node:child_process';
-import {assignmentStatus, gitStore, takeLease, unfinished, freshScheduledLedger} from '../scripts/engineering-trial.mts';
+import {assignmentStatus, dirStore, gitStore, takeLease, unfinished, freshScheduledLedger} from '../scripts/engineering-trial.mts';
 import {ADJUDICATION_DELAY_MS} from '../server/domain/engineeringTrial.mts';
 const root=path.join(import.meta.dirname,'..');
 test('requires private storage and an untouched scheduled ledger',()=>{
@@ -54,6 +54,72 @@ test('ordinary V4 sessions stay untouched and a mismatched Codex session cannot 
   assert.equal(run('0').stdout,'');
   assert.equal(JSON.parse(run('1').stdout).decision,'block');
 });
+
+test('continue refuses a mismatched or expired interrupted renewal before changing the lease', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'renewal-test-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const records = path.join(dir, 'records');
+  const s = dirStore(records);
+  const key = 'continuations/origin.json';
+  const at = new Date(Date.now() - 1000).toISOString();
+  const checkpoint = { id: 'saved', at, owner: [{ at, text: 'Task' }], requirements: [] };
+  const lease = { session: 'worker', at, until: new Date(Date.now() + 3600000).toISOString(),
+    checkpointId: checkpoint.id, checkpointVersion: createHash('sha256').update(JSON.stringify(checkpoint)).digest('hex') };
+  const ledgerFile = path.join(dir, '.claude/finish-job/worker.json');
+  fs.mkdirSync(path.dirname(ledgerFile), { recursive: true });
+  const run = (claimId, until) => {
+    fs.writeFileSync(ledgerFile, JSON.stringify({ continuation: { origin: 'origin', claimId } }));
+    const raw = JSON.stringify({ origin: 'origin', checkpoint, leases: [{ ...lease, until }] });
+    s.put(key, raw, 'fixture');
+    const result = spawnSync(process.execPath, ['--input-type=module', '-e',
+      `import {main} from ${JSON.stringify(path.join(root, 'scripts/engineering-trial.mts'))};
+       const result = main(['continue', 'origin']);
+       console.log(result.out);
+       process.exitCode = result.code;`], {
+      cwd: dir, encoding: 'utf8',
+      env: { PATH: process.env.PATH, HOME: dir, CODEX_THREAD_ID: 'worker', ENGINEERING_TRIAL_STORE: records },
+    });
+    return { result, raw };
+  };
+  for (const [id, until] of [['wrong', lease.until], ['saved', at], ['saved', 'invalid']]) {
+    const { result, raw } = run(id, until);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stdout, /renewal requires the live lease/);
+    assert.equal(s.get(key), raw);
+  }
+  const { result } = run('saved', lease.until);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  const saved = JSON.parse(s.get(key));
+  assert.deepEqual(saved.checkpoint, checkpoint);
+  assert.equal(saved.leases.length, 1);
+  assert.equal(saved.leases[0].at, at);
+  assert.ok(Date.parse(saved.leases[0].until) > Date.parse(lease.until));
+});
+
+test('heartbeat preserves rejected-claim lineage separately from the checkpoint ID', async t => {
+  const { writeCheckpoint } = await import('../scripts/engineering-trial.mts');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rejected-renewal-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const s = dirStore(dir);
+  const key = 'continuations/origin.json';
+  const at = new Date().toISOString();
+  const owner = [{ at, text: 'Fix rejection' }];
+  const requirements = [{ id: 'R1', text: owner[0].text, source: 'owner fixture' }];
+  assert.ok(writeCheckpoint(s, { sessionId: 'origin', requirements }, owner, null, at));
+  const record = JSON.parse(s.get(key));
+  record.leases.push({ session: 'worker', at, until: new Date(Date.parse(at) + 3600000).toISOString(),
+    rejectedClaimId: 'rejected' });
+  const raw = JSON.stringify(record);
+  s.put(key, raw, 'fixture');
+  const later = new Date(Date.parse(at) + 1000).toISOString();
+  const ledger = claimId => ({ sessionId: 'worker', continuation: { origin: 'origin', claimId }, requirements });
+  assert.equal(writeCheckpoint(s, ledger(record.checkpoint.id), owner, null, later), false);
+  assert.equal(s.get(key), raw);
+  assert.ok(writeCheckpoint(s, ledger('rejected'), owner, null, later));
+  const saved = JSON.parse(s.get(key));
+  assert.equal(saved.checkpoint.id, record.checkpoint.id);
+  assert.equal(saved.leases.at(-1).rejectedClaimId, 'rejected');
+});
 for(const checkpointId of ['origin-checkpoint','saved']) test(checkpointId+' V4 heartbeat preserves the assigned repository and only accepts its exact terminal target',async t=>{
   const {dirStore,writeCheckpoint,claimFrom,admitClaim}=await import('../scripts/engineering-trial.mts');
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'target-test-'));
@@ -66,8 +132,26 @@ for(const checkpointId of ['origin-checkpoint','saved']) test(checkpointId+' V4 
   const ledger={sessionId:'worker',continuation:{origin:'origin',claimId:checkpoint.id},requirements,lastCheck:{word:'DONE'}};
   const carrier={repo:'fixture/V4',branch:'supervisor-v4',head:'b'.repeat(40),canonical:'main',canonicalHead:null};
   assert.ok(writeCheckpoint(s,ledger,owner,carrier,at));
+  const beforeRenewal = s.get(key);
   const later=new Date(Date.parse(at)+1000).toISOString();
   assert.ok(writeCheckpoint(s,ledger,owner,carrier,later));
+  const current = s.get(key);
+  const intermediate = new Date(Date.parse(at) + 500).toISOString();
+  const retry = {
+    ...s,
+    update(_path, _message, next) {
+      assert.ok(next(beforeRenewal));
+      return s.update(key, 'retry delayed checkpoint', next);
+    },
+  };
+  assert.equal(writeCheckpoint(retry,ledger,owner,carrier,intermediate),false);
+  assert.equal(s.get(key),current);
+  const future = new Date(Date.parse(at) + 2000).toISOString();
+  assert.equal(writeCheckpoint(s,{...ledger,continuation:{origin:'origin',claimId:'wrong'}},owner,carrier,future),false);
+  assert.equal(s.get(key),current);
+  const expiry = JSON.parse(current).leases.at(-1).until;
+  assert.equal(writeCheckpoint(s,ledger,owner,carrier,future,()=>expiry),false);
+  assert.equal(s.get(key),current);
   const {checkpoint:saved,leases}=JSON.parse(s.get(key));
   assert.equal(saved.id,checkpointId);
   assert.equal(leases.at(-1).checkpointId,checkpointId);

@@ -397,7 +397,7 @@ export interface Continuation {
   checkpoint?: AssignmentCheckpoint;
   cancelled?: boolean;
   terminalClaim?: { id: string; session: string; at: string };
-  leases: { session: string; at: string; until: string; checkpointId?: string; checkpointVersion?: string }[];
+  leases: { session: string; at: string; until: string; checkpointId?: string; checkpointVersion?: string; rejectedClaimId?: string }[];
 }
 const contPath = (origin: string) => `continuations/${origin}.json`;
 const recordVersion = (record: Continuation | AssignmentCheckpoint | null | undefined) =>
@@ -413,10 +413,13 @@ export function checkpointSupersedesClaim(checkpoint: AssignmentCheckpoint, clai
     || JSON.stringify(requirements(checkpoint.requirements)) !== JSON.stringify(requirements(claim.requirements));
 }
 
-export function writeCheckpoint(s: Store, l: LedgerLike, owner: ClaimRecord['owner'], git: Parameters<typeof claimFrom>[2] | null, at: string): boolean {
+export function writeCheckpoint(s: Store, l: LedgerLike, owner: ClaimRecord['owner'], git: Parameters<typeof claimFrom>[2] | null, at: string, now = () => at): boolean {
   const origin = typeof l.continuation?.origin === 'string' ? l.continuation.origin : l.sessionId;
   if (!/^[a-zA-Z0-9_-]{1,128}$/.test(origin)) return false;
   const cancelled = l.status === 'CANCELLED';
+  const checkpointTime = Date.parse(at);
+  if (!Number.isFinite(checkpointTime)) return false;
+  const renewalUntil = checkpointTime + CONTINUATION_LEASE_MS;
   const requirements = l.requirements
     .filter((r) => String(r.source).startsWith('owner '))
     .map(({ id, text, source }) => ({ id, text, source }));
@@ -424,14 +427,24 @@ export function writeCheckpoint(s: Store, l: LedgerLike, owner: ClaimRecord['own
   return s.update(contPath(origin), `engineering trial: checkpoint ${origin}`, (cur) => {
     const record: Continuation = cur ? JSON.parse(cur) : { origin, leases: [] };
     const holder = record.leases.at(-1);
-    if (record.cancelled || (holder && holder.session !== l.sessionId)) return null;
+    if (record.origin !== origin || record.cancelled || (holder && holder.session !== l.sessionId)) return null;
     if (!holder && l.sessionId !== origin) return null;
+    if (record.checkpoint && !(checkpointTime >= Date.parse(record.checkpoint.at))) return null;
+    if (holder && (checkpointTime < Date.parse(holder.at) || renewalUntil < Date.parse(holder.until))) return null;
+    if (l.continuation || l.sessionId !== origin) {
+      const selected = holder?.checkpointId ?? holder?.rejectedClaimId ?? record.terminalClaim?.id ?? record.checkpoint?.id;
+      const expiry = Date.parse(holder?.until ?? '');
+      if (!selected || l.continuation?.claimId !== selected ||
+          !(expiry > Math.max(checkpointTime, Date.parse(now())))) return null;
+    } else if (holder && !(Date.parse(holder.until) > Math.max(checkpointTime, Date.parse(now())))) {
+      return null;
+    }
     const workingBranch = git?.branch && (git.branch !== git.canonical || !record.checkpoint?.branch);
     const sourceRecord = record.checkpoint?.sourceRecord;
     if (sourceRecord && (!sameRegisteredRequirement(record.checkpoint!, { owner, requirements }))) return null;
     // A replacement worker's checkout describes the supervisor, not the assignment.
     const pinned = l.sessionId !== origin && record.checkpoint?.repo ? record.checkpoint : null;
-    if (holder?.checkpointId && (holder.checkpointId !== record.checkpoint?.id ||
+    if ((holder?.checkpointId != null || holder?.checkpointVersion != null) && (holder.checkpointId !== record.checkpoint?.id ||
         holder.checkpointVersion !== recordVersion(record.checkpoint))) return null;
     const checkpoint = {
       ...(sourceRecord ? { sourceRecord } : {}),
@@ -441,7 +454,9 @@ export function writeCheckpoint(s: Store, l: LedgerLike, owner: ClaimRecord['own
       headSha: workingBranch ? git.head : record.checkpoint?.headSha ?? null,
       ...(pinned ? { repo: pinned.repo, branch: pinned.branch, headSha: pinned.headSha } : {}),
     };
-    const lease = { ...holder, session: l.sessionId, at: holder?.at ?? at, until: new Date(Date.parse(at) + CONTINUATION_LEASE_MS).toISOString() };
+    if (record.checkpoint && checkpointTime === Date.parse(record.checkpoint.at) &&
+        !isDeepStrictEqual({ ...record.checkpoint, at }, checkpoint)) return null;
+    const lease = { ...holder, session: l.sessionId, at: holder?.at ?? at, until: new Date(renewalUntil).toISOString() };
     if (lease.checkpointId && lease.checkpointId === checkpoint.id) {
       lease.checkpointVersion = recordVersion(checkpoint)!;
     }
@@ -707,7 +722,7 @@ export function assignmentStatus(s: Store, nowMs = Date.now(), onlyOrigin?: stri
 }
 
 /** Take (or renew) the lease on an assignment. Two sessions cannot both find it free: the write is compare-and-set. */
-export function takeLease(s: Store, origin: string, session: string, nowMs: number, at: string, endedBy?: string, checkpointId?: string, expectedVersion?: string | null): Continuation | null {
+export function takeLease(s: Store, origin: string, session: string, nowMs: number, at: string, endedBy?: string, checkpointId?: string, expectedVersion?: string | null, rejectedClaimId?: string, renewalClock?: () => string): Continuation | null {
   let taken: Continuation | null = null;
   const written = s.update(contPath(origin), `engineering trial: ${session} continues ${origin}`, (cur) => {
     const existing: Continuation | null = cur ? JSON.parse(cur) : null;
@@ -718,9 +733,17 @@ export function takeLease(s: Store, origin: string, session: string, nowMs: numb
     const last = k.leases.at(-1);
     // A live lease blocks, unless it is the one the caller saw ended by its holder's claim (still the last one).
     if (k.cancelled) return null;
+    if (renewalClock && (last?.session !== session ||
+        !(Date.parse(last.until) > Math.max(nowMs, Date.parse(renewalClock()))) ||
+        nowMs + CONTINUATION_LEASE_MS < Date.parse(last.until))) return null;
     if (last && Date.parse(last.until) > nowMs && last.session !== session && last.session !== endedBy) return null;
     if (checkpointId && k.checkpoint?.id !== checkpointId) return null;
-    taken = { ...k, leases: [...k.leases, { session, at, until: new Date(nowMs + CONTINUATION_LEASE_MS).toISOString(), ...(checkpointId && k.checkpoint ? { checkpointId, checkpointVersion: recordVersion(k.checkpoint)! } : {}) }] };
+    const lease = {
+      session, at, until: new Date(nowMs + CONTINUATION_LEASE_MS).toISOString(),
+      ...(checkpointId && k.checkpoint ? { checkpointId, checkpointVersion: recordVersion(k.checkpoint)! } : {}),
+      ...(rejectedClaimId ? { rejectedClaimId } : {}),
+    };
+    taken = { ...k, leases: renewalClock ? [...k.leases.slice(0, -1), { ...lease, at: last!.at }] : [...k.leases, lease] };
     return `${JSON.stringify(taken, null, 2)}\n`;
   });
   // The compare-and-set callback may run again after a losing push. Only a landed update owns the lease.
@@ -803,8 +826,8 @@ export function main(argv: string[], root = process.cwd(), now = () => new Date(
     );
     if (cmd === 'checkpoint') {
       if (!recordAuthorized) return { code: 1, out: 'checkpoint refused: explicit public-safe assignment authorization is required for the records branch' };
-      const written = writeCheckpoint(s, l, owner, l.git ?? null, now());
-      return written ? { code: 0, out: 'checkpoint saved' } : { code: 1, out: 'checkpoint refused: assignment lease is held elsewhere or cancelled' };
+      const written = writeCheckpoint(s, l, owner, l.git ?? null, now(), now);
+      return written ? { code: 0, out: 'checkpoint saved' } : { code: 1, out: 'checkpoint refused: stale checkpoint or invalid assignment authority' };
     }
     const origin = typeof l.continuation?.origin === 'string' ? l.continuation.origin : l.sessionId;
     const checkpointRequired = process.env['ENGINEERING_TRIAL_CHECKPOINTS'] === '1';
@@ -962,7 +985,8 @@ export function main(argv: string[], root = process.cwd(), now = () => new Date(
     // works from: the owner's words verbatim, and what the independent judge found missing.
     const me = runnerSession();
     if (!me) return { code: 1, out: 'refused: the session must be identifiable; a lease names the session that holds it' };
-    const nowMs = Date.parse(now());
+    const selectedAt = now();
+    const nowMs = Date.parse(selectedAt);
     if (id === me) return { code: 1, out: 'refused: this is the assignment\'s own session; it continues its work without a lease' };
     const open = unfinished(s, nowMs).filter((x) => x.origin !== me && (!id || x.origin === id));
     // One assignment at a time: a session holding a live lease only renews it.
@@ -981,6 +1005,9 @@ export function main(argv: string[], root = process.cwd(), now = () => new Date(
     if (otherLease) return { code: 1, out: `refused: this session already continues ${otherLease.origin}` };
     const ledger = readLedger(root, me);
     const renewing = ledger?.continuation?.origin === u.origin;
+    if (renewing && (ledger?.continuation?.claimId !== u.claimId || u.leasedBy !== me)) {
+      return { code: 1, out: 'refused: renewal requires the live lease for the selected assignment checkpoint or claim' };
+    }
     // A renewal keeps an assignment only for a session still working on it; a closed ledger hands it on.
     if (renewing && ['DONE', 'CANCELLED', 'DISMISSED', 'DELIVERED'].includes(ledger?.status ?? '')) {
       return { code: 1, out: `refused: this session's continuation of ${u.origin} is closed (${ledger?.status}); a fresh scheduled session takes it over` };
@@ -989,7 +1016,11 @@ export function main(argv: string[], root = process.cwd(), now = () => new Date(
       return { code: 1, out: 'refused: a continuation starts from the scheduled prompt\'s untouched ledger (this session\'s ledger is missing, closed, already worked on, or an owner\'s own assignment)' };
     }
     let lease: Continuation | null;
-    try { lease = takeLease(s, u.origin, me, nowMs, now(), u.leaseEndedBy, u.verdict === 'INTERRUPTED' ? u.claimId : undefined, u.recordVersion); } catch (e) { return { code: 1, out: `the lease could not be written: ${(e as Error).message}` }; }
+    const interrupted = u.verdict === 'INTERRUPTED';
+    try {
+      lease = takeLease(s, u.origin, me, nowMs, selectedAt, u.leaseEndedBy,
+        interrupted ? u.claimId : undefined, u.recordVersion, interrupted ? undefined : u.claimId, renewing ? now : undefined);
+    } catch (e) { return { code: 1, out: `the lease could not be written: ${(e as Error).message}` }; }
     if (!lease) return { code: 1, out: `${u.origin} changed or was taken by another session first` };
     const c = u.verdict === 'INTERRUPTED' ? lease.checkpoint! : need(u.claimId);
     const v = read<TrialVerdict>(s, `claims/${u.claimId}/verdict.json`);
@@ -1002,7 +1033,7 @@ export function main(argv: string[], root = process.cwd(), now = () => new Date(
     }
     const restored = readLedger(root, me);
     if ((!renewing && built !== 'built') || restored?.continuation?.origin !== u.origin ||
-        (!renewing && restored.continuation.claimId !== u.claimId)) {
+        restored.continuation.claimId !== u.claimId) {
       return { code: 1, out: 'Lease acquired but restoration failed. Retry finish init --continuation in the same session before work.' };
     }
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'continuation-'));
