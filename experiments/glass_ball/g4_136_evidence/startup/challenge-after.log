@@ -1,0 +1,17 @@
+✔ network denied for disposable challenge (8.447883ms)
+{"case":"EOF-mid-handler","live":false,"killed":true,"ended":true,"destroyed":true,"signal":"SIGTERM"}
+✔ EOF after startup line while ledger is pending vetoes before handler can grant (179.511974ms)
+✔ spawn error ENOENT completes without waiting for nonexistent process (7.120244ms)
+✔ early invalid first line exits via finally without grant (122.911951ms)
+✔ delay beyond monotonic startup deadline vetoes even before callback runs (788.800549ms)
+✔ normal zero and nonzero exit before grant vetoes (305.851749ms)
+✔ authorized control never signals foreground after reader EOF or deadline (1003.361962ms)
+✔ same inherited open file description holds exclusion during TERM and after observed exit until caller closes (558.544054ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3253.725588

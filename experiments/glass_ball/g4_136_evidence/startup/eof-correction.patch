@@ -1,0 +1,58 @@
+diff --git a/scripts/v4-native-launch.mjs b/scripts/v4-native-launch.mjs
+index 2c601f9..b608e58 100644
+--- a/scripts/v4-native-launch.mjs
++++ b/scripts/v4-native-launch.mjs
+@@ -52,6 +52,9 @@ export function guardStartup(child, timeoutMs = 120000, graceMs = 5000) {
+       }, graceMs);
+     }
+   }
++  // EOF can arrive while the first-line handler awaits the native ledger.
++  // Veto and clean up immediately, before that handler checks grant eligibility.
++  lines.once('close', stop);
+   const timer = setTimeout(stop, timeoutMs);
+   const exit = new Promise(resolve => {
+     child.on('error', () => {
+diff --git a/tests/v4-native-start.test.mjs b/tests/v4-native-start.test.mjs
+index 219cf3c..7a949b6 100644
+--- a/tests/v4-native-start.test.mjs
++++ b/tests/v4-native-start.test.mjs
+@@ -58,7 +58,38 @@ test('pre-grant EOF cannot wait forever for a live child', {timeout:5000}, async
+   const startup = guardStartup(child, 3000, 250);
+   try {
+     for await (const line of startup.lines) assert.fail('unexpected stdout');
+-    assert.equal(child.killed, false);
++    assert.equal(startup.live(), false);
++    assert.equal(child.killed, true);
++  } finally {
++    await startup.finish();
++  }
++  assert.equal(child.signalCode, 'SIGTERM');
++});
++
++test('pre-grant EOF during first-line handler vetoes a delayed ledger', {timeout:5000}, async () => {
++  const child = spawn(process.execPath, ['-e', `
++    process.stdout.write('dummy startup\\n');
++    process.stdin.once('data', () => process.stdout.end());
++    process.stdin.resume();
++    setInterval(() => {}, 1000);
++  `]);
++  const startup = guardStartup(child, 3000, 250);
++  let seen = 0;
++  try {
++    for await (const line of startup.lines) {
++      assert.equal(line, 'dummy startup');
++      seen++;
++      assert.equal(startup.live(), true);
++      child.stdin.end('EOF now'); // deterministic EOF from within this live handler
++      const until = performance.now() + 1000;
++      while (!child.stdout.destroyed && performance.now() < until) {
++        await new Promise(resolve => setTimeout(resolve, 5));
++      }
++      assert.equal(child.stdout.destroyed, true);
++      // The original loop can be awaiting private ledger IO here; none is read.
++      assert.equal(startup.live(), false);
++    }
++    assert.equal(seen, 1);
+   } finally {
+     await startup.finish();
+   }

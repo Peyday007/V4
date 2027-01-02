@@ -1,0 +1,15 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+let src=readFileSync('scripts/v4-native-launch.mjs','utf8');
+let start=src.indexOf('export function childHasNotExited('), end=src.indexOf('async function launch(',start);
+assert(start>=0&&end>start);
+writeFileSync('exact-guard.mjs',"import {createInterface} from 'node:readline';\n"+src.slice(start,end));
+let test=readFileSync('tests/v4-native-start.test.mjs','utf8');
+let a=test.indexOf("test('refuse a signal-terminated"), b=test.indexOf("const key = ",a);
+assert(a>=0&&b>a);
+writeFileSync('exact-new-tests.mjs',`import test from 'node:test';
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+import {childHasNotExited, guardStartup} from './exact-guard.mjs';
+`+test.slice(a,b));

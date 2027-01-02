@@ -1,0 +1,41 @@
+{
+  "observed": "2027-01-02 12:15:27 UTC",
+  "pr": 28,
+  "head": "88b60937639e823e70052e7e72dd205d741ebca1",
+  "base": "f5b376b9d82de3827d3caf7bcc8af6e48ad472fe",
+  "state": "open",
+  "merged": false,
+  "protected": "f5b376b9d82de3827d3caf7bcc8af6e48ad472fe",
+  "comparison": {
+    "baseEntries": 835,
+    "stageEntries": 835,
+    "baseTruncated": false,
+    "stageTruncated": false,
+    "diff": [
+      [
+        "experiments/glass_ball/public-research-state.json",
+        "b4f2e4339bfbddd0092d24d5c35fb81ee78fbc70",
+        "5db8b4a31958cc18e333a47dc8813dfd973a52b5",
+        "100644"
+      ],
+      [
+        "experiments/glass_ball/public-research-status.json",
+        "308259f086fc53c444bec3dbb3e0d02a4bbd74b5",
+        "85d3826625c4c6b9cea4495a10b043979c3ebcf4",
+        "100644"
+      ]
+    ],
+    "newPaths": 0
+  },
+  "run_id": 53287851851,
+  "attempt": 1,
+  "run_head": "f5b376b9d82de3827d3caf7bcc8af6e48ad472fe",
+  "run_conclusion": "success",
+  "jobs": [
+    165025317490,
+    165025317682,
+    165035885680
+  ],
+  "actual_archive": "9f9fce5956bcf9e2c875a2bf252d388c9a4ca24346e1df41b32cb47cb958ef5a",
+  "prior_archive": "ba0a56d8e1e7789fb891e2ecd707f744100f9423af14df06a540d3a4e3d85f26"
+}

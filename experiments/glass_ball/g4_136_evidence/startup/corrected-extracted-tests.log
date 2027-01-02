@@ -1,0 +1,12 @@
+✔ refuse a signal-terminated foreground child before grant (11.729906ms)
+✔ pre-grant timeout stops a silent TERM-resistant child and waits for exit (436.496188ms)
+✔ pre-grant EOF cannot wait forever for a live child (184.108191ms)
+✔ pre-grant EOF during first-line handler vetoes a delayed ledger (220.702328ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1088.815882

@@ -1,0 +1,29 @@
+{"case":"EOF-mid-handler","live":true,"killed":false,"ended":true,"destroyed":true,"signal":null}
+✖ EOF after startup line while ledger is pending vetoes before handler can grant (252.869389ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 465.261715
+
+✖ failing tests:
+
+test at challenge.mjs:18:1
+✖ EOF after startup line while ledger is pending vetoes before handler can grant (252.869389ms)
+  AssertionError [ERR_ASSERTION]: must veto grant despite handler still awaiting ledger
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/a7b973be068c/g4-136-startup-receiving/challenge.mjs:29:13)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
