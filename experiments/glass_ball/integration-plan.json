@@ -1,0 +1,10 @@
+{
+  "outcome": "Block automatic Brain code merges unless a prior, immutable acceptance test demonstrates the promised behavior change.",
+  "producer": "The PR's first commit supplies the plan, exact file scope and executable regression before implementation.",
+  "consumer": "The automatic merge job depends on the gate succeeding against the proposed merge and unchanged base.",
+  "failure": "A producer reports success but drops the saved evidence needed by the next process. Ordinary tests can still pass.",
+  "proof": "Run the actual gate in temporary Git histories. Reject missing plans, unchanged behavior, altered tests and out-of-scope edits. Accept a working transfer after reload. Exercise the real Step 2 review validator in a new process and reject mismatched evidence.",
+  "rollback": "Keep the PR unmerged on any failed proof. Revert the workflow and checker together if the gate itself regresses.",
+  "test": "test_contract_brain_gate.py",
+  "files": [".github/scripts/brain_gate.py", ".github/workflows/v4-auto-merge.yml"]
+}
