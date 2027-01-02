@@ -1,7 +1,9 @@
 // Invoke only from the authorized private host, outside any agent session.
 // No session identifier or arbitrary prompt is accepted from the caller.
 import { spawn, spawnSync, execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { constants, fstatSync, openSync, readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
@@ -33,6 +35,15 @@ async function launch(origin, revision) {
       env.ENGINEERING_TRIAL_CHECKPOINTS !== '1' || env.ENGINEERING_TRIAL_STORE ||
       !/^[a-f0-9]{40}$/.test(revision) || carrierHead(root) !== revision)
     throw Error('expected authorized standalone host, original assignment and clean reviewed revision');
+  // The private grant fences ownership only after thread.started. Serialize even
+  // the read-before-spawn interval across checkouts on the sole authorized host.
+  // flock locks the open file description. Keep it until process exit and share
+  // it with the foreground child so a lost caller cannot admit a second start.
+  const lock = openSync(join(homedir(), '.v4-native-launch.lock'),
+    constants.O_RDONLY | constants.O_CREAT | constants.O_NOFOLLOW | constants.O_NONBLOCK, 0o600);
+  if (!fstatSync(lock).isFile() ||
+      spawnSync('flock', ['-n', '3'], {stdio:['ignore','ignore','ignore',lock],timeout:5000}).status !== 0)
+    throw Error('native launch lock busy or unavailable; reconcile before retry');
   const tip = execFileSync('gh', ['api','--hostname','github.com',
     'repos/Peyday007/V4/commits/codex/isolated-glass-ball-baseline','--jq','.sha'],
     {encoding:'utf8',timeout:20000}).trim();
@@ -51,7 +62,7 @@ async function launch(origin, revision) {
     try { return JSON.parse(readFileSync(root + '.claude/finish-job/' + sid + '.json', 'utf8')); }
     catch { return null; }
   };
-  const child = spawn('codex',['exec','--json',nativePrompt(origin)],{cwd:root,stdio:['ignore','pipe','inherit']});
+  const child = spawn('codex',['exec','--json',nativePrompt(origin)],{cwd:root,stdio:['ignore','pipe','inherit',lock]});
   const startupTimeout = setTimeout(() => child.kill(), 120000);
   const exit = new Promise(resolve => {
     child.once('error', () => resolve(1));

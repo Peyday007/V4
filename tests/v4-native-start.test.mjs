@@ -93,6 +93,13 @@ test('offline private Git fixture exercises launcher, hook, CLI and restored req
   exec git "$@"`);
   env.SYSTEM_PATH=process.env.PATH;
   bin('codex',`if [[ "$1" = login ]]; then echo 'Logged in using ChatGPT' >&2; exit; fi
+    if [[ "$MODE" = overlap ]]; then
+      echo exec >> "$HOME/starts"
+      if [[ ! -v REENTERED ]]; then
+        REENTERED=1 node scripts/v4-native-launch.mjs pilot "$TIP" 2>"$HOME/second" || true
+      fi
+      exit 1
+    fi
     export CODEX_THREAD_ID=worker
     echo '{"type":"thread.started","thread_id":"worker"}'
     if [[ "$MODE" = nohook ]]; then exit 0; fi
@@ -106,6 +113,13 @@ test('offline private Git fixture exercises launcher, hook, CLI and restored req
   const invoke=()=>spawnSync(process.execPath,['scripts/v4-native-launch.mjs','pilot',env.TIP],
     {cwd:root,env,encoding:'utf8',timeout:30000});
   const read=()=>JSON.parse(run('--git-dir='+remote,'show','engineering-trial-records:'+key));
+  // Re-enter before thread.started, when there is no private grant or lease yet.
+  env.MODE='overlap';
+  const first=invoke();
+  assert.equal(first.status,1,first.stderr);
+  assert.deepEqual(read(),record);
+  assert.equal(fs.readFileSync(path.join(dir,'starts'),'utf8'),'exec\n');
+  assert.match(fs.readFileSync(path.join(dir,'second'),'utf8'),/native launch lock/);
   env.MODE='nohook';
   assert.notEqual(invoke().status,0);
   assert.deepEqual(read(),record);
