@@ -28,6 +28,58 @@ export function grantStart(store, job, event, destination, revision, now = Date.
   });
 }
 
+export function childHasNotExited(child) {
+  return child.exitCode === null && child.signalCode === null && !child.killed;
+}
+
+// Bound the pre-grant wait even if the child ignores TERM or a descendant
+// holds stdout. A signal request is not proof of exit. Keep the parent and
+// its lock alive until exit is observed, even if escalation fails.
+export function guardStartup(child, timeoutMs = 120000, graceMs = 5000) {
+  const lines = createInterface({input:child.stdout});
+  const deadline = performance.now() + timeoutMs;
+  let stopped = false, granted = false, escalation;
+  const exited = () => child.exitCode !== null || child.signalCode !== null;
+  function stop() {
+    if (stopped || granted) return;
+    stopped = true;
+    lines.close();
+    child.stdout.destroy();
+    if (child.pid && !exited()) {
+      child.kill('SIGTERM');
+      escalation = setTimeout(() => {
+        if (!exited()) child.kill('SIGKILL');
+      }, graceMs);
+    }
+  }
+  // EOF can arrive while the first-line handler awaits the native ledger.
+  // Veto and clean up immediately, before that handler checks grant eligibility.
+  lines.once('close', stop);
+  const timer = setTimeout(stop, timeoutMs);
+  const exit = new Promise(resolve => {
+    child.on('error', () => {
+      stop();
+      if (!child.pid) resolve(1); // spawn failed, no process to reap
+    });
+    child.once('exit', code => {
+      clearTimeout(escalation);
+      stop();
+      resolve(code);
+    });
+  });
+  return {
+    lines, exit,
+    live: () => !stopped && performance.now() < deadline && childHasNotExited(child),
+    get granted() { return granted; },
+    markGranted() { granted = true; clearTimeout(timer); },
+    async finish() {
+      clearTimeout(timer);
+      stop();
+      await exit;
+    }
+  };
+}
+
 async function launch(origin, revision) {
   const root = fileURLToPath(new URL('../', import.meta.url));
   const env = process.env;
@@ -63,34 +115,30 @@ async function launch(origin, revision) {
     catch { return null; }
   };
   const child = spawn('codex',['exec','--json',nativePrompt(origin)],{cwd:root,stdio:['ignore','pipe','inherit',lock]});
-  const startupTimeout = setTimeout(() => child.kill(), 120000);
-  const exit = new Promise(resolve => {
-    child.once('error', () => resolve(1));
-    child.once('exit', code => resolve(code));
-  });
-  let granted = false, session;
+  const startup = guardStartup(child);
+  let session;
   try {
-    for await (const line of createInterface({input:child.stdout})) {
-      if (granted) continue;
+    for await (const line of startup.lines) {
+      if (startup.granted) continue;
+      if (!startup.live()) throw Error('native startup stopped');
       const event = JSON.parse(line);
       session = event.thread_id;
       if (event.type !== 'thread.started' || !validId(session)) throw Error('missing native session identity');
       // The hook must actually run before even a temporary grant can touch private records.
       const deadline = Date.now() + 60000;
       let first = ledger(session);
-      while (!first && child.exitCode === null && Date.now() < deadline) {
+      while (!first && startup.live() && Date.now() < deadline) {
         await delay(100);
         first = ledger(session);
       }
-      if (child.exitCode !== null || !freshNativeLedger(first, origin, session))
+      if (!startup.live() || !freshNativeLedger(first, origin, session))
         throw Error('missing fresh native hook ledger');
-      if (carrierHead(root) !== revision || !grantStart(store,job,event,dest.id,revision))
+      if (carrierHead(root) !== revision || !startup.live() || !grantStart(store,job,event,dest.id,revision))
         throw Error('no native start granted');
-      clearTimeout(startupTimeout);
-      granted = true;
+      startup.markGranted();
       console.error('Native start granted. Check private lease and restored assignment separately.');
     }
-    if (await exit !== 0 || !granted) throw Error('native invocation did not complete cleanly');
+    if (!startup.granted || await startup.exit !== 0) throw Error('native invocation did not complete cleanly');
     const fresh = storeFor(root, true, dest);
     const record = JSON.parse(fresh.get('continuations/' + origin + '.json'));
     const held = record?.leases.at(-1);
@@ -100,8 +148,7 @@ async function launch(origin, revision) {
       throw Error('child exited without a live restored assignment; reconcile private state before retry');
     console.error('Restoration observed. Continued progress after exit still requires independent verification.');
   } finally {
-    clearTimeout(startupTimeout);
-    if (!granted && child.exitCode === null) child.kill();
+    await startup.finish();
   }
 }
 if (fileURLToPath(import.meta.url) === process.argv[1]) await launch(...process.argv.slice(2));
