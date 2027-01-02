@@ -58,24 +58,47 @@ def focus_entries(state, focus):
     return rows
 
 
+def _free_anchor(name, candidate, done):
+    """Ask one scoped question without promoting a proposed price to evidence."""
+    native = inv.prior_decision_query(dict(candidate, name=name), [], done=done)
+    if native:
+        return native
+    business = candidate.get('business')
+    if candidate.get('origin') != 'proposed' or not isinstance(business, str) or not business.strip() or not candidate.get('price_is_published_in'):
+        return None
+    topic = ' '.join(re.findall(r'[a-zA-Z0-9-]+', name)[:7])
+    phrase = topic + ' customer price per service'
+    if not topic or len(phrase) > 80 or ('web', phrase.lower()) in done:
+        return None
+    return {'kind':'web', 'phrase':phrase, 'decision_target':'dimension_unit_margin',
+            'to_learn':'Verify the buyer, service unit and paid price. Exclude pass-through fees. Proposed scope: ' + business[:250]}
+
+
 def prepare_plan(state, facts=None, focus=None):
     book=state.get('investigations', {})
     candidates=[]
     screening = commercial_screen.inventory(book)
     facts=facts or {}
     focused=focus_entries(state,focus)
+    deferred={}
     for name,candidate in book.get('candidates',{}).items():
         if focused and name not in focused: continue
         entry=focused.get(name)
         prior=book.get('dossiers',{}).get(name,[])
         valid=inv.compatible_dossiers(candidate,prior)
+        free_probe=None
         if not entry and not inv.priced(dict(candidate,name=name),prior):
-            continue
+            if not prior:
+                free_probe=_free_anchor(name,candidate,inv.completed_search_keys(prior))
+            if not free_probe:
+                deferred[name]=('prior_not_eligible' if prior else 'mapped_scope_review'
+                                if name in state.get('commercial_model_maps',{}) else 'missing_transaction_scope')
+                continue
         latest=valid[-1] if valid else {}
         verdict=latest.get('verdict')
         reopen=inv.reopen_reason(candidate,valid,book.get('standing'))
         done=inv.completed_search_keys(prior)
-        decisive=inv.prior_decision_query(dict(candidate,name=name),valid,allow_reopen=bool(reopen),done=done)
+        decisive=free_probe or inv.prior_decision_query(dict(candidate,name=name),valid,allow_reopen=bool(reopen),done=done)
         if not reopen and (verdict in ('ABANDONED','READY_TO_COMPARE') or verdict=='PARKED' and not decisive and not entry) and inv.current(valid):
             continue
         if not entry and not reopen and latest and len(inv.current(valid)) >= (3 if (latest.get('result') or {}).get('middle',0) and (latest['result']['middle'] or 0)>0 else 2) and not (decisive or inv.useful_continuation(valid)):
@@ -85,6 +108,8 @@ def prepare_plan(state, facts=None, focus=None):
         found={f['id']:inv.brief(f) for d in prior for f in d.get('findings',[]) if isinstance(f,dict) and f.get('id') and f.get('quote')}
         model=latest.get('model') or {}
         q=inv.decision_queries(decisive,lambda seen:inv.prior_decision_query(dict(candidate,name=name),valid,allow_reopen=bool(reopen),done=seen,dimension_probe=False),done) if decisive else inv.tidy_searches(model.get('next_searches'),set(done),5)
+        if free_probe:
+            q=[free_probe]
         if entry:
             # Explicit Codex focus remains evidence-collection only. Collect
             # only the question the bounded GPU run actually uses.
@@ -98,6 +123,7 @@ def prepare_plan(state, facts=None, focus=None):
             continue
         r=inv.without_unknown_costs(dict(latest.get('result') or {}))
         candidates.append({'name':name,'commercial_screen':commercial_screen.compact(screening[name]),'verdict':verdict or 'UNINVESTIGATED','frame':latest.get('frame') or (entry or {}).get('research_frame'),
+                           **({'free_anchor_only':True} if free_probe else {}),
                            'price_page':anchor,'price_page_title':candidate.get('price_page_title'),
                            'price_catalogue_lead':facts.get(price),'source_recovery_due':inv.source_recovery_due(valid),'integrity_recheck':reopen,'retained_findings':list(found.values()),
                            'decisive_gap':q[0]['to_learn'] if entry else decisive['to_learn'] if decisive else model.get('decisive_gap'),'queries':q,
@@ -131,6 +157,19 @@ def prepare_plan(state, facts=None, focus=None):
         if dimensions: candidates.append(dimensions.pop(0))
         for _ in range(2):
             if ordinary: candidates.append(ordinary.pop(0))
+    # Space CPU-only probes through the bounded first batch. Preserve recovery
+    # and dependency priority, explicit focus order and the relative order of
+    # established work. A proposed price source is never a verified anchor.
+    anchors=[c for c in candidates if c.get('free_anchor_only')]
+    if anchors:
+        candidates=[c for c in candidates if not c.get('free_anchor_only')]
+        anchors.sort(key=lambda c:dimension(c)=='dimension_unit_margin')
+        pos=len(recovery)
+        for probe in anchors:
+            while pos<len(candidates) and dimension(candidates[pos]) in fatal:
+                pos+=1
+            candidates.insert(pos,probe)
+            pos+=5
     if focused:
         by={c['name']:c for c in candidates}
         if set(by)!=set(focused):
@@ -148,6 +187,7 @@ def prepare_plan(state, facts=None, focus=None):
     return {'protocol':'gb2_cpu_preflight_v1','ledger_fingerprint':fingerprint(state),
             'commercial_dimension_policy':commercial_screen.policy_packet(), 'commercial_screening':screening,
             **({'focus':{'manifest_fingerprint':fingerprint(focus),'names':list(focused),**({'evaluate_before':focus['evaluate_before']} if focus.get('evaluate_before') else {})}} if focused else {}),
+            **({'anchor_deferrals':deferred} if deferred else {}),
             'candidates':candidates,'queries':list(queries.values()),'query_count':len(queries),
             'prepared_candidate_count':0,'transport_ready_candidate_count':0,
             'question_screened_candidate_count':0,'question_screened_packet_count':0,
