@@ -1,0 +1,76 @@
+name: V4 automatic Brain merge
+on:
+  pull_request:
+    branches: [codex/isolated-glass-ball-baseline]
+    types: [opened, reopened, synchronize, ready_for_review]
+permissions: {}
+concurrency:
+  group: v4-brain-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  test:
+    if: >-
+      github.repository == 'Peyday007/V4' &&
+      github.event.pull_request.head.repo.id == github.event.repository.id &&
+      github.event.pull_request.user.id == 364682195 &&
+      github.event.pull_request.user.login == 'crashdummybot' &&
+      startsWith(github.head_ref, 'codex/') &&
+      !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      eligible: ${{ steps.scope.outputs.eligible }}
+    steps:
+      - name: Limit automatic merges to routine Brain files
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          root="repos/Peyday007/V4/pulls/$PR"
+          gh api "$root" > "$RUNNER_TEMP/pr.json"
+          eligible=$(gh api --paginate --slurp "$root/files?per_page=100" |
+            jq -r --slurpfile pr "$RUNNER_TEMP/pr.json" --arg head "$HEAD_SHA" '
+              def routine: startswith("experiments/glass_ball/") and
+                (split("/") | all(. != ".." and . != "CODEOWNERS" and . != "AGENTS.md"));
+              add | $pr[0].head.sha == $head and length > 0 and
+              length == $pr[0].changed_files and
+              all(.[]; (.filename | routine) and ((.previous_filename // .filename) | routine))')
+          echo "eligible=$eligible" >> "$GITHUB_OUTPUT"
+      - if: steps.scope.outputs.eligible == 'true'
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test the proposed merge without write access
+        if: steps.scope.outputs.eligible == 'true'
+        working-directory: experiments/glass_ball
+        run: python3 -m unittest discover -v
+  merge:
+    needs: test
+    if: needs.test.outputs.eligible == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Merge only the exact tested revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          root="repos/Peyday007/V4/pulls/$PR"
+          gh api "$root" | jq -e --arg head "$HEAD_SHA" --arg base "$BASE_SHA" '
+            .state == "open" and .draft == false and .user.id == 364682195 and
+            .head.repo.full_name == "Peyday007/V4" and .head.sha == $head and
+            .base.ref == "codex/isolated-glass-ball-baseline" and .base.sha == $base'
+          gh api --method PUT "$root/merge" -f sha="$HEAD_SHA" -f merge_method=merge |
+            jq -e '.merged == true'
