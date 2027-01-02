@@ -183,22 +183,38 @@ jobs:
           # Established economic refinement now competes as a separate action
           # in the same scheduler. Do not run a second resource allocator.
           (( learned > 0 ))
-      - name: Persist actual public research and failure receipts
+      - name: Summarize actual public research and failure receipts
+        id: research_status
         if: always()
         run: |
           set -euo pipefail
           state=experiments/glass_ball/public-research-state.json
           status=experiments/glass_ball/public-research-status.json
+          rm -f -- "$status"
           python3 experiments/glass_ball/runtime.py gb2 --status --state "$state" --sources-file experiments/glass_ball/research-tick.json > "$status.tmp"
           mv "$status.tmp" "$status"
           cat "$status"
-          if ! git diff --quiet -- "$state" "$status" || ! git ls-files --error-unmatch "$status" >/dev/null 2>&1; then
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git add -- "$state" "$status"
-            git commit -m 'Persist V4 public commercial research cycle'
-            git pull --rebase origin codex/isolated-glass-ball-baseline
-            git push origin HEAD:refs/heads/codex/isolated-glass-ball-baseline
-          fi
-
-
+      - name: Retain public evidence independently of Git publication
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v4-public-research-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          path: |
+            experiments/glass_ball/public-research-state.json
+            experiments/glass_ball/public-research-status.json
+      - name: Stage changed research for protected review
+        if: always() && steps.research_status.outcome == 'success'
+        run: |
+          set -euo pipefail
+          state=experiments/glass_ball/public-research-state.json
+          status=experiments/glass_ball/public-research-status.json
+          git add -- "$state" "$status"
+          if git diff --cached --quiet -- "$state" "$status"; then exit 0; fi
+          # Keep the producing revision as parent. Never rebase evidence onto unseen inputs.
+          branch="codex/v4-research-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --only -m "Stage V4 public research from run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT" -- "$state" "$status"
+          git push origin "HEAD:refs/heads/$branch"
+          echo "Review data only: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$GITHUB_REF_NAME...$branch" >> "$GITHUB_STEP_SUMMARY"
