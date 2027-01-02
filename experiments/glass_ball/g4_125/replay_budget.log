@@ -1,0 +1,209 @@
+{
+  "attempted_queries_before_after": [
+    36,
+    36
+  ],
+  "candidate_count_before_after": [
+    126,
+    132
+  ],
+  "controlled_empty_collection_gate_before_after": [
+    {
+      "authority": "UNTRUSTED_PREPARED_SOURCE_TEXT_REQUIRES_EXACT_QUOTE_AND_SCOPE_ADMISSION",
+      "decision_evidence_readiness": "NOT_VERIFIED",
+      "decision_evidence_ready_candidate_count": null,
+      "prepared_candidate_count": 0,
+      "transport_ready_candidate_count": 0
+    },
+    {
+      "authority": "UNTRUSTED_PREPARED_SOURCE_TEXT_REQUIRES_EXACT_QUOTE_AND_SCOPE_ADMISSION",
+      "decision_evidence_readiness": "NOT_VERIFIED",
+      "decision_evidence_ready_candidate_count": null,
+      "prepared_candidate_count": 0,
+      "transport_ready_candidate_count": 0
+    }
+  ],
+  "deferrals": {
+    "last_mile_delivery_services": "mapped_scope_review",
+    "owned_inventory_resale": "mapped_scope_review",
+    "pet_care_booking": "mapped_scope_review",
+    "print_on_demand_merchandise": "mapped_scope_review",
+    "recurring_storage_space_rental": "mapped_scope_review",
+    "wholesale_product_distribution": "mapped_scope_review"
+  },
+  "displaced": [
+    {
+      "candidates": [
+        "spray_foam_insulation"
+      ],
+      "kind": "web",
+      "new_position": 37,
+      "phrase": "spray foam insulation operator licensing requirements",
+      "position": 31,
+      "target": "dimension_legality",
+      "to_learn": "Which primary rules in the applicable jurisdiction govern this exact operator role, activity and eligibility? Do not infer illegality or a jurisdiction from a keyword. Scope: Facilities managers of mid\u2011size office buildings (\u224810,000\u202fsq\u202fft floor area) who need to meet energy\u2011code upgrades. Insulate 1,000\u202fsq\u202fft of interior wall surface with closed\u2011cell sp"
+    },
+    {
+      "candidates": [
+        "pressure_washing"
+      ],
+      "kind": "web",
+      "new_position": 38,
+      "phrase": "pressure washing labor hours",
+      "position": 32,
+      "target": "crew_hours",
+      "to_learn": "What is crew hours (Base labour hours for a single\u2011person crew covering house siding; extra time for driveway/walk\u2011ways added separately.) for work like this: One complete pressure\u2011wash of a 2,000\u202fsq\u202fft residence, including siding, driveway, and walk\u2011ways.? A published figure or range for the same kind of work and unit answers. It is a cost to the operator, whoever buys."
+    },
+    {
+      "candidates": [
+        "regulatory_compliance_documentation_verification"
+      ],
+      "kind": "web",
+      "new_position": 39,
+      "phrase": "regulatory compliance documentation verification payment fixed fee",
+      "position": 33,
+      "target": "payment_fixed_fee",
+      "to_learn": "What is payment fixed fee (Fixed per\u2011payment processing surcharge (to be multiplied by payment count)) for work like this: One comparable transaction: verification and sign\u2011off of a new EPA hazardous\u2011waste permit package for a metal\u2011fabrication plant \u2013 20 billable consulting hours at the blended rate of $156\u202f/\u202fhr (source\u202ffafe9e54ed4), yielding $3,120 revenue. The consultant delivers the signed compliance dossier, assumes liability for accuracy, and invoices the client.? A pub"
+    },
+    {
+      "candidates": [
+        "thermostat_install"
+      ],
+      "kind": "web",
+      "new_position": 40,
+      "phrase": "thermostat install operator licensing requirements",
+      "position": 34,
+      "target": "dimension_legality",
+      "to_learn": "Which primary rules in the applicable jurisdiction govern this exact operator role, activity and eligibility? Do not infer illegality or a jurisdiction from a keyword. Scope: Landlords or property\u2011management firms that maintain multifamily rental buildings. One smart\u2011thermostat installation in a single rental unit (\u22481\u202fkW of wiring work, 1\u2011hour labor)."
+    },
+    {
+      "candidates": [
+        "restaurant_hood_cleaning_coordination"
+      ],
+      "kind": "web",
+      "new_position": 41,
+      "phrase": "restaurant hood cleaning coordination insurance per job",
+      "position": 35,
+      "target": "insurance_per_job",
+      "to_learn": "What is insurance per job (Pro\u2011rated liability insurance cost per job (annual $300\u2011$1,000 divided by 50 jobs).) for work like this: Arrange one hood\u2011cleaning event (contractor dispatch, inspection, and filing of the compliance certificate) for a single restaurant location.? A published figure or range for the same kind of work and unit answers. It is a cost to the operator, whoever buys."
+    },
+    {
+      "candidates": [
+        "septic_tank_pumping_service"
+      ],
+      "kind": "web",
+      "new_position": 42,
+      "phrase": "septic tank pumping service labor hours",
+      "position": 36,
+      "target": "person_hours",
+      "to_learn": "What is person hours (Adjusted for typical 2\u2011person crew (20\u201160\u202fmin per worker).) for work like this: Pump\u2011out of a standard 1,000\u2011gallon residential septic tank (including waste haul to a licensed disposal site and issuance of a compliance certificate).? A published figure or range for the same kind of work and unit answers. It is a cost to the operator, whoever buys."
+    }
+  ],
+  "existing_candidate_objects_changed": [],
+  "first36_candidate_count_before_after": [
+    36,
+    36
+  ],
+  "first36_unique_before_after": [
+    36,
+    36
+  ],
+  "full_query_loss": 0,
+  "ledger_fingerprint": "6b952f84802f4d80002956510cd4b4029e3d41ce3a98053ccbd14796c38deea2",
+  "new": [
+    {
+      "candidates": [
+        "municipal_mosquito_larvicide_application"
+      ],
+      "kind": "web",
+      "new_position": null,
+      "phrase": "municipal mosquito larvicide application buyer alternatives competition",
+      "position": 2,
+      "target": "dimension_competition",
+      "to_learn": "What are the actual buyers\u2019 alternatives and why would they pay this operator rather than those alternatives? Scope:  City parks departments pay for quarterly larvicide applications to control mosquito breeding in park water features, carried out by a licensed pesticide applicator contracted by t"
+    },
+    {
+      "candidates": [
+        "asbestos_survey_compliance"
+      ],
+      "kind": "web",
+      "new_position": null,
+      "phrase": "asbestos survey compliance customer price per service",
+      "position": 7,
+      "target": "dimension_unit_margin",
+      "to_learn": "Verify the buyer, service unit and paid price. Exclude pass-through fees. Proposed scope: Property managers of pre\u20111980 commercial buildings pay for a comprehensive asbestos survey, conducted by a certified asbestos inspector subcontracted by the operator."
+    },
+    {
+      "candidates": [
+        "commercial_energy_audit"
+      ],
+      "kind": "web",
+      "new_position": null,
+      "phrase": "commercial energy audit customer price per service",
+      "position": 13,
+      "target": "dimension_unit_margin",
+      "to_learn": "Verify the buyer, service unit and paid price. Exclude pass-through fees. Proposed scope: Owners of commercial buildings subject to local energy\u2011code compliance pay for an annual energy audit and report, conducted by a certified energy auditor hired by the operator."
+    },
+    {
+      "candidates": [
+        "forklift_safety_inspection"
+      ],
+      "kind": "web",
+      "new_position": null,
+      "phrase": "forklift safety inspection customer price per service",
+      "position": 18,
+      "target": "dimension_unit_margin",
+      "to_learn": "Verify the buyer, service unit and paid price. Exclude pass-through fees. Proposed scope: Warehouse operators pay for an annual OSHA\u2011compliant inspection and certification of each forklift, performed by a certified forklift inspector hired by the operator."
+    },
+    {
+      "candidates": [
+        "hazardous_waste_manifest_filing"
+      ],
+      "kind": "web",
+      "new_position": null,
+      "phrase": "hazardous waste manifest filing customer price per service",
+      "position": 24,
+      "target": "dimension_unit_margin",
+      "to_learn": "Verify the buyer, service unit and paid price. Exclude pass-through fees. Proposed scope: Small manufacturers pay for quarterly preparation and filing of hazardous waste manifests with the EPA, using a licensed hazardous\u2011waste hauler subcontracted by the operator for transport."
+    },
+    {
+      "candidates": [
+        "ups_battery_loadbank_testing"
+      ],
+      "kind": "web",
+      "new_position": null,
+      "phrase": "ups battery loadbank testing customer price per service",
+      "position": 29,
+      "target": "dimension_unit_margin",
+      "to_learn": "Verify the buyer, service unit and paid price. Exclude pass-through fees. Proposed scope: Data center operators pay for quarterly load\u2011bank testing of UPS battery banks, performed by a certified electrical contractor subcontracted by the operator."
+    }
+  ],
+  "new_free_only": [
+    "asbestos_survey_compliance",
+    "commercial_energy_audit",
+    "forklift_safety_inspection",
+    "hazardous_waste_manifest_filing",
+    "municipal_mosquito_larvicide_application",
+    "ups_battery_loadbank_testing"
+  ],
+  "preparation_gate_before_after": [
+    {
+      "authority": "RETAINED_QUOTES_AND_UNTRUSTED_PUBLIC_LEADS_NOT_QUALIFICATION",
+      "decision_evidence_readiness": "NOT_VERIFIED",
+      "decision_evidence_ready_candidate_count": null,
+      "prepared_candidate_count": 0,
+      "transport_ready_candidate_count": 0
+    },
+    {
+      "authority": "RETAINED_QUOTES_AND_UNTRUSTED_PUBLIC_LEADS_NOT_QUALIFICATION",
+      "decision_evidence_readiness": "NOT_VERIFIED",
+      "decision_evidence_ready_candidate_count": null,
+      "prepared_candidate_count": 0,
+      "transport_ready_candidate_count": 0
+    }
+  ],
+  "query_count_before_after": [
+    334,
+    340
+  ]
+}
