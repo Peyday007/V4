@@ -37,6 +37,10 @@ class Paths(unittest.TestCase):
         self.app = self.root/DIR
         self.app.mkdir(parents=True)
         self.git('init','-q')
+        (self.root/'.github').mkdir()
+        (self.root/'.github/brain-objectives.json').write_text(json.dumps(
+            {'case folding':'test_delivery.Text.test_case'}))
+        (self.app/'test_delivery.py').write_text(TEST)
         self.src = self.app/'market_sources.py'
         self.src.write_text(OLD)
         (self.app/'paid_workload.py').write_text(OLD)

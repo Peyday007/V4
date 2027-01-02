@@ -1,0 +1,9 @@
+{
+  "All candidates accounted for": "test_step2_scope.ScopeTests.test_every_saved_id_is_accounted_for",
+  "Question and source identity match": "test_step2_scope.ScopeTests.test_exact_mapping_only",
+  "Navigation is not a price": "test_step2_scope.ScopeTests.test_navigation_does_not_supply_a_price",
+  "Price and operator cost remain distinct": "test_operator_cost_probe.OperatorCost.test_execute_followup_once_under_separate_receipt",
+  "Actual review reader accepts the packet and rejects wrong scope": "test_contract_brain_gate.GateContract.test_real_review_input",
+  "No duplicate work or completion credit for failures": "test_step2_refill.Refill.test_published_pair_refills_without_completing_failed_questions",
+  "Only matching readable results move forward": "test_step2_refill.Refill.test_only_own_readable_unchanged_questions_move"
+}
