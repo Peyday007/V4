@@ -5,5 +5,20 @@
   "Price and operator cost remain distinct": "test_operator_cost_probe.OperatorCost.test_execute_followup_once_under_separate_receipt",
   "Actual review reader accepts the packet and rejects wrong scope": "test_contract_brain_gate.GateContract.test_real_review_input",
   "No duplicate work or completion credit for failures": "test_step2_refill.Refill.test_published_pair_refills_without_completing_failed_questions",
-  "Only matching readable results move forward": "test_step2_refill.Refill.test_only_own_readable_unchanged_questions_move"
+  "Only matching readable results move forward": "test_step2_refill.Refill.test_only_own_readable_unchanged_questions_move",
+  "Review boundary: missing digest": "test_receipt_boundaries.Admission.test_missing_digest",
+  "Review boundary: foreign history": "test_receipt_boundaries.Admission.test_foreign_history",
+  "Review boundary: catalog": "test_receipt_boundaries.Admission.test_catalog",
+  "Review boundary: review context": "test_receipt_boundaries.Admission.test_review_context",
+  "Review boundary: one candidate is one slot": "test_receipt_boundaries.Admission.test_one_candidate_is_one_slot",
+  "Review boundary: shared source not own question": "test_receipt_boundaries.Admission.test_shared_source_not_own_question",
+  "Review boundary: source unlinked": "test_receipt_boundaries.Admission.test_source_unlinked",
+  "Review boundary: unsupported decision": "test_receipt_boundaries.Admission.test_unsupported_decision",
+  "Review boundary: exact minimum": "test_receipt_boundaries.Admission.test_exact_minimum",
+  "Review boundary: negative evidence preserved": "test_receipt_boundaries.Admission.test_negative_evidence_preserved",
+  "Review boundary: truncated quote": "test_receipt_boundaries.Admission.test_truncated_quote",
+  "Review boundary: routing contract": "test_receipt_boundaries.Admission.test_routing_contract",
+  "Review boundary: malformed reviews": "test_receipt_boundaries.Admission.test_malformed_reviews",
+  "Review boundary: award snapshot": "test_receipt_boundaries.Admission.test_award_snapshot",
+  "Minimum review passage and rationale boundaries": "test_receipt_boundaries.Admission.test_exact_quote_and_reason_minimum"
 }

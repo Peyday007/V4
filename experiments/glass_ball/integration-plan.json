@@ -1,19 +1,19 @@
 {
-  "outcome": "Require independent downstream acceptance even when the proposed plan omits the handoff.",
-  "producer": "The existing base supplies required test identities and the exact tests, separately from PR-authored checks.",
-  "consumer": "The automatic merge gate runs the base obligations against the proposed implementation for all three paths.",
-  "failure": "A passing collection test conceals lost delivery, an empty requirement list, or an incompatible quick fix.",
-  "proof": "Replay omitted delivery, working delivery, protected tests, missing requirements, and quick fixes in temporary Git histories.",
-  "rollback": "Keep changes unmerged on failure and restore the previous gate if the independent checks themselves regress.",
-  "test": "test_contract_required_outcomes.py",
-  "files": [".github/scripts/brain_gate.py", ".github/brain-objectives.json", "experiments/glass_ball/test_contract_brain_gate.py", "experiments/glass_ball/test_contract_gate_paths.py"],
-  "checks": {
-    "Required.test_omitted": "Collection alone cannot pass if the separate delivery requirement fails.",
-    "Required.test_quick": "A small fix cannot bypass the independent consumer.",
-    "Required.test_missing": "Missing or empty objective policies block acceptance.",
-    "Required.test_weakened": "The proposed change cannot relax its own acceptance requirements."
-  },
-  "preserve": {
-    "Required.test_working": "An implementation satisfying the independent requirement still passes."
-  }
+ "outcome": "Reject silent evidence and history losses, exercise known escapes cheaply and allow sound parameterized fixes with working controls.",
+ "producer": "The existing publication and test jobs supply real ledger transitions and executable tests. An isolated challenge runner perturbs only in-memory copies.",
+ "consumer": "The base-driven merge gate checks the new regression cases. Recurring challenges identify behavioral misses for subsequent verified fixes.",
+ "failure": "Missing review context, stale reuse, removed decisions, and a test returning False can pass. Valid parameterized fixes are rejected.",
+ "proof": "Require the independent cases, replay deletion and append controls, check actual runner behavior and exercise the challenge engine against both caught and surviving changes.",
+ "rollback": "Hold changes on failed proofs. Keep mutation diagnostics separate from production data and from the merge decision.",
+ "files": [".github/brain-objectives.json", ".github/scripts/brain_gate.py", "experiments/glass_ball/test_receipt_boundaries.py", "experiments/glass_ball/brain_challenge.py"],
+ "test": "test_contract_evolution.py",
+ "checks": {
+  "Evolution.test_boundaries": "Mandatory tests cover eleven previous review and receipt blind spots.",
+  "Evolution.test_history": "Prevent loss of candidates, dossier histories and both kinds of decision history.",
+  "Evolution.test_subtests": "Bind all failing subcases back to their actual parent method.",
+  "Evolution.test_controls": "One quick regression may include passing preservation controls.",
+  "Evolution.test_false": "A false return cannot count as a successful test.",
+  "Evolution.test_engine": "An isolated challenge distinguishes caught defects, survivors, stale mutations and broken tests."
+ },
+ "preserve": {"Evolution.test_append":"Preserve the ability to append new history without changing earlier entries."}
 }
