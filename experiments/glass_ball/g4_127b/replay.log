@@ -1,0 +1,22 @@
+BEFORE actual identity first refusal FAIL [false, false, null, false, 0]
+BEFORE explicit false no progress under same fingerprint FAIL [false, false, null, false, 0]
+BEFORE valid unresolved economics PASS [false, true, null, true, 0]
+BEFORE legacy None return PASS [false, false, null, false, 0]
+BEFORE actual review identity false return not broadened PASS [false, false, null, false, 0]
+BEFORE raised error existing path PASS [true, false, "controlled exception", false, 0]
+BEFORE 4/6
+AFTER actual identity first refusal PASS [true, false, "unit_economics_invalid_answer", false, 0]
+AFTER explicit false no progress under same fingerprint PASS [true, false, "unit_economics_invalid_answer", false, 0]
+AFTER valid unresolved economics PASS [false, true, null, true, 0]
+AFTER legacy None return PASS [false, false, null, false, 0]
+AFTER actual review identity false return not broadened PASS [false, false, null, false, 0]
+AFTER raised error existing path PASS [true, false, "controlled exception", false, 0]
+AFTER 6/6
+patching file experiments/glass_ball/runtime.py
+patching file experiments/glass_ball/runtime.py
+patching file experiments/glass_ball/runtime.py
+forward/reverse/reapply exact 3/3
+e97e5d2dd03b0260aa25ef7ddcf547c6ac2c009c488e35766538d02ab7c6a54a  change.patch
+pre 4901ed4162f4076bae3606f7cfeea86378426e0b post 72c53fe0cb82a6ccc6872f930447e4345e0da485
+parse 2/2
+patch sha256 e97e5d2dd03b0260aa25ef7ddcf547c6ac2c009c488e35766538d02ab7c6a54a

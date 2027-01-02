@@ -1,0 +1,14 @@
+--- a/experiments/glass_ball/runtime.py
++++ b/experiments/glass_ball/runtime.py
+@@ -1961,7 +1961,10 @@
+             if money(current)-initial and not (sources and '--url' in options):break
+         start=len(current['cycles']);start_time=time.monotonic();error=None
+         old_maps=commercial_model_maps(current,sources) if chosen else {}
+-        try:attempt(options)
++        try:
++            result=attempt(options)
++            if chosen and chosen.get('kind')=='unit_economics' and result is False:
++                error='unit_economics_invalid_answer'
+         except (OSError,ValueError,subprocess.SubprocessError) as exc:
+             error=str(exc)[-1000:]
+             if len(state_at(path)['cycles'])==start and '--question' in options:
