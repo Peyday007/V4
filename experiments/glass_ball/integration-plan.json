@@ -1,15 +1,19 @@
 {
-  "outcome": "Make proof proportional to risk while blocking partial delivery of planned outcomes.",
-  "producer": "Codex supplies a regression with a small isolated change or freezes named checks before broader work.",
-  "consumer": "The actual automatic merge checker selects the path from Git history and verifies each required result.",
-  "failure": "A plan promises several fixes but only one reproduces, or a tiny text fix demands a separate planning commit.",
-  "proof": "Challenge the executable gate with isolated Git histories, including false shortcuts, missing outcomes and unchanged controls.",
-  "rollback": "Keep changes on the branch if the proof fails. Restore the prior checker if classification regresses.",
-  "test": "test_contract_gate_paths.py",
-  "files": [".github/scripts/brain_gate.py", "experiments/glass_ball/test_contract_brain_gate.py"],
+  "outcome": "Require independent downstream acceptance even when the proposed plan omits the handoff.",
+  "producer": "The existing base supplies required test identities and the exact tests, separately from PR-authored checks.",
+  "consumer": "The automatic merge gate runs the base obligations against the proposed implementation for all three paths.",
+  "failure": "A passing collection test conceals lost delivery, an empty requirement list, or an incompatible quick fix.",
+  "proof": "Replay omitted delivery, working delivery, protected tests, missing requirements, and quick fixes in temporary Git histories.",
+  "rollback": "Keep changes unmerged on failure and restore the previous gate if the independent checks themselves regress.",
+  "test": "test_contract_required_outcomes.py",
+  "files": [".github/scripts/brain_gate.py", ".github/brain-objectives.json", "experiments/glass_ball/test_contract_brain_gate.py", "experiments/glass_ball/test_contract_gate_paths.py"],
   "checks": {
-    "Paths.test_small_fix": "A bounded tokenization fix with a regression needs no separate planning commit.",
-    "Paths.test_missing": "One working test cannot satisfy a missing downstream obligation.",
-    "Paths.test_partial": "Each promised fix must independently reproduce, while existing invariants can be preserved."
+    "Required.test_omitted": "Collection alone cannot pass if the separate delivery requirement fails.",
+    "Required.test_quick": "A small fix cannot bypass the independent consumer.",
+    "Required.test_missing": "Missing or empty objective policies block acceptance.",
+    "Required.test_weakened": "The proposed change cannot relax its own acceptance requirements."
+  },
+  "preserve": {
+    "Required.test_working": "An implementation satisfying the independent requirement still passes."
   }
 }
