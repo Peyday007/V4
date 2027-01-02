@@ -1,0 +1,10 @@
+actual #70 failed attempt 1: before=False/None after=True/formula and inputs differ: material_cost, null, return_and_discount_cost, evidence unchanged
+actual #70 failed attempt 2: before=False/None after=True/formula and inputs differ: material_cost, null, return_and_discount_cost, evidence unchanged
+positive actual native-verifier control: validated record, unchanged classification
+control unchanged: stale unchanged record False None
+control unchanged: wrong fingerprint record False None
+control unchanged: no attempt advancement False None
+control unchanged: changed evidence fingerprint False None
+control unchanged: other handler False None
+control unchanged: existing raised error True existing typed error
+PASS 2 actual #70 negative receipts changed as required; 1 real success and 6 derived isolation controls unchanged; no model/provider calls, no remote writes, selection/retry policy untouched

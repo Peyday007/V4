@@ -1,0 +1,22 @@
+--- a/experiments/glass_ball/runtime.py
++++ b/experiments/glass_ball/runtime.py
+@@ -1985,7 +1985,18 @@
+             review_resolved=(record!=old_reviews.get(name,{}) and record.get('review',{}).get('decision') in {'NEEDS_EVIDENCE','READY_TO_COMPARE'})
+             if chosen['kind']=='priority_review' and new:
+                 review_resolved=priority_key(after_action,name,new)[1]
+-            if chosen['kind']=='unit_economics' and new:review_resolved=economics_of(after_action,name,new) is not None
++            if chosen['kind']=='unit_economics' and new:
++                review_resolved=economics_of(after_action,name,new) is not None
++                # This handler persists its validation failure and returns False;
++                # an unraised error must not become a successful decision receipt.
++                previous=current.get('unit_economics',{}).get(name,{})
++                attempted=after_action.get('unit_economics',{}).get(name,{})
++                mark=chosen.get('fingerprint')
++                if (error is None and not review_resolved and mark and attempted!=previous
++                    and attempted.get('fingerprint')==mark==unit_economics.fingerprint(economics_evidence(after_action,name,new))
++                    and attempted.get('attempts')==(previous.get('attempts',0) if previous.get('fingerprint')==mark else 0)+1
++                    and attempted.get('result') is None and isinstance(attempted.get('error'),str) and attempted['error'].strip()):
++                    error=attempted['error'][-1000:]
+             scoped_reuse=bool(chosen['kind']=='scope_reuse' and set(new.get('evidence_ids',[]))-set(old.get('evidence_ids',[])))
+             # A correction may strengthen an already present facet: record
+             # scoped advancement separately from general source claims.
