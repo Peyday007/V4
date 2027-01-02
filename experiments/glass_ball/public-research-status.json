@@ -4,24 +4,18 @@
   "research_frontier": {
     "lead_requests": [
       {
-        "model": "prepaid_event_access",
-        "facet": "service_unit_economics",
-        "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
-        "reason": "no current scoped source action"
-      },
-      {
-        "model": "franchise_brokerage",
-        "facet": "acquisition",
-        "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
-        "reason": "no current scoped source action"
-      },
-      {
         "model": "independent_service_delivery",
         "facet": "fulfillment_capacity",
         "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
         "reason": "no current scoped source action"
       },
       {
+        "model": "prepaid_event_access",
+        "facet": "service_unit_economics",
+        "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+        "reason": "no current scoped source action"
+      },
+      {
         "model": "consignment_resale_intermediation",
         "facet": "acquisition",
         "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
@@ -124,6 +118,36 @@
         "reason": "no current scoped source action"
       },
       {
+        "model": "consignment_risk_transfer_with_payment_guarantee",
+        "facet": "acquisition",
+        "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "consignment_risk_transfer_with_payment_guarantee",
+        "facet": "cash_timing",
+        "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "consignment_risk_transfer_with_payment_guarantee",
+        "facet": "fulfillment_capacity",
+        "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "consignment_risk_transfer_with_payment_guarantee",
+        "facet": "market_demand",
+        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "consignment_risk_transfer_with_payment_guarantee",
+        "facet": "risk_and_obligations",
+        "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
+        "reason": "no current scoped source action"
+      },
+      {
         "model": "data_licensing_with_guaranteed_fulfillment_and_payment",
         "facet": "acquisition",
         "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
@@ -145,12 +169,6 @@
         "model": "data_licensing_with_guaranteed_fulfillment_and_payment",
         "facet": "market_demand",
         "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
-        "reason": "no current scoped source action"
-      },
-      {
-        "model": "data_licensing_with_guaranteed_fulfillment_and_payment",
-        "facet": "risk_and_obligations",
-        "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
         "reason": "no current scoped source action"
       },
       {
@@ -442,6 +460,12 @@
         "reason": "no current scoped source action"
       },
       {
+        "model": "high_value_event_access_guarantee",
+        "facet": "service_unit_economics",
+        "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+        "reason": "no current scoped source action"
+      },
+      {
         "model": "niche_industrial_tool_sharing_access",
         "facet": "brokerage_spread",
         "required_evidence": "Identify the paying customer, intermediary, supplier and how the spread is earned after supplier cost.",
@@ -472,7 +496,7 @@
         "reason": "no current scoped source action"
       }
     ],
-    "completed_rounds": 361,
+    "completed_rounds": 385,
     "priority_authority": "MARGINAL_RESEARCH_VALUE_NOT_COMMERCIAL_QUALIFICATION",
     "policy_version": "marginal-action-v1",
     "focus_candidates": [],
@@ -538,51 +562,20 @@
         "last_attempt_cycle": 422,
         "lifecycle": "EVIDENCE_ASSEMBLY",
         "unit_economics": null,
-        "rank": 16
+        "rank": 24
       },
       "independent_service_delivery": {
-        "state": "WHITE_RESERVE",
+        "state": "AWAITING_SOURCE_OR_REVIEW",
         "priority_components": [
+          0,
           2,
-          2,
-          4,
-          4
+          5,
+          5
         ],
-        "priority_screen_current": true,
-        "priority_assessment": {
-          "unit_economics": {
-            "assessment": "MIXED",
-            "evidence_ids": [
-              "source-043bf859827b486f",
-              "source-d3879172084885d3"
-            ],
-            "reason": "Pricing is shown upfront, but there is a potential $30.00 per job processing fee if direct deposit fails."
-          },
-          "cash_and_capital": {
-            "assessment": "FAVORABLE",
-            "evidence_ids": [
-              "source-33c56eba632c58bc",
-              "source-876817cea39d8c60"
-            ],
-            "reason": "Service providers are motivated to find a solution as they are not paid until the customer releases the Payment Code."
-          },
-          "demand_and_acquisition": {
-            "assessment": "FAVORABLE",
-            "evidence_ids": [
-              "source-141f4e85189a0cf4"
-            ],
-            "reason": "Evidence shows availability for same-day help and a large volume of completed tasks."
-          },
-          "operating_burden": {
-            "assessment": "MIXED",
-            "evidence_ids": [
-              "source-f7558f453940388b"
-            ],
-            "reason": "The mechanism generally avoids employer tax obligations for independent contractors, but the IRS information suggests potential tax responsibilities."
-          }
-        },
+        "priority_screen_current": false,
+        "priority_assessment": null,
         "cash_anchor_verified": true,
-        "actionable_source_count": 2,
+        "actionable_source_count": 0,
         "evidence_ids": [
           "source-f7558f453940388b",
           "source-33c56eba632c58bc",
@@ -606,12 +599,13 @@
           "source-dadbf3b82adf6868",
           "source-8f5263a9901cc4cc",
           "source-229739b64a9dcc38",
-          "source-141f4e85189a0cf4"
+          "source-141f4e85189a0cf4",
+          "source-c0dff38637941a92"
         ],
-        "last_attempt_cycle": 425,
+        "last_attempt_cycle": 594,
         "lifecycle": "EVIDENCE_ASSEMBLY",
         "unit_economics": null,
-        "rank": 61
+        "rank": 81
       },
       "general_business_economics": {
         "state": "REFERENCE_ONLY",
@@ -697,16 +691,16 @@
           }
         },
         "cash_anchor_verified": true,
-        "actionable_source_count": 3,
+        "actionable_source_count": 5,
         "evidence_ids": [
           "source-d7e42919d972848c",
           "source-cb5df6f71a28eaa5",
           "source-32ee0918fe6f3610"
         ],
-        "last_attempt_cycle": 508,
+        "last_attempt_cycle": 589,
         "lifecycle": "EVIDENCE_ASSEMBLY",
         "unit_economics": null,
-        "rank": 3
+        "rank": 88
       },
       "pooled_local_advertising": {
         "state": "REFINEMENT_ONLY",
@@ -847,7 +841,7 @@
         "last_attempt_cycle": 459,
         "lifecycle": "CASH_MECHANISM_DISCOVERY",
         "unit_economics": null,
-        "rank": 15
+        "rank": 21
       },
       "consignment_resale_intermediation": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -903,7 +897,7 @@
         "last_attempt_cycle": 431,
         "lifecycle": "EVIDENCE_ASSEMBLY",
         "unit_economics": null,
-        "rank": 50
+        "rank": 51
       },
       "equipment_rental_intermediation": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -926,7 +920,7 @@
         "last_attempt_cycle": 434,
         "lifecycle": "EVIDENCE_ASSEMBLY",
         "unit_economics": null,
-        "rank": 27
+        "rank": 33
       },
       "pet_care_booking": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -944,7 +938,7 @@
         "last_attempt_cycle": 224,
         "lifecycle": "CASH_MECHANISM_DISCOVERY",
         "unit_economics": null,
-        "rank": 12
+        "rank": 20
       },
       "paid_tutoring_sessions": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -964,7 +958,7 @@
         "last_attempt_cycle": 339,
         "lifecycle": "EVIDENCE_ASSEMBLY",
         "unit_economics": null,
-        "rank": 14
+        "rank": 18
       },
       "laundry_pickup_fulfillment": {
         "state": "WHITE_RESERVE",
@@ -1003,16 +997,16 @@
           }
         },
         "cash_anchor_verified": true,
-        "actionable_source_count": 2,
+        "actionable_source_count": 1,
         "evidence_ids": [
           "source-b78867c2652bff12",
           "source-97a6f33534c4fe9e",
           "source-8d417296af69b0e4"
         ],
-        "last_attempt_cycle": 424,
+        "last_attempt_cycle": 588,
         "lifecycle": "EVIDENCE_ASSEMBLY",
         "unit_economics": null,
-        "rank": 68
+        "rank": 60
       },
       "furniture_assembly_services": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -1043,7 +1037,7 @@
           "contribution": 112.0,
           "verdict": "POSITIVE_ON_PUBLISHED_FIGURES"
         },
-        "rank": 21
+        "rank": 30
       },
       "digital_download_sales": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -1086,7 +1080,7 @@
         "last_attempt_cycle": 330,
         "lifecycle": "EVIDENCE_ASSEMBLY",
         "unit_economics": null,
-        "rank": 24
+        "rank": 32
       },
       "print_on_demand_merchandise": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -1107,7 +1101,7 @@
         "last_attempt_cycle": 574,
         "lifecycle": "EVIDENCE_ASSEMBLY",
         "unit_economics": null,
-        "rank": 48
+        "rank": 3
       },
       "owned_inventory_resale": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -1125,7 +1119,7 @@
         "last_attempt_cycle": 230,
         "lifecycle": "CASH_MECHANISM_DISCOVERY",
         "unit_economics": null,
-        "rank": 11
+        "rank": 19
       },
       "last_mile_delivery_services": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -1145,7 +1139,7 @@
         "last_attempt_cycle": 561,
         "lifecycle": "EVIDENCE_ASSEMBLY",
         "unit_economics": null,
-        "rank": 6
+        "rank": 4
       },
       "recurring_residential_cleaning": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -1163,7 +1157,7 @@
         "last_attempt_cycle": 488,
         "lifecycle": "CASH_MECHANISM_DISCOVERY",
         "unit_economics": null,
-        "rank": 18
+        "rank": 28
       },
       "junk_removal_coordination": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -1206,7 +1200,7 @@
         "last_attempt_cycle": 564,
         "lifecycle": "EVIDENCE_ASSEMBLY",
         "unit_economics": null,
-        "rank": 59
+        "rank": 37
       },
       "recurring_storage_space_rental": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -1249,7 +1243,7 @@
         "last_attempt_cycle": 576,
         "lifecycle": "EVIDENCE_ASSEMBLY",
         "unit_economics": null,
-        "rank": 19
+        "rank": 8
       },
       "wholesale_product_distribution": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -1289,7 +1283,7 @@
         "evidence_ids": [
           "source-09c3988a71c74dd6"
         ],
-        "last_attempt_cycle": 580,
+        "last_attempt_cycle": 609,
         "lifecycle": "EVIDENCE_ASSEMBLY",
         "unit_economics": {
           "version": "unit-economics-v1",
@@ -1306,7 +1300,7 @@
           "search_terms": "wholesale product sales revenue share fees related-party transaction",
           "abandon_if_at_least": 21187.0
         },
-        "rank": 65
+        "rank": 78
       },
       "royalty_based_book_publishing": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -1351,7 +1345,7 @@
         "last_attempt_cycle": 381,
         "lifecycle": "EVIDENCE_ASSEMBLY",
         "unit_economics": null,
-        "rank": 28
+        "rank": 34
       },
       "certified_skill_transfer_platform": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -1369,7 +1363,7 @@
         "last_attempt_cycle": 373,
         "lifecycle": "CASH_MECHANISM_DISCOVERY",
         "unit_economics": null,
-        "rank": 31
+        "rank": 38
       },
       "niche_industrial_tool_sharing_access": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -1387,10 +1381,10 @@
         "last_attempt_cycle": 377,
         "lifecycle": "CASH_MECHANISM_DISCOVERY",
         "unit_economics": null,
-        "rank": 34
+        "rank": 41
       },
       "data_licensing_with_guaranteed_fulfillment_and_payment": {
-        "state": "AWAITING_SOURCE_OR_REVIEW",
+        "state": "WHITE_RESERVE",
         "priority_components": [
           0,
           0,
@@ -1423,14 +1417,14 @@
           }
         },
         "cash_anchor_verified": true,
-        "actionable_source_count": 0,
+        "actionable_source_count": 1,
         "evidence_ids": [
           "source-1297ebd2cd0fa112"
         ],
-        "last_attempt_cycle": 566,
+        "last_attempt_cycle": 608,
         "lifecycle": "EVIDENCE_ASSEMBLY",
         "unit_economics": null,
-        "rank": 1
+        "rank": 70
       },
       "tool_sharing_with_guaranteed_payment_for_logistics": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -1470,10 +1464,10 @@
         "evidence_ids": [
           "source-347c58b339c4e622"
         ],
-        "last_attempt_cycle": 567,
+        "last_attempt_cycle": 603,
         "lifecycle": "EVIDENCE_ASSEMBLY",
         "unit_economics": null,
-        "rank": 4
+        "rank": 14
       },
       "component_sourcing_with_logistics_guarantee": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -1508,98 +1502,138 @@
         "last_attempt_cycle": 556,
         "lifecycle": "CASH_MECHANISM_DISCOVERY",
         "unit_economics": null
+      },
+      "consignment_risk_transfer_with_payment_guarantee": {
+        "state": "AWAITING_SOURCE_OR_REVIEW",
+        "priority_components": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "priority_screen_current": false,
+        "priority_assessment": null,
+        "cash_anchor_verified": true,
+        "actionable_source_count": 0,
+        "evidence_ids": [
+          "source-2946ed1f83c08bca"
+        ],
+        "last_attempt_cycle": 599,
+        "lifecycle": "EVIDENCE_ASSEMBLY",
+        "unit_economics": null,
+        "rank": 1
+      },
+      "high_value_event_access_guarantee": {
+        "state": "AWAITING_SOURCE_OR_REVIEW",
+        "priority_components": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "priority_screen_current": false,
+        "priority_assessment": null,
+        "cash_anchor_verified": false,
+        "actionable_source_count": 0,
+        "evidence_ids": [],
+        "last_attempt_cycle": 604,
+        "lifecycle": "CASH_MECHANISM_DISCOVERY",
+        "unit_economics": null,
+        "rank": 5
       }
     },
     "selected": [
       {
-        "model": "data_licensing_with_guaranteed_fulfillment_and_payment",
+        "model": "consignment_risk_transfer_with_payment_guarantee",
         "kind": "source_search",
-        "facet": "acquisition",
+        "facet": "market_demand",
         "root": null,
         "variant": 0,
-        "question": "What evidence about data licensing with guaranteed fulfillment and payment establishes buyer acquisition channels, conversion and acquisition costs?",
+        "question": "What evidence about consignment risk transfer with payment guarantee establishes completed paid orders, bookings or sales demand?",
         "anchored": true,
         "missing_count": 5,
         "commercial_signal": 0,
         "correction": false,
         "lane": "DISCOVERY",
         "method": "bounded_public_search",
-        "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
-        "decision_id": "de5d28dd5f5ba43675348b66",
-        "score": 0.813613,
+        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+        "decision_id": "2828a3e4297b1ac3d395cbe3",
+        "score": 0.92368,
         "decision_components": {
-          "gate_value": 2.21,
+          "gate_value": 2.665,
           "empirical_proxy": 0.18,
-          "method_observations": 269,
-          "facet_observations": 29,
+          "method_observations": 278,
+          "facet_observations": 38,
           "relative_cost": 0.675,
           "cost_is_observed": true,
-          "exploration_multiplier": 1.3806,
+          "exploration_multiplier": 1.2997,
           "consecutive_target_failures": 0
         },
         "selection_reason": "highest marginal decision value per relative cost"
       },
       {
-        "model": "franchise_brokerage",
+        "model": "print_on_demand_merchandise",
         "kind": "source_search",
-        "facet": "acquisition",
+        "facet": "market_demand",
         "root": null,
-        "variant": 0,
-        "question": "What evidence about franchise brokerage establishes buyer acquisition channels, conversion and acquisition costs?",
+        "variant": 1,
+        "question": "What evidence about print on demand merchandise establishes completed paid orders, bookings or sales demand?",
         "anchored": true,
-        "missing_count": 2,
-        "commercial_signal": -2,
+        "missing_count": 4,
+        "commercial_signal": 0,
         "correction": false,
         "lane": "DISCOVERY",
         "method": "bounded_public_search",
-        "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
-        "decision_id": "4f53a9fffb03f364a53ec268",
-        "score": 0.812715,
+        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+        "decision_id": "8086a6a522167b95fa3a2599",
+        "score": 0.848732,
         "decision_components": {
-          "gate_value": 2.1983,
+          "gate_value": 2.7788,
           "empirical_proxy": 0.18,
-          "method_observations": 269,
-          "facet_observations": 29,
+          "method_observations": 278,
+          "facet_observations": 38,
           "relative_cost": 0.675,
           "cost_is_observed": true,
-          "exploration_multiplier": 1.3864,
-          "consecutive_target_failures": 0
+          "exploration_multiplier": 1.489,
+          "consecutive_target_failures": 1
         },
         "selection_reason": "highest marginal decision value per relative cost"
       }
     ],
-    "actionable_count": 89,
+    "actionable_count": 93,
     "action_kind_counts": {
-      "direct_deep": 7,
-      "hypothesis": 1,
-      "source_search": 81
+      "direct_deep": 6,
+      "linked_probe": 1,
+      "source_search": 85,
+      "unit_economics": 1
     },
     "last_allocation": [
       {
-        "model": "print_on_demand_merchandise",
+        "model": "data_licensing_with_guaranteed_fulfillment_and_payment",
         "anchored": true,
-        "missing_count": 4,
+        "missing_count": 5,
         "commercial_signal": 0,
-        "last_attempt": 574,
+        "last_attempt": 606,
         "correction": false,
-        "kind": "unit_economics",
-        "facet": null,
-        "root": null,
-        "fingerprint": "e1b1d593f1f2d574928b4131c1b349e12e2b798a6a543f3ac4178e766b731156",
-        "question": "What does one unit earn and cost, and which missing number decides it?",
-        "lane": "REVIEW",
-        "method": "computed_unit_economics",
-        "decision_id": "90df5e1131e77dbf6fc91428",
-        "score": 0.29817,
+        "kind": "linked_probe",
+        "facet": "risk_and_obligations",
+        "root": "https://www.sec.gov/Archives/edgar/data/1713445/000162828024006294/reddits-1q423.htm",
+        "targets_gap": true,
+        "question": "What evidence about data licensing with guaranteed fulfillment and payment establishes operator obligations, refunds, insurance and liability?",
+        "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
+        "method": "linked_gap_discovery",
+        "lane": "PROBE",
+        "decision_id": "d2c2d2cd35dd103c15fbab71",
+        "score": 0.37535,
         "decision_components": {
-          "gate_value": 9.0,
+          "gate_value": 2.9,
           "empirical_proxy": 0.18,
-          "method_observations": 38,
-          "facet_observations": 38,
-          "relative_cost": 3.5,
+          "method_observations": 66,
+          "facet_observations": 12,
+          "relative_cost": 1.2167,
           "cost_is_observed": true,
-          "exploration_multiplier": 1.224,
-          "consecutive_target_failures": 3
+          "exploration_multiplier": 1.1373,
+          "consecutive_target_failures": 1
         },
         "selection_reason": "highest marginal decision value per relative cost"
       },
@@ -1608,71 +1642,71 @@
         "anchored": true,
         "missing_count": 5,
         "commercial_signal": 0,
-        "last_attempt": 579,
+        "last_attempt": 607,
         "correction": false,
         "kind": "linked_probe",
-        "facet": "acquisition",
-        "root": "https://www.sec.gov/Archives/edgar/data/949394/000101968710001238/amacore_10k-123109.htm",
+        "facet": "risk_and_obligations",
+        "root": "https://www.sec.gov/Archives/edgar/data/1084869/000143774924028591/flws20240630_10k.htm",
         "targets_gap": true,
-        "question": "What evidence about wholesale product distribution establishes buyer acquisition channels, conversion and acquisition costs?",
-        "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+        "question": "What evidence about wholesale product distribution establishes operator obligations, refunds, insurance and liability?",
+        "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
         "method": "linked_gap_discovery",
         "lane": "PROBE",
-        "decision_id": "b607a78bcb79cc420f9f9bea",
-        "score": 0.280781,
+        "decision_id": "51379d0c10ed311d3418790c",
+        "score": 0.375752,
         "decision_components": {
           "gate_value": 2.9,
           "empirical_proxy": 0.18,
-          "method_observations": 58,
-          "facet_observations": 19,
-          "relative_cost": 1.2626,
+          "method_observations": 67,
+          "facet_observations": 13,
+          "relative_cost": 1.2154,
           "cost_is_observed": true,
-          "exploration_multiplier": 1.0866,
-          "consecutive_target_failures": 2
+          "exploration_multiplier": 1.1373,
+          "consecutive_target_failures": 1
         },
         "selection_reason": "highest marginal decision value per relative cost"
       }
     ],
     "archived_lead_count": 33
   },
-  "research_decision_count": 604,
+  "research_decision_count": 652,
   "last_research_decisions": [
     {
       "model": "wholesale_product_distribution",
       "anchored": true,
       "missing_count": 5,
       "commercial_signal": 0,
-      "last_attempt": 577,
+      "last_attempt": 602,
       "correction": false,
       "kind": "direct_probe",
-      "facet": "acquisition",
-      "root": "https://www.sec.gov/Archives/edgar/data/949394/000101968710001238/amacore_10k-123109.htm",
+      "facet": "risk_and_obligations",
+      "root": "https://www.sec.gov/Archives/edgar/data/1084869/000143774924028591/flws20240630_10k.htm",
       "targets_gap": true,
-      "question": "What evidence about wholesale product distribution establishes buyer acquisition channels, conversion and acquisition costs?",
-      "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+      "question": "What evidence about wholesale product distribution establishes operator obligations, refunds, insurance and liability?",
+      "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
       "method": "direct_source",
       "lane": "PROBE",
-      "decision_id": "30717c69acafe65fb4c4b018",
-      "score": 0.397472,
+      "decision_id": "ee140fa73b79a61a4f48aeab",
+      "score": 0.411267,
       "decision_components": {
         "gate_value": 2.9,
-        "empirical_proxy": 0.18,
-        "method_observations": 114,
-        "facet_observations": 13,
-        "relative_cost": 1.3133,
+        "empirical_proxy": 0.1905,
+        "method_observations": 129,
+        "facet_observations": 10,
+        "relative_cost": 1.3021,
         "cost_is_observed": true,
-        "exploration_multiplier": 1.0,
-        "consecutive_target_failures": 0
+        "exploration_multiplier": 1.2599,
+        "consecutive_target_failures": 1
       },
       "selection_reason": "highest marginal decision value per relative cost",
-      "elapsed_seconds": 52.684,
-      "completed_at": "2027-01-02T09:35:12.657108+00:00",
+      "elapsed_seconds": 33.167,
+      "completed_at": "2027-01-02T11:27:31.080027+00:00",
       "outcome": {
         "refinement_progress": false,
         "facet_progress": false,
         "new_facets": [],
         "new_claim_ids": [
-          "source-9bdd5e0af9da0ff2"
+          "source-878ead8af515c890"
         ],
         "new_lead_ids": [],
         "new_hypotheses": [],
@@ -1683,35 +1717,77 @@
       }
     },
     {
-      "model": "wholesale_product_distribution",
+      "model": "independent_service_delivery",
+      "anchored": true,
+      "missing_count": 1,
+      "commercial_signal": 0,
+      "last_attempt": 594,
+      "correction": false,
+      "kind": "unit_economics",
+      "facet": null,
+      "root": null,
+      "fingerprint": "dd3837311abc3f93b23ac13ab961352714c0db5d14694c64b0652b2d672a6835",
+      "question": "What does one unit earn and cost, and which missing number decides it?",
+      "lane": "REVIEW",
+      "method": "computed_unit_economics",
+      "decision_id": "ec7b0c03cbad320f15fb3fc6",
+      "score": 0.395759,
+      "decision_components": {
+        "gate_value": 9.0,
+        "empirical_proxy": 0.18,
+        "method_observations": 41,
+        "facet_observations": 41,
+        "relative_cost": 3.5,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3681,
+        "consecutive_target_failures": 2
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 178.296,
+      "completed_at": "2027-01-02T11:30:29.970781+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "data_licensing_with_guaranteed_fulfillment_and_payment",
       "anchored": true,
       "missing_count": 5,
       "commercial_signal": 0,
-      "last_attempt": 578,
+      "last_attempt": 606,
       "correction": false,
       "kind": "linked_probe",
-      "facet": "acquisition",
-      "root": "https://www.sec.gov/Archives/edgar/data/1084869/000108486910000010/form10k.htm",
+      "facet": "risk_and_obligations",
+      "root": "https://www.sec.gov/Archives/edgar/data/1713445/000162828024006294/reddits-1q423.htm",
       "targets_gap": true,
-      "question": "What evidence about wholesale product distribution establishes buyer acquisition channels, conversion and acquisition costs?",
-      "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+      "question": "What evidence about data licensing with guaranteed fulfillment and payment establishes operator obligations, refunds, insurance and liability?",
+      "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
       "method": "linked_gap_discovery",
       "lane": "PROBE",
-      "decision_id": "1b3ea9059f879b6a11ebd61b",
-      "score": 0.316423,
+      "decision_id": "d2c2d2cd35dd103c15fbab71",
+      "score": 0.37535,
       "decision_components": {
         "gate_value": 2.9,
         "empirical_proxy": 0.18,
-        "method_observations": 57,
-        "facet_observations": 18,
-        "relative_cost": 1.269,
+        "method_observations": 66,
+        "facet_observations": 12,
+        "relative_cost": 1.2167,
         "cost_is_observed": true,
-        "exploration_multiplier": 1.0,
+        "exploration_multiplier": 1.1373,
         "consecutive_target_failures": 1
       },
       "selection_reason": "highest marginal decision value per relative cost",
-      "elapsed_seconds": 1.597,
-      "completed_at": "2027-01-02T09:35:15.125332+00:00",
+      "elapsed_seconds": 1.111,
+      "completed_at": "2027-01-02T11:30:33.490151+00:00",
       "outcome": {
         "refinement_progress": false,
         "facet_progress": false,
@@ -1726,77 +1802,35 @@
       }
     },
     {
-      "model": "print_on_demand_merchandise",
-      "anchored": true,
-      "missing_count": 4,
-      "commercial_signal": 0,
-      "last_attempt": 574,
-      "correction": false,
-      "kind": "unit_economics",
-      "facet": null,
-      "root": null,
-      "fingerprint": "e1b1d593f1f2d574928b4131c1b349e12e2b798a6a543f3ac4178e766b731156",
-      "question": "What does one unit earn and cost, and which missing number decides it?",
-      "lane": "REVIEW",
-      "method": "computed_unit_economics",
-      "decision_id": "90df5e1131e77dbf6fc91428",
-      "score": 0.29817,
-      "decision_components": {
-        "gate_value": 9.0,
-        "empirical_proxy": 0.18,
-        "method_observations": 38,
-        "facet_observations": 38,
-        "relative_cost": 3.5,
-        "cost_is_observed": true,
-        "exploration_multiplier": 1.224,
-        "consecutive_target_failures": 3
-      },
-      "selection_reason": "highest marginal decision value per relative cost",
-      "elapsed_seconds": 119.005,
-      "completed_at": "2027-01-02T09:37:17.598215+00:00",
-      "outcome": {
-        "refinement_progress": false,
-        "facet_progress": false,
-        "new_facets": [],
-        "new_claim_ids": [],
-        "new_lead_ids": [],
-        "new_hypotheses": [],
-        "review_resolved": false,
-        "scoped_reuse": false,
-        "failed": false,
-        "error": null
-      }
-    },
-    {
       "model": "wholesale_product_distribution",
       "anchored": true,
       "missing_count": 5,
       "commercial_signal": 0,
-      "last_attempt": 579,
+      "last_attempt": 607,
       "correction": false,
       "kind": "linked_probe",
-      "facet": "acquisition",
-      "root": "https://www.sec.gov/Archives/edgar/data/949394/000101968710001238/amacore_10k-123109.htm",
+      "facet": "risk_and_obligations",
+      "root": "https://www.sec.gov/Archives/edgar/data/1084869/000143774924028591/flws20240630_10k.htm",
       "targets_gap": true,
-      "question": "What evidence about wholesale product distribution establishes buyer acquisition channels, conversion and acquisition costs?",
-      "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+      "question": "What evidence about wholesale product distribution establishes operator obligations, refunds, insurance and liability?",
+      "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
       "method": "linked_gap_discovery",
       "lane": "PROBE",
-      "decision_id": "b607a78bcb79cc420f9f9bea",
-      "score": 0.280781,
+      "decision_id": "51379d0c10ed311d3418790c",
+      "score": 0.375752,
       "decision_components": {
         "gate_value": 2.9,
         "empirical_proxy": 0.18,
-        "method_observations": 58,
-        "facet_observations": 19,
-        "relative_cost": 1.2626,
+        "method_observations": 67,
+        "facet_observations": 13,
+        "relative_cost": 1.2154,
         "cost_is_observed": true,
-        "exploration_multiplier": 1.0866,
-        "consecutive_target_failures": 2
+        "exploration_multiplier": 1.1373,
+        "consecutive_target_failures": 1
       },
       "selection_reason": "highest marginal decision value per relative cost",
-      "elapsed_seconds": 1.494,
-      "completed_at": "2027-01-02T09:37:19.969349+00:00",
+      "elapsed_seconds": 1.124,
+      "completed_at": "2027-01-02T11:30:35.214347+00:00",
       "outcome": {
         "refinement_progress": false,
         "facet_progress": false,
@@ -1812,30 +1846,30 @@
     }
   ],
   "shared_knowledge_index": {
-    "service_unit_economics": 146,
-    "brokerage_spread": 167,
-    "cash_timing": 34,
+    "service_unit_economics": 150,
+    "brokerage_spread": 171,
+    "cash_timing": 37,
     "market_demand": 3,
     "fulfillment_capacity": 2,
-    "acquisition": 12,
-    "risk_and_obligations": 25,
-    "repeat_revenue": 33
+    "acquisition": 13,
+    "risk_and_obligations": 27,
+    "repeat_revenue": 35
   },
   "scope_reuse_count": 0,
-  "cross_reference_uses": 239,
-  "unverified_hypothesis_count": 14,
+  "cross_reference_uses": 276,
+  "unverified_hypothesis_count": 16,
   "discovery_method_feedback": {
     "friction": {
-      "batches": 6,
-      "proposals": 0,
+      "batches": 7,
+      "proposals": 1,
       "resolved": 0,
       "anchored": 0,
       "deepened": 0,
       "comparable": 0,
-      "unresolved": 0,
+      "unresolved": 1,
       "exhausted": 0,
-      "seconds": 812.2750000000001,
-      "validation_seconds": 0.0
+      "seconds": 989.278,
+      "validation_seconds": 7.425
     },
     "imbalance": {
       "batches": 6,
@@ -1850,19 +1884,19 @@
       "validation_seconds": 4.179
     },
     "cash_structure": {
-      "batches": 5,
-      "proposals": 1,
-      "resolved": 0,
-      "anchored": 0,
+      "batches": 6,
+      "proposals": 2,
+      "resolved": 1,
+      "anchored": 1,
       "deepened": 0,
       "comparable": 0,
       "unresolved": 1,
       "exhausted": 0,
-      "seconds": 675.21,
-      "validation_seconds": 2.085
+      "seconds": 849.6310000000001,
+      "validation_seconds": 472.92900000000003
     },
     "recombination": {
-      "batches": 5,
+      "batches": 6,
       "proposals": 6,
       "resolved": 4,
       "anchored": 2,
@@ -1870,8 +1904,8 @@
       "comparable": 0,
       "unresolved": 2,
       "exhausted": 2,
-      "seconds": 966.1290000000001,
-      "validation_seconds": 1247.378
+      "seconds": 1094.842,
+      "validation_seconds": 1475.577
     }
   },
   "candidate_quality_benchmarks": {
@@ -2632,7 +2666,7 @@
       "selection_authority": "STRUCTURAL_OPEN_DIAGNOSTIC_ONLY; INDEPENDENT_SEMANTIC_AND_LIVE_RESEARCH_PROOF_REQUIRED"
     }
   },
-  "public_discovery_lead_count": 177,
+  "public_discovery_lead_count": 195,
   "public_search_errors": 1,
   "qualified_candidate_count": 0,
   "independently_qualified_candidates": [],
@@ -2695,7 +2729,8 @@
     },
     "royalty_based_book_publishing": null,
     "data_licensing_with_guaranteed_fulfillment_and_payment": null,
-    "tool_sharing_with_guaranteed_payment_for_logistics": null
+    "tool_sharing_with_guaranteed_payment_for_logistics": null,
+    "consignment_risk_transfer_with_payment_guarantee": null
   },
   "dossier_independent_review_due_count": 0,
   "dossier_review_queue": [],
@@ -6714,9 +6749,9 @@
   "goal_fit": "NOT_PROVEN",
   "green_light_eta_hours": null,
   "eta_reason": "No observed qualified-candidate completion rate or demonstrated objective fit.",
-  "last_research_cycle": "operating-2027-01-02T09:37:19.161673+00:00",
-  "research_cycles": 581,
-  "retained_money_findings": 222,
+  "last_research_cycle": "operating-2027-01-02T11:30:34.658697+00:00",
+  "research_cycles": 610,
+  "retained_money_findings": 230,
   "mechanisms": {
     "freight_brokerage": {
       "coverage_status": "RESEARCH_INCOMPLETE",
@@ -6766,7 +6801,6 @@
     "independent_service_delivery": {
       "coverage_status": "RESEARCH_INCOMPLETE",
       "missing_facets": [
-        "acquisition",
         "fulfillment_capacity"
       ],
       "evidence_ids": [
@@ -6792,7 +6826,8 @@
         "source-dadbf3b82adf6868",
         "source-8f5263a9901cc4cc",
         "source-229739b64a9dcc38",
-        "source-141f4e85189a0cf4"
+        "source-141f4e85189a0cf4",
+        "source-c0dff38637941a92"
       ],
       "excluded_evidence_ids": [
         "source-e415a18b0e8cd078",
@@ -6801,12 +6836,12 @@
         "source-3fac6e40c5c068b4",
         "source-cb814284b7101c9a",
         "source-e40a95cf3e6a51c4",
-        "source-89181506ea25bb88"
+        "source-89181506ea25bb88",
+        "source-72e2dc59f3ef83b4"
       ],
       "lifecycle": {
         "stage": "EVIDENCE_ASSEMBLY",
         "next_facets": [
-          "acquisition",
           "fulfillment_capacity"
         ]
       }
@@ -7273,7 +7308,8 @@
         "source-47b19c1b862daf9c",
         "source-98dad7fcdf57ce1e",
         "source-bc087b5e5799db8e",
-        "source-9bdd5e0af9da0ff2"
+        "source-9bdd5e0af9da0ff2",
+        "source-878ead8af515c890"
       ],
       "lifecycle": {
         "stage": "EVIDENCE_ASSEMBLY",
@@ -7363,7 +7399,10 @@
       "evidence_ids": [
         "source-1297ebd2cd0fa112"
       ],
-      "excluded_evidence_ids": [],
+      "excluded_evidence_ids": [
+        "source-097d4bdd3c054047",
+        "source-70313306a0b42376"
+      ],
       "lifecycle": {
         "stage": "EVIDENCE_ASSEMBLY",
         "next_facets": [
@@ -7419,6 +7458,52 @@
       }
     },
     "data_licensing_with_fulfillment_and_marketing_reach": {
+      "coverage_status": "RESEARCH_INCOMPLETE",
+      "missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations",
+        "service_unit_economics"
+      ],
+      "evidence_ids": [],
+      "excluded_evidence_ids": [],
+      "lifecycle": {
+        "stage": "CASH_MECHANISM_DISCOVERY",
+        "next_facets": [
+          "service_unit_economics"
+        ]
+      }
+    },
+    "consignment_risk_transfer_with_payment_guarantee": {
+      "coverage_status": "RESEARCH_INCOMPLETE",
+      "missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations"
+      ],
+      "evidence_ids": [
+        "source-2946ed1f83c08bca"
+      ],
+      "excluded_evidence_ids": [
+        "source-a1ccb6734953a87d",
+        "source-4b827e8cc97f16d2"
+      ],
+      "lifecycle": {
+        "stage": "EVIDENCE_ASSEMBLY",
+        "next_facets": [
+          "acquisition",
+          "cash_timing",
+          "fulfillment_capacity",
+          "market_demand",
+          "risk_and_obligations"
+        ]
+      }
+    },
+    "high_value_event_access_guarantee": {
       "coverage_status": "RESEARCH_INCOMPLETE",
       "missing_facets": [
         "acquisition",
@@ -7523,6 +7608,6 @@
       "candidate review shape/evidence mismatch"
     ]
   },
-  "ledger_sha256": "3b26b8fdc64c862a7901988d494f49ad4b7d78a402801e2fd5d1af72ae3aedb3",
+  "ledger_sha256": "5f09a5c6fdd86cab83ebc69fc59a9d9ce2f1820648cf2f3c8c2b358a05e05841",
   "source_catalog_sha256": "a2b13e227720cdb0a1d18f3c4a21cd518e621d0fe17f70e6ae2565332a490c87"
 }
