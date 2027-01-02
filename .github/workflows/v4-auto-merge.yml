@@ -55,11 +55,14 @@ jobs:
     if: needs.test.outputs.eligible == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 4
+    outputs:
+      research_sha: ${{ steps.publish.outputs.research_sha }}
     permissions:
       contents: write
       pull-requests: write
     steps:
       - name: Merge only the exact tested revision
+        id: publish
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.number }}
@@ -72,5 +75,19 @@ jobs:
             .state == "open" and .draft == false and .user.id == 364682195 and
             .head.repo.full_name == "Peyday007/V4" and .head.sha == $head and
             .base.ref == "codex/isolated-glass-ball-baseline" and .base.sha == $base'
-          gh api --method PUT "$root/merge" -f sha="$HEAD_SHA" -f merge_method=merge |
-            jq -e '.merged == true'
+          research=$(gh api --paginate --slurp "$root/files?per_page=100" |
+            jq -r 'add | any(.[]; .filename | test("^experiments/glass_ball/(research-tick[.]json|[^/]+[.]py)$"))')
+          merged=$(gh api --method PUT "$root/merge" -f sha="$HEAD_SHA" -f merge_method=merge |
+            jq -er 'select(.merged == true) | .sha | select(test("^[0-9a-f]{40}$"))')
+          if [[ "$research" == true ]]; then
+            echo "research_sha=$merged" >> "$GITHUB_OUTPUT"
+          fi
+  research:
+    needs: merge
+    if: needs.merge.outputs.research_sha != ''
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/v4-discovery-smoke.yml
+    with:
+      merged_sha: ${{ needs.merge.outputs.research_sha }}
