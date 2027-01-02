@@ -1,0 +1,1034 @@
+{
+  "ledger_fingerprint": "6b952f84802f4d80002956510cd4b4029e3d41ce3a98053ccbd14796c38deea2",
+  "plans": [
+    {
+      "attempted": 36,
+      "candidates": 126,
+      "deferrals": null,
+      "first36_candidates": 36,
+      "first36_hard": 12,
+      "first36_hard_queries": [
+        {
+          "candidates": [
+            "venue_rental_coordination"
+          ],
+          "hard": true,
+          "kind": "web",
+          "other_position": null,
+          "phrase": "independent event venue referral coordination independent operator terms",
+          "position": 1,
+          "target": "dimension_platform_permissions"
+        },
+        {
+          "candidates": [
+            "digital_download_sales"
+          ],
+          "hard": true,
+          "kind": "web",
+          "other_position": null,
+          "phrase": "gumroad independent operator terms",
+          "position": 4,
+          "target": "dimension_platform_permissions"
+        },
+        {
+          "candidates": [
+            "laundry_pickup_fulfillment"
+          ],
+          "hard": true,
+          "kind": "web",
+          "other_position": null,
+          "phrase": "poplin independent operator terms",
+          "position": 7,
+          "target": "dimension_platform_permissions"
+        },
+        {
+          "candidates": [
+            "paid_tutoring_sessions"
+          ],
+          "hard": true,
+          "kind": "web",
+          "other_position": null,
+          "phrase": "wyzant independent operator terms",
+          "position": 10,
+          "target": "dimension_platform_permissions"
+        },
+        {
+          "candidates": [
+            "leafguard_gutter_installation"
+          ],
+          "hard": true,
+          "kind": "web",
+          "other_position": null,
+          "phrase": "leafguard gutter installation independent supplier access",
+          "position": 13,
+          "target": "dimension_supplier_access"
+        },
+        {
+          "candidates": [
+            "ceiling_fan_install"
+          ],
+          "hard": true,
+          "kind": "web",
+          "other_position": null,
+          "phrase": "ceiling fan install independent supplier access",
+          "position": 16,
+          "target": "dimension_supplier_access"
+        },
+        {
+          "candidates": [
+            "mold_remediation"
+          ],
+          "hard": true,
+          "kind": "web",
+          "other_position": null,
+          "phrase": "mold remediation operator licensing requirements",
+          "position": 19,
+          "target": "dimension_legality"
+        },
+        {
+          "candidates": [
+            "radiant_barrier_install"
+          ],
+          "hard": true,
+          "kind": "web",
+          "other_position": null,
+          "phrase": "radiant barrier install independent supplier access",
+          "position": 22,
+          "target": "dimension_supplier_access"
+        },
+        {
+          "candidates": [
+            "security_camera_install"
+          ],
+          "hard": true,
+          "kind": "web",
+          "other_position": null,
+          "phrase": "security camera install independent supplier access",
+          "position": 25,
+          "target": "dimension_supplier_access"
+        },
+        {
+          "candidates": [
+            "siding_repair"
+          ],
+          "hard": true,
+          "kind": "web",
+          "other_position": null,
+          "phrase": "siding repair operator licensing requirements",
+          "position": 28,
+          "target": "dimension_legality"
+        },
+        {
+          "candidates": [
+            "spray_foam_insulation"
+          ],
+          "hard": true,
+          "kind": "web",
+          "other_position": null,
+          "phrase": "spray foam insulation operator licensing requirements",
+          "position": 31,
+          "target": "dimension_legality"
+        },
+        {
+          "candidates": [
+            "thermostat_install"
+          ],
+          "hard": true,
+          "kind": "web",
+          "other_position": null,
+          "phrase": "thermostat install operator licensing requirements",
+          "position": 34,
+          "target": "dimension_legality"
+        }
+      ],
+      "first36_unique": 36,
+      "free_only": [],
+      "holds": null,
+      "next_prefix_unchanged": true,
+      "prepared": 0,
+      "questions": 334,
+      "readiness": "NOT_VERIFIED"
+    },
+    {
+      "attempted": 36,
+      "candidates": 132,
+      "deferrals": {
+        "last_mile_delivery_services": "mapped_scope_review",
+        "owned_inventory_resale": "mapped_scope_review",
+        "pet_care_booking": "mapped_scope_review",
+        "print_on_demand_merchandise": "mapped_scope_review",
+        "recurring_storage_space_rental": "mapped_scope_review",
+        "wholesale_product_distribution": "mapped_scope_review"
+      },
+      "first36_candidates": 36,
+      "first36_hard": 10,
+      "first36_hard_queries": [
+        {
+          "candidates": [
+            "venue_rental_coordination"
+          ],
+          "hard": true,
+          "kind": "web",
+          "other_position": null,
+          "phrase": "independent event venue referral coordination independent operator terms",
+          "position": 1,
+          "target": "dimension_platform_permissions"
+        },
+        {
+          "candidates": [
+            "digital_download_sales"
+          ],
+          "hard": true,
+          "kind": "web",
+          "other_position": null,
+          "phrase": "gumroad independent operator terms",
+          "position": 5,
+          "target": "dimension_platform_permissions"
+        },
+        {
+          "candidates": [
+            "laundry_pickup_fulfillment"
+          ],
+          "hard": true,
+          "kind": "web",
+          "other_position": null,
+          "phrase": "poplin independent operator terms",
+          "position": 9,
+          "target": "dimension_platform_permissions"
+        },
+        {
+          "candidates": [
+            "paid_tutoring_sessions"
+          ],
+          "hard": true,
+          "kind": "web",
+          "other_position": null,
+          "phrase": "wyzant independent operator terms",
+          "position": 12,
+          "target": "dimension_platform_permissions"
+        },
+        {
+          "candidates": [
+            "leafguard_gutter_installation"
+          ],
+          "hard": true,
+          "kind": "web",
+          "other_position": null,
+          "phrase": "leafguard gutter installation independent supplier access",
+          "position": 16,
+          "target": "dimension_supplier_access"
+        },
+        {
+          "candidates": [
+            "ceiling_fan_install"
+          ],
+          "hard": true,
+          "kind": "web",
+          "other_position": null,
+          "phrase": "ceiling fan install independent supplier access",
+          "position": 20,
+          "target": "dimension_supplier_access"
+        },
+        {
+          "candidates": [
+            "mold_remediation"
+          ],
+          "hard": true,
+          "kind": "web",
+          "other_position": null,
+          "phrase": "mold remediation operator licensing requirements",
+          "position": 23,
+          "target": "dimension_legality"
+        },
+        {
+          "candidates": [
+            "radiant_barrier_install"
+          ],
+          "hard": true,
+          "kind": "web",
+          "other_position": null,
+          "phrase": "radiant barrier install independent supplier access",
+          "position": 27,
+          "target": "dimension_supplier_access"
+        },
+        {
+          "candidates": [
+            "security_camera_install"
+          ],
+          "hard": true,
+          "kind": "web",
+          "other_position": null,
+          "phrase": "security camera install independent supplier access",
+          "position": 31,
+          "target": "dimension_supplier_access"
+        },
+        {
+          "candidates": [
+            "siding_repair"
+          ],
+          "hard": true,
+          "kind": "web",
+          "other_position": null,
+          "phrase": "siding repair operator licensing requirements",
+          "position": 34,
+          "target": "dimension_legality"
+        }
+      ],
+      "first36_unique": 36,
+      "free_only": [
+        "asbestos_survey_compliance",
+        "commercial_energy_audit",
+        "forklift_safety_inspection",
+        "hazardous_waste_manifest_filing",
+        "municipal_mosquito_larvicide_application",
+        "ups_battery_loadbank_testing"
+      ],
+      "holds": null,
+      "next_prefix_unchanged": true,
+      "prepared": 0,
+      "questions": 340,
+      "readiness": "NOT_VERIFIED"
+    },
+    {
+      "attempted": 36,
+      "candidates": 138,
+      "deferrals": null,
+      "first36_candidates": 36,
+      "first36_hard": 8,
+      "first36_hard_queries": [
+        {
+          "candidates": [
+            "venue_rental_coordination"
+          ],
+          "hard": true,
+          "kind": "web",
+          "other_position": null,
+          "phrase": "independent event venue referral coordination independent operator terms",
+          "position": 1,
+          "target": "dimension_platform_permissions"
+        },
+        {
+          "candidates": [
+            "digital_download_sales"
+          ],
+          "hard": true,
+          "kind": "web",
+          "other_position": null,
+          "phrase": "gumroad independent operator terms",
+          "position": 6,
+          "target": "dimension_platform_permissions"
+        },
+        {
+          "candidates": [
+            "laundry_pickup_fulfillment"
+          ],
+          "hard": true,
+          "kind": "web",
+          "other_position": null,
+          "phrase": "poplin independent operator terms",
+          "position": 11,
+          "target": "dimension_platform_permissions"
+        },
+        {
+          "candidates": [
+            "paid_tutoring_sessions"
+          ],
+          "hard": true,
+          "kind": "web",
+          "other_position": null,
+          "phrase": "wyzant independent operator terms",
+          "position": 16,
+          "target": "dimension_platform_permissions"
+        },
+        {
+          "candidates": [
+            "leafguard_gutter_installation"
+          ],
+          "hard": true,
+          "kind": "web",
+          "other_position": null,
+          "phrase": "leafguard gutter installation independent supplier access",
+          "position": 21,
+          "target": "dimension_supplier_access"
+        },
+        {
+          "candidates": [
+            "ceiling_fan_install"
+          ],
+          "hard": true,
+          "kind": "web",
+          "other_position": null,
+          "phrase": "ceiling fan install independent supplier access",
+          "position": 26,
+          "target": "dimension_supplier_access"
+        },
+        {
+          "candidates": [
+            "mold_remediation"
+          ],
+          "hard": true,
+          "kind": "web",
+          "other_position": null,
+          "phrase": "mold remediation operator licensing requirements",
+          "position": 31,
+          "target": "dimension_legality"
+        },
+        {
+          "candidates": [
+            "radiant_barrier_install"
+          ],
+          "hard": true,
+          "kind": "web",
+          "other_position": null,
+          "phrase": "radiant barrier install independent supplier access",
+          "position": 34,
+          "target": "dimension_supplier_access"
+        }
+      ],
+      "first36_unique": 36,
+      "free_only": [
+        "asbestos_survey_compliance",
+        "commercial_energy_audit",
+        "forklift_safety_inspection",
+        "hazardous_waste_manifest_filing",
+        "last_mile_delivery_services",
+        "municipal_mosquito_larvicide_application",
+        "owned_inventory_resale",
+        "pet_care_booking",
+        "print_on_demand_merchandise",
+        "recurring_storage_space_rental",
+        "ups_battery_loadbank_testing",
+        "wholesale_product_distribution"
+      ],
+      "holds": {
+        "access_control_system_install": "buyer_scope_unresolved",
+        "deck_gazebo_build": "ABANDONED"
+      },
+      "next_prefix_unchanged": true,
+      "prepared": 0,
+      "questions": 346,
+      "readiness": "NOT_VERIFIED"
+    }
+  ],
+  "pre12_current": {
+    "existing_candidate_changed": [],
+    "first36_added": [
+      {
+        "candidates": [
+          "municipal_mosquito_larvicide_application"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "municipal mosquito larvicide application buyer alternatives competition",
+        "position": 2,
+        "target": "dimension_competition"
+      },
+      {
+        "candidates": [
+          "asbestos_survey_compliance"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "asbestos survey compliance customer price per service",
+        "position": 4,
+        "target": "dimension_unit_margin"
+      },
+      {
+        "candidates": [
+          "commercial_energy_audit"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "commercial energy audit customer price per service",
+        "position": 7,
+        "target": "dimension_unit_margin"
+      },
+      {
+        "candidates": [
+          "forklift_safety_inspection"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "forklift safety inspection customer price per service",
+        "position": 9,
+        "target": "dimension_unit_margin"
+      },
+      {
+        "candidates": [
+          "hazardous_waste_manifest_filing"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "hazardous waste manifest filing customer price per service",
+        "position": 12,
+        "target": "dimension_unit_margin"
+      },
+      {
+        "candidates": [
+          "last_mile_delivery_services"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "last mile delivery services provider fees per transaction",
+        "position": 14,
+        "target": "dimension_unit_margin"
+      },
+      {
+        "candidates": [
+          "owned_inventory_resale"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "owned inventory resale provider fees per transaction",
+        "position": 17,
+        "target": "dimension_unit_margin"
+      },
+      {
+        "candidates": [
+          "pet_care_booking"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "pet care booking provider fees per transaction",
+        "position": 19,
+        "target": "dimension_unit_margin"
+      },
+      {
+        "candidates": [
+          "print_on_demand_merchandise"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "print on demand merchandise provider fees per transaction",
+        "position": 22,
+        "target": "dimension_unit_margin"
+      },
+      {
+        "candidates": [
+          "recurring_storage_space_rental"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "recurring storage space rental provider fees per transaction",
+        "position": 24,
+        "target": "dimension_unit_margin"
+      },
+      {
+        "candidates": [
+          "ups_battery_loadbank_testing"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "ups battery loadbank testing customer price per service",
+        "position": 27,
+        "target": "dimension_unit_margin"
+      },
+      {
+        "candidates": [
+          "wholesale_product_distribution"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "wholesale product distribution provider fees per transaction",
+        "position": 29,
+        "target": "dimension_unit_margin"
+      }
+    ],
+    "first36_displaced": [
+      {
+        "candidates": [
+          "security_camera_install"
+        ],
+        "hard": true,
+        "kind": "web",
+        "other_position": 37,
+        "phrase": "security camera install independent supplier access",
+        "position": 25,
+        "target": "dimension_supplier_access"
+      },
+      {
+        "candidates": [
+          "home_energy_audit"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": 38,
+        "phrase": "home energy audit labor hours",
+        "position": 26,
+        "target": "audit_hours"
+      },
+      {
+        "candidates": [
+          "kiosk_touch_screen_installation"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": 39,
+        "phrase": "kiosk touch screen installation cost",
+        "position": 27,
+        "target": "published_price"
+      },
+      {
+        "candidates": [
+          "siding_repair"
+        ],
+        "hard": true,
+        "kind": "web",
+        "other_position": 40,
+        "phrase": "siding repair operator licensing requirements",
+        "position": 28,
+        "target": "dimension_legality"
+      },
+      {
+        "candidates": [
+          "paver_walkway_installation"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": 41,
+        "phrase": "paver walkway installation labor hours",
+        "position": 29,
+        "target": "person_hours"
+      },
+      {
+        "candidates": [
+          "plumbing_emergency_service"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": 42,
+        "phrase": "plumbing emergency service labor hours",
+        "position": 30,
+        "target": "labour_hours"
+      },
+      {
+        "candidates": [
+          "spray_foam_insulation"
+        ],
+        "hard": true,
+        "kind": "web",
+        "other_position": 43,
+        "phrase": "spray foam insulation operator licensing requirements",
+        "position": 31,
+        "target": "dimension_legality"
+      },
+      {
+        "candidates": [
+          "pressure_washing"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": 44,
+        "phrase": "pressure washing labor hours",
+        "position": 32,
+        "target": "crew_hours"
+      },
+      {
+        "candidates": [
+          "regulatory_compliance_documentation_verification"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": 45,
+        "phrase": "regulatory compliance documentation verification payment fixed fee",
+        "position": 33,
+        "target": "payment_fixed_fee"
+      },
+      {
+        "candidates": [
+          "thermostat_install"
+        ],
+        "hard": true,
+        "kind": "web",
+        "other_position": 46,
+        "phrase": "thermostat install operator licensing requirements",
+        "position": 34,
+        "target": "dimension_legality"
+      },
+      {
+        "candidates": [
+          "restaurant_hood_cleaning_coordination"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": 47,
+        "phrase": "restaurant hood cleaning coordination insurance per job",
+        "position": 35,
+        "target": "insurance_per_job"
+      },
+      {
+        "candidates": [
+          "septic_tank_pumping_service"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": 48,
+        "phrase": "septic tank pumping service labor hours",
+        "position": 36,
+        "target": "person_hours"
+      }
+    ],
+    "full_added": [
+      {
+        "candidates": [
+          "municipal_mosquito_larvicide_application"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "municipal mosquito larvicide application buyer alternatives competition",
+        "position": 2,
+        "target": "dimension_competition"
+      },
+      {
+        "candidates": [
+          "asbestos_survey_compliance"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "asbestos survey compliance customer price per service",
+        "position": 4,
+        "target": "dimension_unit_margin"
+      },
+      {
+        "candidates": [
+          "commercial_energy_audit"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "commercial energy audit customer price per service",
+        "position": 7,
+        "target": "dimension_unit_margin"
+      },
+      {
+        "candidates": [
+          "forklift_safety_inspection"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "forklift safety inspection customer price per service",
+        "position": 9,
+        "target": "dimension_unit_margin"
+      },
+      {
+        "candidates": [
+          "hazardous_waste_manifest_filing"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "hazardous waste manifest filing customer price per service",
+        "position": 12,
+        "target": "dimension_unit_margin"
+      },
+      {
+        "candidates": [
+          "last_mile_delivery_services"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "last mile delivery services provider fees per transaction",
+        "position": 14,
+        "target": "dimension_unit_margin"
+      },
+      {
+        "candidates": [
+          "owned_inventory_resale"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "owned inventory resale provider fees per transaction",
+        "position": 17,
+        "target": "dimension_unit_margin"
+      },
+      {
+        "candidates": [
+          "pet_care_booking"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "pet care booking provider fees per transaction",
+        "position": 19,
+        "target": "dimension_unit_margin"
+      },
+      {
+        "candidates": [
+          "print_on_demand_merchandise"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "print on demand merchandise provider fees per transaction",
+        "position": 22,
+        "target": "dimension_unit_margin"
+      },
+      {
+        "candidates": [
+          "recurring_storage_space_rental"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "recurring storage space rental provider fees per transaction",
+        "position": 24,
+        "target": "dimension_unit_margin"
+      },
+      {
+        "candidates": [
+          "ups_battery_loadbank_testing"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "ups battery loadbank testing customer price per service",
+        "position": 27,
+        "target": "dimension_unit_margin"
+      },
+      {
+        "candidates": [
+          "wholesale_product_distribution"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "wholesale product distribution provider fees per transaction",
+        "position": 29,
+        "target": "dimension_unit_margin"
+      }
+    ],
+    "full_lost": [],
+    "previous_candidate_relative_order_preserved": true
+  },
+  "pre13_current": {
+    "existing_candidate_changed": [],
+    "first36_added": [
+      {
+        "candidates": [
+          "last_mile_delivery_services"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "last mile delivery services provider fees per transaction",
+        "position": 14,
+        "target": "dimension_unit_margin"
+      },
+      {
+        "candidates": [
+          "owned_inventory_resale"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "owned inventory resale provider fees per transaction",
+        "position": 17,
+        "target": "dimension_unit_margin"
+      },
+      {
+        "candidates": [
+          "pet_care_booking"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "pet care booking provider fees per transaction",
+        "position": 19,
+        "target": "dimension_unit_margin"
+      },
+      {
+        "candidates": [
+          "print_on_demand_merchandise"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "print on demand merchandise provider fees per transaction",
+        "position": 22,
+        "target": "dimension_unit_margin"
+      },
+      {
+        "candidates": [
+          "recurring_storage_space_rental"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "recurring storage space rental provider fees per transaction",
+        "position": 24,
+        "target": "dimension_unit_margin"
+      },
+      {
+        "candidates": [
+          "wholesale_product_distribution"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "wholesale product distribution provider fees per transaction",
+        "position": 29,
+        "target": "dimension_unit_margin"
+      }
+    ],
+    "first36_displaced": [
+      {
+        "candidates": [
+          "security_camera_install"
+        ],
+        "hard": true,
+        "kind": "web",
+        "other_position": 37,
+        "phrase": "security camera install independent supplier access",
+        "position": 31,
+        "target": "dimension_supplier_access"
+      },
+      {
+        "candidates": [
+          "home_energy_audit"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": 38,
+        "phrase": "home energy audit labor hours",
+        "position": 32,
+        "target": "audit_hours"
+      },
+      {
+        "candidates": [
+          "kiosk_touch_screen_installation"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": 39,
+        "phrase": "kiosk touch screen installation cost",
+        "position": 33,
+        "target": "published_price"
+      },
+      {
+        "candidates": [
+          "siding_repair"
+        ],
+        "hard": true,
+        "kind": "web",
+        "other_position": 40,
+        "phrase": "siding repair operator licensing requirements",
+        "position": 34,
+        "target": "dimension_legality"
+      },
+      {
+        "candidates": [
+          "paver_walkway_installation"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": 41,
+        "phrase": "paver walkway installation labor hours",
+        "position": 35,
+        "target": "person_hours"
+      },
+      {
+        "candidates": [
+          "plumbing_emergency_service"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": 42,
+        "phrase": "plumbing emergency service labor hours",
+        "position": 36,
+        "target": "labour_hours"
+      }
+    ],
+    "full_added": [
+      {
+        "candidates": [
+          "last_mile_delivery_services"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "last mile delivery services provider fees per transaction",
+        "position": 14,
+        "target": "dimension_unit_margin"
+      },
+      {
+        "candidates": [
+          "owned_inventory_resale"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "owned inventory resale provider fees per transaction",
+        "position": 17,
+        "target": "dimension_unit_margin"
+      },
+      {
+        "candidates": [
+          "pet_care_booking"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "pet care booking provider fees per transaction",
+        "position": 19,
+        "target": "dimension_unit_margin"
+      },
+      {
+        "candidates": [
+          "print_on_demand_merchandise"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "print on demand merchandise provider fees per transaction",
+        "position": 22,
+        "target": "dimension_unit_margin"
+      },
+      {
+        "candidates": [
+          "recurring_storage_space_rental"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "recurring storage space rental provider fees per transaction",
+        "position": 24,
+        "target": "dimension_unit_margin"
+      },
+      {
+        "candidates": [
+          "wholesale_product_distribution"
+        ],
+        "hard": false,
+        "kind": "web",
+        "other_position": null,
+        "phrase": "wholesale product distribution provider fees per transaction",
+        "position": 29,
+        "target": "dimension_unit_margin"
+      }
+    ],
+    "full_lost": [],
+    "previous_candidate_relative_order_preserved": false
+  },
+  "source_order": [
+    "pre12",
+    "pre13",
+    "current"
+  ]
+}

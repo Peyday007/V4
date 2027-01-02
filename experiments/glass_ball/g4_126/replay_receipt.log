@@ -1,0 +1,62 @@
+{'candidate_count': 140, 'routed': 138, 'attempted': 36, 'errors': 1, 'prepared': 1, 'screened': 1}
+{'candidate_count': 140, 'routed': 138, 'attempted': 36, 'errors': 1, 'prepared': 1, 'screened': 1}
+{
+  "input_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+  "queries_total": 346,
+  "attempted": 36,
+  "unexported_query_count": 310,
+  "scenario_A_underlying": [
+    [
+      "Independent event venue referral coordination independent operator terms",
+      "INCOMPLETE",
+      0
+    ],
+    [
+      "municipal mosquito larvicide application buyer alternatives competition",
+      "COMPLETE",
+      0
+    ],
+    [
+      "garage floor repair labor hours",
+      "COMPLETE",
+      1
+    ]
+  ],
+  "scenario_B_underlying": [
+    [
+      "Independent event venue referral coordination independent operator terms",
+      "COMPLETE",
+      0
+    ],
+    [
+      "municipal mosquito larvicide application buyer alternatives competition",
+      "INCOMPLETE",
+      0
+    ],
+    [
+      "garage floor repair labor hours",
+      "COMPLETE",
+      1
+    ]
+  ],
+  "same_exported_receipt": true,
+  "reported_errors": 1,
+  "prepared": 1,
+  "source_checks": 1,
+  "unchanged_replay_same_batch": true,
+  "export_keys": [
+    "attempted",
+    "authority",
+    "candidate_count",
+    "deferred",
+    "errors",
+    "held",
+    "ledger_sha256",
+    "prepared",
+    "queries",
+    "routed",
+    "screened",
+    "source_checks"
+  ],
+  "qualification": "none; controlled transport only"
+}
