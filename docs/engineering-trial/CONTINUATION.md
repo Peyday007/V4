@@ -24,6 +24,8 @@ On the existing trusted, persistent host, run the following once outside an agen
 node scripts/v4-native-launch.mjs "$ORIGINAL_ASSIGNMENT" "$REVIEWED_V4_SHA"
 ```
 
+Use a single host account with a stable home directory on a local filesystem supporting util-linux flock. All checkouts under that account share the same launch lock before any private read or child start. A busy or unavailable lock refuses startup. Never remove or replace the lock file to retry. The kernel releases the lock when the last holding descriptor closes. After interruption reconcile the private grant and lease before retrying. This local exclusion cannot coordinate different hosts or replace the private conditional write.
+
 The host starts one foreground Codex process and reads its actual thread ID. A matching, untouched hook ledger must appear before the host can issue a five-minute grant in the existing private record. The private writer remains the authority. The CLI consumes the grant in the same conditional write as the lease. The restoration hook checks it again. A prompt alone confers no native authority.
 
 If the command fails, inspect private status before any retry. An unused grant expires without acquiring a lease. For a live holder with failed restoration, retry only in that same session within the authorization window. Otherwise stop and reconcile. Do not launch a second worker. The command does not install a daemon or change any schedule. Confirm later durable progress after the initiating caller exits and a duplicate-free repeat wake separately. Keep the existing fallback until that evidence exists.

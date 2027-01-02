@@ -3,11 +3,98 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import {execFileSync, spawnSync} from 'node:child_process';
+import {execFileSync, spawn, spawnSync} from 'node:child_process';
 import {dirStore, unfinished, takeLease} from '../scripts/engineering-trial.mts';
 import {newLedger} from '../.claude/hooks/finish-job.mjs';
-import {grantStart} from '../scripts/v4-native-launch.mjs';
+import {once} from 'node:events';
+import {childHasNotExited, grantStart, guardStartup} from '../scripts/v4-native-launch.mjs';
 import {nativePrompt, eligible} from '../scripts/native-start.mjs';
+
+test('refuse a signal-terminated foreground child before grant', async () => {
+  const child = spawn(process.execPath, ['-e', 'setInterval(()=>{},1000)'], {stdio:'ignore'});
+  const ended = once(child, 'exit');
+  try {
+    assert.equal(childHasNotExited(child), true);
+    process.kill(child.pid, 'SIGTERM');
+    const [code, signal] = await ended;
+    assert.equal(code, null);
+    assert.equal(signal, 'SIGTERM');
+    assert.equal(childHasNotExited(child), false);
+  } finally {
+    if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
+  }
+});
+
+test('pre-grant timeout stops a silent TERM-resistant child and waits for exit', {timeout:5000}, async () => {
+  const child = spawn(process.execPath, ['-e', `
+    process.on('SIGTERM', () => process.stderr.write('caught'));
+    setInterval(() => {}, 1000);
+    process.stderr.write('ready');
+  `]);
+  let watchdogFired = false;
+  const watchdog = setTimeout(() => { watchdogFired = true; child.kill('SIGKILL'); }, 3000);
+  try {
+    await once(child.stderr, 'data');
+    const caught = once(child.stderr, 'data');
+    const startup = guardStartup(child, 50, 250);
+    const next = startup.lines[Symbol.asyncIterator]().next();
+    const [message] = await caught;
+    assert.equal(message.toString(), 'caught');
+    assert.equal((await next).done, true);
+    assert.equal(startup.live(), false);
+    assert.equal(child.signalCode, null);
+    assert.equal(child.stdout.destroyed, true);
+    await startup.finish();
+    assert.equal(child.signalCode, 'SIGKILL');
+    assert.equal(watchdogFired, false);
+  } finally {
+    clearTimeout(watchdog);
+    if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
+  }
+});
+
+test('pre-grant EOF cannot wait forever for a live child', {timeout:5000}, async () => {
+  const child = spawn(process.execPath, ['-e', 'process.stdout.end(); setInterval(()=>{},1000)']);
+  const startup = guardStartup(child, 3000, 250);
+  try {
+    for await (const line of startup.lines) assert.fail('unexpected stdout');
+    assert.equal(startup.live(), false);
+    assert.equal(child.killed, true);
+  } finally {
+    await startup.finish();
+  }
+  assert.equal(child.signalCode, 'SIGTERM');
+});
+
+test('pre-grant EOF during first-line handler vetoes a delayed ledger', {timeout:5000}, async () => {
+  const child = spawn(process.execPath, ['-e', `
+    process.stdout.write('dummy startup\\n');
+    process.stdin.once('data', () => process.stdout.end());
+    process.stdin.resume();
+    setInterval(() => {}, 1000);
+  `]);
+  const startup = guardStartup(child, 3000, 250);
+  let seen = 0;
+  try {
+    for await (const line of startup.lines) {
+      assert.equal(line, 'dummy startup');
+      seen++;
+      assert.equal(startup.live(), true);
+      child.stdin.end('EOF now'); // deterministic EOF from within this live handler
+      const until = performance.now() + 1000;
+      while (!child.stdout.destroyed && performance.now() < until) {
+        await new Promise(resolve => setTimeout(resolve, 5));
+      }
+      assert.equal(child.stdout.destroyed, true);
+      // The original loop can be awaiting private ledger IO here; none is read.
+      assert.equal(startup.live(), false);
+    }
+    assert.equal(seen, 1);
+  } finally {
+    await startup.finish();
+  }
+  assert.equal(child.signalCode, 'SIGTERM');
+});
 
 const key = 'continuations/pilot.json';
 const event = {type:'thread.started',thread_id:'worker'};
@@ -93,6 +180,13 @@ test('offline private Git fixture exercises launcher, hook, CLI and restored req
   exec git "$@"`);
   env.SYSTEM_PATH=process.env.PATH;
   bin('codex',`if [[ "$1" = login ]]; then echo 'Logged in using ChatGPT' >&2; exit; fi
+    if [[ "$MODE" = overlap ]]; then
+      echo exec >> "$HOME/starts"
+      if [[ ! -v REENTERED ]]; then
+        REENTERED=1 node scripts/v4-native-launch.mjs pilot "$TIP" 2>"$HOME/second" || true
+      fi
+      exit 1
+    fi
     export CODEX_THREAD_ID=worker
     echo '{"type":"thread.started","thread_id":"worker"}'
     if [[ "$MODE" = nohook ]]; then exit 0; fi
@@ -106,6 +200,13 @@ test('offline private Git fixture exercises launcher, hook, CLI and restored req
   const invoke=()=>spawnSync(process.execPath,['scripts/v4-native-launch.mjs','pilot',env.TIP],
     {cwd:root,env,encoding:'utf8',timeout:30000});
   const read=()=>JSON.parse(run('--git-dir='+remote,'show','engineering-trial-records:'+key));
+  // Re-enter before thread.started, when there is no private grant or lease yet.
+  env.MODE='overlap';
+  const first=invoke();
+  assert.equal(first.status,1,first.stderr);
+  assert.deepEqual(read(),record);
+  assert.equal(fs.readFileSync(path.join(dir,'starts'),'utf8'),'exec\n');
+  assert.match(fs.readFileSync(path.join(dir,'second'),'utf8'),/native launch lock/);
   env.MODE='nohook';
   assert.notEqual(invoke().status,0);
   assert.deepEqual(read(),record);
