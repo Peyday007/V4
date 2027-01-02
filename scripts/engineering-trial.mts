@@ -791,6 +791,14 @@ function readLedger(root: string, sid: string): SessionLedger | null {
     return null;
   }
 }
+// The launcher may still be replacing an unused grant from an interrupted
+// start. Allow the existing pending retry only, never admit that old grant.
+export function nativeGrantPending(s: Store, origin: string, session: string, nowMs: number): boolean {
+  const grant = read<Continuation>(s, contPath(origin))?.nativeGrant;
+  return !grant || (grant.origin === origin && !!grant.session && grant.session !== session &&
+    Number.isSafeInteger(grant.issued) && grant.issued + 300000 <= nowMs);
+}
+
 /** The ledger the finish hook opened from the scheduled continuation prompt, open and untouched (finish-job.mjs `isScheduledLedger`). */
 export function freshScheduledLedger(l: SessionLedger | null): boolean {
   if (!l || ['DONE', 'CANCELLED', 'DISMISSED', 'DELIVERED'].includes(l.status ?? '') || l.continuation) return false;
@@ -1034,7 +1042,7 @@ export function main(argv: string[], root = process.cwd(), now = () => new Date(
     const native = !renewing && nativeOrigin(ledger);
     if (native && (native !== id || !destination || u.verdict !== 'INTERRUPTED' || u.leasedBy))
       return {code: 1, out: 'refused: native recovery requires the original unheld private checkpoint'};
-    if (native && !read<Continuation>(s, contPath(u.origin))?.nativeGrant)
+    if (native && nativeGrantPending(s, u.origin, me, nowMs))
       return {code: 1, out: 'native launcher grant pending'};
     if (!native && !renewing && !freshScheduledLedger(ledger)) {
       return { code: 1, out: 'refused: a continuation starts from the scheduled prompt\'s untouched ledger (this session\'s ledger is missing, closed, already worked on, or an owner\'s own assignment)' };
