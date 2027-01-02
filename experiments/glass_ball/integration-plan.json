@@ -1,19 +1,25 @@
 {
- "outcome": "Reject silent evidence and history losses, exercise known escapes cheaply and allow sound parameterized fixes with working controls.",
- "producer": "The existing publication and test jobs supply real ledger transitions and executable tests. An isolated challenge runner perturbs only in-memory copies.",
- "consumer": "The base-driven merge gate checks the new regression cases. Recurring challenges identify behavioral misses for subsequent verified fixes.",
- "failure": "Missing review context, stale reuse, removed decisions, and a test returning False can pass. Valid parameterized fixes are rejected.",
- "proof": "Require the independent cases, replay deletion and append controls, check actual runner behavior and exercise the challenge engine against both caught and surviving changes.",
- "rollback": "Hold changes on failed proofs. Keep mutation diagnostics separate from production data and from the merge decision.",
- "files": [".github/brain-objectives.json", ".github/scripts/brain_gate.py", "experiments/glass_ball/test_receipt_boundaries.py", "experiments/glass_ball/brain_challenge.py"],
- "test": "test_contract_evolution.py",
- "checks": {
-  "Evolution.test_boundaries": "Mandatory tests cover eleven previous review and receipt blind spots.",
-  "Evolution.test_history": "Prevent loss of candidates, dossier histories and both kinds of decision history.",
-  "Evolution.test_subtests": "Bind all failing subcases back to their actual parent method.",
-  "Evolution.test_controls": "One quick regression may include passing preservation controls.",
-  "Evolution.test_false": "A false return cannot count as a successful test.",
-  "Evolution.test_engine": "An isolated challenge distinguishes caught defects, survivors, stale mutations and broken tests."
- },
- "preserve": {"Evolution.test_append":"Preserve the ability to append new history without changing earlier entries."}
+  "outcome": "A fresh reader of the Step 2 receipt can distinguish failed retrieval, absent readable results and readable but unverified results for each attempted question.",
+  "producer": "Free research runs the existing planner and transport collector and writes the bounded public preparation receipt.",
+  "consumer": "The receiving preparation or review process reloads the persisted receipt and uses the exact question fingerprint to recover its transport disposition.",
+  "failure": "Run 53269204834 exposed readable question rows and aggregate errors only. Once the ephemeral packet expires there is no per-question lookup that distinguishes failed fetches from no readable result.",
+  "proof": "Run the actual planner and preparation writer against the saved ledger with controlled search, read failure, empty and success inputs. Reload the normal public receipt and check every disposition and the public data boundary.",
+  "rollback": "Revert the additive receipt fields and test registration, leaving existing scheduling receipts and data intact.",
+  "test": "test_contract_step2_retrieval_receipts.py",
+  "files": [
+    ".github/brain-objectives.json",
+    "experiments/glass_ball/research_preflight.py",
+    "experiments/glass_ball/step2_public_prepare.py"
+  ],
+  "checks": {
+    "Step2Retrieval.test_search_failure_remains_unknown_after_reload": "A failed search remains unknown under its exact question identity.",
+    "Step2Retrieval.test_read_failure_remains_unknown_after_reload": "A failed source read remains distinguishable from an empty search.",
+    "Step2Retrieval.test_empty_search_is_separate_from_transport_failure": "An empty result remains unknown without a transport failure claim.",
+    "Step2Retrieval.test_readable_outcome_remains_unverified_after_reload": "Readable results gain transport credit only and every attempted question has an outcome.",
+    "Step2Retrieval.test_swallowed_wage_adapter_failure_remains_unknown": "The production wage adapter can return no hits after transport failure without misclassifying that as a completed empty search.",
+    "Step2Retrieval.test_successor_keeps_failed_question_pending": "Successor preparation does not defer failed questions even when the published receipt also lists them as covered."
+  },
+  "preserve": {
+    "Step2Retrieval.test_receipt_has_no_raw_body_or_error": "Public receipts retain neither raw page content nor private transport errors and grant no paid authority."
+  }
 }
