@@ -111,7 +111,9 @@ def prepare(directory, output, sources, prior=None, starting_digest=None, packet
                 and last.get('routing_sha256') == route
                 and last.get('authority') == 'UNVERIFIED_FREE_PREPARATION_ONLY'
                 and 'covered_queries' in last):
-            covered.update(last['covered_queries'])
+            dispositions = last.get('query_outcomes', {})
+            covered.update(key for key in last['covered_queries']
+                           if key not in dispositions or dispositions[key] == 'READABLE_UNVERIFIED')
         else:
             _, carried = advance_published(plan, first, last, producer_input, published_digest)
             if carried:
@@ -143,6 +145,7 @@ def prepare(directory, output, sources, prior=None, starting_digest=None, packet
                    prior_ledger_sha256=starting_digest if reused else None,
                    packet_sha256=preflight.fingerprint(result),
                    attempted=result['attempted_queries'], errors=len(result['retrieval_errors']),
+                   query_outcomes=result['query_outcomes'],
                    prepared=result['prepared_candidate_count'], screened=result['question_screened_candidate_count'],
                    authority='UNVERIFIED_FREE_PREPARATION_ONLY',
                    source_checks=[{k:r.get(k) for k in ('candidate','kind','phrase','decision_target','url','text_sha256','status','window_start_word')}

@@ -322,6 +322,8 @@ def collect(plan,sources,parse,max_queries=36,pages_per_query=3,max_anchors=12):
     rows=[];pages={};candidate_pages={};failures=[];screen_receipts=[]
     by_candidate={c['name']:c for c in plan['candidates']}
     query_attempts=[];outcomes={};recovery_receipts=[]
+    query_outcomes={}
+    prior_source_errors = len(getattr(sources, 'errors', []))
     def key(h):
         k=(h.get('kind'),h.get('url'))
         # Occupations share a table URL. An award can change between queries.
@@ -369,6 +371,11 @@ def collect(plan,sources,parse,max_queries=36,pages_per_query=3,max_anchors=12):
             ranked=inv.ranked_pages([h for h in hits if h.get('url') not in {p['url'] for p in direct}],[q],sources)
             selected_pages=direct+ranked[:max(0,pages_per_query-len(direct))]
             initial=[associate(pages,h,q) for h in selected_pages if h.get('url')]
+            search_failed = (error is not None or
+                             any(isinstance(item, dict) and item.get('status') == 'INCOMPLETE'
+                                 for item in (observation, record_observation)))
+            disposition = 'RETRIEVAL_FAILED_UNKNOWN' if search_failed else 'NO_READABLE_SOURCE_UNKNOWN'
+            query_outcomes[fingerprint(q)] = disposition
             query_attempts.append((q,initial,ranked))
 
         for c in [c for c in plan['candidates'] if c.get('price_page')][:max_anchors]:
@@ -405,6 +412,7 @@ def collect(plan,sources,parse,max_queries=36,pages_per_query=3,max_anchors=12):
         # question with no readable initial body, never another search.
         # Use the full source/body key so a distinct BLS row is not lost.
         recovery={};reused={};pending_receipts=[]
+        recovered_keys = {}
         for q,initial,ranked in query_attempts:
             if not initial or any(outcomes.get(k) is not None for k in initial):continue
             receipt={'kind':q['kind'],'phrase':q['phrase'],'candidates':q['candidates'],
@@ -412,6 +420,7 @@ def collect(plan,sources,parse,max_queries=36,pages_per_query=3,max_anchors=12):
             for h in ranked:
                 k=key(h)
                 if not h.get('url') or k in initial or (k in outcomes and outcomes[k] is None):continue
+                recovered_keys[fingerprint(q)] = k
                 receipt.update(url=h['url'],source_kind=h.get('kind'))
                 if len(k)==3:receipt['source_body_sha256']=k[2]
                 if k in outcomes:
@@ -426,6 +435,16 @@ def collect(plan,sources,parse,max_queries=36,pages_per_query=3,max_anchors=12):
             record(row,body,error,'recovery')
         for receipt,k in pending_receipts:
             receipt['status']='RECOVERY_READABLE' if outcomes[k] is not None else 'RECOVERY_FAILED'
+        adapter_failures = {(row.get('kind'), row['phrase'].lower())
+                            for row in getattr(sources, 'errors', [])[prior_source_errors:]
+                            if isinstance(row.get('phrase'), str)}
+        for q, initial, _ in query_attempts:
+            question = fingerprint(q)
+            recovered = recovered_keys.get(question)
+            if any(outcomes.get(key) is not None for key in initial) or outcomes.get(recovered) is not None:
+                query_outcomes[question] = 'READABLE_UNVERIFIED'
+            elif initial or (q['kind'], ' '.join(q['phrase'].split())[:80].lower()) in adapter_failures:
+                query_outcomes[question] = 'RETRIEVAL_FAILED_UNKNOWN'
     screened={r['candidate'] for r in screen_receipts if r['status']=='LEXICAL_MATCH_ONLY' and r['own_question']}
     packets={(r['candidate'],r['kind'],r['phrase'].lower()) for r in screen_receipts
              if r['status']=='LEXICAL_MATCH_ONLY' and r['own_question']}
@@ -436,7 +455,7 @@ def collect(plan,sources,parse,max_queries=36,pages_per_query=3,max_anchors=12):
                 question_screen_receipts=screen_receipts,question_screened_candidate_count=len(screened),
                 question_screened_packet_count=len(packets),question_screen_authority=SCREEN_AUTHORITY,
                 decision_evidence_ready_candidate_count=None,decision_evidence_readiness='NOT_VERIFIED',
-                attempted_queries=len(rows),
+                attempted_queries=len(rows), query_outcomes=query_outcomes,
                 wage_source_metrics=(sources.wage_snapshot_metrics()
                                      if callable(getattr(sources,'wage_snapshot_metrics',None)) else None),
                 web_read_metrics=(sources.web_read_metrics()
