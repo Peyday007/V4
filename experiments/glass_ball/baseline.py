@@ -82,7 +82,7 @@ def money_dimension(claim):
     quote,statement=claim.get('quote',''),claim.get('statement','')
     if not isinstance(quote,str) or not isinstance(statement,str):
         raise ValueError('money relationship requires text')
-    if excluded_affiliate(claim.get('url'),quote,statement) or _LEAD_OR_TRIVIA.search(statement):
+    if storefront_navigation(claim) or excluded_affiliate(claim.get('url'),quote,statement) or _LEAD_OR_TRIVIA.search(statement):
         raise ValueError('outside money intelligence: referral, lead, or metadata')
     if len(quote.split())<5 or not _RELATION.search(quote) or not _RELATION.search(statement):
         raise ValueError('money intelligence requires a substantive source-supported relationship')
@@ -138,6 +138,13 @@ def reserve_release_overclaims_bank_deposit(quote, statement):
             and not re.search(bank, quote, re.I))
 
 
+def storefront_navigation(claim):
+    """An accessibility control or shopping prompt cannot establish unit economics."""
+    quote = str(claim.get('quote') or '')
+    return bool(re.search(r'\b(?:enable accessibility|skip to (?:main )?content|how are you shopping today|select your store)\b', norm(quote), re.I)
+                and not re.search(r'\b(?:charges?|fee[s]?|per order|deducts?|commission|paid|costs?)\b|[$€£%]', quote, re.I))
+
+
 def money_preflight(claim):
     """Reject only observable scope and evidence defects before semantic review.
     Taxonomy is a hint, not a test of whether equivalent English is true.
@@ -145,7 +152,7 @@ def money_preflight(claim):
     quote,statement=claim.get('quote',''),claim.get('statement','')
     if not isinstance(quote,str) or not isinstance(statement,str) or not statement.strip():
         raise ValueError('money relationship requires text')
-    if excluded_affiliate(claim.get('url'),quote,statement) or _LEAD_OR_TRIVIA.search(statement):
+    if storefront_navigation(claim) or excluded_affiliate(claim.get('url'),quote,statement) or _LEAD_OR_TRIVIA.search(statement):
         raise ValueError('outside money intelligence: referral, lead, or metadata')
     if len(quote.split())<5:
         raise ValueError('money relationship requires a complete source passage')

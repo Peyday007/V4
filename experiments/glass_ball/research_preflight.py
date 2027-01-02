@@ -74,6 +74,29 @@ def _free_anchor(name, candidate, done):
             'to_learn':'Verify the buyer, service unit and paid price. Exclude pass-through fees. Proposed scope: ' + business[:250]}
 
 
+def _mapped_questions(state):
+    """Recover a question from its own catalog cycle. Never credit a prior price."""
+    scopes = {(c.get('source_url'), c.get('research_question')) for c in state.get('cycles', [])
+              if isinstance(c,dict) and isinstance(c.get('source_url'),str)
+              and isinstance(c.get('research_question'),str)}
+    if not scopes:
+        return {}
+    rows = json.loads(Path(__file__).with_name('research-tick.json').read_text())['sources']
+    questions = {}
+    for row in rows:
+        name = row.get('business_model')
+        if (row.get('mechanism') != 'service_unit_economics' or
+                state.get('commercial_model_maps',{}).get(name,{}).get('status') != 'RESEARCH_INCOMPLETE' or
+                (row.get('url'),row.get('question')) not in scopes):
+            continue
+        topic = name.replace('_',' ')
+        phrase = topic + ' provider fees per transaction'
+        if len(phrase) <= 80:
+            questions.setdefault(name,dict(kind='web',phrase=phrase,
+                to_learn=row['question'],decision_target='dimension_unit_margin'))
+    return questions
+
+
 def prepare_plan(state, facts=None, focus=None):
     book=state.get('investigations', {})
     candidates=[]
@@ -81,6 +104,8 @@ def prepare_plan(state, facts=None, focus=None):
     facts=facts or {}
     focused=focus_entries(state,focus)
     deferred={}
+    held={}
+    mapped=None
     for name,candidate in book.get('candidates',{}).items():
         if focused and name not in focused: continue
         entry=focused.get(name)
@@ -90,6 +115,10 @@ def prepare_plan(state, facts=None, focus=None):
         if not entry and not inv.priced(dict(candidate,name=name),prior):
             if not prior:
                 free_probe=_free_anchor(name,candidate,inv.completed_search_keys(prior))
+                if not free_probe and candidate.get('origin')=='existing_ledger':
+                    if mapped is None:
+                        mapped=_mapped_questions(state)
+                    free_probe=mapped.get(name)
             if not free_probe:
                 deferred[name]=('prior_not_eligible' if prior else 'mapped_scope_review'
                                 if name in state.get('commercial_model_maps',{}) else 'missing_transaction_scope')
@@ -100,8 +129,10 @@ def prepare_plan(state, facts=None, focus=None):
         done=inv.completed_search_keys(prior)
         decisive=free_probe or inv.prior_decision_query(dict(candidate,name=name),valid,allow_reopen=bool(reopen),done=done)
         if not reopen and (verdict in ('ABANDONED','READY_TO_COMPARE') or verdict=='PARKED' and not decisive and not entry) and inv.current(valid):
+            held[name]=verdict
             continue
         if not entry and not reopen and latest and len(inv.current(valid)) >= (3 if (latest.get('result') or {}).get('middle',0) and (latest['result']['middle'] or 0)>0 else 2) and not (decisive or inv.useful_continuation(valid)):
+            held[name]='buyer_scope_unresolved' if 'not what this buyer pays' in str(latest.get('reason','')) else 'bounded_search_exhausted'
             continue
         opened={p.get('url') for d in prior for r in d.get('rounds',[]) for p in r.get('pages',[]) if not (p.get('unread') or p.get('extraction_error'))}
         # Do not claim old incompatible economic verdicts; retain exact source quotes.
@@ -120,6 +151,7 @@ def prepare_plan(state, facts=None, focus=None):
         price=candidate.get('price_page')
         anchor=price if price and price not in opened and not decisive else None
         if not q and not anchor and not found:
+            held[name]='missing_actionable_question'
             continue
         r=inv.without_unknown_costs(dict(latest.get('result') or {}))
         candidates.append({'name':name,'commercial_screen':commercial_screen.compact(screening[name]),'verdict':verdict or 'UNINVESTIGATED','frame':latest.get('frame') or (entry or {}).get('research_frame'),
@@ -169,7 +201,7 @@ def prepare_plan(state, facts=None, focus=None):
             while pos<len(candidates) and dimension(candidates[pos]) in fatal:
                 pos+=1
             candidates.insert(pos,probe)
-            pos+=5
+            pos+=min(5,max(1,36//len(anchors)-1))
     if focused:
         by={c['name']:c for c in candidates}
         if set(by)!=set(focused):
@@ -187,6 +219,7 @@ def prepare_plan(state, facts=None, focus=None):
     return {'protocol':'gb2_cpu_preflight_v1','ledger_fingerprint':fingerprint(state),
             'commercial_dimension_policy':commercial_screen.policy_packet(), 'commercial_screening':screening,
             **({'focus':{'manifest_fingerprint':fingerprint(focus),'names':list(focused),**({'evaluate_before':focus['evaluate_before']} if focus.get('evaluate_before') else {})}} if focused else {}),
+            **({'candidate_holds':held} if held else {}),
             **({'anchor_deferrals':deferred} if deferred else {}),
             'candidates':candidates,'queries':list(queries.values()),'query_count':len(queries),
             'prepared_candidate_count':0,'transport_ready_candidate_count':0,

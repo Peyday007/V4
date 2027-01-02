@@ -16,7 +16,7 @@ import candidate_quality
 import investigation
 import self_hosted
 import unit_economics
-from baseline import excluded_affiliate, money_dimensions, money_dimension,candidate_dimension, money_followup, validate_money_claim, has_numeric_text, reserve_release_overclaims_bank_deposit, run as validate_cycle
+from baseline import storefront_navigation, excluded_affiliate, money_dimensions, money_dimension,candidate_dimension, money_followup, validate_money_claim, has_numeric_text, reserve_release_overclaims_bank_deposit, run as validate_cycle
 BASELINE=Path(__file__).with_name('baseline.py')
 
 class Text(HTMLParser):
@@ -841,7 +841,7 @@ def candidate_facet_matches(row,claim):
     Keep other valid monetary findings in the ledger even when they cannot
     close these candidate gaps. The established refinement lane is separate.
     """
-    if not source_scope_matches(row,claim):return False
+    if storefront_navigation(claim) or not source_scope_matches(row,claim):return False
     if row.get('public_discovery') and (not row.get('metadata_eligible',False)
             or public_discovery.reference_trivia(claim.get('url',''))
             or not public_discovery.matches_topic(claim.get('quote',''),row.get('topic_groups',()))):return False
@@ -1295,7 +1295,7 @@ FACET_DIMENSIONS={
     'repeat_revenue':{'cash_conversion','payment_access','customer_acquisition'},
 }
 def accepted_reference(c):
-    return (isinstance(c,dict) and c.get('intelligence_status')=='money_knowledge' and
+    return (isinstance(c,dict) and not storefront_navigation(c) and c.get('intelligence_status')=='money_knowledge' and
             isinstance(c.get('quote'),str) and isinstance(c.get('url'),str) and
             c.get('semantic_review',{}).get('supported') is True and c.get('semantic_review',{}).get('relevant') is True)
 
