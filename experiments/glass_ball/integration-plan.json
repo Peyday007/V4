@@ -1,10 +1,15 @@
 {
-  "outcome": "Block automatic Brain code merges unless a prior, immutable acceptance test demonstrates the promised behavior change.",
-  "producer": "The PR's first commit supplies the plan, exact file scope and executable regression before implementation.",
-  "consumer": "The automatic merge job depends on the gate succeeding against the proposed merge and unchanged base.",
-  "failure": "A producer reports success but drops the saved evidence needed by the next process. Ordinary tests can still pass.",
-  "proof": "Run the actual gate in temporary Git histories. Reject missing plans, unchanged behavior, altered tests and out-of-scope edits. Accept a working transfer after reload. Exercise the real Step 2 review validator in a new process and reject mismatched evidence.",
-  "rollback": "Keep the PR unmerged on any failed proof. Revert the workflow and checker together if the gate itself regresses.",
-  "test": "test_contract_brain_gate.py",
-  "files": [".github/scripts/brain_gate.py", ".github/workflows/v4-auto-merge.yml"]
+  "outcome": "Make proof proportional to risk while blocking partial delivery of planned outcomes.",
+  "producer": "Codex supplies a regression with a small isolated change or freezes named checks before broader work.",
+  "consumer": "The actual automatic merge checker selects the path from Git history and verifies each required result.",
+  "failure": "A plan promises several fixes but only one reproduces, or a tiny text fix demands a separate planning commit.",
+  "proof": "Challenge the executable gate with isolated Git histories, including false shortcuts, missing outcomes and unchanged controls.",
+  "rollback": "Keep changes on the branch if the proof fails. Restore the prior checker if classification regresses.",
+  "test": "test_contract_gate_paths.py",
+  "files": [".github/scripts/brain_gate.py", "experiments/glass_ball/test_contract_brain_gate.py"],
+  "checks": {
+    "Paths.test_small_fix": "A bounded tokenization fix with a regression needs no separate planning commit.",
+    "Paths.test_missing": "One working test cannot satisfy a missing downstream obligation.",
+    "Paths.test_partial": "Each promised fix must independently reproduce, while existing invariants can be preserved."
+  }
 }
