@@ -11,6 +11,7 @@ on:
       - 'experiments/glass_ball/intake.py'
       - 'experiments/glass_ball/baseline.py'
       - 'experiments/glass_ball/planning.py'
+      - 'experiments/glass_ball/step2_public_prepare.py'
       - 'experiments/glass_ball/test_*.py'
   workflow_dispatch:
   workflow_call:
@@ -247,7 +248,11 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
     timeout-minutes: 12
+    outputs:
+      history_artifact: ${{ steps.publish_history.outputs.artifact-id }}
+      initial_artifact: ${{ steps.publish_initial.outputs.artifact-id }}
     steps:
       - name: Verify the protected discovery revision
         env:
@@ -261,15 +266,63 @@ jobs:
         with:
           ref: ${{ inputs.merged_sha || github.sha }}
           persist-credentials: false
+          fetch-depth: 40
+      - name: Read the receipts behind the reviewed starting ledger
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          state=experiments/glass_ball/public-research-state.json
+          catalog=experiments/glass_ball/research-tick.json
+          bundle="$RUNNER_TEMP/step2-receipts"
+          history="$bundle/published"
+          mkdir -p "$history"
+          touch "$history/available"
+          publication="$(git log -1 --first-parent --format=%H -- "$state")"
+          if ! producer="$(git rev-parse --verify "$publication^2" 2>/dev/null)"; then exit 0; fi
+          if ! input="$(git rev-parse --verify "$producer^" 2>/dev/null)"; then exit 0; fi
+          test "$input" = "$(git rev-parse "$publication^1")" || exit 0
+          git diff --quiet "$producer" HEAD -- "$state" "$catalog" || exit 0
+          git diff --quiet "$input" "$producer" -- "$catalog" || exit 0
+          title="$(git show -s --format=%s "$producer")"
+          if [[ ! "$title" =~ ^Stage\ V4\ public\ research\ from\ run\ ([0-9]+)\ attempt\ ([0-9]+)$ ]]; then exit 0; fi
+          run="${BASH_REMATCH[1]}"
+          attempt="${BASH_REMATCH[2]}"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/attempts/$attempt" |
+            jq -e --arg repo "$GITHUB_REPOSITORY" --arg input "$input" '
+              .head_repository.full_name == $repo and (
+                (.path == ".github/workflows/v4-discovery-smoke.yml" and .head_sha == $input)
+                or (.path == ".github/workflows/v4-auto-merge.yml" and .event == "pull_request"
+                    and any(.referenced_workflows[]?;
+                            .path | startswith($repo + "/.github/workflows/v4-discovery-smoke.yml@")))
+              )' >/dev/null || exit 0
+          if ! gh run download "$run" --repo "$GITHUB_REPOSITORY" --name "v4-initial-receipt-$run-$attempt" --dir "$history" ||
+             ! gh run download "$run" --repo "$GITHUB_REPOSITORY" --name "v4-free-receipt-$run-$attempt" --dir "$history"; then
+            echo "::warning::Could not read the published Step 2 receipt pair"
+            exit 0
+          fi
+          git show "$input:$state" | sha256sum | cut -d' ' -f1 > "$history/producer-input.sha256"
+      - uses: actions/upload-artifact@v4
+        id: publish_history
+        with:
+          name: v4-published-input-receipts-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/step2-receipts/published
+          if-no-files-found: error
+
+
       - name: Start free questions alongside discovery on the verified starting ledger
         working-directory: experiments/glass_ball
-        run: python3 step2_public_prepare.py . "$RUNNER_TEMP/initial-receipt.json"
+        run: >-
+          python3 step2_public_prepare.py .
+          "$RUNNER_TEMP/initial-receipt.json" -
+          "$RUNNER_TEMP/step2-receipts/published"
       - uses: actions/upload-artifact@v4
+        id: publish_initial
+        if: always()
         with:
           name: v4-initial-receipt-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/initial-receipt.json
-          if-no-files-found: error
-
+          if-no-files-found: ignore
   free_preparation:
     needs: [discovery, initial_preparation]
     if: always() && needs.discovery.result != 'skipped' && needs.discovery.result != 'cancelled'
@@ -288,13 +341,21 @@ jobs:
           name: v4-public-research-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/public-output
       - uses: actions/download-artifact@v4
-        if: needs.initial_preparation.result == 'success'
+        if: needs.initial_preparation.outputs.initial_artifact != ''
         with:
           name: v4-initial-receipt-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/initial
+      - uses: actions/download-artifact@v4
+        if: needs.initial_preparation.outputs.history_artifact != ''
+        with:
+          name: v4-published-input-receipts-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/published
       - name: Reopen saved research and collect the next bounded free batch
         working-directory: experiments/glass_ball
-        run: python3 step2_public_prepare.py "$RUNNER_TEMP/public-output" "$RUNNER_TEMP/free-receipt.json" "$RUNNER_TEMP/initial/initial-receipt.json"
+        run: >-
+          python3 step2_public_prepare.py "$RUNNER_TEMP/public-output"
+          "$RUNNER_TEMP/free-receipt.json" "$RUNNER_TEMP/initial/initial-receipt.json"
+          "$RUNNER_TEMP/published"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -11,7 +11,7 @@ import research_preflight as preflight
 WIDTH = 36
 
 
-def advance(plan, prior, starting_digest):
+def advance(plan, prior, starting_digest, *, width=WIDTH, route=None):
     """Defer only identical, readable questions for this run. No ledger writes."""
     queries = plan['queries']
     if not prior or prior.get('ledger_sha256') != starting_digest:
@@ -19,28 +19,68 @@ def advance(plan, prior, starting_digest):
     if prior.get('authority') != 'UNVERIFIED_FREE_PREPARATION_ONLY':
         return plan, 0
     # Compare all routing inputs, including buyer, economics and prior findings.
-    if prior.get('routing_sha256') != routing_hash(plan):
+    if prior.get('routing_sha256') != (route or routing_hash(plan)):
         return plan, 0
     batch = prior.get('queries')
-    if batch != queries[:WIDTH] or prior.get('attempted') != len(batch):
+    if batch != queries[:width] or prior.get('attempted') != len(batch):
         return plan, 0
-    readable = {(r['candidate'], r['kind'], r['phrase'], r['decision_target'])
-                for r in prior['source_checks'] if r.get('text_sha256')}
+    return defer_readable(plan, [prior])
+
+
+def defer_readable(plan, receipts):
+    return defer_queries(plan, readable_queries(plan, receipts))
+
+
+def readable_queries(plan, receipts):
+    readable = set()
+    for receipt in receipts:
+        attempted = {(name, q['kind'], q['phrase'], q.get('decision_target'))
+                     for q in receipt['queries'] for name in q['candidates']}
+        readable.update(attempted & {
+            (r['candidate'], r['kind'], r['phrase'], r['decision_target'])
+            for r in receipt['source_checks'] if r.get('text_sha256')
+        })
+
     def covered(q):
         return all((name, q['kind'], q['phrase'], q.get('decision_target')) in readable
                    for name in q['candidates'])
+    return {preflight.fingerprint(q) for q in plan['queries'] if covered(q)}
+
+
+def defer_queries(plan, covered):
+    queries = plan['queries']
     # Failed questions retain priority. Never mark a search as completed.
-    pending = [q for q in batch if not covered(q)] + queries[len(batch):]
-    if not pending:
+    pending = [q for q in queries if preflight.fingerprint(q) not in covered]
+    return dict(plan, queries=pending + [q for q in queries if preflight.fingerprint(q) in covered]), len(queries)-len(pending)
+
+
+def advance_published(plan, initial, final, starting_digest, published_digest):
+    """Replay both batches of an authenticated producing run on its published ledger."""
+    if not initial or not final or final.get('ledger_sha256') != published_digest:
         return plan, 0
-    return dict(plan, queries=pending + [q for q in batch if covered(q)]), len(queries)-len(pending)
+    continued, carried = advance(plan, initial, starting_digest)
+    limit = min(WIDTH, len(plan['queries']) - carried)
+    if (final.get('authority') != 'UNVERIFIED_FREE_PREPARATION_ONLY'
+            or final.get('routing_sha256') != routing_hash(plan)
+            or final.get('carried_readable_queries') != carried
+            or final.get('prior_ledger_sha256') != (starting_digest if carried else None)
+            or final.get('queries') != continued['queries'][:limit]
+            or final.get('attempted') != limit
+            or initial.get('ledger_sha256') != starting_digest
+            or initial.get('routing_sha256') != routing_hash(plan)):
+        return plan, 0
+    if initial.get('queries') != plan['queries'][:WIDTH] or initial.get('attempted') != len(initial['queries']):
+        return plan, 0
+    if initial.get('authority') != 'UNVERIFIED_FREE_PREPARATION_ONLY':
+        return plan, 0
+    return defer_readable(plan, [initial, final])
 
 
 def routing_hash(plan):
     return preflight.fingerprint({k:v for k,v in plan.items() if k != 'ledger_fingerprint'})
 
 
-def prepare(directory, output, sources, prior=None, starting_digest=None, packet=None):
+def prepare(directory, output, sources, prior=None, starting_digest=None, packet=None, history=None):
     directory = Path(directory)
     raw = (directory / 'public-research-state.json').read_bytes()
     status = json.loads((directory / 'public-research-status.json').read_bytes())
@@ -62,8 +102,28 @@ def prepare(directory, output, sources, prior=None, starting_digest=None, packet
     if any(len(plan['commercial_screening'][n]['dimensions']) != 20 for n in names):
         raise ValueError('incomplete criterion inventory')
     route = routing_hash(plan)
-    plan, reused = advance(plan, prior, starting_digest)
-    limit = min(WIDTH, len(plan['queries']) - reused)
+    original = plan
+    covered = set()
+    if history:
+        first, last, producer_input = history
+        published_digest = starting_digest or digest
+        if (last.get('ledger_sha256') == published_digest
+                and last.get('routing_sha256') == route
+                and last.get('authority') == 'UNVERIFIED_FREE_PREPARATION_ONLY'
+                and 'covered_queries' in last):
+            covered.update(last['covered_queries'])
+        else:
+            _, carried = advance_published(plan, first, last, producer_input, published_digest)
+            if carried:
+                covered.update(readable_queries(plan, [first, last]))
+    covered.intersection_update(preflight.fingerprint(q) for q in plan['queries'])
+    plan, historical = defer_queries(plan, covered)
+    _, reused = advance(plan, prior, starting_digest,
+                        width=min(WIDTH, len(plan['queries']) - historical), route=route)
+    if reused:
+        covered.update(readable_queries(original, [prior]))
+    plan, deferred_count = defer_queries(original, covered)
+    limit = min(WIDTH, len(plan['queries']) - deferred_count)
     result = preflight.collect(plan, sources, preflight.parse_page, max_queries=limit)
     if result['decision_evidence_readiness'] != 'NOT_VERIFIED':
         raise ValueError('free source retrieval cannot authorize paid work')
@@ -87,9 +147,14 @@ def prepare(directory, output, sources, prior=None, starting_digest=None, packet
                    authority='UNVERIFIED_FREE_PREPARATION_ONLY',
                    source_checks=[{k:r.get(k) for k in ('candidate','kind','phrase','decision_target','url','text_sha256','status','window_start_word')}
                                   for r in result['question_screen_receipts'] if r['own_question']])
+    receipt['historically_carried_queries'] = historical
+    # Persist scheduling hints and their fingerprints, never evidence authority.
+    receipt['covered_queries'] = sorted(
+        covered | readable_queries(original, [receipt])
+    )
     Path(output).write_text(json.dumps(receipt, sort_keys=True, indent=2)+'\n')
     print({k:v for k,v in receipt.items() if isinstance(v,int)})
-    if not receipt['prepared'] or not receipt['source_checks']:
+    if limit and (not receipt['prepared'] or not receipt['source_checks']):
         raise ValueError('no readable question-linked sources, see preparation receipt')
 
 
@@ -99,6 +164,14 @@ if __name__ == '__main__':
     starting_digest = None
     if len(sys.argv) > 3 and Path(sys.argv[3]).is_file():
         prior = json.loads(Path(sys.argv[3]).read_text())
+    if len(sys.argv) > 3 and sys.argv[3] != '-':
         starting_digest = hashlib.sha256(Path('public-research-state.json').read_bytes()).hexdigest()
+    history = None
+    if len(sys.argv) > 4:
+        folder = Path(sys.argv[4])
+        if (folder / 'producer-input.sha256').is_file():
+            history = (json.loads((folder / 'initial-receipt.json').read_text()),
+                       json.loads((folder / 'free-receipt.json').read_text()),
+                       (folder / 'producer-input.sha256').read_text().strip())
     prepare(sys.argv[1], output, market_sources.Sources(), prior, starting_digest,
-            output.with_suffix('.runner-only.json'))
+            output.with_suffix('.runner-only.json'), history)
