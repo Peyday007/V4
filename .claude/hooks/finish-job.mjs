@@ -38,6 +38,7 @@
  * Hook:  `node finish-job.mjs hook` (UserPromptSubmit, PreToolUse, SessionStart).
  */
 import { AsyncLocalStorage } from 'node:async_hooks';
+import { carrierHead, eligible, nativeOrigin } from '../../scripts/native-start.mjs';
 import { evidenceCheckout } from '../../scripts/engineering-trial.mts';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -241,6 +242,8 @@ const nextReqNumber = (l) => Math.max(0, ...l.requirements.map((r) => Number(/^R
 
 /** A ledger the hook opened from the scheduled continuation prompt, not from an owner's assignment. */
 export const isScheduledLedger = (l) => !!l && (l.ownerDigests ?? []).length === 1 && /^Continuation run\b/.test(String(l.requirements[0]?.text ?? '')) && l.requirements.some((r) => String(r.text).includes('CONTINUATION.md'));
+const isBootstrapLedger = l => isScheduledLedger(l) || !!nativeOrigin(l);
+
 
 /**
  * Appends a later owner message's items, unless that message is already in the ledger.
@@ -1380,7 +1383,7 @@ function checkEvidence(l, g) {
   }
   // The scheduled continuation prompt is not an assignment. Its ledger ends only by `dismiss` (nothing to continue)
   // or by being replaced through `trial continue`; evidence on it never makes it DONE or BLOCKED.
-  if (isScheduledLedger(l) && !l.continuation) {
+  if (isBootstrapLedger(l) && !l.continuation) {
     rows.push({ id: 'CONTINUATION', text: 'The scheduled continuation run takes an assignment (`npm run -s trial -- continue`) or, with nothing to continue, is dismissed', status: 'open', detail: 'this ledger is the scheduler\'s prompt, not an owner\'s assignment', results: [] });
   }
   const by = (s) => rows.filter((r) => r.status === s);
@@ -1534,7 +1537,7 @@ function checkpointAssignment(sid, { force = false } = {}) {
       : '';
   }
   if (!l) return 'assignment checkpoint ledger could not be read';
-  if ((!isOpen(l) && !(force && l.status === 'CANCELLED')) || (isScheduledLedger(l) && !l.continuation)) return '';
+  if ((!isOpen(l) && !(force && l.status === 'CANCELLED')) || (isBootstrapLedger(l) && !l.continuation)) return '';
   const privateTrial = privateTrialConfigured();
   if (!privateTrial && !process.env.ENGINEERING_TRIAL_STORE && (process.env.ENGINEERING_TRIAL_PUBLIC_SAFE_ASSIGNMENT !== '1' ||
       !/^[a-f0-9]{64}$/.test(process.env.ENGINEERING_TRIAL_PUBLIC_OWNER_SHA256 ?? ''))) {
@@ -1593,7 +1596,7 @@ function captureClaim(l, g) {
     if (l.trial.captured.includes(fp) && !required) return true;
     // The scheduled continuation prompt is not an owner's assignment: a claim on it would put the scheduler's words in
     // the trial as the owner's. `init --continuation` replaces it with the assignment's own requirements.
-    if (isScheduledLedger(l) && !l.continuation) {
+    if (isBootstrapLedger(l) && !l.continuation) {
       l.trial.skipped = { at: l.lastCheck.at, why: 'a ledger of the scheduled continuation prompt is not an assignment; no claim recorded' };
       return;
     }
@@ -2362,6 +2365,7 @@ function hookUserPrompt(e) {
     if (!isAssignment(prompt) && !(process.env.FINISH_JOB_STOP_DRIVER === 'codex' && laterInstruction(prompt))) return '';
     if (l) fs.renameSync(ledgerPath(sid), ledgerPath(`${sid}.${l.createdAt.replace(/\W/g, '')}`));
     l = newLedger(sid, [{ at: new Date().toISOString(), text: prompt }]);
+    if (nativeOrigin(l) && e.nativeStartup === true) l.nativeSession = sid;
     const named = deadlineIn(prompt);
     if (named) l.deadline = { ownerText: named, detectedAt: new Date().toISOString(), at: null };
     arm(l);
@@ -2590,6 +2594,12 @@ export function cli(argv) {
       .sort((x, y) => y.claimedAt.localeCompare(x.claimedAt))[0];
     // The lease identifies the checkpoint selected by trial continue, even if an older claim exists.
     const selectedLease = mine.leases.at(-1);
+    const native = selectedLease?.nativeStart;
+    if (native || nativeOrigin(l)) {
+      if (flags.session || !native || native.checkpoint !== selectedLease.checkpointVersion ||
+          !eligible(native, l, mine.origin, sid, rec.destinationId, carrierHead(root()), Date.now()))
+        return fail('native recovery identity, ledger or authorization changed');
+    }
     const selected = selectedLease?.checkpointId;
     if (selected && (mine.checkpoint?.id !== selected ||
       createHash('sha256').update(JSON.stringify(mine.checkpoint)).digest('hex') !== selectedLease.checkpointVersion)) {
@@ -2603,7 +2613,7 @@ export function cli(argv) {
     if (l?.continuation) return fail(`this ledger is already the continuation of ${l.continuation.origin}.`);
     if (isOpen(l)) {
       const untouched = l.requirements.every((r) => !r.evidence.length && !r.wait && !r.block);
-      if (!isScheduledLedger(l)) return fail('the open ledger holds an owner\'s assignment, not the scheduled continuation prompt; it is not replaced.');
+      if (!isBootstrapLedger(l)) return fail('the open ledger holds an owner\'s assignment, not the scheduled continuation prompt; it is not replaced.');
       if (!untouched) return fail('the open ledger already carries work; a continuation ledger replaces only an untouched one.');
     }
     const reqs = claim.requirements.filter((r) => r && typeof r.id === 'string' && typeof r.text === 'string' && String(r.source).startsWith('owner '));
@@ -2627,7 +2637,7 @@ export function cli(argv) {
       const rec = continuationRecords(sid);
       // Unknown is not "no lease" where there is no owner ledger of the session's own to protect.
       const supplied = flags.text || flags.file || flags.transcript;
-      if (rec.mine || (rec.stale && supplied && (!l || isScheduledLedger(l)))) return fail(rec.mine ? 'this session continues an assignment: its ledger comes only from `npm run finish -- init --continuation`.' : 'could not read the continuation records from the configured destination; a scheduled session does not build a ledger of its own while they are unknown.');
+      if (rec.mine || (rec.stale && supplied && (!l || isBootstrapLedger(l)))) return fail(rec.mine ? 'this session continues an assignment: its ledger comes only from `npm run finish -- init --continuation`.' : 'could not read the continuation records from the configured destination; a scheduled session does not build a ledger of its own while they are unknown.');
     }
     // An open ledger holds the owner's words. Replacing it with text the session supplies
     // (--text, --file, or a --transcript it chose) would let the session rewrite the
@@ -2692,7 +2702,7 @@ function editEvidence(l, sid, pos, flags, fail) {
     // The scheduled prompt's ledger is replaced by `init --continuation`, and a continuation ledger is the owner's
     // assignment: dismissing either would let the session follow it with words of its own.
     if (l?.continuation) return fail('a continuation is not dismissed.');
-    if (isScheduledLedger(l)) {
+    if (isBootstrapLedger(l)) {
       // "nothing to continue" ends here; a session holding a lease (or that cannot tell) replaces it instead.
       // After this, `trial continue` refuses this session: a lease goes only to a session still holding the
       // scheduled prompt's untouched ledger.
@@ -2705,7 +2715,7 @@ function editEvidence(l, sid, pos, flags, fail) {
     const noCommits = !g.ok || !l.base || git('rev-list', '--count', `${l.base}..HEAD`).out === '0';
     // The scheduled prompt's ledger is no owner's assignment and can never end DONE, so with no lease held it may be
     // dismissed whatever was attached to it; the window and the untouched test protect an owner's words, not it.
-    if (!(isScheduledLedger(l) || (young && untouched && noCommits)) || typeof flags.reason !== 'string') {
+    if (!(isBootstrapLedger(l) || (young && untouched && noCommits)) || typeof flags.reason !== 'string') {
       return fail('dismiss is only for a message that was not an assignment: within 15 minutes, before any evidence or commit, with --reason.');
     }
     l.status = 'DISMISSED';

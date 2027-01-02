@@ -9,12 +9,24 @@ The legacy hook directory is a library used by Codex. No Claude service is requi
 
 ## Live recovery
 
-1. Use one reviewed, trusted V4 checkout. The existing scheduled launcher must start a fresh session with native project hooks trusted, its real CODEX_THREAD_ID, ENGINEERING_TRIAL_CHECKPOINTS=1 and the original ENGINEERING_TRIAL_PRIVATE_REPO and ENGINEERING_TRIAL_PRIVATE_REPO_ID. Never set a test store, replay a prompt as an event or assign an identity yourself. Ordinary sessions leave this hook inactive.
-2. Run the CLI with status in private. Confirm the original registered assignment is still interrupted and unheld. Run continue with its explicit origin only from the untouched scheduled ledger. Do not publish the output. If restoration fails after acquisition, retry the finish checker with init --continuation only in the actual holder session. Independently read back the lease, checkpoint version and restored requirements before acting. If a different holder appears, stop.
+1. Use one reviewed, trusted V4 checkout. Use either the existing scheduled launcher or the authorized native launch below to start a fresh session with native project hooks trusted, its real CODEX_THREAD_ID, ENGINEERING_TRIAL_CHECKPOINTS=1 and the original ENGINEERING_TRIAL_PRIVATE_REPO and ENGINEERING_TRIAL_PRIVATE_REPO_ID. Never set a test store, replay a prompt as an event or assign an identity yourself. Ordinary sessions leave this hook inactive.
+2. Run the CLI with status in private. Confirm the original registered assignment is still interrupted and unheld. Run continue with its explicit origin only from the untouched scheduled ledger or the bound native start. Do not publish the output. If restoration fails after acquisition, retry the finish checker with init --continuation only in the actual holder session. Independently read back the lease, checkpoint version and restored requirements before acting. If a different holder appears, stop.
 3. Verify the original target and existing actions before resuming. Keep any production action on its own protected release path. Never substitute the V4 checkout for proof of a different target. Require the actual failed verification, reopening, reviewed correction, independent live replay, no duplicate effects and next assignment evidence.
 4. Use due and packet --for judge with the claim ID in a separate eligible session. Use the existing verdict and readings rules. A third eligible blind adjudicator handles packet --for adjudicator and label only when due at least 24 hours from claim. Keep six individual adoption checks open until independently demonstrated.
 
 A schedule timestamp, hook installation, or local test alone proves no live recovery.
+
+## Direct native recovery
+
+On the existing trusted, persistent host, run the following once outside an agent session, only after independent safety review and explicit launch authorization. Use the original private configuration above and a clean checkout of the approved protected baseline. Verify persisted trust for the actual project hooks, the same subscription login with only included usage, and working shell and private Git access inside the configured sandbox first. Do not supply a thread ID, trust override, API key or test store.
+
+```sh
+node scripts/v4-native-launch.mjs "$ORIGINAL_ASSIGNMENT" "$REVIEWED_V4_SHA"
+```
+
+The host starts one foreground Codex process and reads its actual thread ID. A matching, untouched hook ledger must appear before the host can issue a five-minute grant in the existing private record. The private writer remains the authority. The CLI consumes the grant in the same conditional write as the lease. The restoration hook checks it again. A prompt alone confers no native authority.
+
+If the command fails, inspect private status before any retry. An unused grant expires without acquiring a lease. For a live holder with failed restoration, retry only in that same session within the authorization window. Otherwise stop and reconcile. Do not launch a second worker. The command does not install a daemon or change any schedule. Confirm later durable progress after the initiating caller exits and a duplicate-free repeat wake separately. Keep the existing fallback until that evidence exists.
 
 ## Target verification during capture
 

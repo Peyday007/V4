@@ -88,6 +88,9 @@ function main() {
         (process.env.CODEX_THREAD_ID !== session)) {
       throw new Error('The native hook session does not match its launcher identity.');
     }
+    if (process.env.CLAUDE_CODE_SESSION_ID && process.env.CLAUDE_CODE_SESSION_ID !== session)
+      throw new Error('Conflicting launcher identities.');
+    event.nativeStartup = event.hook_event_name === 'UserPromptSubmit';
     delete process.env.CLAUDE_CODE_SESSION_ID;
     delete process.env.FINISH_JOB_CODEX_TRANSCRIPT;
     process.env.CODEX_THREAD_ID = session;
