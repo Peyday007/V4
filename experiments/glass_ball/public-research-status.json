@@ -17,12 +17,6 @@
       },
       {
         "model": "independent_service_delivery",
-        "facet": "acquisition",
-        "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
-        "reason": "no current scoped source action"
-      },
-      {
-        "model": "independent_service_delivery",
         "facet": "fulfillment_capacity",
         "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
         "reason": "no current scoped source action"
@@ -112,6 +106,24 @@
         "reason": "no current scoped source action"
       },
       {
+        "model": "print_on_demand_merchandise",
+        "facet": "fulfillment_capacity",
+        "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "print_on_demand_merchandise",
+        "facet": "market_demand",
+        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "print_on_demand_merchandise",
+        "facet": "risk_and_obligations",
+        "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
+        "reason": "no current scoped source action"
+      },
+      {
         "model": "data_licensing_with_guaranteed_fulfillment_and_payment",
         "facet": "acquisition",
         "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
@@ -121,6 +133,12 @@
         "model": "data_licensing_with_guaranteed_fulfillment_and_payment",
         "facet": "cash_timing",
         "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "data_licensing_with_guaranteed_fulfillment_and_payment",
+        "facet": "fulfillment_capacity",
+        "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
         "reason": "no current scoped source action"
       },
       {
@@ -221,12 +239,6 @@
       },
       {
         "model": "last_mile_delivery_services",
-        "facet": "acquisition",
-        "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
-        "reason": "no current scoped source action"
-      },
-      {
-        "model": "last_mile_delivery_services",
         "facet": "cash_timing",
         "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
         "reason": "no current scoped source action"
@@ -280,27 +292,9 @@
         "reason": "no current scoped source action"
       },
       {
-        "model": "print_on_demand_merchandise",
+        "model": "recurring_storage_space_rental",
         "facet": "acquisition",
         "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
-        "reason": "no current scoped source action"
-      },
-      {
-        "model": "print_on_demand_merchandise",
-        "facet": "cash_timing",
-        "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
-        "reason": "no current scoped source action"
-      },
-      {
-        "model": "print_on_demand_merchandise",
-        "facet": "market_demand",
-        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
-        "reason": "no current scoped source action"
-      },
-      {
-        "model": "print_on_demand_merchandise",
-        "facet": "risk_and_obligations",
-        "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
         "reason": "no current scoped source action"
       },
       {
@@ -313,12 +307,6 @@
         "model": "recurring_storage_space_rental",
         "facet": "fulfillment_capacity",
         "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
-        "reason": "no current scoped source action"
-      },
-      {
-        "model": "recurring_storage_space_rental",
-        "facet": "market_demand",
-        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
         "reason": "no current scoped source action"
       },
       {
@@ -365,8 +353,8 @@
       },
       {
         "model": "tool_sharing_with_guaranteed_payment_for_logistics",
-        "facet": "cash_timing",
-        "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
+        "facet": "fulfillment_capacity",
+        "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
         "reason": "no current scoped source action"
       },
       {
@@ -379,6 +367,12 @@
         "model": "tool_sharing_with_guaranteed_payment_for_logistics",
         "facet": "risk_and_obligations",
         "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "wholesale_product_distribution",
+        "facet": "acquisition",
+        "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
         "reason": "no current scoped source action"
       },
       {
@@ -448,7 +442,7 @@
         "reason": "no current scoped source action"
       }
     ],
-    "completed_rounds": 313,
+    "completed_rounds": 337,
     "priority_authority": "MARGINAL_RESEARCH_VALUE_NOT_COMMERCIAL_QUALIFICATION",
     "policy_version": "marginal-action-v1",
     "focus_candidates": [],
@@ -516,7 +510,7 @@
         "unit_economics": null
       },
       "independent_service_delivery": {
-        "state": "AWAITING_SOURCE_OR_REVIEW",
+        "state": "WHITE_RESERVE",
         "priority_components": [
           2,
           2,
@@ -557,7 +551,7 @@
           }
         },
         "cash_anchor_verified": true,
-        "actionable_source_count": 0,
+        "actionable_source_count": 2,
         "evidence_ids": [
           "source-f7558f453940388b",
           "source-33c56eba632c58bc",
@@ -585,7 +579,8 @@
         ],
         "last_attempt_cycle": 425,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "unit_economics": null
+        "unit_economics": null,
+        "rank": 10
       },
       "general_business_economics": {
         "state": "REFERENCE_ONLY",
@@ -1059,7 +1054,7 @@
         "priority_components": [
           0,
           0,
-          1,
+          2,
           1
         ],
         "priority_screen_current": false,
@@ -1067,12 +1062,13 @@
         "cash_anchor_verified": true,
         "actionable_source_count": 1,
         "evidence_ids": [
-          "source-04e51f8d920d5637"
+          "source-04e51f8d920d5637",
+          "source-49571c7aed980b60"
         ],
-        "last_attempt_cycle": 498,
+        "last_attempt_cycle": 547,
         "lifecycle": "EVIDENCE_ASSEMBLY",
         "unit_economics": null,
-        "rank": 7
+        "rank": 1
       },
       "owned_inventory_resale": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -1092,7 +1088,7 @@
         "unit_economics": null
       },
       "last_mile_delivery_services": {
-        "state": "AWAITING_SOURCE_OR_REVIEW",
+        "state": "WHITE_RESERVE",
         "priority_components": [
           0,
           0,
@@ -1102,13 +1098,14 @@
         "priority_screen_current": false,
         "priority_assessment": null,
         "cash_anchor_verified": true,
-        "actionable_source_count": 0,
+        "actionable_source_count": 1,
         "evidence_ids": [
           "source-5e271d3445abb5d6"
         ],
-        "last_attempt_cycle": 513,
+        "last_attempt_cycle": 548,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "unit_economics": null
+        "unit_economics": null,
+        "rank": 6
       },
       "recurring_residential_cleaning": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -1168,7 +1165,7 @@
         "last_attempt_cycle": 485,
         "lifecycle": "EVIDENCE_ASSEMBLY",
         "unit_economics": null,
-        "rank": 8
+        "rank": 5
       },
       "recurring_storage_space_rental": {
         "state": "WHITE_RESERVE",
@@ -1208,13 +1205,13 @@
         "evidence_ids": [
           "source-6b349baf18401691"
         ],
-        "last_attempt_cycle": 502,
+        "last_attempt_cycle": 535,
         "lifecycle": "EVIDENCE_ASSEMBLY",
         "unit_economics": null,
-        "rank": 6
+        "rank": 7
       },
       "wholesale_product_distribution": {
-        "state": "WHITE_RESERVE",
+        "state": "AWAITING_SOURCE_OR_REVIEW",
         "priority_components": [
           0,
           0,
@@ -1247,11 +1244,11 @@
           }
         },
         "cash_anchor_verified": true,
-        "actionable_source_count": 1,
+        "actionable_source_count": 0,
         "evidence_ids": [
           "source-09c3988a71c74dd6"
         ],
-        "last_attempt_cycle": 507,
+        "last_attempt_cycle": 550,
         "lifecycle": "EVIDENCE_ASSEMBLY",
         "unit_economics": {
           "version": "unit-economics-v1",
@@ -1267,8 +1264,7 @@
           "question": "What are the revenue share fees for one unit of wholesale product sales?",
           "search_terms": "wholesale product sales revenue share fees related-party transaction",
           "abandon_if_at_least": 21187.0
-        },
-        "rank": 5
+        }
       },
       "royalty_based_book_publishing": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -1349,7 +1345,7 @@
         "unit_economics": null
       },
       "data_licensing_with_guaranteed_fulfillment_and_payment": {
-        "state": "WHITE_RESERVE",
+        "state": "AWAITING_SOURCE_OR_REVIEW",
         "priority_components": [
           0,
           0,
@@ -1382,14 +1378,13 @@
           }
         },
         "cash_anchor_verified": true,
-        "actionable_source_count": 1,
+        "actionable_source_count": 0,
         "evidence_ids": [
           "source-1297ebd2cd0fa112"
         ],
-        "last_attempt_cycle": 511,
+        "last_attempt_cycle": 552,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "unit_economics": null,
-        "rank": 3
+        "unit_economics": null
       },
       "tool_sharing_with_guaranteed_payment_for_logistics": {
         "state": "WHITE_RESERVE",
@@ -1429,10 +1424,10 @@
         "evidence_ids": [
           "source-347c58b339c4e622"
         ],
-        "last_attempt_cycle": 512,
+        "last_attempt_cycle": 551,
         "lifecycle": "EVIDENCE_ASSEMBLY",
         "unit_economics": null,
-        "rank": 4
+        "rank": 2
       },
       "component_sourcing_with_logistics_guarantee": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -1447,7 +1442,7 @@
         "cash_anchor_verified": false,
         "actionable_source_count": 0,
         "evidence_ids": [],
-        "last_attempt_cycle": 515,
+        "last_attempt_cycle": 543,
         "lifecycle": "CASH_MECHANISM_DISCOVERY",
         "unit_economics": null
       },
@@ -1462,264 +1457,175 @@
         "priority_screen_current": false,
         "priority_assessment": null,
         "cash_anchor_verified": false,
-        "actionable_source_count": 2,
+        "actionable_source_count": 1,
         "evidence_ids": [],
-        "last_attempt_cycle": 517,
+        "last_attempt_cycle": 546,
         "lifecycle": "CASH_MECHANISM_DISCOVERY",
         "unit_economics": null,
-        "rank": 1
+        "rank": 3
       }
     },
     "selected": [
       {
-        "model": "data_licensing_with_fulfillment_and_marketing_reach",
-        "anchored": false,
-        "missing_count": 6,
+        "model": "print_on_demand_merchandise",
+        "anchored": true,
+        "missing_count": 4,
         "commercial_signal": 0,
-        "last_attempt": 517,
+        "last_attempt": 547,
         "correction": false,
-        "kind": "direct_probe",
-        "facet": "service_unit_economics",
-        "root": "https://www.sec.gov/Archives/edgar/data/1085280/000119312504006231/d10k.htm",
+        "kind": "linked_probe",
+        "facet": "cash_timing",
+        "root": "https://www.sec.gov/Archives/edgar/data/13610/000095012306004456/y17947e10vk.htm",
         "targets_gap": true,
-        "question": "Does the combined data licensing fee and guaranteed ad placement fee exceed the direct cost of data processing and printing?",
-        "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
-        "method": "direct_source",
+        "question": "What evidence about print on demand merchandise establishes payment collection timing, deposits and working capital?",
+        "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
+        "method": "linked_gap_discovery",
         "lane": "PROBE",
-        "decision_id": "793a5b2d41b4ab8412dc82b7",
-        "score": 0.604054,
+        "decision_id": "a040c474da4ba9da4e923ad7",
+        "score": 0.495432,
         "decision_components": {
-          "gate_value": 5.5833,
-          "empirical_proxy": 0.2792,
-          "method_observations": 78,
-          "facet_observations": 22,
-          "relative_cost": 1.6131,
+          "gate_value": 3.575,
+          "empirical_proxy": 0.18,
+          "method_observations": 48,
+          "facet_observations": 9,
+          "relative_cost": 1.2867,
           "cost_is_observed": true,
-          "exploration_multiplier": 1.0,
-          "consecutive_target_failures": 2
+          "exploration_multiplier": 1.2878,
+          "consecutive_target_failures": 1
         },
         "selection_reason": "highest marginal decision value per relative cost"
       },
       {
-        "model": "data_licensing_with_guaranteed_fulfillment_and_payment",
+        "model": "tool_sharing_with_guaranteed_payment_for_logistics",
         "anchored": true,
         "missing_count": 5,
         "commercial_signal": 0,
-        "last_attempt": 511,
+        "last_attempt": 551,
         "correction": false,
-        "kind": "linked_probe",
-        "facet": "fulfillment_capacity",
-        "root": "https://www.sec.gov/Archives/edgar/data/1460329/000156459018005647/cogt-10k_20171231.htm",
+        "kind": "direct_probe",
+        "facet": "cash_timing",
+        "root": "https://www.sec.gov/Archives/edgar/data/1334036/000104746905023448/a2163088zs-1a.htm",
         "targets_gap": true,
-        "question": "What evidence about data licensing with guaranteed fulfillment and payment establishes fulfillment capacity, supplier requirements and service limits?",
-        "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
-        "method": "linked_gap_discovery",
+        "question": "What evidence about tool sharing with guaranteed payment for logistics establishes payment collection timing, deposits and working capital?",
+        "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
+        "method": "direct_source",
         "lane": "PROBE",
-        "decision_id": "c8932f035ef1985f54673331",
-        "score": 0.445113,
+        "decision_id": "68079badf6dd72017d1812b1",
+        "score": 0.495104,
         "decision_components": {
-          "gate_value": 3.1,
-          "empirical_proxy": 0.18,
-          "method_observations": 33,
-          "facet_observations": 3,
-          "relative_cost": 1.6144,
+          "gate_value": 3.4,
+          "empirical_proxy": 0.1968,
+          "method_observations": 98,
+          "facet_observations": 14,
+          "relative_cost": 1.22,
           "cost_is_observed": true,
-          "exploration_multiplier": 1.2878,
-          "consecutive_target_failures": 0
+          "exploration_multiplier": 1.1733,
+          "consecutive_target_failures": 1
         },
         "selection_reason": "highest marginal decision value per relative cost"
       }
     ],
-    "actionable_count": 9,
+    "actionable_count": 11,
     "action_kind_counts": {
+      "direct_deep": 2,
       "direct_probe": 5,
       "linked_deep": 1,
-      "linked_probe": 3
+      "linked_probe": 1,
+      "priority_review": 1,
+      "unit_economics": 1
     },
     "last_allocation": [
       {
-        "model": "data_licensing_with_fulfillment_and_marketing_reach",
-        "anchored": false,
-        "missing_count": 6,
-        "commercial_signal": 0,
-        "last_attempt": -1,
+        "model": "recurring_storage_space_rental",
+        "kind": "source_search",
+        "facet": "market_demand",
+        "root": null,
+        "variant": 1,
+        "question": "What evidence about recurring storage space rental establishes completed paid orders, bookings or sales demand?",
+        "anchored": true,
+        "missing_count": 5,
+        "commercial_signal": 1,
         "correction": false,
-        "kind": "direct_probe",
-        "facet": "service_unit_economics",
-        "root": "https://www.cnn.com/markets",
-        "targets_gap": true,
-        "question": "Does the combined data licensing fee and guaranteed ad placement fee exceed the direct cost of data processing and printing?",
-        "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
-        "method": "direct_source",
-        "lane": "PROBE",
-        "decision_id": "568b677ac0f1c467a0e2c9cc",
-        "score": 1.008045,
+        "lane": "DISCOVERY",
+        "method": "bounded_public_search",
+        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+        "decision_id": "d89682165a7c8f90bf213327",
+        "score": 0.858618,
         "decision_components": {
-          "gate_value": 5.5833,
-          "empirical_proxy": 0.3009,
-          "method_observations": 76,
-          "facet_observations": 20,
-          "relative_cost": 1.6668,
+          "gate_value": 2.9848,
+          "empirical_proxy": 0.18,
+          "method_observations": 253,
+          "facet_observations": 36,
+          "relative_cost": 0.675,
           "cost_is_observed": true,
-          "exploration_multiplier": 1.0,
-          "consecutive_target_failures": 0
+          "exploration_multiplier": 1.4024,
+          "consecutive_target_failures": 1
         },
         "selection_reason": "highest marginal decision value per relative cost"
       },
       {
-        "model": "data_licensing_with_fulfillment_and_marketing_reach",
-        "anchored": false,
-        "missing_count": 6,
-        "commercial_signal": 0,
-        "last_attempt": 516,
+        "model": "independent_service_delivery",
+        "kind": "source_search",
+        "facet": "acquisition",
+        "root": null,
+        "variant": 0,
+        "question": "What evidence about independent service delivery establishes buyer acquisition channels, conversion and acquisition costs?",
+        "anchored": true,
+        "missing_count": 2,
+        "commercial_signal": 2,
         "correction": false,
-        "kind": "direct_probe",
-        "facet": "service_unit_economics",
-        "root": "https://www.marketwatch.com/market-data/us",
-        "targets_gap": true,
-        "question": "Does the combined data licensing fee and guaranteed ad placement fee exceed the direct cost of data processing and printing?",
-        "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
-        "method": "direct_source",
-        "lane": "PROBE",
-        "decision_id": "17eb4802c034dd825b3cf7f4",
-        "score": 0.762696,
+        "lane": "DISCOVERY",
+        "method": "bounded_public_search",
+        "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+        "decision_id": "ee6a17ab1f8791b9ab947622",
+        "score": 0.838037,
         "decision_components": {
-          "gate_value": 5.5833,
-          "empirical_proxy": 0.2897,
-          "method_observations": 77,
-          "facet_observations": 21,
-          "relative_cost": 1.6313,
+          "gate_value": 3.5867,
+          "empirical_proxy": 0.18,
+          "method_observations": 254,
+          "facet_observations": 27,
+          "relative_cost": 0.675,
           "cost_is_observed": true,
-          "exploration_multiplier": 1.0,
-          "consecutive_target_failures": 1
+          "exploration_multiplier": 1.6648,
+          "consecutive_target_failures": 3
         },
         "selection_reason": "highest marginal decision value per relative cost"
       }
     ],
     "archived_lead_count": 33
   },
-  "research_decision_count": 508,
+  "research_decision_count": 556,
   "last_research_decisions": [
     {
-      "model": "component_sourcing_with_logistics_guarantee",
-      "anchored": false,
-      "missing_count": 6,
+      "model": "tool_sharing_with_guaranteed_payment_for_logistics",
+      "anchored": true,
+      "missing_count": 5,
       "commercial_signal": 0,
-      "last_attempt": 514,
+      "last_attempt": 545,
       "correction": false,
       "kind": "direct_probe",
-      "facet": "brokerage_spread",
-      "root": "https://www.sec.gov/Archives/edgar/data/315449/000031544907000007/form10k03312007.htm",
+      "facet": "cash_timing",
+      "root": "https://www.sec.gov/Archives/edgar/data/1009759/000104746913006952/a2215531z10-k.htm",
       "targets_gap": true,
-      "question": "Is the combined sourcing and logistics fee higher than the direct cost of acquisition plus standard freight?",
-      "required_evidence": "Identify the paying customer, intermediary, supplier and how the spread is earned after supplier cost.",
+      "question": "What evidence about tool sharing with guaranteed payment for logistics establishes payment collection timing, deposits and working capital?",
+      "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
       "method": "direct_source",
       "lane": "PROBE",
-      "decision_id": "8890e8142aa71b372188ea0c",
-      "score": 0.69101,
+      "decision_id": "794c719a7aafd9a58c0b568b",
+      "score": 0.605927,
       "decision_components": {
-        "gate_value": 5.5833,
-        "empirical_proxy": 0.2745,
-        "method_observations": 75,
-        "facet_observations": 7,
-        "relative_cost": 1.7059,
-        "cost_is_observed": true,
-        "exploration_multiplier": 1.0,
-        "consecutive_target_failures": 1
-      },
-      "selection_reason": "highest marginal decision value per relative cost",
-      "elapsed_seconds": 37.839,
-      "completed_at": "2027-01-02T05:48:25.311080+00:00",
-      "outcome": {
-        "refinement_progress": false,
-        "facet_progress": false,
-        "new_facets": [],
-        "new_claim_ids": [],
-        "new_lead_ids": [],
-        "new_hypotheses": [],
-        "review_resolved": false,
-        "scoped_reuse": false,
-        "failed": true,
-        "error": "d $275,809, $62,365 and $94,226, respectively, reflecting higher levels of scheduled product shipments.\", \"statement\": \"Inventories increased $432,400 to $899,885 at March 31, 2007 principally due to higher levels of scheduled product shipments and higher levels of raw material inventories associated with the sourcing of parts internationally. Raw materials,\", \"review\": {\"method\": \"separate_model_invocation_same_model\", \"supported\": true, \"relevant\": false, \"dimension\": null, \"implication\": null, \"condition\": null, \"reason\": \"The statement is an exact quote from the source. The research question asks to compare 'combined sourcing and logistics fee' against 'direct cost of acquisition plus standard freight', but the quote only discusses inventory increases due to scheduled product shipments and raw material sourcing, not fees or costs.\", \"condition_status\": \"not_independently_verified\", \"implication_status\": \"analysis_not_source_evidence\", \"provider_independence\": \"not established\"}}]}\n"
-      }
-    },
-    {
-      "model": "data_licensing_with_fulfillment_and_marketing_reach",
-      "kind": "source_search",
-      "facet": "service_unit_economics",
-      "root": null,
-      "variant": 0,
-      "question": "Does the combined data licensing fee and guaranteed ad placement fee exceed the direct cost of data processing and printing?",
-      "anchored": false,
-      "missing_count": 6,
-      "commercial_signal": 0,
-      "correction": false,
-      "lane": "DISCOVERY",
-      "method": "bounded_public_search",
-      "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
-      "decision_id": "2687fc6bee04d1c5a140f85c",
-      "score": 1.599584,
-      "decision_components": {
-        "gate_value": 3.9542,
-        "empirical_proxy": 0.18,
-        "method_observations": 242,
-        "facet_observations": 76,
-        "relative_cost": 0.7564,
-        "cost_is_observed": true,
-        "exploration_multiplier": 1.7,
-        "consecutive_target_failures": 0
-      },
-      "selection_reason": "highest marginal decision value per relative cost",
-      "elapsed_seconds": 1.731,
-      "completed_at": "2027-01-02T05:48:27.616244+00:00",
-      "outcome": {
-        "refinement_progress": false,
-        "facet_progress": false,
-        "new_facets": [],
-        "new_claim_ids": [],
-        "new_lead_ids": [
-          "61d78a8e3f3dfa33aff768dbf0dba448a1654d6913c3ea1866efed8b6fd33c60",
-          "7c5076ecb9e54363c8dcb8d6b284a4d4de0cfc030cea6b87a87c00964ee01340",
-          "9b7f78e73ba7819a2dcd413fd2969769da8097daee13b596c2d68840de60b41c",
-          "d18e5ba5a3abedbad068a85981f4d896559c6145693a19615bc1f1e6b7d22a9b"
-        ],
-        "new_hypotheses": [],
-        "review_resolved": false,
-        "scoped_reuse": false,
-        "failed": false,
-        "error": null
-      }
-    },
-    {
-      "model": "data_licensing_with_fulfillment_and_marketing_reach",
-      "anchored": false,
-      "missing_count": 6,
-      "commercial_signal": 0,
-      "last_attempt": -1,
-      "correction": false,
-      "kind": "direct_probe",
-      "facet": "service_unit_economics",
-      "root": "https://www.cnn.com/markets",
-      "targets_gap": true,
-      "question": "Does the combined data licensing fee and guaranteed ad placement fee exceed the direct cost of data processing and printing?",
-      "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
-      "method": "direct_source",
-      "lane": "PROBE",
-      "decision_id": "568b677ac0f1c467a0e2c9cc",
-      "score": 1.008045,
-      "decision_components": {
-        "gate_value": 5.5833,
-        "empirical_proxy": 0.3009,
-        "method_observations": 76,
-        "facet_observations": 20,
-        "relative_cost": 1.6668,
+        "gate_value": 3.4,
+        "empirical_proxy": 0.2184,
+        "method_observations": 96,
+        "facet_observations": 12,
+        "relative_cost": 1.2253,
         "cost_is_observed": true,
         "exploration_multiplier": 1.0,
         "consecutive_target_failures": 0
       },
       "selection_reason": "highest marginal decision value per relative cost",
-      "elapsed_seconds": 0.958,
-      "completed_at": "2027-01-02T05:48:30.802806+00:00",
+      "elapsed_seconds": 1.165,
+      "completed_at": "2027-01-02T08:42:38.753304+00:00",
       "outcome": {
         "refinement_progress": false,
         "facet_progress": false,
@@ -1734,35 +1640,35 @@
       }
     },
     {
-      "model": "data_licensing_with_fulfillment_and_marketing_reach",
-      "anchored": false,
-      "missing_count": 6,
+      "model": "data_licensing_with_guaranteed_fulfillment_and_payment",
+      "anchored": true,
+      "missing_count": 5,
       "commercial_signal": 0,
-      "last_attempt": 516,
+      "last_attempt": 549,
       "correction": false,
       "kind": "direct_probe",
-      "facet": "service_unit_economics",
-      "root": "https://www.marketwatch.com/market-data/us",
+      "facet": "cash_timing",
+      "root": "https://www.sec.gov/Archives/edgar/data/750813/000075081302000027/form10k2001htm.htm",
       "targets_gap": true,
-      "question": "Does the combined data licensing fee and guaranteed ad placement fee exceed the direct cost of data processing and printing?",
-      "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+      "question": "What evidence about data licensing with guaranteed fulfillment and payment establishes payment collection timing, deposits and working capital?",
+      "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
       "method": "direct_source",
       "lane": "PROBE",
-      "decision_id": "17eb4802c034dd825b3cf7f4",
-      "score": 0.762696,
+      "decision_id": "898afa2ba8de2282ba95e123",
+      "score": 0.52432,
       "decision_components": {
-        "gate_value": 5.5833,
-        "empirical_proxy": 0.2897,
-        "method_observations": 77,
-        "facet_observations": 21,
-        "relative_cost": 1.6313,
+        "gate_value": 3.4,
+        "empirical_proxy": 0.2071,
+        "method_observations": 97,
+        "facet_observations": 13,
+        "relative_cost": 1.212,
         "cost_is_observed": true,
-        "exploration_multiplier": 1.0,
+        "exploration_multiplier": 1.1733,
         "consecutive_target_failures": 1
       },
       "selection_reason": "highest marginal decision value per relative cost",
-      "elapsed_seconds": 0.939,
-      "completed_at": "2027-01-02T05:48:32.310267+00:00",
+      "elapsed_seconds": 22.363,
+      "completed_at": "2027-01-02T08:43:01.676598+00:00",
       "outcome": {
         "refinement_progress": false,
         "facet_progress": false,
@@ -1773,7 +1679,96 @@
         "review_resolved": false,
         "scoped_reuse": false,
         "failed": true,
-        "error": "ml,application/rss+xml,application/xml,application/json,text/plain'}),timeout=timeout) as r:\n         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 493, in open\n    response = meth(req, response)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 602, in http_response\n    response = self.parent.error(\n        'http', request, response, code, msg, hdrs)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 531, in error\n    return self._call_chain(*args)\n           ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 611, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 401: HTTP Forbidden\n"
+        "error": "eference_ids\": [\"source-93f0cd006013363d\", \"source-24874b59a110e4a1\", \"source-2d94f9664758e02e\"], \"extraction_attempts\": [{\"attempt\": 1, \"selection\": \"model\", \"evidence_count\": 4, \"returned_claims\": 1, \"outcome\": \"candidate_rejected\"}], \"verification_rejections\": [{\"id\": \"source-0777996dd08a316a\", \"reason\": \"no money mechanism in quote or statement\", \"quote\": \"The total effects of all revisions to revenue recognition related to the seismic data licensing arrangements for the nine months ended September 30, 2001 and the year ended December 31, 2000 are summarized in the tables on the following pages. The revisions also reflect adjustments for the amount and timing of revenue previously recognized under certain data acquisition contracts.\", \"statement\": \"Revisions to revenue recognition for seismic data licensing arrangements for nine months ended September 30, 2001 and year ended December 31, 2000 reflect adjustments for amount and timing of revenue from data acquisition contracts.\"}]}\n"
+      }
+    },
+    {
+      "model": "recurring_storage_space_rental",
+      "kind": "source_search",
+      "facet": "market_demand",
+      "root": null,
+      "variant": 1,
+      "question": "What evidence about recurring storage space rental establishes completed paid orders, bookings or sales demand?",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 1,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+      "decision_id": "d89682165a7c8f90bf213327",
+      "score": 0.858618,
+      "decision_components": {
+        "gate_value": 2.9848,
+        "empirical_proxy": 0.18,
+        "method_observations": 253,
+        "facet_observations": 36,
+        "relative_cost": 0.675,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.4024,
+        "consecutive_target_failures": 1
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 2.148,
+      "completed_at": "2027-01-02T08:43:06.131880+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [
+          "cd74a64d7d3a27fdd33c55639ff5280570f4cb6521b3c9a3094ea723ea668c12"
+        ],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "independent_service_delivery",
+      "kind": "source_search",
+      "facet": "acquisition",
+      "root": null,
+      "variant": 0,
+      "question": "What evidence about independent service delivery establishes buyer acquisition channels, conversion and acquisition costs?",
+      "anchored": true,
+      "missing_count": 2,
+      "commercial_signal": 2,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+      "decision_id": "ee6a17ab1f8791b9ab947622",
+      "score": 0.838037,
+      "decision_components": {
+        "gate_value": 3.5867,
+        "empirical_proxy": 0.18,
+        "method_observations": 254,
+        "facet_observations": 27,
+        "relative_cost": 0.675,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.6648,
+        "consecutive_target_failures": 3
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 4.609,
+      "completed_at": "2027-01-02T08:43:11.311719+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [
+          "447417bf1fbfa7b70d9978cb923b5bfb106b2fb068c8485e595477b726dd4bb2",
+          "a89ae2d085912597eaedb065a6a8645118254436ade65806841e317a46590bd7"
+        ],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
       }
     }
   ],
@@ -1783,12 +1778,12 @@
     "cash_timing": 34,
     "market_demand": 3,
     "fulfillment_capacity": 2,
-    "acquisition": 11,
+    "acquisition": 12,
     "risk_and_obligations": 25,
-    "repeat_revenue": 32
+    "repeat_revenue": 33
   },
   "scope_reuse_count": 0,
-  "cross_reference_uses": 196,
+  "cross_reference_uses": 217,
   "unverified_hypothesis_count": 12,
   "discovery_method_feedback": {
     "friction": {
@@ -1837,7 +1832,7 @@
       "unresolved": 2,
       "exhausted": 0,
       "seconds": 674.4240000000001,
-      "validation_seconds": 874.0810000000001
+      "validation_seconds": 1036.3020000000001
     }
   },
   "candidate_quality_benchmarks": {
@@ -2598,7 +2593,7 @@
       "selection_authority": "STRUCTURAL_OPEN_DIAGNOSTIC_ONLY; INDEPENDENT_SEMANTIC_AND_LIVE_RESEARCH_PROOF_REQUIRED"
     }
   },
-  "public_discovery_lead_count": 137,
+  "public_discovery_lead_count": 160,
   "public_search_errors": 0,
   "qualified_candidate_count": 0,
   "independently_qualified_candidates": [],
@@ -6680,9 +6675,9 @@
   "goal_fit": "NOT_PROVEN",
   "green_light_eta_hours": null,
   "eta_reason": "No observed qualified-candidate completion rate or demonstrated objective fit.",
-  "last_research_cycle": "operating-2027-01-02T05:48:31.775472+00:00",
-  "research_cycles": 518,
-  "retained_money_findings": 219,
+  "last_research_cycle": "model-2027-01-02T08:43:00.976519+00:00",
+  "research_cycles": 553,
+  "retained_money_findings": 220,
   "mechanisms": {
     "freight_brokerage": {
       "coverage_status": "RESEARCH_INCOMPLETE",
@@ -7079,14 +7074,14 @@
     "print_on_demand_merchandise": {
       "coverage_status": "RESEARCH_INCOMPLETE",
       "missing_facets": [
-        "acquisition",
         "cash_timing",
         "fulfillment_capacity",
         "market_demand",
         "risk_and_obligations"
       ],
       "evidence_ids": [
-        "source-04e51f8d920d5637"
+        "source-04e51f8d920d5637",
+        "source-49571c7aed980b60"
       ],
       "excluded_evidence_ids": [
         "source-68e1680aaff61a01"
@@ -7094,7 +7089,6 @@
       "lifecycle": {
         "stage": "EVIDENCE_ASSEMBLY",
         "next_facets": [
-          "acquisition",
           "cash_timing",
           "fulfillment_capacity",
           "market_demand",
@@ -7488,6 +7482,6 @@
       "candidate review shape/evidence mismatch"
     ]
   },
-  "ledger_sha256": "19a0e8a9818ded349bfca1c7ee3a0e88b0fda86de06ee94dbadda3f707c465f2",
+  "ledger_sha256": "f80c90c4883bf8385cbbe03d05d0f2738d51ee0b68b67e06c78e3edc7780ae4b",
   "source_catalog_sha256": "a2b13e227720cdb0a1d18f3c4a21cd518e621d0fe17f70e6ae2565332a490c87"
 }
