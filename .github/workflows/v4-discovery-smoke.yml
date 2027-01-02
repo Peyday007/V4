@@ -13,6 +13,11 @@ on:
       - 'experiments/glass_ball/planning.py'
       - 'experiments/glass_ball/test_*.py'
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      merged_sha:
+        required: true
+        type: string
 permissions:
   contents: read
   actions: read
@@ -21,14 +26,28 @@ concurrency:
   cancel-in-progress: false
 jobs:
   discovery:
-    if: github.ref == 'refs/heads/codex/isolated-glass-ball-baseline'
+    if: >-
+      github.repository == 'Peyday007/V4' &&
+      ((github.event_name != 'pull_request' && github.ref == 'refs/heads/codex/isolated-glass-ball-baseline') ||
+       (github.event_name == 'pull_request' && github.base_ref == 'codex/isolated-glass-ball-baseline' &&
+        github.event.pull_request.head.repo.id == github.event.repository.id && inputs.merged_sha != ''))
     permissions:
       contents: write
       actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
+      - name: Verify the protected discovery revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: ${{ inputs.merged_sha || github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED" =~ ^[0-9a-f]{40}$ ]]
+          test "$(gh api repos/Peyday007/V4/git/ref/heads/codex/isolated-glass-ball-baseline --jq .object.sha)" = "$EXPECTED"
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.merged_sha || github.sha }}
       - name: Run existing and inherited operating regression tests
         working-directory: experiments/glass_ball
         run: |
@@ -217,4 +236,31 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit --only -m "Stage V4 public research from run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT" -- "$state" "$status"
           git push origin "HEAD:refs/heads/$branch"
-          echo "Review data only: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$GITHUB_REF_NAME...$branch" >> "$GITHUB_STEP_SUMMARY"
+          echo "Review data only: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/codex/isolated-glass-ball-baseline...$branch" >> "$GITHUB_STEP_SUMMARY"
+
+  free_preparation:
+    needs: discovery
+    if: always() && needs.discovery.result != 'skipped' && needs.discovery.result != 'cancelled'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.merged_sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: v4-public-research-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/public-output
+      - name: Reopen saved research and collect the next bounded free batch
+        working-directory: experiments/glass_ball
+        run: python3 step2_public_prepare.py "$RUNNER_TEMP/public-output" "$RUNNER_TEMP/free-receipt.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v4-free-receipt-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/free-receipt.json
+          if-no-files-found: error
