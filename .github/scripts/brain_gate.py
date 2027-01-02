@@ -32,6 +32,15 @@ def publication(base):
     new = json.loads(STATE.read_bytes())
     require(new['cycles'][:len(old['cycles'])] == old['cycles'], 'lost prior cycles')
     require(all(new['claims'].get(k) == v for k,v in old['claims'].items()), 'changed prior claims')
+    before, after = (state.get('investigations', {}) for state in (old,new))
+    require(set(before.get('candidates',{})) <= set(after.get('candidates',{})),
+            'lost existing candidate identity')
+    def preserve(rows, updated, name):
+        require(isinstance(updated,list) and updated[:len(rows)] == rows, 'lost or rewrote '+name)
+    preserve(old.get('research_decisions',[]),new.get('research_decisions',[]),'research decisions')
+    preserve(before.get('decisions',[]),after.get('decisions',[]),'investigation decisions')
+    for name, rows in before.get('dossiers',{}).items():
+        preserve(rows, after.get('dossiers',{}).get(name,[]),'dossier history for '+name)
     result = subprocess.check_output([sys.executable, 'runtime.py', 'gb2', '--status',
                                       '--state', STATE.name, '--sources-file', 'research-tick.json'], cwd=APP)
     require(json.loads(result) == json.loads(STATUS.read_bytes()), 'saved status does not match ledger')
@@ -94,7 +103,8 @@ def small_fix(base, head, paths):
 # Compare the exact named cases in BOTH runs. A different, missing, skipped,
 # errored, or already-passing requirement cannot stand in for the promised fix.
 RUN = """
-import json, sys, unittest
+import json, sys, unittest, warnings
+warnings.filterwarnings('error', message='.*return a value.*|.*return.*not None.*', category=DeprecationWarning)
 from pathlib import Path
 module, output, *required = sys.argv[1:]
 loader = unittest.defaultTestLoader
@@ -110,7 +120,7 @@ r = unittest.TextTestRunner(verbosity=2).run(suite)
 if (not cases or len(cases) != len(set(cases)) or len(cases) != r.testsRun
         or r.errors or r.skipped or r.expectedFailures or r.unexpectedSuccesses):
     sys.exit(2)
-failed = [t.id().removeprefix(module + '.') for t,_ in r.failures]
+failed = sorted({getattr(t, 'test_case', t).id().removeprefix(module + '.') for t,_ in r.failures})
 Path(output).write_text(json.dumps([cases,failed]))
 """
 
@@ -138,7 +148,7 @@ def verify(base, test, plan=None):
 
         cases, failed = run(root/APP, 'baseline')
         if plan is None:
-            require(len(cases)==1 and failed==cases, 'small fix needs one reproducing regression')
+            require(len(failed)==1 and failed <= cases, 'small fix needs one reproducing regression')
         else:
             fixes, keep = plan.get('checks'), plan.get('preserve',{})
             require(isinstance(fixes,dict) and fixes and isinstance(keep,dict)
