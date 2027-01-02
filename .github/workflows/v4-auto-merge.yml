@@ -12,9 +12,6 @@ jobs:
     if: >-
       github.repository == 'Peyday007/V4' &&
       github.event.pull_request.head.repo.id == github.event.repository.id &&
-      github.event.pull_request.user.id == 364682195 &&
-      github.event.pull_request.user.login == 'crashdummybot' &&
-      startsWith(github.head_ref, 'codex/') &&
       !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -34,25 +31,55 @@ jobs:
           set -euo pipefail
           root="repos/Peyday007/V4/pulls/$PR"
           gh api "$root" > "$RUNNER_TEMP/pr.json"
-          eligible=$(gh api --paginate --slurp "$root/files?per_page=100" |
+          gh api --paginate --slurp "$root/files?per_page=100" > "$RUNNER_TEMP/files.json"
+          eligible=$(cat "$RUNNER_TEMP/files.json" |
             jq -r --slurpfile pr "$RUNNER_TEMP/pr.json" --arg head "$HEAD_SHA" '
               def routine: startswith("experiments/glass_ball/") and
                 (split("/") | all(. != ".." and . != "CODEOWNERS" and . != "AGENTS.md"));
               add | $pr[0].head.sha == $head and length > 0 and
               length == $pr[0].changed_files and
               all(.[]; (.filename | routine) and ((.previous_filename // .filename) | routine))')
+          brain=$(cat "$RUNNER_TEMP/files.json" |
+            jq -r 'add | any(.[]; [.filename,.previous_filename // .filename][] |
+              startswith("experiments/glass_ball/") or . == ".github/scripts/brain_gate.py" or
+              . == ".github/workflows/v4-auto-merge.yml" or . == ".github/workflows/v4-discovery-smoke.yml")')
+          if [[ "$eligible" == true ]]; then brain=true; fi
+          echo "brain=$brain" >> "$GITHUB_OUTPUT"
           echo "eligible=$eligible" >> "$GITHUB_OUTPUT"
-      - if: steps.scope.outputs.eligible == 'true'
+      - if: steps.scope.outputs.brain == 'true'
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 50
+      - name: Require plan-first integration proof
+        if: steps.scope.outputs.brain == 'true'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^1)" = "$BASE"
+          test "$(git rev-parse HEAD^2)" = "$HEAD_SHA"
+          gate=.github/scripts/brain_gate.py
+          # Bootstrap only on the exact parent of the gate installation.
+          if [[ "$BASE" == "b08103a08c9884eaa46bedcc8beea365ce02b2f1" ]]; then
+            cp "$gate" "$RUNNER_TEMP/brain_gate.py"
+          else
+            git show "$BASE:$gate" > "$RUNNER_TEMP/brain_gate.py"
+          fi
+          python3 -I "$RUNNER_TEMP/brain_gate.py" "$BASE" "$HEAD_SHA"
       - name: Test the proposed merge without write access
-        if: steps.scope.outputs.eligible == 'true'
+        if: steps.scope.outputs.brain == 'true'
         working-directory: experiments/glass_ball
         run: python3 -m unittest discover -v
   merge:
     needs: test
-    if: needs.test.outputs.eligible == 'true'
+    if: >-
+      needs.test.result == 'success' &&
+      needs.test.outputs.eligible == 'true' &&
+      github.event.pull_request.user.id == 364682195 &&
+      github.event.pull_request.user.login == 'crashdummybot' &&
+      startsWith(github.head_ref, 'codex/')
     runs-on: ubuntu-latest
     timeout-minutes: 4
     outputs:
