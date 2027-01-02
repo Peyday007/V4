@@ -18,7 +18,7 @@ from test_receipt_boundaries import Admission
 
 REVIEW = pf.validate_decision_readiness
 CASES = {
-    'missing_digest': (step.readable_queries, " if r.get('text_sha256')", ""),
+    'missing_digest': (step.readable_queries, " if valid_digest(r.get('text_sha256'))", ""),
     'foreign_history': (step.prepare, "last.get('ledger_sha256') == published_digest", "True"),
     'catalog': (step.prepare, "if status.get('source_catalog_sha256') !=", "if False and status.get('source_catalog_sha256') !="),
     'review_context': (REVIEW, " or response.get('bundle_fingerprint')!=fingerprint(bundle)", ""),
