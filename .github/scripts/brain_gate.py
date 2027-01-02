@@ -1,4 +1,5 @@
 """Run read-only on a PR checkout. The workflow loads this checker from the base."""
+import ast
 import json
 from pathlib import Path
 import re
@@ -37,20 +38,125 @@ def publication(base):
     print('Verified data-only publication. No implementation edits.')
 
 
-# Require executed assertions on the old implementation, not import errors,
-# skips, an empty suite, or a test that already passed.
+# Only isolated text helpers. Pricing, evidence admission, persistence, network
+# access, scheduling, workflow and interface changes need the full contract.
+QUICK = {
+    'market_sources.py': {'words'},
+    'public_discovery.py': {'words', 'filing_query'},
+    'commercial_screen.py': {'_text'},
+    'research_preflight.py': {'_tokens'},
+    'runtime.py': {'topic_words'},
+}
+
+
+def small_fix(base, head, paths):
+    if len(paths) != 2:
+        return None
+    source = next((APP / f for f in QUICK if str(APP / f) in paths), None)
+    test = next((Path(f) for f in paths if Path(f).parent == APP
+                 and re.fullmatch(r'test_quick_[a-z0-9_]+[.]py', Path(f).name)), None)
+    if not source or not test or git('ls-tree',base,'--',str(test)):
+        return None
+    if not all(p.is_file() and not p.is_symlink() for p in (source,test)):
+        return None
+    if git('diff','--summary',base,head,'--',str(source)):
+        return None
+    stats = git('diff','--numstat',base,head,'--',str(source)).split()
+    if sum(map(int,stats[:2])) > 8:
+        return None
+    old,new = [ast.parse(git('show',f'{ref}:{source}')) for ref in (base,head)]
+    if len(old.body) != len(new.body):
+        return None
+    changes = [(a,b) for a,b in zip(old.body,new.body) if ast.dump(a) != ast.dump(b)]
+    if len(changes) != 1:
+        return None
+    a,b = changes[0]
+    if not (isinstance(a,ast.FunctionDef) and isinstance(b,ast.FunctionDef)
+            and a.name in QUICK[source.name]):
+        return None
+    # A short edit can still introduce I/O or mutate shared state.
+    text_calls = {'str','len','stem','lower','upper','casefold','split','join','strip',
+                  'lstrip','rstrip','replace','startswith','endswith','findall','sub'}
+    for node in ast.walk(b):
+        if isinstance(node, (ast.Import,ast.ImportFrom,ast.Global,ast.Nonlocal,ast.Delete)):
+            return None
+        if isinstance(node, ast.Call):
+            target = node.func
+            if getattr(target,'id',getattr(target,'attr',None)) not in text_calls:
+                return None
+        if isinstance(node, (ast.Attribute,ast.Subscript)) and isinstance(node.ctx,ast.Store):
+            return None
+    # After removing the body difference the entire definition must match.
+    a.body = b.body
+    return test if ast.dump(a) == ast.dump(b) else None
+
+
+# Compare the exact named cases in BOTH runs. A different, missing, skipped,
+# errored, or already-passing requirement cannot stand in for the promised fix.
 RUN = """
-import sys, unittest
-suite = unittest.defaultTestLoader.loadTestsFromName(sys.argv[1])
+import json, sys, unittest
+from pathlib import Path
+module, output = sys.argv[1:]
+suite = unittest.defaultTestLoader.loadTestsFromName(module)
+def ids(s):
+    for t in s:
+        if isinstance(t, unittest.TestSuite):
+            yield from ids(t)
+        else:
+            yield t.id().removeprefix(module + '.')
+cases = list(ids(suite))
 r = unittest.TextTestRunner(verbosity=2).run(suite)
-if not r.testsRun or r.errors or r.skipped or r.expectedFailures or r.unexpectedSuccesses:
+if (not cases or len(cases) != len(set(cases)) or len(cases) != r.testsRun
+        or r.errors or r.skipped or r.expectedFailures or r.unexpectedSuccesses):
     sys.exit(2)
-sys.exit(3 if r.failures else 0)
+failed = [t.id().removeprefix(module + '.') for t,_ in r.failures]
+Path(output).write_text(json.dumps([cases,failed]))
 """
+
+
+def verify(base, test, plan=None):
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        parts = [str(APP)]
+        if git('ls-tree',base,'--','.github'):
+            parts.append('.github')
+        subprocess.run(['tar','-xf','-','-C',d], input=git('archive',base,'--',*parts),check=True)
+        (root/test).write_bytes(test.read_bytes())
+        def run(folder, label):
+            result = root / (label+'.json')
+            r = subprocess.run([sys.executable,'-B','-c',RUN,test.stem,str(result)],
+                               cwd=folder,capture_output=True,text=True)
+            if r.returncode or not result.exists():
+                print(r.stderr[-1500:])
+                require(False, label+' test missing, skipped or broken')
+            cases, failures = json.loads(result.read_text())
+            if label == 'proposed' and failures:
+                print(r.stderr[-1500:])
+                require(False, 'planned outcome failed on proposed merge')
+            return set(cases), set(failures)
+
+        cases, failed = run(root/APP, 'baseline')
+        if plan is None:
+            require(len(cases)==1 and failed==cases, 'small fix needs one reproducing regression')
+        else:
+            fixes, keep = plan.get('checks'), plan.get('preserve',{})
+            require(isinstance(fixes,dict) and fixes and isinstance(keep,dict)
+                    and not set(fixes) & set(keep)
+                    and all(isinstance(v,str) and v.strip() for v in [*fixes.values(),*keep.values()]),
+                    'map test names to required outcomes in checks and optional preserve')
+            require(cases == set(fixes) | set(keep), 'planned checks differ from executed tests')
+            require(failed == set(fixes), 'each fix must fail and every preserved behavior must pass on base')
+        after,_ = run(APP,'proposed')
+        require(after == cases, 'test inventory changed on proposed merge')
+        print('Verified fixes:', sorted(failed), 'Preserved:', sorted(cases-failed))
 
 
 def contract(base, head, paths):
     commits = git('rev-list','--reverse','--parents',base+'..'+head).decode().splitlines()
+    if len(commits) == 1:
+        test = small_fix(base,head,paths)
+        if test:
+            return verify(base,test)
     require(len(commits) >= 2, 'commit the plan and test before implementation')
     parent = base
     for row in commits:
@@ -75,20 +181,7 @@ def contract(base, head, paths):
     require(isinstance(files,list) and files and set(files) == paths-frozen
             and not paths & DATA, 'scope differs from plan or mixes code and publication')
     require(all(p.is_file() and not p.is_symlink() for p in (PLAN,test)), 'invalid contract files')
-    cmd = [sys.executable,'-B','-c',RUN,test.stem]
-    with tempfile.TemporaryDirectory() as d:
-        paths_to_copy = [str(APP)]
-        if git('ls-tree',base,'--','.github'):
-            paths_to_copy.append('.github')
-        subprocess.run(['tar','-xf','-','-C',d],
-                       input=git('archive',base,'--',*paths_to_copy), check=True)
-        (Path(d)/test).write_bytes(git('show',f'{first}:{test}'))
-        before = subprocess.run(cmd, cwd=Path(d)/APP, capture_output=True, text=True)
-        if before.returncode != 3:
-            print(before.stderr[-1500:])
-            require(False, 'contract must reproduce an assertion failure on base')
-        print('Confirmed regression on base. Running the same test on proposed merge.', flush=True)
-        require(subprocess.run(cmd,cwd=APP).returncode == 0, 'planned outcome failed on proposed merge')
+    verify(base,test,plan)
 
 
 def main(base,head):
