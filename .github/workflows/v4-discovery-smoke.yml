@@ -238,8 +238,40 @@ jobs:
           git push origin "HEAD:refs/heads/$branch"
           echo "Review data only: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/codex/isolated-glass-ball-baseline...$branch" >> "$GITHUB_STEP_SUMMARY"
 
+  initial_preparation:
+    if: >-
+      github.repository == 'Peyday007/V4' &&
+      ((github.event_name != 'pull_request' && github.ref == 'refs/heads/codex/isolated-glass-ball-baseline') ||
+       (github.event_name == 'pull_request' && github.base_ref == 'codex/isolated-glass-ball-baseline' &&
+        github.event.pull_request.head.repo.id == github.event.repository.id && inputs.merged_sha != ''))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 12
+    steps:
+      - name: Verify the protected discovery revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: ${{ inputs.merged_sha || github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED" =~ ^[0-9a-f]{40}$ ]]
+          test "$(gh api repos/Peyday007/V4/git/ref/heads/codex/isolated-glass-ball-baseline --jq .object.sha)" = "$EXPECTED"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.merged_sha || github.sha }}
+          persist-credentials: false
+      - name: Start free questions alongside discovery on the verified starting ledger
+        working-directory: experiments/glass_ball
+        run: python3 step2_public_prepare.py . "$RUNNER_TEMP/initial-receipt.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v4-initial-receipt-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/initial-receipt.json
+          if-no-files-found: error
+
   free_preparation:
-    needs: discovery
+    needs: [discovery, initial_preparation]
     if: always() && needs.discovery.result != 'skipped' && needs.discovery.result != 'cancelled'
     runs-on: ubuntu-latest
     permissions:
@@ -255,9 +287,14 @@ jobs:
         with:
           name: v4-public-research-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/public-output
+      - uses: actions/download-artifact@v4
+        if: needs.initial_preparation.result == 'success'
+        with:
+          name: v4-initial-receipt-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/initial
       - name: Reopen saved research and collect the next bounded free batch
         working-directory: experiments/glass_ball
-        run: python3 step2_public_prepare.py "$RUNNER_TEMP/public-output" "$RUNNER_TEMP/free-receipt.json"
+        run: python3 step2_public_prepare.py "$RUNNER_TEMP/public-output" "$RUNNER_TEMP/free-receipt.json" "$RUNNER_TEMP/initial/initial-receipt.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
